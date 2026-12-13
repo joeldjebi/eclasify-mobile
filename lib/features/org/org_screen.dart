@@ -184,7 +184,7 @@ class OrgScreen extends ConsumerWidget {
                         child: SizedBox(
                           width: 110,
                           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                            Cover(seed: s.id, label: s.title, size: 110, fontSize: 14),
+                            Cover(seed: s.id, imageUrl: s.coverUrl, label: s.title, size: 110, fontSize: 14),
                             const SizedBox(height: 6),
                             Text(s.isPodcast ? 'Podcast' : 'Série', style: AppText.caption1.secondary),
                           ]),

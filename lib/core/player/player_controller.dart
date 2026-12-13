@@ -1,15 +1,15 @@
 import 'dart:async';
-import 'dart:convert';
 
+import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:just_audio/just_audio.dart';
 import 'package:just_audio_background/just_audio_background.dart';
 
 import '../api/catalog.dart';
 import '../api/models.dart';
-import '../storage/local_store.dart';
 import 'downloads.dart';
 import 'playback_options.dart';
+import 'progress_tracker.dart';
 import 'sleep_timer.dart';
 import 'video_controller.dart';
 
@@ -58,14 +58,17 @@ class NowPlaying {
 }
 
 /// Lecteur unique de l'app : lecture en arrière-plan et sur l'écran verrouillé
-/// (just_audio_background), reprise de l'écoute, statistiques d'écoute.
-class PlayerController extends Notifier<NowPlaying> {
+/// (just_audio_background), reprise de l'écoute là où elle s'était arrêtée, statistiques d'écoute.
+class PlayerController extends Notifier<NowPlaying> with WidgetsBindingObserver {
   final AudioPlayer _player = AudioPlayer();
   final _subs = <StreamSubscription<dynamic>>[];
   DateTime? _listenStart;
   int _listenedSeconds = 0;
 
-  static const _positionsKey = 'eclesify.positions';
+  late final ProgressTracker _progress = ProgressTracker(ref);
+
+  /// Enseignement dont la piste est chargée dans le lecteur (null pendant un changement d'épisode).
+  String? _sourceId;
 
   /// Épisode dont la fin a déjà été traitée (le flux d'état peut répéter « terminé »).
   String? _endedId;
@@ -74,6 +77,7 @@ class PlayerController extends Notifier<NowPlaying> {
 
   @override
   NowPlaying build() {
+    WidgetsBinding.instance.addObserver(this);
     // Répéter l'épisode, sauf si le minuteur doit l'arrêter à sa fin
     ref.listen(playbackOptionsProvider, (prev, next) {
       if (prev?.speed != next.speed) {
@@ -91,16 +95,19 @@ class PlayerController extends Notifier<NowPlaying> {
           _listenStart ??= DateTime.now();
         } else {
           _accumulate();
+          // Pause : position enregistrée tout de suite
+          if (s.processingState == ProcessingState.ready) _saveProgress(force: true);
         }
         if (s.processingState == ProcessingState.completed) _onEnded();
       }),
       _player.positionStream.listen((p) {
         state = state.copyWith(position: p);
-        if (p.inSeconds % 5 == 0) _savePosition(p);
+        if (_player.playing && p > Duration.zero) _saveProgress();
       }),
       _player.durationStream.listen((d) => state = state.copyWith(duration: d ?? Duration.zero)),
     ]);
     ref.onDispose(() {
+      WidgetsBinding.instance.removeObserver(this);
       for (final s in _subs) {
         s.cancel();
       }
@@ -122,19 +129,23 @@ class PlayerController extends Notifier<NowPlaying> {
     final video = ref.read(videoProvider.notifier);
     // Audio seul d'une vidéo : la séance vidéo se termine avec l'épisode
     if (ref.read(videoProvider).teaching?.id == t.id) await video.close();
-    _savePosition(Duration.zero);
+    _progress.save(t, state.duration, state.duration, completed: true);
     await _reportListen();
     if (ref.read(sleepTimerProvider.notifier).consumeEpisodeEnd()) return;
     if (_options.autoplayNext) await skipToNeighbor(1);
   }
 
   /// Lance un enseignement : fichier téléchargé s'il existe, sinon le lien d'écoute.
+  /// Sans [at], la lecture reprend là où elle s'était arrêtée (du début si l'enseignement était terminé).
   Future<void> play(Teaching teaching, {Duration? at}) async {
     if (state.teaching?.id == teaching.id) {
       if (at != null) await _player.seek(at);
       if (!state.playing) await _player.play();
       return;
     }
+    // Changement d'épisode : la position du précédent est enregistrée
+    _saveProgress(force: true);
+    _sourceId = null;
     await _reportListen();
     _endedId = null;
     state = NowPlaying(teaching: teaching, loading: true, speed: _options.speed);
@@ -158,14 +169,11 @@ class PlayerController extends Notifier<NowPlaying> {
           ? AudioSource.file(local.path, tag: tag)
           : AudioSource.uri(Uri.parse(full.streamUrl!), tag: tag);
       state = state.copyWith(teaching: full);
-      ref.read(historyProvider.notifier).push(StoredItem(
-            id: full.id,
-            title: full.title,
-            subtitle: full.org.name,
-            seed: full.org.id,
-            durationSec: full.durationSec,
-          ));
-      await _player.setAudioSource(source, initialPosition: at ?? _savedPosition(full.id));
+      final start = at ?? _progress.startPosition(full);
+      _progress.begin(full, start, Duration(seconds: full.durationSec ?? 0));
+      if (at == null && start > Duration.zero) ref.read(resumeNoticeProvider.notifier).show(start);
+      await _player.setAudioSource(source, initialPosition: start);
+      _sourceId = full.id;
       await _player.setSpeed(_options.speed);
       _applyLoopMode();
       unawaited(_player.play());
@@ -184,13 +192,20 @@ class PlayerController extends Notifier<NowPlaying> {
 
   Future<void> pause() => _player.pause();
 
-  Future<void> seekBy(Duration delta) => _player.seek(skipTarget(state.position, delta, state.duration));
+  Future<void> seekBy(Duration delta) => _seek(skipTarget(state.position, delta, state.duration));
+
+  /// Saut dans l'épisode : la nouvelle position est enregistrée tout de suite.
+  Future<void> _seek(Duration to) async {
+    await _player.seek(to);
+    state = state.copyWith(position: to);
+    _saveProgress(force: true);
+  }
 
   /// Sauts réglés dans les options (10, 15 ou 30 s).
   Future<void> skipBackward() => seekBy(Duration(seconds: -_options.skipBack));
   Future<void> skipForward() => seekBy(Duration(seconds: _options.skipForward));
 
-  Future<void> seekTo(double fraction) => _player.seek(state.duration * fraction);
+  Future<void> seekTo(double fraction) => _seek(state.duration * fraction);
 
   /// Vitesse de 0,5× à 2×, mémorisée (partagée avec la vidéo).
   void setSpeed(double speed) => ref.read(playbackOptionsProvider.notifier).setSpeed(speed);
@@ -212,33 +227,33 @@ class PlayerController extends Notifier<NowPlaying> {
   }
 
   Future<void> stop() async {
+    _saveProgress(force: true);
+    _sourceId = null;
     await _player.stop();
     await _reportListen();
     state = NowPlaying(speed: _options.speed);
   }
 
   // ── Reprise de l'écoute ──
-  Map<String, int> get _positions {
-    final raw = ref.read(prefsProvider).getString(_positionsKey);
-    return raw == null ? {} : Map<String, int>.from(jsonDecode(raw) as Map);
-  }
-
-  Duration _savedPosition(String id) => Duration(seconds: _positions[id] ?? 0);
 
   /// Position actuelle (pour reprendre la vidéo au même endroit).
   Duration get position => _player.position;
 
-  /// Mémorise une position (lecture vidéo).
-  void rememberPosition(String id, Duration p) =>
-      ref.read(prefsProvider).setString(_positionsKey, jsonEncode({..._positions, id: p.inSeconds}));
+  /// Enregistre la position de l'épisode en cours (au plus toutes les 5 s, sauf si [force]).
+  void _saveProgress({bool force = false}) {
+    final t = state.teaching;
+    if (t == null || _sourceId != t.id) return;
+    final p = _player.position;
+    final d = _player.duration ?? state.duration;
+    // Fin d'épisode déjà traitée : ne pas écraser « terminé » par la position zéro
+    if (_endedId == t.id && p == Duration.zero) return;
+    _progress.save(t, p, d, force: force);
+  }
 
-  /// Position mémorisée (pour l'historique et la barre de progression des listes).
-  int savedSeconds(String id) => _positions[id] ?? 0;
-
-  void _savePosition(Duration p) {
-    final id = state.teaching?.id;
-    if (id == null) return;
-    ref.read(prefsProvider).setString(_positionsKey, jsonEncode({..._positions, id: p.inSeconds}));
+  /// App en arrière-plan ou fermée : la position est enregistrée (l'audio, lui, continue).
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.paused || state == AppLifecycleState.detached) _saveProgress(force: true);
   }
 
   // ── Statistiques d'écoute ──

@@ -5,8 +5,8 @@ import 'package:go_router/go_router.dart';
 
 import '../../core/api/catalog.dart';
 import '../../core/player/downloads.dart';
-import '../../core/player/player_controller.dart';
 import '../../core/storage/local_store.dart';
+import '../../core/storage/playback_history.dart';
 import '../../router.dart';
 import '../../ui/tokens.dart';
 import '../../ui/widgets.dart';
@@ -29,7 +29,8 @@ class SeriesScreen extends ConsumerWidget {
           final color = AppColors.coverFor(s.series.id);
           final followed = ref.watch(followedSeriesProvider).any((e) => e.id == s.series.id);
           final totalSec = s.teachings.fold<int>(0, (a, t) => a + (t.durationSec ?? 0));
-          final player = ref.read(playerProvider.notifier);
+          final history = ref.watch(playbackHistoryProvider);
+          HistoryEntry? entryOf(String id) => history.where((e) => e.id == id).firstOrNull;
           final top = MediaQuery.paddingOf(context).top;
 
           return Container(
@@ -130,17 +131,18 @@ class SeriesScreen extends ConsumerWidget {
                 for (var i = 0; i < s.teachings.length; i++)
                   Builder(builder: (_) {
                     final t = s.teachings[i];
-                    final saved = player.savedSeconds(t.id);
-                    final progress = (t.durationSec ?? 0) > 0 ? saved / t.durationSec! : 0.0;
+                    final entry = entryOf(t.id);
+                    final done = entry?.completed ?? false;
+                    final progress = entry?.progress ?? 0.0;
                     return TeachingRow(
                       teaching: t,
                       subtitle: [
                         if (t.publishedAt != null) '${t.publishedAt!.day}/${t.publishedAt!.month}',
                         formatDuration(t.durationSec),
-                        if (progress > 0.95) 'écouté',
+                        if (done) 'terminé' else if (entry != null && entry.inProgress) entry.statusLabel.toLowerCase(),
                       ].where((e) => e.isNotEmpty).join(' · '),
                       leading: null,
-                      trailing: progress > 0 && progress <= 0.95
+                      trailing: !done && progress > 0
                           ? SizedBox(width: 60, child: ThinProgress(value: progress))
                           : const Icon(CupertinoIcons.ellipsis, color: AppColors.textSecondary, size: 20),
                     );

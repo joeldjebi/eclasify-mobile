@@ -129,6 +129,8 @@ class ApiClient {
 
   Future<T> patch<T>(String path, [Object? body]) => _call<T>(() => _dio.patch<dynamic>(path, data: body));
 
+  Future<T> put<T>(String path, [Object? body]) => _call<T>(() => _dio.put<dynamic>(path, data: body));
+
   Future<T> delete<T>(String path) => _call<T>(() => _dio.delete<dynamic>(path));
 
   /// Envoi d'un fichier (multipart, champ `file`) ; [onProgress] reçoit la part envoyée, de 0 à 1.

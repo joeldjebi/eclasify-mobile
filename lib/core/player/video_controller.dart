@@ -4,9 +4,10 @@ import 'package:video_player/video_player.dart';
 
 import '../api/catalog.dart';
 import '../api/models.dart';
-import '../storage/local_store.dart';
+import 'background_handoff.dart';
 import 'playback_options.dart';
 import 'player_controller.dart';
+import 'progress_tracker.dart';
 import 'sleep_timer.dart';
 
 /// Séance vidéo en cours.
@@ -27,13 +28,21 @@ class VideoSession {
 }
 
 /// Lecture vidéo des prédications, avec bascule « audio seul » et passage automatique
-/// en audio quand l'app passe en arrière-plan (la vidéo reprend à la même seconde au retour).
+/// en audio quand l'app passe en arrière-plan ou que le téléphone se verrouille (commandes de
+/// l'écran verrouillé) ; la vidéo reprend à la seconde atteinte par l'audio au retour.
+/// La position est mémorisée (reprise de lecture, historique « Récents »).
 class VideoController extends Notifier<VideoSession> with WidgetsBindingObserver {
   /// Épisode dont la fin a déjà été traitée.
   String? _endedId;
 
   /// Contrôleur vidéo en cours (copie de state.controller, pour la destruction du fournisseur).
   VideoPlayerController? _controller;
+
+  late final ProgressTracker _progress = ProgressTracker(ref);
+  final _handoff = BackgroundHandoff();
+
+  /// La vidéo jouait au dernier signal du contrôleur (pour repérer les pauses).
+  bool _wasPlaying = false;
 
   PlaybackOptions get _options => ref.read(playbackOptionsProvider);
 
@@ -66,29 +75,28 @@ class VideoController extends Notifier<VideoSession> with WidgetsBindingObserver
     await _audio.stop();
     try {
       final full = teaching.videoUrl != null ? teaching : await ref.read(catalogProvider).teaching(teaching.id);
+      // Lien vidéo d'origine : la lecture en arrière-plan passe par la piste audio (relais)
       final controller = VideoPlayerController.networkUrl(
         Uri.parse(full.videoUrl!),
         videoPlayerOptions: VideoPlayerOptions(allowBackgroundPlayback: false),
       );
       _endedId = null;
+      _wasPlaying = false;
       _controller = controller;
       state = VideoSession(teaching: full, controller: controller);
       await controller.initialize();
       await controller.setPlaybackSpeed(_options.speed);
-      controller.addListener(() => _watchEnd(controller));
+      controller.addListener(() => _onTick(controller));
       _applyLooping();
-      final saved = _audio.savedSeconds(full.id);
-      if (saved > 0 && saved < controller.value.duration.inSeconds - 5) {
-        await controller.seekTo(Duration(seconds: saved));
+      // Reprise là où la lecture s'était arrêtée (du début si elle était terminée)
+      final start = _progress.startPosition(full);
+      if (start > Duration.zero) {
+        await controller.seekTo(start);
+        ref.read(resumeNoticeProvider.notifier).show(start);
       }
+      _progress.begin(full, start, controller.value.duration);
       await controller.play();
-      ref.read(historyProvider.notifier).push(StoredItem(
-            id: full.id,
-            title: full.title,
-            subtitle: full.org.name,
-            seed: full.org.id,
-            durationSec: full.durationSec,
-          ));
+      if (state.controller != controller) return; // une autre vidéo a été ouverte entre-temps
       state = VideoSession(teaching: full, controller: controller);
     } catch (_) {
       state = VideoSession(teaching: teaching, error: 'Lecture de la vidéo impossible. Vérifiez votre connexion.');
@@ -101,6 +109,20 @@ class VideoController extends Notifier<VideoSession> with WidgetsBindingObserver
     c.setLooping(_options.repeatOne && !ref.read(sleepTimerProvider).endOfEpisode);
   }
 
+  /// À chaque signal du contrôleur : fin d'épisode, position toutes les 5 s, pause.
+  void _onTick(VideoPlayerController c) {
+    _watchEnd(c);
+    final t = state.teaching;
+    if (t == null || state.controller != c || state.audioOnly || !c.value.isInitialized) return;
+    final playing = c.value.isPlaying;
+    if (playing) {
+      _progress.save(t, c.value.position, c.value.duration);
+    } else if (_wasPlaying && !c.value.isCompleted) {
+      _progress.save(t, c.value.position, c.value.duration, force: true);
+    }
+    _wasPlaying = playing;
+  }
+
   void _watchEnd(VideoPlayerController c) {
     final t = state.teaching;
     if (t == null || state.controller != c || state.audioOnly || !c.value.isCompleted || _endedId == t.id) return;
@@ -110,7 +132,8 @@ class VideoController extends Notifier<VideoSession> with WidgetsBindingObserver
 
   /// Fin de la vidéo : minuteur « fin de l'épisode », sinon épisode suivant de la série si activé.
   Future<void> _onEnded(Teaching t) async {
-    _audio.rememberPosition(t.id, Duration.zero);
+    final d = state.controller?.value.duration ?? Duration(seconds: t.durationSec ?? 0);
+    _progress.save(t, d, d, completed: true);
     if (ref.read(sleepTimerProvider.notifier).consumeEpisodeEnd()) return;
     if (_options.autoplayNext) await skipToNeighbor(1);
   }
@@ -129,7 +152,16 @@ class VideoController extends Notifier<VideoSession> with WidgetsBindingObserver
   Future<void> seekBy(Duration d) async {
     final c = state.controller;
     if (c == null) return;
-    await c.seekTo(skipTarget(c.value.position, d, c.value.duration));
+    await seekTo(skipTarget(c.value.position, d, c.value.duration));
+  }
+
+  /// Saut dans la vidéo : la nouvelle position est enregistrée tout de suite.
+  Future<void> seekTo(Duration to) async {
+    final c = state.controller;
+    final t = state.teaching;
+    if (c == null || t == null) return;
+    await c.seekTo(to);
+    if (!state.audioOnly) _progress.save(t, to, c.value.duration, force: true);
   }
 
   Future<void> skipBackward() => seekBy(Duration(seconds: -_options.skipBack));
@@ -160,32 +192,51 @@ class VideoController extends Notifier<VideoSession> with WidgetsBindingObserver
   }
 
   /// Bascule vidéo ↔ audio seul, à la même seconde.
-  Future<void> setAudioOnly(bool on, {bool auto = false}) async {
+  Future<void> setAudioOnly(bool on, {bool auto = false, Duration? at}) async {
     final t = state.teaching;
     final c = state.controller;
     if (t == null || c == null || on == state.audioOnly) return;
     if (on) {
       if (t.streamUrl == null) return; // vidéo sans son
-      final at = c.value.position;
+      final from = at ?? c.value.position;
       final wasPlaying = c.value.isPlaying;
-      await c.pause();
+      // Pause synchrone (avant le relais) : le lecteur vidéo ne relancera pas l'image au retour
+      final paused = c.pause();
+      _wasPlaying = false;
+      _progress.save(t, from, c.value.duration, force: true);
       state = VideoSession(teaching: t, controller: c, audioOnly: true, autoAudio: auto);
-      if (wasPlaying || auto) await _audio.play(t, at: at);
+      await paused;
+      // L'audio part de la même seconde (lecteur audio : arrière-plan, écran verrouillé)
+      if (wasPlaying || auto) await _audio.play(t, at: from);
     } else {
-      final at = _audio.position;
-      final wasPlaying = ref.read(playerProvider).playing;
-      await _audio.stop();
-      await c.seekTo(at);
+      final now = ref.read(playerProvider);
+      final audioHasIt = now.teaching?.id == t.id;
+      final to = at ?? (audioHasIt ? _audio.position : c.value.position);
+      final wasPlaying = audioHasIt && now.playing;
+      // L'arrêt de l'audio enregistre sa position
+      if (audioHasIt) await _audio.stop();
+      await c.seekTo(to);
       state = VideoSession(teaching: t, controller: c);
-      if (wasPlaying) await c.play();
+      if (wasPlaying) {
+        await c.play();
+      } else if (c.value.isPlaying) {
+        // Audio en pause (minuteur, commande de l'écran verrouillé) : la vidéo reste en pause
+        await c.pause();
+      }
+      _progress.save(t, to, c.value.duration, force: true);
     }
   }
 
   Future<void> close() async {
     final t = state.teaching;
     final c = state.controller;
-    if (t != null && c != null) {
-      _audio.rememberPosition(t.id, c.value.isCompleted ? Duration.zero : c.value.position);
+    // En « audio seul », c'est le lecteur audio qui tient la position
+    if (t != null && c != null && !state.audioOnly && c.value.isInitialized) {
+      if (c.value.isCompleted) {
+        _progress.save(t, c.value.duration, c.value.duration, completed: true);
+      } else {
+        _progress.save(t, c.value.position, c.value.duration, force: true);
+      }
     }
     state = const VideoSession();
     _controller = null;
@@ -197,11 +248,31 @@ class VideoController extends Notifier<VideoSession> with WidgetsBindingObserver
     final session = this.state;
     final c = session.controller;
     if (!session.active || c == null) return;
-    if (state == AppLifecycleState.paused && !session.audioOnly && c.value.isPlaying) {
-      // Téléphone verrouillé ou app quittée : la prédication continue en audio seul
-      setAudioOnly(true, auto: true);
-    } else if (state == AppLifecycleState.resumed && session.autoAudio) {
-      setAudioOnly(false);
+    final t = session.teaching!;
+    // App en arrière-plan : position enregistrée
+    if ((state == AppLifecycleState.paused || state == AppLifecycleState.hidden) &&
+        !session.audioOnly &&
+        c.value.isInitialized) {
+      _progress.save(t, c.value.position, c.value.duration, force: true);
+    }
+    final handoff = _handoff.onLifecycle(
+      state,
+      videoPlaying: c.value.isPlaying,
+      audioOnly: session.audioOnly,
+      autoAudio: session.autoAudio,
+      hasAudioTrack: t.streamUrl != null,
+      videoPosition: c.value.position,
+      audioPosition: ref.read(playerProvider).teaching?.id == t.id ? _audio.position : c.value.position,
+    );
+    switch (handoff.kind) {
+      case HandoffKind.toAudio:
+        // Téléphone verrouillé ou app quittée : la prédication continue en audio seul, à la même seconde
+        setAudioOnly(true, auto: true, at: handoff.at);
+      case HandoffKind.toVideo:
+        // Retour dans l'app : la vidéo reprend à la seconde atteinte par l'audio
+        setAudioOnly(false, at: handoff.at);
+      case HandoffKind.none:
+        break;
     }
   }
 }

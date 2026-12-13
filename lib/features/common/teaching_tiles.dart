@@ -6,6 +6,7 @@ import '../../core/api/models.dart';
 import '../../router.dart';
 import '../../ui/tokens.dart';
 import '../../ui/widgets.dart';
+import 'history_widgets.dart';
 
 /// Lance l'enseignement et ouvre le lecteur adapté (vidéo ou audio).
 void playAndOpen(BuildContext context, WidgetRef ref, Teaching t) => context.openTeaching(ref, t);
@@ -25,6 +26,8 @@ class TeachingCard extends ConsumerWidget {
             Stack(children: [
               Cover(seed: teaching.id, imageUrl: teaching.coverUrl, label: teaching.series?.title ?? teaching.title, size: size),
               if (teaching.isVideo) const Positioned(top: 8, left: 8, child: VideoBadge()),
+              // Avancement d'écoute (fine barre dorée en bas de la pochette)
+              Positioned(left: 6, right: 6, bottom: 6, child: TeachingProgressBar(teachingId: teaching.id)),
             ]),
             const SizedBox(height: 8),
             Text(teaching.title, maxLines: 1, overflow: TextOverflow.ellipsis,

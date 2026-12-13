@@ -9,6 +9,7 @@ import '../../core/auth/auth_controller.dart';
 import '../../core/storage/local_store.dart';
 import '../../ui/tokens.dart';
 import '../../ui/widgets.dart';
+import '../common/history_widgets.dart';
 import '../common/teaching_tiles.dart';
 import '../profile/avatar.dart';
 
@@ -39,7 +40,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
 
     final me = ref.watch(meProvider);
     final feed = ref.watch(followedFeedProvider);
-    final history = ref.watch(historyProvider);
     final orgs = ref.watch(organizationsProvider(null));
     final followedIds = follows.map((o) => o.id).toSet();
 
@@ -97,8 +97,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               child: Text('${greeting()}${me?.firstName != null ? ', ${me!.firstName}' : ''}',
                   maxLines: 2, overflow: TextOverflow.ellipsis, style: AppText.largeTitle),
             ),
-            if (history.isNotEmpty) _QuickGrid(items: history.take(4).toList()),
-            const SizedBox(height: 18),
+            // Enseignements commencés : reprise là où la lecture s'était arrêtée
+            const ResumeShelf(),
             const Padding(padding: EdgeInsets.symmetric(horizontal: 16), child: SectionTitle('De vos églises')),
             feed.when(
               loading: () => const SizedBox(height: 190, child: LoadingView()),
@@ -134,57 +134,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         ),
       ),
     ]);
-  }
-}
-
-/// Raccourcis 2 × 2 vers les dernières écoutes.
-class _QuickGrid extends ConsumerWidget {
-  const _QuickGrid({required this.items});
-  final List<StoredItem> items;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    // Les titres (2 lignes ≈ 33 px sur 56) grandissent avec la taille de texte du téléphone.
-    final textGrowth = (MediaQuery.textScalerOf(context).scale(33) - 33).clamp(0.0, double.infinity);
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16),
-      child: GridView.count(
-          padding: EdgeInsets.zero,
-        crossAxisCount: 2,
-        shrinkWrap: true,
-        physics: const NeverScrollableScrollPhysics(),
-        mainAxisSpacing: 8,
-        crossAxisSpacing: 8,
-        childAspectRatio: 175 / (56 + textGrowth),
-        children: [
-          for (final it in items)
-            GestureDetector(
-              onTap: () async {
-                final t = await ref.read(catalogProvider).teaching(it.id);
-                if (context.mounted) playAndOpen(context, ref, t);
-              },
-              child: Container(
-                decoration: BoxDecoration(color: AppColors.chip, borderRadius: BorderRadius.circular(6)),
-                clipBehavior: Clip.antiAlias,
-                child: Row(children: [
-                  Container(
-                    width: 56,
-                    alignment: Alignment.center,
-                    color: AppColors.coverFor(it.seed ?? it.id),
-                    child: Text(initialsOf(it.subtitle), textScaler: TextScaler.noScaling, style: AppText.subheadlineEmphasized),
-                  ),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: Text(it.title, maxLines: 2, overflow: TextOverflow.ellipsis,
-                        style: AppText.footnoteEmphasized.copyWith(height: 1.25)),
-                  ),
-                  const SizedBox(width: 8),
-                ]),
-              ),
-            ),
-        ],
-      ),
-    );
   }
 }
 
@@ -253,6 +202,7 @@ class _NewMemberHome extends ConsumerWidget {
               ]),
             ),
           ),
+          const ResumeShelf(),
           const Padding(padding: EdgeInsets.symmetric(horizontal: 16), child: SectionTitle('Ministères vérifiés')),
           orgs.when(
             loading: () => const SizedBox(height: 132, child: LoadingView()),

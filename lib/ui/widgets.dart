@@ -67,6 +67,75 @@ class Cover extends StatelessWidget {
   }
 }
 
+/// Pochette 16:9 (vidéos) : l'image 16:9 si disponible ; sinon l'image carrée (ex : logo du
+/// ministère) posée au centre d'un fond coloré ; sinon la couverture générée (couleur + titre).
+/// [width] fixe la largeur ; sans largeur, la pochette remplit l'espace disponible.
+class WideCover extends StatelessWidget {
+  const WideCover(
+      {super.key, required this.seed, this.imageUrl, this.squareUrl, this.label, this.width, this.radius = 6, this.fontSize = 14});
+  final String seed;
+
+  /// Image 16:9 (coverWideUrl)
+  final String? imageUrl;
+
+  /// Image carrée de secours (coverUrl)
+  final String? squareUrl;
+  final String? label;
+  final double? width;
+  final double radius;
+  final double fontSize;
+
+  @override
+  Widget build(BuildContext context) {
+    final color = AppColors.coverFor(seed);
+    final generated = Container(
+      color: color,
+      padding: const EdgeInsets.all(10),
+      alignment: Alignment.bottomLeft,
+      child: label == null
+          ? null
+          // Taille fixe : le titre ne suit pas la taille du texte du téléphone (format imposé)
+          : Text(label!,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              textScaler: TextScaler.noScaling,
+              style: AppText.headline.copyWith(fontSize: fontSize, height: 1.15, color: Colors.white)),
+    );
+    Widget image(String url, {BoxFit fit = BoxFit.cover}) => CachedNetworkImage(
+          imageUrl: url,
+          cacheKey: imageCacheKey(url),
+          fit: fit,
+          fadeInDuration: const Duration(milliseconds: 150),
+          placeholder: (_, _) => generated,
+          errorWidget: (_, _, _) => generated,
+        );
+    final Widget content;
+    if (imageUrl != null) {
+      content = image(imageUrl!);
+    } else if (squareUrl != null) {
+      content = ColoredBox(
+        color: color,
+        child: LayoutBuilder(builder: (context, box) {
+          final side = box.maxHeight * 0.7;
+          return Center(
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(radius),
+              child: SizedBox(width: side, height: side, child: image(squareUrl!)),
+            ),
+          );
+        }),
+      );
+    } else {
+      content = generated;
+    }
+    final framed = ClipRRect(
+      borderRadius: BorderRadius.circular(radius),
+      child: AspectRatio(aspectRatio: 16 / 9, child: content),
+    );
+    return width == null ? framed : SizedBox(width: width, child: framed);
+  }
+}
+
 /// Avatar rond d'un ministère : son logo, sinon son sigle (ou ses initiales) sur couleur.
 class OrgAvatar extends StatelessWidget {
   const OrgAvatar({super.key, required this.seed, required this.name, this.acronym, this.imageUrl, this.size = 48});

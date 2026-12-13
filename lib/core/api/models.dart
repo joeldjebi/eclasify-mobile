@@ -8,6 +8,22 @@ String? imageCacheKey(String? url) {
   return i < 0 ? url : url.substring(0, i);
 }
 
+/// Origine de la pochette choisie par l'API : image de l'enseignement, de sa série,
+/// miniature extraite de la vidéo, logo du ministère ; null = couverture générée par l'app.
+enum CoverSource {
+  teaching,
+  series,
+  video,
+  logo;
+
+  static CoverSource? parse(Object? value) {
+    for (final s in values) {
+      if (s.name == value) return s;
+    }
+    return null;
+  }
+}
+
 class PaymentMethodInfo {
   PaymentMethodInfo({required this.code, required this.name, required this.type});
   final String code;
@@ -109,15 +125,26 @@ class BranchSummary {
 }
 
 class SeriesSummary {
-  SeriesSummary({required this.id, required this.title, required this.type});
+  SeriesSummary({required this.id, required this.title, required this.type, this.coverUrl, this.coverWideUrl, this.coverSource});
   final String id;
   final String title;
   final String type; // SERIES | PODCAST
 
+  /// Pochette carrée et 16:9 (liens signés temporaires) ; fournie dans la fiche d'un ministère.
+  final String? coverUrl;
+  final String? coverWideUrl;
+  final CoverSource? coverSource;
+
   bool get isPodcast => type == 'PODCAST';
 
-  factory SeriesSummary.fromJson(Map<String, dynamic> j) =>
-      SeriesSummary(id: j['id'] as String, title: j['title'] as String, type: (j['type'] as String?) ?? 'SERIES');
+  factory SeriesSummary.fromJson(Map<String, dynamic> j) => SeriesSummary(
+        id: j['id'] as String,
+        title: j['title'] as String,
+        type: (j['type'] as String?) ?? 'SERIES',
+        coverUrl: j['coverUrl'] as String?,
+        coverWideUrl: j['coverWideUrl'] as String?,
+        coverSource: CoverSource.parse(j['coverSource']),
+      );
 }
 
 class OrgDetail {
@@ -165,6 +192,8 @@ class Teaching {
     required this.org,
     this.durationSec,
     this.coverUrl,
+    this.coverWideUrl,
+    this.coverSource,
     this.streamUrl,
     this.mediaKind = 'AUDIO',
     this.videoUrl,
@@ -182,7 +211,15 @@ class Teaching {
   final String branchName;
   final OrgSummary org;
   final int? durationSec;
+
+  /// Pochette carrée (1000×1000) : tuiles audio, mini-lecteur, écran verrouillé.
+  /// Choisie par l'API (enseignement → série → vidéo → logo) ; null = couverture générée.
   final String? coverUrl;
+
+  /// Pochette 16:9 (1280×720) : vignettes et affiche des vidéos ; null quand seule
+  /// une image carrée existe (logo), posée alors sur un fond coloré.
+  final String? coverWideUrl;
+  final CoverSource? coverSource;
   final String? streamUrl;
 
   /// AUDIO ou VIDEO
@@ -209,6 +246,8 @@ class Teaching {
       org: OrgSummary.fromJson(branch['organization'] as Map<String, dynamic>),
       durationSec: j['durationSec'] as int?,
       coverUrl: j['coverUrl'] as String?,
+      coverWideUrl: j['coverWideUrl'] as String?,
+      coverSource: CoverSource.parse(j['coverSource']),
       streamUrl: j['streamUrl'] as String?,
       mediaKind: (j['mediaKind'] as String?) ?? 'AUDIO',
       videoUrl: j['videoUrl'] as String?,
@@ -217,11 +256,16 @@ class Teaching {
 }
 
 class SeriesDetail {
-  SeriesDetail({required this.series, this.description, required this.org, this.coverUrl, required this.teachings});
+  SeriesDetail(
+      {required this.series, this.description, required this.org, this.coverUrl, this.coverWideUrl, this.coverSource, required this.teachings});
   final SeriesSummary series;
   final String? description;
   final OrgSummary org;
+
+  /// Pochette de la série : la sienne, sinon l'image du premier épisode vidéo, sinon le logo.
   final String? coverUrl;
+  final String? coverWideUrl;
+  final CoverSource? coverSource;
   final List<Teaching> teachings;
 
   factory SeriesDetail.fromJson(Map<String, dynamic> j) {
@@ -231,6 +275,8 @@ class SeriesDetail {
       description: j['description'] as String?,
       org: OrgSummary.fromJson(branch['organization'] as Map<String, dynamic>),
       coverUrl: j['coverUrl'] as String?,
+      coverWideUrl: j['coverWideUrl'] as String?,
+      coverSource: CoverSource.parse(j['coverSource']),
       teachings: (j['teachings'] as List).map((t) => Teaching.fromJson(t as Map<String, dynamic>)).toList(),
     );
   }

@@ -137,7 +137,12 @@ class _PlayerArea extends ConsumerWidget {
     } else if (session.audioOnly) {
       child = const _AudioOnlyPanel();
     } else if (c == null) {
-      child = const Stack(fit: StackFit.expand, children: [LoadingView(), _AreaTopBar()]);
+      // Affiche de la vidéo (pochette 16:9) pendant le chargement
+      child = Stack(fit: StackFit.expand, children: [
+        if (session.teaching != null) VideoPoster(teaching: session.teaching!),
+        const LoadingView(),
+        const _AreaTopBar(),
+      ]);
     } else {
       child = VideoControls(controller: c);
     }
@@ -152,6 +157,23 @@ class _PlayerArea extends ConsumerWidget {
       ),
     );
   }
+}
+
+/// Affiche d'une vidéo avant sa première image : pochette 16:9 (ou carrée sur fond coloré).
+class VideoPoster extends StatelessWidget {
+  const VideoPoster({super.key, required this.teaching});
+  final Teaching teaching;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+        label: 'Affiche de « ${teaching.title} »',
+        image: true,
+        excludeSemantics: true,
+        child: Opacity(
+          opacity: 0.85,
+          child: WideCover(seed: teaching.id, imageUrl: teaching.coverWideUrl, squareUrl: teaching.coverUrl, radius: 0),
+        ),
+      );
 }
 
 /// Barre du haut minimale (chargement, erreur) : réduire le lecteur, réglages.
@@ -389,13 +411,16 @@ class _VideoControlsState extends ConsumerState<VideoControls> {
                 },
                 onSeek: (f) {
                   setState(() => _scrub = null);
-                  _act(() => c.seekTo(duration * f));
+                  _act(() => ref.read(videoProvider.notifier).seekTo(duration * f));
                 },
               ),
             ]);
 
             return Stack(fit: StackFit.expand, children: [
-              Center(child: v.isInitialized ? AspectRatio(aspectRatio: v.aspectRatio, child: VideoPlayer(c)) : const SizedBox.shrink()),
+              if (v.isInitialized)
+                Center(child: AspectRatio(aspectRatio: v.aspectRatio, child: VideoPlayer(c)))
+              else if (t != null)
+                VideoPoster(teaching: t),
               // Zones de touche : gauche / droite (touche : commandes ; double-touche : saut)
               Row(children: [
                 for (final side in [-1, 1])
@@ -879,7 +904,7 @@ class _EpisodeRow extends StatelessWidget {
                 height: 63,
                 color: AppColors.coverFor(t.id),
                 child: Stack(fit: StackFit.expand, children: [
-                  if (t.coverUrl != null) Cover(seed: t.id, imageUrl: t.coverUrl, size: 112, radius: 0),
+                  WideCover(seed: t.id, imageUrl: t.coverWideUrl, squareUrl: t.coverUrl, radius: 0),
                   if (current)
                     const ColoredBox(
                       color: Color(0x99000000),

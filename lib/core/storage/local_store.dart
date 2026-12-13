@@ -5,8 +5,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../api/models.dart';
 
-/// Préférences gardées sur le téléphone : églises suivies, église locale, positions d'écoute,
-/// réglages. Les églises suivies passeront côté serveur quand l'API le proposera.
+/// Préférences gardées sur le téléphone : églises suivies, église locale, réglages
+/// (historique et positions d'écoute : playback_history.dart). Les églises suivies passeront côté serveur quand l'API le proposera.
 final prefsProvider = Provider<SharedPreferences>((_) => throw UnimplementedError('initialisé dans main'));
 
 class FollowsNotifier extends Notifier<List<OrgSummary>> {
@@ -107,7 +107,7 @@ class OnboardedNotifier extends Notifier<bool> {
   }
 }
 
-/// Entrée d'historique ou de série suivie, gardée sur le téléphone.
+/// Série suivie, gardée sur le téléphone (l'historique d'écoute est dans playback_history.dart).
 class StoredItem {
   StoredItem({required this.id, required this.title, required this.subtitle, this.seed, this.durationSec});
   final String id;
@@ -154,10 +154,6 @@ class StoredListNotifier extends Notifier<List<StoredItem>> {
 
   void _save() => ref.read(prefsProvider).setString(key, jsonEncode(state.map((e) => e.toJson()).toList()));
 }
-
-final historyProvider = NotifierProvider<StoredListNotifier, List<StoredItem>>(
-  () => StoredListNotifier('eclesify.history', max: 30),
-);
 
 final followedSeriesProvider = NotifierProvider<StoredListNotifier, List<StoredItem>>(
   () => StoredListNotifier('eclesify.followedSeries', max: 100),

@@ -3,6 +3,7 @@ import 'dart:math';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../storage/local_store.dart';
+import '../storage/playback_history.dart';
 
 import 'api_client.dart';
 import 'models.dart';
@@ -94,20 +95,29 @@ final organizationProvider = FutureProvider.family<OrgDetail, String>((ref, slug
   return detail;
 });
 
+/// Rafraîchit les pochettes (liens signés qui expirent) des enseignements de l'historique d'écoute.
+List<Teaching> _refreshHistory(Ref ref, List<Teaching> fresh) {
+  ref.read(playbackHistoryProvider.notifier).refreshFrom(fresh);
+  return fresh;
+}
+
 final recentTeachingsProvider = FutureProvider(
-  (ref) async => (await ref.read(catalogProvider).teachings(limit: 10)).items,
+  (ref) async => _refreshHistory(ref, (await ref.read(catalogProvider).teachings(limit: 10)).items),
 );
 
 final orgTeachingsProvider = FutureProvider.family<List<Teaching>, String>(
-  (ref, orgId) async => (await ref.read(catalogProvider).teachings(organizationId: orgId, limit: 10)).items,
+  (ref, orgId) async =>
+      _refreshHistory(ref, (await ref.read(catalogProvider).teachings(organizationId: orgId, limit: 10)).items),
 );
 
-final seriesProvider = FutureProvider.family<SeriesDetail, String>(
-  (ref, id) => ref.read(catalogProvider).series(id),
-);
+final seriesProvider = FutureProvider.family<SeriesDetail, String>((ref, id) async {
+  final series = await ref.read(catalogProvider).series(id);
+  _refreshHistory(ref, series.teachings);
+  return series;
+});
 
 /// Recherche d'enseignements ; sans texte saisi, une sélection en ordre aléatoire.
 final searchTeachingsProvider = FutureProvider.family<List<Teaching>, String>((ref, q) async {
   final seed = q.isEmpty ? ref.watch(catalogSeedProvider) : null;
-  return (await ref.read(catalogProvider).teachings(search: q, seed: seed, limit: 20)).items;
+  return _refreshHistory(ref, (await ref.read(catalogProvider).teachings(search: q, seed: seed, limit: 20)).items);
 });

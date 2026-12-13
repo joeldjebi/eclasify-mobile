@@ -6,11 +6,12 @@ import 'package:go_router/go_router.dart';
 import '../../core/api/catalog.dart';
 import '../../core/api/models.dart';
 import '../../core/player/downloads.dart';
-import '../../core/player/player_controller.dart';
 import '../../core/storage/local_store.dart';
+import '../../core/storage/playback_history.dart';
 import '../../router.dart';
 import '../../ui/tokens.dart';
 import '../../ui/widgets.dart';
+import '../common/history_widgets.dart';
 import '../common/teaching_tiles.dart';
 import '../profile/avatar.dart';
 
@@ -21,15 +22,14 @@ class LibraryScreen extends ConsumerStatefulWidget {
 }
 
 class _LibraryScreenState extends ConsumerState<LibraryScreen> {
-  String _filter = 'Téléchargés';
+  String _filter = 'Récents';
 
   @override
   Widget build(BuildContext context) {
     final downloads = ref.watch(downloadsProvider);
     final series = ref.watch(followedSeriesProvider);
     final follows = ref.watch(followsProvider);
-    final history = ref.watch(historyProvider);
-    final player = ref.read(playerProvider.notifier);
+    final history = ref.watch(playbackHistoryProvider);
     final totalMb = (ref.read(downloadsProvider.notifier).totalBytes / 1024 / 1024).round();
 
     final (String summary, List<Widget> rows) = switch (_filter) {
@@ -58,25 +58,11 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
               ),
           ],
         ),
-      'Historique' => (
-          'Écoutés récemment',
-          [
-            for (final h in history)
-              Builder(builder: (_) {
-                final saved = player.savedSeconds(h.id);
-                final progress = (h.durationSec ?? 0) > 0 ? (saved / h.durationSec!).clamp(0.0, 1.0) : 0.0;
-                return _Row(
-                  cover: Cover(seed: h.seed ?? h.id, size: 54, radius: 4, label: null),
-                  title: h.title,
-                  subtitle: saved > 0 ? '${h.subtitle} · reprise à ${formatClock(Duration(seconds: saved))}' : h.subtitle,
-                  progress: progress > 0 ? progress : null,
-                  onTap: () async {
-                    final t = await ref.read(catalogProvider).teaching(h.id);
-                    if (context.mounted) playAndOpen(context, ref, t);
-                  },
-                );
-              }),
-          ],
+      'Récents' => (
+          history.isEmpty
+              ? 'Écoutés récemment'
+              : '${history.length} enseignement${history.length > 1 ? 's' : ''} écouté${history.length > 1 ? 's' : ''} récemment',
+          [for (final h in history) HistoryRow(key: ValueKey(h.id), entry: h)],
         ),
       _ => (
           '${downloads.length} enseignement${downloads.length > 1 ? 's' : ''} · $totalMb Mo sur le téléphone',
@@ -133,14 +119,28 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
         SingleChildScrollView(
           scrollDirection: Axis.horizontal,
           child: Row(children: [
-            for (final f in ['Téléchargés', 'Séries', 'Églises', 'Historique']) ...[
+            for (final f in ['Récents', 'Téléchargés', 'Séries', 'Églises']) ...[
               FilterPill(label: f, selected: _filter == f, onTap: () => setState(() => _filter = f)),
               const SizedBox(width: 8),
             ],
           ]),
         ),
         const SizedBox(height: 16),
-        Text(summary, style: AppText.footnote.secondary.tabular),
+        // Résumé et « Effacer l'historique » : passent sur deux lignes si le texte est grand
+        Wrap(
+          alignment: WrapAlignment.spaceBetween,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          children: [
+            Text(summary, style: AppText.footnote.secondary.tabular),
+            if (_filter == 'Récents' && history.isNotEmpty)
+              CupertinoButton(
+                padding: EdgeInsets.zero,
+                minimumSize: const Size(0, 32),
+                onPressed: () => confirmClearHistory(context, ref),
+                child: Text('Effacer l’historique', style: AppText.footnoteEmphasized.gold),
+              ),
+          ],
+        ),
         const SizedBox(height: 6),
         if (rows.isEmpty)
           Padding(
@@ -150,7 +150,7 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
                 'Téléchargés' => 'Téléchargez un message depuis le lecteur pour l’écouter sans connexion.',
                 'Séries' => 'Suivez une série pour la retrouver ici.',
                 'Églises' => 'Suivez des églises depuis Explorer.',
-                _ => 'Vos écoutes récentes apparaîtront ici.',
+                _ => 'Les enseignements que vous écoutez apparaîtront ici. La lecture reprendra là où vous l’avez laissée.',
               },
               textAlign: TextAlign.center,
               style: AppText.footnote.secondary,
@@ -191,7 +191,6 @@ class _Row extends StatelessWidget {
       required this.subtitle,
       required this.onTap,
       this.offline = false,
-      this.progress,
       this.onLongPress});
   final Widget cover;
   final String title;
@@ -202,7 +201,6 @@ class _Row extends StatelessWidget {
   final VoidCallback onTap;
   final VoidCallback? onLongPress;
   final bool offline;
-  final double? progress;
 
   @override
   Widget build(BuildContext context) => GestureDetector(
@@ -228,10 +226,6 @@ class _Row extends StatelessWidget {
                   ],
                   Expanded(child: Text(subtitle, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.footnote.secondary.tabular)),
                 ]),
-                if (progress != null) ...[
-                  const SizedBox(height: 6),
-                  SizedBox(width: 120, child: ThinProgress(value: progress!)),
-                ],
               ]),
             ),
           ]),
