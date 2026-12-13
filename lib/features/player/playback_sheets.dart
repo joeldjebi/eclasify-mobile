@@ -345,7 +345,7 @@ class _QueueSheet extends ConsumerWidget {
         else
           series!.when(
             loading: () => const LoadingView(),
-            error: (_, _) => Text('Épisodes indisponibles. Vérifiez votre connexion.', style: AppText.footnote.tint(context.colors.secondaryLabel)),
+            error: (_, _) => Text('Les épisodes s’afficheront dès le retour de la connexion.', style: AppText.footnote.tint(context.colors.secondaryLabel)),
             data: (s) => Column(children: [
               for (final t in s.teachings)
                 _QueueRow(

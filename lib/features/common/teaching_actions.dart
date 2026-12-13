@@ -6,6 +6,7 @@ import 'package:share_plus/share_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../core/api/engagement.dart';
+import '../../core/api/friendly_errors.dart';
 import '../../core/api/engagement_state.dart';
 import '../../core/api/models.dart';
 import '../../core/player/downloads.dart';
@@ -138,8 +139,11 @@ Future<void> downloadTeaching(BuildContext context, WidgetRef ref, Teaching t) a
   try {
     await downloads.download(t);
     if (context.mounted) showToast(context, 'Disponible hors ligne.', kind: BannerKind.success);
-  } catch (_) {
-    if (context.mounted) showToast(context, 'Téléchargement impossible. Vérifiez votre connexion.', kind: BannerKind.error);
+  } catch (e) {
+    debugPrint('[Téléchargement] $e');
+    if (context.mounted) {
+      showToast(context, FriendlyMessages.download, kind: BannerKind.notice, action: 'Réessayer', onAction: () => downloadTeaching(context, ref, t));
+    }
   }
 }
 

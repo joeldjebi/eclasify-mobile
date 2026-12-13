@@ -152,7 +152,7 @@ class _CommentsSheetState extends ConsumerState<CommentsSheet> {
     } catch (e) {
       if (mounted) {
         setState(() => _openReplies.remove(c.id));
-        showBanner(context, 'Réponses indisponibles. ${commentErrorText(e)}', kind: BannerKind.error);
+        showBanner(context, commentErrorText(e), kind: BannerKind.notice);
       }
     } finally {
       if (mounted) setState(() => _loadingReplies.remove(c.id));
@@ -192,6 +192,8 @@ class _CommentsSheetState extends ConsumerState<CommentsSheet> {
     if (body.isEmpty || body.length > commentMaxLength || _sending) return;
     if (!await requireLogin(context, ref, reason: 'commenter')) return;
     if (!mounted) return;
+    // Le clavier se ferme dès l'envoi
+    _focus.unfocus();
     final editing = _editing;
     if (editing != null) return _sendEdit(editing, body);
 
@@ -250,7 +252,7 @@ class _CommentsSheetState extends ConsumerState<CommentsSheet> {
       });
       // Commentaires désactivés entre-temps par l'église
       if (e is ApiException && e.status == 403 && e.message.contains('désactivés')) setState(() => _enabled = false);
-      showBanner(context, 'Commentaire non publié. ${commentErrorText(e)}', kind: BannerKind.error);
+      showBanner(context, commentErrorText(e), kind: BannerKind.notice);
     } finally {
       if (mounted) setState(() => _sending = false);
     }
@@ -270,7 +272,7 @@ class _CommentsSheetState extends ConsumerState<CommentsSheet> {
       if (mounted) showBanner(context, 'Commentaire modifié.', kind: BannerKind.success);
     } catch (e) {
       _replace(c.id, (x) => x.copyWith(body: before));
-      if (mounted) showBanner(context, 'Modification impossible. ${commentErrorText(e)}', kind: BannerKind.error);
+      if (mounted) showBanner(context, commentErrorText(e), kind: BannerKind.notice);
     } finally {
       if (mounted) setState(() => _sending = false);
     }
@@ -298,7 +300,7 @@ class _CommentsSheetState extends ConsumerState<CommentsSheet> {
       if (count != null) _replace(c.id, (x) => x.copyWith(likeCount: count));
     } catch (e) {
       _replace(c.id, (x) => x.copyWith(likedByMe: !liked, likeCount: c.likeCount));
-      if (mounted) showBanner(context, 'J’aime non enregistré. ${commentErrorText(e)}', kind: BannerKind.error);
+      if (mounted) showBanner(context, commentErrorText(e), kind: BannerKind.notice);
     }
   }
 
@@ -342,7 +344,7 @@ class _CommentsSheetState extends ConsumerState<CommentsSheet> {
           ..addAll(replies);
         _total = total;
       });
-      showBanner(context, 'Suppression impossible. ${commentErrorText(e)}', kind: BannerKind.error);
+      showBanner(context, commentErrorText(e), kind: BannerKind.notice);
     }
   }
 
@@ -366,7 +368,7 @@ class _CommentsSheetState extends ConsumerState<CommentsSheet> {
       await _repo.report(c.id, reason);
       if (mounted) showBanner(context, 'Merci, le commentaire a été signalé.', kind: BannerKind.success);
     } catch (e) {
-      if (mounted) showBanner(context, 'Signalement impossible. ${commentErrorText(e)}', kind: BannerKind.error);
+      if (mounted) showBanner(context, commentErrorText(e), kind: BannerKind.notice);
     }
   }
 
@@ -501,8 +503,8 @@ class _CommentsSheetState extends ConsumerState<CommentsSheet> {
     }
     if (_error != null && _items.isEmpty) {
       return message(
-        CupertinoIcons.wifi_exclamationmark,
-        'Commentaires indisponibles',
+        CupertinoIcons.chat_bubble_2,
+        'Les commentaires arrivent dans un instant',
         commentErrorText(_error!),
         action: 'Réessayer',
         onAction: _load,
@@ -676,7 +678,7 @@ class _CommentsSheetState extends ConsumerState<CommentsSheet> {
                             child: Text(
                               '${commentMaxLength - length}',
                               key: const ValueKey('comment-counter'),
-                              style: AppText.caption1Emphasized.tint(over ? c.danger : c.tertiaryLabel).tabular,
+                              style: AppText.caption1Emphasized.tint(over ? c.accentText : c.tertiaryLabel).tabular,
                             ),
                           ),
                         Padding(

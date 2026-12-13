@@ -5,12 +5,23 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
 import '../config.dart';
+import 'friendly_errors.dart';
 
 /// Erreur lisible renvoyée par l'API.
 class ApiException implements Exception {
-  ApiException(this.message, [this.status]);
+  ApiException(this.message, [this.status, this.body]);
   final String message;
   final int? status;
+
+  /// Corps JSON de la réponse d'erreur (ex : `retryAfterSec`, `organizations`).
+  final Map<String, dynamic>? body;
+
+  /// Délai d'attente avant de réessayer (429), en secondes.
+  int? get retryAfterSec => (body?['retryAfterSec'] as num?)?.toInt();
+
+  /// Code d'erreur métier (ex : « SOLE_ORG_ADMIN »).
+  String? get code => body?['code'] as String?;
+
   @override
   String toString() => message;
 }
@@ -104,20 +115,9 @@ class ApiClient {
     }
   }
 
-  ApiException _toApiException(DioException e) {
-    final data = e.response?.data;
-    if (data is Map && data['message'] != null) {
-      final m = data['message'];
-      return ApiException(m is List ? m.join(' · ') : m.toString(), e.response?.statusCode);
-    }
-    if (e.response?.statusCode == 429) {
-      return ApiException('Trop de tentatives. Réessayez dans une minute.', 429);
-    }
-    if (e.type == DioExceptionType.connectionError || e.type == DioExceptionType.connectionTimeout) {
-      return ApiException('Pas de connexion. Vérifiez votre réseau.');
-    }
-    return ApiException('Une erreur est survenue. Réessayez.', e.response?.statusCode);
-  }
+  /// Message rassurant (voir friendly_errors.dart), détail technique dans les journaux.
+  ApiException _toApiException(DioException e) => apiExceptionFromDio(e);
+
 
   Future<T> get<T>(String path, {Map<String, dynamic>? query}) =>
       _call<T>(() => _dio.get<dynamic>(
@@ -131,7 +131,7 @@ class ApiClient {
 
   Future<T> put<T>(String path, [Object? body]) => _call<T>(() => _dio.put<dynamic>(path, data: body));
 
-  Future<T> delete<T>(String path) => _call<T>(() => _dio.delete<dynamic>(path));
+  Future<T> delete<T>(String path, [Object? body]) => _call<T>(() => _dio.delete<dynamic>(path, data: body));
 
   /// Envoi d'un fichier (multipart, champ `file`) ; [onProgress] reçoit la part envoyée, de 0 à 1.
   Future<T> upload<T>(String path, String filePath,

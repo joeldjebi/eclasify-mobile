@@ -190,7 +190,15 @@ final routerProvider = Provider<GoRouter>((ref) {
         builder: (_, s) => SeedResultScreen(args: s.extra as ({SeedArgs args, bool success})),
       ),
       GoRoute(path: '/login', parentNavigatorKey: _rootKey, pageBuilder: (_, s) => _sheetPage(s, const LoginScreen())),
-      GoRoute(path: '/login-help', parentNavigatorKey: _rootKey, builder: (_, s) => CodeHelpScreen(phone: s.extra as String?)),
+      GoRoute(
+        path: '/login-help',
+        parentNavigatorKey: _rootKey,
+        builder: (_, s) => switch (s.extra) {
+          final CodeHelpArgs a => CodeHelpScreen(phone: a.phone, resendAt: a.resendAt),
+          final String phone => CodeHelpScreen(phone: phone),
+          _ => const CodeHelpScreen(),
+        },
+      ),
       GoRoute(path: '/recover', parentNavigatorKey: _rootKey, builder: (_, _) => const RecoverScreen()),
       GoRoute(path: '/welcome', parentNavigatorKey: _rootKey, builder: (_, _) => const WelcomeScreen()),
       GoRoute(path: '/profile-edit', parentNavigatorKey: _rootKey, builder: (_, _) => const EditProfileScreen()),

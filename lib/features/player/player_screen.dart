@@ -244,7 +244,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
             ),
           ]),
           if (now.error != null)
-            Text(now.error!, maxLines: 2, overflow: TextOverflow.ellipsis, textAlign: TextAlign.center, style: AppText.footnote.tint(c.danger)),
+            Text(now.error!, maxLines: 2, overflow: TextOverflow.ellipsis, textAlign: TextAlign.center, style: AppText.footnote.tint(c.secondaryLabel)),
           const SizedBox(height: 10),
           Row(children: [
             _SquareAction(icon: CupertinoIcons.square_arrow_up, label: 'Partager', onPressed: () => shareTeaching(context, ref, t)),

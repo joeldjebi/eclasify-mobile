@@ -418,7 +418,7 @@ class Paginated<T> {
 }
 
 class Me {
-  Me({required this.id, this.phone, this.email, this.firstName, this.lastName, this.countryIso2, this.avatarUrl});
+  Me({required this.id, this.phone, this.email, this.firstName, this.lastName, this.countryIso2, this.avatarUrl, this.deletionScheduledAt});
   final String id;
   final String? phone;
   final String? email;
@@ -428,6 +428,9 @@ class Me {
 
   /// Photo de profil : lien signé temporaire (ne pas le stocker), null = initiales.
   final String? avatarUrl;
+
+  /// Suppression du compte programmée à cette date (null sinon) ; se reconnecter l'annule.
+  final DateTime? deletionScheduledAt;
 
   /// Initiales du fidèle (« Awa Koné » → « AK »), « E » sans nom.
   String get initials {
@@ -452,6 +455,7 @@ class Me {
         lastName: j['lastName'] as String?,
         countryIso2: (j['country'] as Map<String, dynamic>?)?['iso2'] as String?,
         avatarUrl: j['avatarUrl'] as String?,
+        deletionScheduledAt: DateTime.tryParse(j['deletionScheduledAt'] as String? ?? '')?.toLocal(),
       );
 }
 

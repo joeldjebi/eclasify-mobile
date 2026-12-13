@@ -3,8 +3,10 @@ import 'dart:ui' show ImageFilter;
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
+import '../core/api/friendly_errors.dart';
 import '../core/api/models.dart' show imageCacheKey;
 export 'banner.dart' show showToast, showBanner, hideBanner, BannerKind;
 import 'haptics.dart';
@@ -990,6 +992,11 @@ class LoadingView extends StatelessWidget {
       const Center(child: Padding(padding: EdgeInsets.all(32), child: CupertinoActivityIndicator(radius: 14)));
 }
 
+/// État « oups » plein écran : illustration douce, message rassurant, « Réessayer ».
+///
+/// Règle d'Eclesify : jamais de message technique ni de rouge. [error] peut être une
+/// exception (convertie par [friendlyMessage]) ou un texte déjà rédigé pour les fidèles.
+/// Hors connexion, propose les messages téléchargés (Bibliothèque).
 class ErrorView extends StatelessWidget {
   const ErrorView({super.key, required this.error, this.onRetry});
   final Object error;
@@ -998,17 +1005,46 @@ class ErrorView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
+    final kind = troubleKind(error);
+    final message = friendlyMessage(error);
+    final (icon, title) = switch (kind) {
+      TroubleKind.offline => (CupertinoIcons.wifi_slash, 'Pas de connexion'),
+      TroubleKind.notFound => (CupertinoIcons.book, 'Ce contenu a pris congé'),
+      TroubleKind.session => (CupertinoIcons.person_crop_circle, 'Reconnectez-vous'),
+      TroubleKind.rateLimited => (CupertinoIcons.hourglass, 'Un petit instant'),
+      _ => (CupertinoIcons.sparkles, 'Un petit instant'),
+    };
+    final router = GoRouter.maybeOf(context);
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(32),
         child: Column(mainAxisSize: MainAxisSize.min, children: [
-          Icon(CupertinoIcons.wifi_exclamationmark, size: 40, color: c.secondaryLabel),
-          const SizedBox(height: 12),
-          Text(error.toString(), textAlign: TextAlign.center, style: AppText.footnote.tint(c.secondaryLabel)),
+          Container(
+            width: 72,
+            height: 72,
+            decoration: BoxDecoration(color: c.accentSoft, shape: BoxShape.circle),
+            child: Icon(icon, size: 34, color: c.accentText),
+          ),
+          const SizedBox(height: 14),
+          Text(title, textAlign: TextAlign.center, style: AppText.headline),
+          const SizedBox(height: 6),
+          Text(message, textAlign: TextAlign.center, style: AppText.subheadline.tint(c.secondaryLabel)),
           if (onRetry != null) ...[
             const SizedBox(height: 16),
-            CupertinoButton(onPressed: onRetry, child: Text('Réessayer', style: AppText.body.tint(c.accentText))),
+            CupertinoButton(
+              padding: const EdgeInsets.symmetric(horizontal: 20),
+              minimumSize: const Size(0, 40),
+              color: c.fill,
+              borderRadius: BorderRadius.circular(999),
+              onPressed: onRetry,
+              child: Text('Réessayer', style: AppText.subheadlineEmphasized.tint(c.accentText)),
+            ),
           ],
+          if (kind == TroubleKind.offline && router != null)
+            CupertinoButton(
+              onPressed: () => router.go('/library'),
+              child: Text('Écouter mes téléchargements', style: AppText.subheadline.tint(c.accentText)),
+            ),
         ]),
       ),
     );

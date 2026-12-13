@@ -160,7 +160,7 @@ class _SeedScreenState extends ConsumerState<SeedScreen> {
           Padding(
             padding: const EdgeInsets.only(top: 6),
             child: Text('Entre ${formatAmount(c.minAmount, c.currencySymbol)} et ${formatAmount(c.maxAmount, c.currencySymbol)}.',
-                style: AppText.caption1.tint(context.colors.danger).tabular),
+                style: AppText.caption1.tint(context.colors.accentText).tabular),
           ),
         const SizedBox(height: 16),
         const _Label('Moyen de paiement'),

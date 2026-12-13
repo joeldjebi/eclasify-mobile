@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:eclesify/core/api/api_client.dart';
+import 'package:eclesify/core/api/friendly_errors.dart';
 import 'package:eclesify/core/api/models.dart';
 import 'package:eclesify/core/auth/auth_controller.dart';
 import 'package:eclesify/core/player/background_handoff.dart';
@@ -47,7 +48,7 @@ class FakeApi extends ApiClient {
   bool offline = false;
 
   void _check() {
-    if (offline) throw ApiException('Pas de connexion. Vérifiez votre réseau.');
+    if (offline) throw ApiException(FriendlyMessages.offline);
   }
 
   @override
@@ -66,7 +67,7 @@ class FakeApi extends ApiClient {
   }
 
   @override
-  Future<T> delete<T>(String path) async {
+  Future<T> delete<T>(String path, [Object? body]) async {
     _check();
     calls.add('DELETE $path');
     return null as T;

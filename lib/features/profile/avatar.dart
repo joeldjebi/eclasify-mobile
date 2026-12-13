@@ -123,8 +123,8 @@ Future<void> showAvatarActions(BuildContext context, WidgetRef ref) async {
         showToast(
           context,
           e.code.contains('access_denied')
-              ? 'Accès refusé. Autorisez Eclesify dans les réglages du téléphone.'
-              : 'Impossible d’ouvrir ${choice == 'camera' ? 'l’appareil photo' : 'la galerie'}.',
+              ? 'Pour choisir une photo, autorisez Eclesify dans les réglages du téléphone.'
+              : '${choice == 'camera' ? 'L’appareil photo' : 'La galerie'} ne s’ouvre pas pour l’instant. Réessayez dans un instant.',
         );
       }
       return;

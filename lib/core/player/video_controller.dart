@@ -9,6 +9,7 @@ import 'playback_options.dart';
 import 'player_controller.dart';
 import 'progress_tracker.dart';
 import 'sleep_timer.dart';
+import '../api/friendly_errors.dart';
 
 /// Séance vidéo en cours.
 class VideoSession {
@@ -99,7 +100,7 @@ class VideoController extends Notifier<VideoSession> with WidgetsBindingObserver
       if (state.controller != controller) return; // une autre vidéo a été ouverte entre-temps
       state = VideoSession(teaching: full, controller: controller);
     } catch (_) {
-      state = VideoSession(teaching: teaching, error: 'Lecture de la vidéo impossible. Vérifiez votre connexion.');
+      state = VideoSession(teaching: teaching, error: FriendlyMessages.playback);
     }
   }
 

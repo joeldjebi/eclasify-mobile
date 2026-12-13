@@ -3,7 +3,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/api/api_client.dart';
+import '../../core/auth/account_models.dart';
 import '../../core/auth/auth_controller.dart';
+import '../auth/code_help_screen.dart';
 import '../../ui/back_scaffold.dart';
 import '../../ui/code_fields.dart';
 import '../../ui/tokens.dart';
@@ -18,7 +20,8 @@ class PhoneChangeScreen extends ConsumerStatefulWidget {
 class _PhoneChangeScreenState extends ConsumerState<PhoneChangeScreen> {
   final _phone = TextEditingController();
   String _country = 'CI';
-  String? _sentTo;
+  CodeSent? _sent;
+  String? get _sentTo => _sent?.phone;
   bool _busy = false;
   String? _error;
 
@@ -54,8 +57,8 @@ class _PhoneChangeScreenState extends ConsumerState<PhoneChangeScreen> {
               label: 'Recevoir un code',
               loading: _busy,
               onPressed: () => _run(() async {
-                final to = await auth.requestPhoneChange(_country, _phone.text);
-                setState(() => _sentTo = to);
+                final sent = await auth.requestPhoneChange(_country, _phone.text);
+                setState(() => _sent = sent);
               }),
             )
           : null,
@@ -90,6 +93,8 @@ class _PhoneChangeScreenState extends ConsumerState<PhoneChangeScreen> {
           ),
           const SizedBox(height: 14),
           CodeInput(
+            key: ValueKey(_sent),
+            length: _sent!.codeLength,
             onCompleted: (code) => _run(() async {
               await auth.confirmPhoneChange(_country, _phone.text, code);
               if (context.mounted) {
@@ -103,7 +108,7 @@ class _PhoneChangeScreenState extends ConsumerState<PhoneChangeScreen> {
             Flexible(
               child: CupertinoButton(
                 padding: EdgeInsets.zero,
-                onPressed: () => setState(() => _sentTo = null),
+                onPressed: () => setState(() => _sent = null),
                 child: Text('Modifier le numéro', style: AppText.subheadlineEmphasized),
               ),
             ),
@@ -111,13 +116,21 @@ class _PhoneChangeScreenState extends ConsumerState<PhoneChangeScreen> {
             Flexible(
               child: CupertinoButton(
                 padding: EdgeInsets.zero,
-                onPressed: () => context.push('/login-help', extra: _sentTo),
+                onPressed: () async {
+                  final result = await context.push<String>('/login-help', extra: CodeHelpArgs(phone: _sentTo, resendAt: _sent?.resendAt));
+                  if (result == codeHelpResend) {
+                    await _run(() async {
+                      final sent = await auth.requestPhoneChange(_country, _phone.text);
+                      setState(() => _sent = sent);
+                    });
+                  }
+                },
                 child: Text('Code non reçu ?', textAlign: TextAlign.end, style: AppText.subheadlineEmphasized.tint(context.colors.accentText)),
               ),
             ),
           ]),
         ],
-        if (_error != null) ...[const SizedBox(height: 10), Text(_error!, style: AppText.footnote.tint(context.colors.danger))],
+        if (_error != null) ...[const SizedBox(height: 10), Text(_error!, style: AppText.footnote.tint(context.colors.accentText))],
       ],
     );
   }

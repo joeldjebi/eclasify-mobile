@@ -1,4 +1,5 @@
 import 'package:eclesify/core/api/api_client.dart';
+import 'package:eclesify/core/api/friendly_errors.dart';
 import 'package:eclesify/core/api/comments.dart';
 
 /// Commentaires sans réseau, pour les tests : une page fixe, des envois réussis (ou en échec).
@@ -31,7 +32,7 @@ class FakeComments extends CommentsRepository {
   @override
   Future<Comment> create(String teachingId, String body, {String? parentId}) async {
     await Future<void>.delayed(const Duration(milliseconds: 200));
-    if (failSend) throw ApiException('Pas de connexion. Vérifiez votre réseau.');
+    if (failSend) throw ApiException(FriendlyMessages.offline);
     sent.add((body: body, parentId: parentId));
     return Comment(
       id: 'srv-${sent.length}',

@@ -7,11 +7,14 @@ import '../core/api/catalog.dart';
 import '../core/api/models.dart';
 import 'tokens.dart';
 
-/// Saisie du code à 4 chiffres (cases séparées, remplissage automatique du SMS sur iOS).
+/// Saisie du code à 4 ou 6 chiffres (cases séparées, remplissage automatique du SMS sur iOS).
+/// [onChanged] : appelé à chaque saisie (ex : effacer une erreur).
 class CodeInput extends StatefulWidget {
-  const CodeInput({super.key, required this.onCompleted, this.length = 4});
+  const CodeInput({super.key, required this.onCompleted, this.length = 4, this.onChanged, this.autofocus = true});
   final ValueChanged<String> onCompleted;
+  final ValueChanged<String>? onChanged;
   final int length;
+  final bool autofocus;
   @override
   State<CodeInput> createState() => _CodeInputState();
 }
@@ -36,40 +39,51 @@ class _CodeInputState extends State<CodeInput> {
         child: TextField(
           controller: _controller,
           focusNode: _focus,
-          autofocus: true,
+          autofocus: widget.autofocus,
           keyboardType: TextInputType.number,
           autofillHints: const [AutofillHints.oneTimeCode],
           inputFormatters: [FilteringTextInputFormatter.digitsOnly, LengthLimitingTextInputFormatter(widget.length)],
           onChanged: (v) {
             setState(() {});
+            widget.onChanged?.call(v);
             if (v.length == widget.length) widget.onCompleted(v);
           },
         ),
       ),
       GestureDetector(
         onTap: () => _focus.requestFocus(),
-        child: Row(children: [
-          for (var i = 0; i < widget.length; i++) ...[
-            Container(
-              width: 64,
-              height: 68,
-              alignment: Alignment.center,
-              decoration: BoxDecoration(
-                color: context.colors.fill,
-                borderRadius: BorderRadius.circular(14),
-                border: Border.all(
-                  color: i == _controller.text.length.clamp(0, widget.length - 1) && _focus.hasFocus ? context.colors.accentText : context.colors.opaqueSeparator,
-                  width: 2,
+        // Cases de 64 px au plus, plus étroites si 6 chiffres ne tiennent pas sur la largeur
+        child: LayoutBuilder(builder: (context, constraints) {
+          final gap = widget.length > 4 ? 8.0 : 12.0;
+          final width = ((constraints.maxWidth - gap * (widget.length - 1)) / widget.length).clamp(36.0, 64.0);
+          return Row(children: [
+            for (var i = 0; i < widget.length; i++) ...[
+              Container(
+                width: width,
+                height: 68,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  color: context.colors.fill,
+                  borderRadius: BorderRadius.circular(14),
+                  border: Border.all(
+                    color: i == _controller.text.length.clamp(0, widget.length - 1) && _focus.hasFocus
+                        ? context.colors.accentText
+                        : context.colors.opaqueSeparator,
+                    width: 2,
+                  ),
+                ),
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    i < _controller.text.length ? _controller.text[i] : '',
+                    style: AppText.largeTitle.tabular,
+                  ),
                 ),
               ),
-              child: Text(
-                i < _controller.text.length ? _controller.text[i] : '',
-                style: AppText.largeTitle.tabular,
-              ),
-            ),
-            if (i < widget.length - 1) const SizedBox(width: 12),
-          ],
-        ]),
+              if (i < widget.length - 1) SizedBox(width: gap),
+            ],
+          ]);
+        }),
       ),
     ]);
   }

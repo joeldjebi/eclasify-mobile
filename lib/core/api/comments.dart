@@ -27,6 +27,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'comments_demo.dart';
 
 import 'api_client.dart';
+import 'friendly_errors.dart';
 
 /// Longueur maximale d'un commentaire (même règle que le serveur).
 const commentMaxLength = 1000;
@@ -212,22 +213,22 @@ class CommentPage {
   }
 }
 
-/// Message d'erreur en français pour une bannière : celui du serveur (déjà en français) s'il
-/// existe, sinon selon le code (400 texte refusé, 403 refus, 404 introuvable, 409 doublon, 429 trop).
+/// Message rassurant pour une bannière des commentaires : celui du serveur (déjà rédigé pour
+/// les fidèles) s'il est précis, sinon une phrase adaptée aux commentaires selon le statut.
 String commentErrorText(Object e) {
   if (e is ApiException) {
-    final generic = e.message == 'Une erreur est survenue. Réessayez.';
-    if (!generic) return e.message;
+    final specific = !looksTechnical(e.message) && e.message != messageForStatus(e.status);
+    if (specific) return e.message;
     return switch (e.status) {
-      400 => 'Commentaire refusé : 1 à $commentMaxLength caractères et 2 liens au maximum.',
-      403 => 'Action impossible : les commentaires sont désactivés ou le délai de modification (15 min) est passé.',
+      400 => 'Un commentaire compte jusqu’à $commentMaxLength caractères et 2 liens. Ajustez-le puis réessayez.',
+      403 => 'Les commentaires ne sont pas ouverts ici, mais vous pouvez toujours écouter et partager ce message.',
       404 => 'Ce commentaire n’est plus disponible.',
-      409 => 'Vous venez déjà de publier ce commentaire.',
-      429 => 'Trop de commentaires d’un coup. Réessayez dans quelques minutes.',
-      _ => e.message,
+      409 => 'C’est noté : ce commentaire est déjà publié.',
+      429 => 'Doucement 🙂 Patientez quelques minutes avant de commenter à nouveau.',
+      _ => friendlyMessage(e),
     };
   }
-  return 'Une erreur est survenue. Réessayez.';
+  return friendlyMessage(e);
 }
 
 class CommentsRepository {

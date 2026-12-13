@@ -10,8 +10,10 @@ import 'tokens.dart';
 /// Navigateur racine de l'app (les bannières s'affichent dans sa couche).
 final rootNavigatorKey = GlobalKey<NavigatorState>();
 
-/// Nature d'un message : succès (coche verte), information, erreur (rouge).
-enum BannerKind { success, info, error }
+/// Nature d'un message : succès (coche verte), information, ou [notice] quand une action
+/// n'a pas abouti. Règle d'Eclesify : jamais de rouge ni de croix, un ton doux et rassurant
+/// (étincelles ambrées) avec, si utile, une action « Réessayer ».
+enum BannerKind { success, info, notice }
 
 /// Bannière en haut de l'écran, à la manière des notifications iOS : arrondie, translucide et
 /// floutée, glisse depuis le haut (sous l'encoche / Dynamic Island), disparaît seule après ~3 s,
@@ -106,7 +108,7 @@ class _TopBannerState extends State<_TopBanner> with SingleTickerProviderStateMi
     final c = context.colors;
     final (icon, tint) = switch (widget.kind) {
       BannerKind.success => (CupertinoIcons.checkmark_circle_fill, const Color(0xFF34A853)),
-      BannerKind.error => (CupertinoIcons.exclamationmark_circle_fill, c.danger),
+      BannerKind.notice => (CupertinoIcons.sparkles, c.accentText),
       BannerKind.info => (CupertinoIcons.info_circle_fill, c.accentText),
     };
     final top = MediaQuery.paddingOf(context).top;

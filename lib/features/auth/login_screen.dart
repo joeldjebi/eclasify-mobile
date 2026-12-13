@@ -4,10 +4,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/api/api_client.dart';
+import '../../core/auth/account_models.dart';
 import '../../core/auth/auth_controller.dart';
 import '../../ui/code_fields.dart';
+import '../../ui/countdown.dart';
 import '../../ui/tokens.dart';
 import '../../ui/widgets.dart';
+import 'code_help_screen.dart';
 
 /// Connexion par numéro + code SMS (pas de mot de passe).
 class LoginScreen extends ConsumerStatefulWidget {
@@ -19,7 +22,8 @@ class LoginScreen extends ConsumerStatefulWidget {
 class _LoginScreenState extends ConsumerState<LoginScreen> {
   final _phone = TextEditingController();
   String _country = 'CI';
-  String? _sentTo;
+  CodeSent? _sent;
+  String? get _sentTo => _sent?.phone;
   bool _busy = false;
   String? _error;
 
@@ -42,6 +46,13 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       if (mounted) setState(() => _busy = false);
     }
   }
+
+  /// Nouveau code au même numéro (le délai retryAfterSec repart de zéro).
+  Future<void> _resend() => _run(() async {
+        final sent = await ref.read(authProvider.notifier).requestCode(_country, _phone.text);
+        setState(() => _sent = sent);
+        if (mounted) showBanner(context, 'Nouveau code envoyé au ${sent.phone}.', kind: BannerKind.success);
+      });
 
   @override
   Widget build(BuildContext context) {
@@ -83,14 +94,14 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                 Text('Numéro de téléphone', style: AppText.footnoteEmphasized.tint(context.colors.secondaryLabel)),
                 const SizedBox(height: 10),
                 PhoneField(country: _country, onCountry: (c) => setState(() => _country = c), controller: _phone),
-                if (_error != null) ...[const SizedBox(height: 10), Text(_error!, style: AppText.footnote.tint(context.colors.danger))],
+                if (_error != null) ...[const SizedBox(height: 10), Text(_error!, style: AppText.footnote.tint(context.colors.accentText))],
                 const SizedBox(height: 20),
                 GoldButton(
                   label: 'Recevoir un code',
                   loading: _busy,
                   onPressed: () => _run(() async {
-                    final to = await auth.requestCode(_country, _phone.text);
-                    setState(() => _sentTo = to);
+                    final sent = await auth.requestCode(_country, _phone.text);
+                    setState(() => _sent = sent);
                   }),
                 ),
                 Center(
@@ -109,20 +120,40 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                 ),
                 const SizedBox(height: 14),
                 CodeInput(
+                  key: ValueKey(_sent),
+                  length: _sent!.codeLength,
                   onCompleted: (code) => _run(() async {
-                    await auth.verifyCode(_country, _phone.text, code);
+                    final cancelled = await auth.verifyCode(_country, _phone.text, code);
+                    if (cancelled) {
+                      showBanner(null, 'Bon retour ! La suppression de votre compte a été annulée.',
+                          kind: BannerKind.success, duration: const Duration(seconds: 5));
+                    }
                     if (context.mounted) context.pop();
                   }),
                 ),
                 if (_busy) const Padding(padding: EdgeInsets.only(top: 16), child: CupertinoActivityIndicator()),
-                if (_error != null) ...[const SizedBox(height: 10), Text(_error!, style: AppText.footnote.tint(context.colors.danger))],
+                if (_error != null) ...[const SizedBox(height: 10), Text(_error!, style: AppText.footnote.tint(context.colors.accentText))],
                 const SizedBox(height: 8),
+                Countdown(
+                  until: _sent!.resendAt,
+                  builder: (context, left) => CupertinoButton(
+                    padding: EdgeInsets.zero,
+                    alignment: Alignment.centerLeft,
+                    onPressed: left > 0 || _busy ? null : _resend,
+                    child: Text(
+                      left > 0 ? 'Renvoyer le code dans ${formatCountdown(left)}' : 'Renvoyer le code',
+                      style: AppText.subheadlineEmphasized
+                          .tint(left > 0 ? context.colors.tertiaryLabel : context.colors.accentText)
+                          .tabular,
+                    ),
+                  ),
+                ),
                 Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
                   Flexible(
                     child: CupertinoButton(
                       padding: EdgeInsets.zero,
                       onPressed: () => setState(() {
-                        _sentTo = null;
+                        _sent = null;
                         _error = null;
                       }),
                       child: Text('Changer de numéro', style: AppText.subheadlineEmphasized),
@@ -132,7 +163,11 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                   Flexible(
                     child: CupertinoButton(
                       padding: EdgeInsets.zero,
-                      onPressed: () => context.push('/login-help', extra: _sentTo),
+                      onPressed: () async {
+                        final result = await context.push<String>('/login-help',
+                            extra: CodeHelpArgs(phone: _sentTo, resendAt: _sent?.resendAt));
+                        if (result == codeHelpResend) await _resend();
+                      },
                       child: Text('Code non reçu ?', textAlign: TextAlign.end, style: AppText.subheadlineEmphasized.tint(context.colors.accentText)),
                     ),
                   ),

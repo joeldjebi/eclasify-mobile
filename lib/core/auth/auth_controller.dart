@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../api/api_client.dart';
 import '../api/models.dart';
+import 'account_models.dart';
 
 /// Session du fidèle : null = écoute sans compte.
 class AuthController extends AsyncNotifier<Me?> {
@@ -20,20 +21,73 @@ class AuthController extends AsyncNotifier<Me?> {
 
   Future<Me> _fetchMe() async => Me.fromJson(await _api.get<Map<String, dynamic>>('/auth/me'));
 
-  /// Étape 1 : envoie le code ; renvoie le numéro au format international.
-  Future<String> requestCode(String country, String phone) async {
+  /// Étape 1 : envoie le code ; renvoie le numéro (format international) et le délai avant renvoi.
+  Future<CodeSent> requestCode(String country, String phone) async {
     final res = await _api.post<Map<String, dynamic>>('/auth/otp/request', {'country': country, 'phone': phone});
-    return res['phone'] as String;
+    return CodeSent.fromJson(res);
   }
 
-  /// Étape 2 : vérifie le code et ouvre la session.
-  Future<void> verifyCode(String country, String phone, String code) async {
+  /// Étape 2 : vérifie le code et ouvre la session. Renvoie true si une suppression
+  /// programmée du compte vient d'être annulée par cette connexion.
+  Future<bool> verifyCode(String country, String phone, String code) async {
     final res = await _api.post<Map<String, dynamic>>(
       '/auth/otp/verify',
       {'country': country, 'phone': phone, 'code': code},
     );
+    return _openSession(res);
+  }
+
+  Future<bool> _openSession(Map<String, dynamic> res) async {
     await ref.read(tokenStoreProvider).save(res['accessToken'] as String, res['refreshToken'] as String);
     state = AsyncData(await _fetchMe());
+    return res['deletionCancelled'] == true;
+  }
+
+  // ── Suppression du compte ──
+
+  /// Vérifie que le compte peut être supprimé et envoie un code par SMS (ou demande le mot de passe).
+  /// 409 (ApiException.code « SOLE_ORG_ADMIN ») : seul administrateur d'un ministère.
+  Future<DeletionChallenge> requestDeletion() async =>
+      DeletionChallenge.fromJson(await _api.post<Map<String, dynamic>>('/auth/me/deletion/request'));
+
+  /// Confirme la suppression (programmée, ou immédiate) ; la session de ce téléphone est fermée.
+  Future<DeletionResult> confirmDeletion({String? code, String? password, DeletionReason? reason, bool immediate = false}) async {
+    final res = await _api.delete<Map<String, dynamic>>('/auth/me', {
+      'code': ?code,
+      'password': ?password,
+      'reason': ?reason?.code,
+      'immediate': immediate,
+    });
+    // Toutes les sessions sont fermées côté serveur : on oublie les jetons de ce téléphone
+    await ref.read(tokenStoreProvider).clear();
+    state = const AsyncData(null);
+    return DeletionResult.fromJson(res);
+  }
+
+  // ── Récupération du compte (numéro perdu) ──
+
+  /// Envoie un code à l'e-mail de secours (réponse identique si l'adresse est inconnue).
+  /// Renvoie le délai avant de pouvoir redemander un code, en secondes.
+  Future<int> requestRecovery(String email) async {
+    final res = await _api.post<Map<String, dynamic>>('/auth/recovery/request', {'email': email});
+    return (res['retryAfterSec'] as num?)?.toInt() ?? 60;
+  }
+
+  /// Vérifie le code reçu par e-mail (lève ApiException s'il est faux ou expiré).
+  Future<void> checkRecovery(String email, String code) =>
+      _api.post<dynamic>('/auth/recovery/check', {'email': email, 'code': code});
+
+  /// Remplace le numéro et ouvre la session. Renvoie true si une suppression programmée est annulée.
+  Future<bool> completeRecovery(
+      {required String email, required String code, required String country, required String phone, required String phoneCode}) async {
+    final res = await _api.post<Map<String, dynamic>>('/auth/recovery/verify', {
+      'email': email,
+      'code': code,
+      'country': country,
+      'newPhone': phone,
+      'phoneCode': phoneCode,
+    });
+    return _openSession(res);
   }
 
   Future<void> updateProfile({String? firstName, String? lastName, String? email}) async {
@@ -62,9 +116,9 @@ class AuthController extends AsyncNotifier<Me?> {
     state = AsyncData(Me.fromJson(data));
   }
 
-  Future<String> requestPhoneChange(String country, String phone) async {
+  Future<CodeSent> requestPhoneChange(String country, String phone) async {
     final res = await _api.post<Map<String, dynamic>>('/auth/me/phone/request', {'country': country, 'phone': phone});
-    return res['phone'] as String;
+    return CodeSent.fromJson(res);
   }
 
   Future<void> confirmPhoneChange(String country, String phone, String code) async {

@@ -1,4 +1,5 @@
 import 'package:eclesify/core/api/api_client.dart';
+import 'package:eclesify/core/api/friendly_errors.dart';
 import 'package:eclesify/core/api/comments.dart';
 import 'package:eclesify/core/api/models.dart';
 import 'package:eclesify/core/auth/auth_controller.dart';
@@ -159,7 +160,7 @@ void main() {
     await tester.pump();
     await tester.tap(find.byKey(const ValueKey('comment-send')));
     await tester.pump(const Duration(milliseconds: 300));
-    expect(find.textContaining('Commentaire non publié'), findsOneWidget);
+    expect(find.textContaining('hors connexion'), findsOneWidget);
     expect(tester.widget<CupertinoTextField>(find.byKey(const ValueKey('comment-input'))).controller!.text, 'Hors ligne');
     expect(find.text('Commentaires  12', findRichText: true), findsOneWidget);
     await tester.pump(const Duration(seconds: 4));
@@ -276,8 +277,9 @@ void main() {
     expect(CommentBadge.parse('CHURCH_STAFF'), CommentBadge.churchStaff);
     final page = CommentPage.fromJson({'items': [], 'total': 0, 'page': 1, 'limit': 20, 'commentsEnabled': false});
     expect(page.commentsEnabled, isFalse);
-    expect(commentErrorText(ApiException('Une erreur est survenue. Réessayez.', 429)), contains('Trop de commentaires'));
+    expect(commentErrorText(ApiException('Une erreur est survenue. Réessayez.', 429)), contains('Patientez quelques minutes'));
     expect(commentErrorText(ApiException('Vous venez déjà de publier ce commentaire.', 409)), 'Vous venez déjà de publier ce commentaire.');
+    expect(commentErrorText(ApiException(messageForStatus(409), 409)), contains('déjà publié'));
   });
 
   testWidgets('commentaire supprimé gardé pour ses réponses : grisé, sans auteur ni actions', (tester) async {

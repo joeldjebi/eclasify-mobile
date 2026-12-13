@@ -15,6 +15,7 @@ import 'playback_options.dart';
 import 'progress_tracker.dart';
 import 'sleep_timer.dart';
 import 'video_controller.dart';
+import '../api/friendly_errors.dart';
 
 /// Ce que l'interface affiche du lecteur.
 class NowPlaying {
@@ -182,7 +183,8 @@ class PlayerController extends Notifier<NowPlaying> with WidgetsBindingObserver 
       _applyLoopMode();
       unawaited(_player.play());
     } catch (e) {
-      state = state.copyWith(loading: false, error: 'Lecture impossible. Vérifiez votre connexion.');
+      debugPrint('[Lecture] $e');
+      state = state.copyWith(loading: false, error: troubleKind(e) == TroubleKind.offline ? FriendlyMessages.offline : FriendlyMessages.playback);
     }
   }
 

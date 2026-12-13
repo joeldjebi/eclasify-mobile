@@ -137,12 +137,12 @@ class _SeedResultScreenState extends ConsumerState<SeedResultScreen> {
             child: Container(
               width: 88,
               height: 88,
-              decoration: BoxDecoration(color: context.colors.danger.withValues(alpha: 0.16), shape: BoxShape.circle),
-              child: Icon(CupertinoIcons.xmark, color: context.colors.danger, size: 40),
+              decoration: BoxDecoration(color: context.colors.accentSoft, shape: BoxShape.circle),
+              child: Icon(CupertinoIcons.arrow_counterclockwise, color: context.colors.accentText, size: 40),
             ),
           ),
           const SizedBox(height: 24),
-          const Text('Le paiement n’a pas abouti',
+          const Text('Votre semence n’est pas encore partie',
               textAlign: TextAlign.center, maxLines: 2, overflow: TextOverflow.ellipsis, style: AppText.title1),
           const SizedBox(height: 10),
           Text.rich(

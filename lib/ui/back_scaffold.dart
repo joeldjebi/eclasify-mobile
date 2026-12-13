@@ -5,13 +5,17 @@ import 'package:go_router/go_router.dart';
 import 'tokens.dart';
 
 /// Page simple : chevron retour, grand titre, texte d'introduction, contenu.
+/// [onBack] : action du chevron (par défaut, retour à l'écran précédent), ex : étape précédente.
 class BackScaffold extends StatelessWidget {
-  const BackScaffold({super.key, required this.title, this.lead, required this.children, this.bottom, this.trailing});
+  const BackScaffold(
+      {super.key, required this.title, this.lead, required this.children, this.bottom, this.trailing, this.onBack, this.controller});
   final String title;
   final String? lead;
   final List<Widget> children;
   final Widget? bottom;
   final Widget? trailing;
+  final VoidCallback? onBack;
+  final ScrollController? controller;
 
   @override
   Widget build(BuildContext context) => Scaffold(
@@ -20,6 +24,7 @@ class BackScaffold extends StatelessWidget {
           child: Column(children: [
             Expanded(
               child: ListView(
+                controller: controller,
                 padding: const EdgeInsets.fromLTRB(24, 0, 24, 16),
                 children: [
                   Row(children: [
@@ -28,7 +33,7 @@ class BackScaffold extends StatelessWidget {
                       child: CupertinoButton(
                         padding: EdgeInsets.zero,
                         minimumSize: const Size(44, 44),
-                        onPressed: () => context.pop(),
+                        onPressed: onBack ?? () => context.pop(),
                         child: Icon(CupertinoIcons.chevron_back, color: context.colors.accentText, size: 26, semanticLabel: 'Retour'),
                       ),
                     ),
