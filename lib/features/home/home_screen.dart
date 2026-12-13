@@ -12,6 +12,7 @@ import '../../core/api/models.dart';
 import '../../core/auth/auth_controller.dart';
 import '../../core/storage/local_store.dart';
 import '../../router.dart';
+import '../../ui/brand.dart';
 import '../../ui/haptics.dart';
 import '../../ui/page.dart';
 import '../../ui/tokens.dart';
@@ -457,7 +458,12 @@ class _CompactHomeBar extends StatelessWidget {
                             behavior: HitTestBehavior.opaque,
                             onTap: onTop,
                             child: Center(
-                              child: Text(title, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.headline),
+                              // Symbole Eclesify discret devant la salutation.
+                              child: Row(mainAxisSize: MainAxisSize.min, children: [
+                                const BrandLogo.symbol(height: 18),
+                                const SizedBox(width: 7),
+                                Flexible(child: Text(title, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.headline)),
+                              ]),
                             ),
                           ),
                         ),

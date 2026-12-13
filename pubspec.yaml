@@ -50,6 +50,7 @@ dependencies:
   image_picker: ^1.2.3
   url_launcher: ^6.3.2
   connectivity_plus: ^7.0.0
+  flutter_svg: ^2.3.0
 
 dev_dependencies:
   flutter_test:
@@ -61,6 +62,8 @@ dev_dependencies:
   # package. See that file for information about deactivating specific lint
   # rules and activating additional ones.
   flutter_lints: ^6.0.0
+  flutter_launcher_icons: ^0.14.4
+  flutter_native_splash: ^2.4.7
 
 # For information on the generic Dart part of this file, see the
 # following page: https://dart.dev/tools/pub/pubspec
@@ -72,6 +75,9 @@ flutter:
   # included with your application, so that you can use the icons in
   # the material Icons class.
   uses-material-design: true
+
+  assets:
+    - assets/brand/
 
   # To add assets to your application, add an assets section, like this:
   # assets:
@@ -103,3 +109,33 @@ flutter:
   #
   # For details regarding fonts from package dependencies,
   # see https://flutter.dev/to/font-from-package
+
+# Icône de l'app (logo « La Parole qui résonne ») : `dart run flutter_launcher_icons`
+flutter_launcher_icons:
+  android: "ic_launcher"
+  ios: true
+  image_path: "assets/icon/app_icon.png"
+  remove_alpha_ios: true
+  # iOS 18 : variantes « sombre » (fond transparent) et « teintée » (niveaux de gris)
+  image_path_ios_dark_transparent: "assets/icon/app_icon_dark.png"
+  image_path_ios_tinted_grayscale: "assets/icon/app_icon_tinted.png"
+  adaptive_icon_background: "assets/icon/ic_launcher_background.png"
+  adaptive_icon_foreground: "assets/icon/ic_launcher_foreground.png"
+  adaptive_icon_foreground_inset: 0
+  adaptive_icon_monochrome: "assets/icon/ic_launcher_monochrome.png"
+
+# Écran de démarrage : clair par défaut, sombre si le téléphone est en mode sombre
+# (comme l'app, qui suit le réglage du système). `dart run flutter_native_splash:create`
+flutter_native_splash:
+  color: "#FBF7EE"
+  image: "assets/icon/splash-logo-fond-clair-512.png"
+  color_dark: "#16130E"
+  image_dark: "assets/icon/splash-logo-fond-sombre-512.png"
+  android_12:
+    color: "#FBF7EE"
+    image: "assets/icon/android12-splash-fond-clair.png"
+    icon_background_color: "#FBF7EE"
+    color_dark: "#16130E"
+    image_dark: "assets/icon/android12-splash-fond-sombre.png"
+    icon_background_color_dark: "#16130E"
+  web: false

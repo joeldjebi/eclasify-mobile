@@ -7,6 +7,7 @@ import '../../core/auth/auth_controller.dart';
 import '../../core/player/downloads.dart';
 import '../../core/storage/local_store.dart';
 import '../../router.dart';
+import '../../ui/brand.dart';
 import '../../ui/page.dart';
 import '../../ui/theme.dart';
 import '../../ui/tokens.dart';
@@ -141,6 +142,22 @@ class ProfileScreen extends ConsumerWidget {
                 title: 'Aide et contact',
                 onTap: () => context.push('/login-help')),
           ]),
+        ),
+        SliverSection(
+          child: InsetGroup(
+            header: 'À propos',
+            children: [
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 22, horizontal: 16),
+                child: Column(children: [
+                  const BrandLogo.vertical(width: 96),
+                  const SizedBox(height: 12),
+                  Text('Écoutez la Parole, où que vous soyez.',
+                      textAlign: TextAlign.center, style: AppText.footnote.tint(c.secondaryLabel)),
+                ]),
+              ),
+            ],
+          ),
         ),
         if (me != null)
           SliverSection(

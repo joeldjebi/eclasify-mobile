@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import '../../core/api/catalog.dart';
 import '../../core/api/models.dart';
 import '../../core/storage/local_store.dart';
+import '../../ui/brand.dart';
 import '../../ui/tokens.dart';
 import '../../ui/widgets.dart';
 
@@ -48,6 +49,10 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
                   onPressed: () => _finish(follow: false),
                   child: Text('Passer', style: AppText.bodyEmphasized.tint(context.colors.secondaryLabel)),
                 ),
+              ),
+              const Padding(
+                padding: EdgeInsets.only(bottom: 24),
+                child: Center(child: BrandLogo.vertical(width: 104)),
               ),
               const Text('Quelles églises voulez-vous suivre ?', maxLines: 2, overflow: TextOverflow.ellipsis, style: AppText.largeTitle),
               const SizedBox(height: 8),

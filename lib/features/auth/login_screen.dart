@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import '../../core/api/api_client.dart';
 import '../../core/auth/account_models.dart';
 import '../../core/auth/auth_controller.dart';
+import '../../ui/brand.dart';
 import '../../ui/code_fields.dart';
 import '../../ui/countdown.dart';
 import '../../ui/tokens.dart';
@@ -75,16 +76,8 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                 ),
               ),
               const SizedBox(height: 40),
-              Align(
-                alignment: Alignment.centerLeft,
-                child: Container(
-                  width: 64,
-                  height: 64,
-                  decoration: BoxDecoration(color: context.colors.accent, borderRadius: BorderRadius.circular(16)),
-                  child: Icon(CupertinoIcons.book_fill, color: context.colors.onAccent, size: 32),
-                ),
-              ),
-              const SizedBox(height: 28),
+              const Align(alignment: Alignment.centerLeft, child: BrandLogo.horizontal(width: 168)),
+              const SizedBox(height: 32),
               const Text('Écoutez la Parole, où que vous soyez.', maxLines: 2, overflow: TextOverflow.ellipsis, style: AppText.largeTitle),
               const SizedBox(height: 12),
               Text('Connectez-vous pour suivre vos églises, télécharger les enseignements et semer.',
