@@ -1,0 +1,150 @@
+import 'package:flutter/cupertino.dart';
+import 'package:flutter/foundation.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+
+import 'core/api/catalog.dart';
+import 'core/api/models.dart';
+import 'core/player/player_controller.dart';
+import 'core/player/video_controller.dart';
+import 'core/storage/local_store.dart';
+import 'features/auth/code_help_screen.dart';
+import 'features/auth/login_screen.dart';
+import 'features/auth/recover_screen.dart';
+import 'features/explore/explore_screen.dart';
+import 'features/explore/search_screen.dart';
+import 'features/home/home_screen.dart';
+import 'features/library/library_screen.dart';
+import 'features/onboarding/welcome_screen.dart';
+import 'features/org/org_screen.dart';
+import 'features/player/open_teaching_screen.dart';
+import 'features/player/player_screen.dart';
+import 'features/player/video_screen.dart';
+import 'features/profile/delete_account_screen.dart';
+import 'features/profile/edit_profile_screen.dart';
+import 'features/profile/my_seeds_screen.dart';
+import 'features/profile/phone_change_screen.dart';
+import 'features/profile/profile_screen.dart';
+import 'features/seed/seed_models.dart';
+import 'features/seed/seed_pending_screen.dart';
+import 'features/seed/seed_result_screen.dart';
+import 'features/seed/seed_screen.dart';
+import 'features/series/series_screen.dart';
+import 'ui/shell.dart';
+
+final _rootKey = GlobalKey<NavigatorState>();
+
+const _tabRoots = ['home', 'explore', 'library', 'profile'];
+
+/// Navigation vers les pages partagées (ministère, série) en restant dans l'onglet courant.
+extension AppNav on BuildContext {
+  String get _tabRoot {
+    final first = GoRouterState.of(this).uri.pathSegments.firstOrNull;
+    return '/${_tabRoots.contains(first) ? first : 'explore'}';
+  }
+
+  void openOrg(String slug) => push('$_tabRoot/org/$slug');
+
+  /// Ouvre un enseignement : lecteur vidéo pour une vidéo, lecteur audio sinon.
+  void openTeaching(WidgetRef ref, Teaching t) {
+    if (t.isVideo) {
+      ref.read(videoProvider.notifier).open(t);
+      push('/video');
+    } else {
+      ref.read(videoProvider.notifier).close();
+      ref.read(playerProvider.notifier).play(t);
+      push('/player');
+    }
+  }
+  void openSeries(String id) => push('$_tabRoot/series/$id');
+}
+
+/// Pages ministère et série, disponibles dans chaque onglet (la barre d'onglets reste visible).
+List<RouteBase> _sharedRoutes() => [
+      GoRoute(path: 'org/:slug', builder: (_, s) => OrgScreen(slug: s.pathParameters['slug']!)),
+      GoRoute(path: 'series/:id', builder: (_, s) => SeriesScreen(id: s.pathParameters['id']!)),
+    ];
+
+/// Écran plein, glissé depuis le bas (lecteur, semence…).
+Page<void> _sheetPage(GoRouterState state, Widget child) => CupertinoPage(
+      key: state.pageKey,
+      fullscreenDialog: true,
+      child: child,
+    );
+
+final routerProvider = Provider<GoRouter>((ref) {
+  return GoRouter(
+    navigatorKey: _rootKey,
+    initialLocation: '/home',
+    redirect: (context, state) {
+      final onboarded = ref.read(onboardedProvider);
+      if (!onboarded && state.uri.path == '/home') return '/welcome';
+      return null;
+    },
+    routes: [
+      StatefulShellRoute.indexedStack(
+        builder: (_, _, shell) => AppShell(shell: shell),
+        branches: [
+          StatefulShellBranch(routes: [
+            GoRoute(path: '/home', builder: (_, _) => const HomeScreen(), routes: _sharedRoutes()),
+          ]),
+          StatefulShellBranch(routes: [
+            GoRoute(path: '/explore', builder: (_, _) => const ExploreScreen(), routes: [
+              GoRoute(path: 'search', builder: (_, _) => const SearchScreen()),
+              ..._sharedRoutes(),
+            ]),
+          ]),
+          StatefulShellBranch(routes: [
+            GoRoute(path: '/library', builder: (_, _) => const LibraryScreen(), routes: _sharedRoutes()),
+          ]),
+          StatefulShellBranch(routes: [
+            GoRoute(path: '/profile', builder: (_, _) => const ProfileScreen(), routes: [
+              GoRoute(path: 'seeds', builder: (_, _) => const MySeedsScreen()),
+              ..._sharedRoutes(),
+            ]),
+          ]),
+        ],
+      ),
+      // Développement uniquement : suit les ministères et passe le premier lancement (tests sur simulateur)
+      if (kDebugMode)
+        GoRoute(
+          path: '/dev/demo',
+          redirect: (_, _) async {
+            final orgs = await ref.read(catalogProvider).organizations();
+            ref.read(followsProvider.notifier).setAll(orgs.items);
+            ref.read(onboardedProvider.notifier).done();
+            return '/home';
+          },
+        ),
+      GoRoute(path: '/t/:id', parentNavigatorKey: _rootKey, builder: (_, s) => OpenTeachingScreen(id: s.pathParameters['id']!)),
+      GoRoute(
+        path: '/video',
+        parentNavigatorKey: _rootKey,
+        pageBuilder: (_, s) => _sheetPage(s, const VideoScreen()),
+      ),
+      GoRoute(
+        path: '/player',
+        parentNavigatorKey: _rootKey,
+        pageBuilder: (_, s) => _sheetPage(s, const PlayerScreen()),
+      ),
+      GoRoute(
+        path: '/seed/:teachingId',
+        parentNavigatorKey: _rootKey,
+        pageBuilder: (_, s) => _sheetPage(s, SeedScreen(teachingId: s.pathParameters['teachingId']!)),
+      ),
+      GoRoute(path: '/seed-pending', parentNavigatorKey: _rootKey, builder: (_, s) => SeedPendingScreen(args: s.extra as SeedArgs)),
+      GoRoute(
+        path: '/seed-result',
+        parentNavigatorKey: _rootKey,
+        builder: (_, s) => SeedResultScreen(args: s.extra as ({SeedArgs args, bool success})),
+      ),
+      GoRoute(path: '/login', parentNavigatorKey: _rootKey, pageBuilder: (_, s) => _sheetPage(s, const LoginScreen())),
+      GoRoute(path: '/login-help', parentNavigatorKey: _rootKey, builder: (_, s) => CodeHelpScreen(phone: s.extra as String?)),
+      GoRoute(path: '/recover', parentNavigatorKey: _rootKey, builder: (_, _) => const RecoverScreen()),
+      GoRoute(path: '/welcome', parentNavigatorKey: _rootKey, builder: (_, _) => const WelcomeScreen()),
+      GoRoute(path: '/profile-edit', parentNavigatorKey: _rootKey, builder: (_, _) => const EditProfileScreen()),
+      GoRoute(path: '/phone-change', parentNavigatorKey: _rootKey, builder: (_, _) => const PhoneChangeScreen()),
+      GoRoute(path: '/delete-account', parentNavigatorKey: _rootKey, builder: (_, _) => const DeleteAccountScreen()),
+    ],
+  );
+});

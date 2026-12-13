@@ -1,0 +1,144 @@
+import 'dart:convert';
+
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import '../api/models.dart';
+
+/// Préférences gardées sur le téléphone : églises suivies, église locale, positions d'écoute,
+/// réglages. Les églises suivies passeront côté serveur quand l'API le proposera.
+final prefsProvider = Provider<SharedPreferences>((_) => throw UnimplementedError('initialisé dans main'));
+
+class FollowsNotifier extends Notifier<List<OrgSummary>> {
+  static const _key = 'eclesify.follows';
+
+  @override
+  List<OrgSummary> build() {
+    final raw = ref.read(prefsProvider).getString(_key);
+    if (raw == null) return [];
+    return (jsonDecode(raw) as List).map((o) => OrgSummary.fromStored(o as Map<String, dynamic>)).toList();
+  }
+
+  bool isFollowing(String orgId) => state.any((o) => o.id == orgId);
+
+  void toggle(OrgSummary org) {
+    state = isFollowing(org.id) ? state.where((o) => o.id != org.id).toList() : [...state, org];
+    _save();
+  }
+
+  void setAll(List<OrgSummary> orgs) {
+    state = orgs;
+    _save();
+  }
+
+  void _save() => ref.read(prefsProvider).setString(_key, jsonEncode(state.map((o) => o.toJson()).toList()));
+}
+
+final followsProvider = NotifierProvider<FollowsNotifier, List<OrgSummary>>(FollowsNotifier.new);
+
+/// Église locale choisie, par ministère (identifiant de branche).
+class LocalChurchNotifier extends Notifier<Map<String, String>> {
+  static const _key = 'eclesify.localChurch';
+
+  @override
+  Map<String, String> build() {
+    final raw = ref.read(prefsProvider).getString(_key);
+    return raw == null ? {} : Map<String, String>.from(jsonDecode(raw) as Map);
+  }
+
+  void set(String orgId, String branchId) {
+    state = {...state, orgId: branchId};
+    ref.read(prefsProvider).setString(_key, jsonEncode(state));
+  }
+}
+
+final localChurchProvider = NotifierProvider<LocalChurchNotifier, Map<String, String>>(LocalChurchNotifier.new);
+
+/// Réglages du profil (interrupteurs).
+class SettingsNotifier extends Notifier<Map<String, bool>> {
+  static const _key = 'eclesify.settings';
+  static const defaults = {'wifiOnly': true, 'notifications': true, 'autoDownload': false};
+
+  @override
+  Map<String, bool> build() {
+    final raw = ref.read(prefsProvider).getString(_key);
+    return {...defaults, if (raw != null) ...Map<String, bool>.from(jsonDecode(raw) as Map)};
+  }
+
+  void toggle(String key) {
+    state = {...state, key: !(state[key] ?? false)};
+    ref.read(prefsProvider).setString(_key, jsonEncode(state));
+  }
+}
+
+final settingsProvider = NotifierProvider<SettingsNotifier, Map<String, bool>>(SettingsNotifier.new);
+
+/// Premier lancement déjà passé ?
+final onboardedProvider = NotifierProvider<OnboardedNotifier, bool>(OnboardedNotifier.new);
+
+class OnboardedNotifier extends Notifier<bool> {
+  static const _key = 'eclesify.onboarded';
+  @override
+  bool build() => ref.read(prefsProvider).getBool(_key) ?? false;
+
+  void done() {
+    state = true;
+    ref.read(prefsProvider).setBool(_key, true);
+  }
+}
+
+/// Entrée d'historique ou de série suivie, gardée sur le téléphone.
+class StoredItem {
+  StoredItem({required this.id, required this.title, required this.subtitle, this.seed, this.durationSec});
+  final String id;
+  final String title;
+  final String subtitle;
+  final String? seed;
+  final int? durationSec;
+
+  Map<String, dynamic> toJson() => {'id': id, 'title': title, 'subtitle': subtitle, 'seed': seed, 'durationSec': durationSec};
+  factory StoredItem.fromJson(Map<String, dynamic> j) => StoredItem(
+        id: j['id'] as String,
+        title: j['title'] as String,
+        subtitle: j['subtitle'] as String,
+        seed: j['seed'] as String?,
+        durationSec: j['durationSec'] as int?,
+      );
+}
+
+/// Liste ordonnée (plus récent en premier) persistée sous une clé.
+class StoredListNotifier extends Notifier<List<StoredItem>> {
+  StoredListNotifier(this.key, {this.max = 50});
+  final String key;
+  final int max;
+
+  @override
+  List<StoredItem> build() {
+    final raw = ref.read(prefsProvider).getString(key);
+    if (raw == null) return [];
+    return (jsonDecode(raw) as List).map((e) => StoredItem.fromJson(e as Map<String, dynamic>)).toList();
+  }
+
+  bool contains(String id) => state.any((e) => e.id == id);
+
+  /// Ajoute en tête (ou remonte un élément existant).
+  void push(StoredItem item) {
+    state = [item, ...state.where((e) => e.id != item.id)].take(max).toList();
+    _save();
+  }
+
+  void toggle(StoredItem item) {
+    state = contains(item.id) ? state.where((e) => e.id != item.id).toList() : [item, ...state];
+    _save();
+  }
+
+  void _save() => ref.read(prefsProvider).setString(key, jsonEncode(state.map((e) => e.toJson()).toList()));
+}
+
+final historyProvider = NotifierProvider<StoredListNotifier, List<StoredItem>>(
+  () => StoredListNotifier('eclesify.history', max: 30),
+);
+
+final followedSeriesProvider = NotifierProvider<StoredListNotifier, List<StoredItem>>(
+  () => StoredListNotifier('eclesify.followedSeries', max: 100),
+);

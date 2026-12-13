@@ -1,0 +1,115 @@
+import 'package:flutter/cupertino.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+
+import '../../core/api/api_client.dart';
+import '../../core/auth/auth_controller.dart';
+import '../../ui/back_scaffold.dart';
+import '../../ui/code_fields.dart';
+import '../../ui/tokens.dart';
+import '../../ui/widgets.dart';
+
+class PhoneChangeScreen extends ConsumerStatefulWidget {
+  const PhoneChangeScreen({super.key});
+  @override
+  ConsumerState<PhoneChangeScreen> createState() => _PhoneChangeScreenState();
+}
+
+class _PhoneChangeScreenState extends ConsumerState<PhoneChangeScreen> {
+  final _phone = TextEditingController();
+  String _country = 'CI';
+  String? _sentTo;
+  bool _busy = false;
+  String? _error;
+
+  @override
+  void dispose() {
+    _phone.dispose();
+    super.dispose();
+  }
+
+  Future<void> _run(Future<void> Function() f) async {
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+    try {
+      await f();
+    } on ApiException catch (e) {
+      setState(() => _error = e.message);
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final me = ref.watch(meProvider);
+    final auth = ref.read(authProvider.notifier);
+    return BackScaffold(
+      title: 'Changer de numéro',
+      lead: 'Vos églises suivies, vos téléchargements et vos semences restent sur votre compte.',
+      bottom: _sentTo == null
+          ? GoldButton(
+              label: 'Recevoir un code',
+              loading: _busy,
+              onPressed: () => _run(() async {
+                final to = await auth.requestPhoneChange(_country, _phone.text);
+                setState(() => _sentTo = to);
+              }),
+            )
+          : null,
+      children: [
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+          decoration: BoxDecoration(color: AppColors.surface, borderRadius: BorderRadius.circular(12)),
+          child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+            const Text('Numéro actuel', style: AppText.subhead),
+            Text(me?.phone ?? 'Aucun', style: AppText.headline),
+          ]),
+        ),
+        const SizedBox(height: 22),
+        if (_sentTo == null) ...[
+          const Text('Nouveau numéro', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w500, color: Color(0xFFB3B3B3))),
+          const SizedBox(height: 10),
+          PhoneField(country: _country, onCountry: (c) => setState(() => _country = c), controller: _phone),
+          const SizedBox(height: 10),
+          const Text('Un code va être envoyé par SMS à ce nouveau numéro pour vérifier qu’il vous appartient.',
+              style: TextStyle(fontSize: 13, color: AppColors.textMuted, height: 1.45)),
+        ] else ...[
+          Text.rich(
+            TextSpan(children: [
+              const TextSpan(text: 'Code envoyé au '),
+              TextSpan(text: _sentTo, style: const TextStyle(color: AppColors.text, fontWeight: FontWeight.w600)),
+            ]),
+            style: const TextStyle(fontSize: 15, color: Color(0xFFB3B3B3)),
+          ),
+          const SizedBox(height: 14),
+          CodeInput(
+            onCompleted: (code) => _run(() async {
+              await auth.confirmPhoneChange(_country, _phone.text, code);
+              if (context.mounted) {
+                showToast(context, 'Nouveau numéro confirmé.');
+                context.pop();
+              }
+            }),
+          ),
+          if (_busy) const Padding(padding: EdgeInsets.only(top: 16), child: CupertinoActivityIndicator()),
+          Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+            CupertinoButton(
+              padding: EdgeInsets.zero,
+              onPressed: () => setState(() => _sentTo = null),
+              child: const Text('Modifier le numéro', style: TextStyle(color: AppColors.text, fontWeight: FontWeight.w500, fontSize: 14)),
+            ),
+            CupertinoButton(
+              padding: EdgeInsets.zero,
+              onPressed: () => context.push('/login-help', extra: _sentTo),
+              child: const Text('Code non reçu ?', style: TextStyle(color: AppColors.gold, fontWeight: FontWeight.w500, fontSize: 14)),
+            ),
+          ]),
+        ],
+        if (_error != null) ...[const SizedBox(height: 10), Text(_error!, style: const TextStyle(color: AppColors.danger, fontSize: 13))],
+      ],
+    );
+  }
+}
