@@ -6,13 +6,18 @@ import 'package:go_router/go_router.dart';
 import '../../core/api/catalog.dart';
 import '../../core/player/player_controller.dart';
 import '../../core/player/video_controller.dart';
+import '../../ui/banner.dart' show rootNavigatorKey;
 import '../../ui/tokens.dart';
+import '../comments/comments_sheet.dart';
 import '../../ui/widgets.dart';
 
 /// Lien partagé vers un enseignement (eclesify://app/t/ID) : lance la lecture et ouvre le lecteur.
 class OpenTeachingScreen extends ConsumerStatefulWidget {
-  const OpenTeachingScreen({super.key, required this.id});
+  const OpenTeachingScreen({super.key, required this.id, this.openComments = false});
   final String id;
+
+  /// Ouvre aussi la feuille des commentaires (route de développement).
+  final bool openComments;
   @override
   ConsumerState<OpenTeachingScreen> createState() => _OpenTeachingScreenState();
 }
@@ -35,6 +40,11 @@ class _OpenTeachingScreenState extends ConsumerState<OpenTeachingScreen> {
       } else {
         ref.read(playerProvider.notifier).play(t);
         if (mounted) context.pushReplacement('/player');
+      }
+      if (widget.openComments) {
+        await Future<void>.delayed(const Duration(milliseconds: 900));
+        final root = rootNavigatorKey.currentContext;
+        if (root != null && root.mounted) await showCommentsSheet(root, t);
       }
     } catch (e) {
       setState(() => _error = e);

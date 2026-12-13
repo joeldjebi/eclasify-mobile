@@ -1,4 +1,5 @@
 import 'package:eclesify/core/api/catalog.dart';
+import 'package:eclesify/core/api/comments.dart';
 import 'package:eclesify/core/api/models.dart';
 import 'package:eclesify/core/player/playback_options.dart';
 import 'package:eclesify/core/player/player_controller.dart';
@@ -16,6 +17,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:video_player/video_player.dart';
+
+import 'fake_comments.dart';
 
 // Disposition des lecteurs audio et vidéo : pages fixes (seule la liste des épisodes défile),
 // sans débordement sur petit et grand écran, texte 1× et 1,6×, clair et sombre ;
@@ -121,6 +124,7 @@ Future<ProviderContainer> _pump(
   Size size = const Size(375, 812),
   double scale = AppTextScale.max,
   Brightness brightness = Brightness.dark,
+  CommentsRepository? comments,
 }) async {
   tester.view.physicalSize = size * 3;
   tester.view.devicePixelRatio = 3;
@@ -132,6 +136,7 @@ Future<ProviderContainer> _pump(
     playerProvider.overrideWith(() => _FakePlayer(now ?? const NowPlaying())),
     videoProvider.overrideWith(() => _FakeVideo(session ?? const VideoSession())),
     seriesProvider.overrideWith((ref, id) async => SeriesDetail(series: _series, org: _org, teachings: episodes)),
+    commentsRepositoryProvider.overrideWithValue(comments ?? FakeComments(page: sampleComments())),
   ]);
   addTearDown(container.dispose);
   await tester.pumpWidget(UncontrolledProviderScope(
@@ -163,6 +168,16 @@ void _onScreen(WidgetTester tester, Finder f, {String? reason}) {
   final r = tester.getRect(f.first);
   final screen = Offset.zero & (tester.view.physicalSize / tester.view.devicePixelRatio);
   expect(screen.inflate(0.5).contains(r.topLeft) && screen.inflate(0.5).contains(r.bottomRight), isTrue, reason: '${reason ?? f} hors de l’écran : $r');
+}
+
+/// « Semer » est visible sans défiler : hors de la rangée de pilules qui défile horizontalement,
+/// doré, avec une zone de touche de 44 pt.
+void _semerPinned(WidgetTester tester) {
+  final seed = find.byKey(const ValueKey('seed-button'));
+  expect(seed, findsOneWidget);
+  expect(find.ancestor(of: seed, matching: find.byType(Scrollable)), findsNothing);
+  expect(find.descendant(of: seed, matching: find.text('Semer')).evaluate().isNotEmpty || tester.getSize(seed).width < 60, isTrue);
+  expect(tester.getSize(seed).height, greaterThanOrEqualTo(44));
 }
 
 /// Défilements verticaux présents dans la page.
@@ -208,6 +223,7 @@ void main() {
               find.text('À suivre'),
               find.text('Plus'),
               find.text('Semer'),
+              find.byKey(const ValueKey('comments-button')),
               find.bySemanticsLabel('Fermer la lecture'),
               find.bySemanticsLabel('Réduire le lecteur'),
               find.bySemanticsLabel('J’aime'),
@@ -219,6 +235,23 @@ void main() {
         }
       }
     }
+
+    testWidgets('commentaires absents du serveur : bouton masqué, « Semer » toujours visible', (tester) async {
+      await _pump(tester, const PlayerScreen(), episodes: episodes, now: playing(episodes[1]), comments: FakeComments(), size: const Size(375, 667));
+      expect(find.byKey(const ValueKey('comments-button')), findsNothing);
+      _onScreen(tester, find.text('Semer'));
+      await _done(tester);
+    });
+
+    testWidgets('bouton « Commentaires » : nombre affiché, ouvre la feuille', (tester) async {
+      await _pump(tester, const PlayerScreen(), episodes: episodes, now: playing(episodes[1]), scale: 1);
+      expect(find.descendant(of: find.byKey(const ValueKey('comments-button')), matching: find.text('12')), findsOneWidget);
+      await tester.tap(find.byKey(const ValueKey('comments-button')));
+      await tester.pumpAndSettle();
+      expect(find.text('Koffi A.'), findsOneWidget);
+      expect(find.text('Pasteur'), findsOneWidget);
+      await _done(tester);
+    });
 
     testWidgets('boucle et vitesse actives : état doré sur le lecteur', (tester) async {
       final container = await _pump(tester, const PlayerScreen(), episodes: episodes, now: playing(_teaching('solo', series: false)));
@@ -275,9 +308,17 @@ void main() {
             expect(vertical, hasLength(1));
             expect(find.ancestor(of: find.byWidget(vertical.single.widget), matching: find.byKey(const PageStorageKey('video-episodes'))).evaluate().isNotEmpty ||
                 vertical.single.widget.key == null, isTrue);
-            for (final f in [find.text('À suivre'), find.text('Lecture auto'), find.text('J’aime'), find.text('Jean-Baptiste Kouassi-N’Guessan')]) {
+            for (final f in [
+              find.text('À suivre'),
+              find.text('Lecture auto'),
+              find.text('J’aime'),
+              find.text('Jean-Baptiste Kouassi-N’Guessan'),
+              find.byKey(const ValueKey('seed-button')),
+              find.byKey(const ValueKey('comments-preview')),
+            ]) {
               _onScreen(tester, f, reason: '$f');
             }
+            _semerPinned(tester);
             await _done(tester);
           });
         }
@@ -312,6 +353,39 @@ void main() {
       expect(scrollable.position.pixels, greaterThan(0));
       // L'en-tête de la liste ne bouge pas
       expect(tester.getRect(find.text('Lecture auto')).top, titleTop);
+      await _done(tester);
+    });
+
+    testWidgets('« Semer » épinglé : visible sans défiler la rangée de pilules (paysage compris)', (tester) async {
+      for (final size in [const Size(375, 667), const Size(852, 393)]) {
+        final c = _readyController();
+        await _pump(tester, const VideoScreen(), episodes: episodes, session: VideoSession(teaching: video, controller: c), size: size);
+        _onScreen(tester, find.byKey(const ValueKey('seed-button')), reason: 'Semer $size');
+        _semerPinned(tester);
+        // Plus de pilule « Semer » dans la rangée qui défile
+        final pills = find.byType(SingleChildScrollView);
+        expect(find.descendant(of: pills, matching: find.text('Semer')), findsNothing);
+        await _done(tester);
+      }
+    });
+
+    testWidgets('commentaires absents du serveur (404) : ligne masquée, page inchangée', (tester) async {
+      final c = _readyController();
+      await _pump(tester, const VideoScreen(),
+          episodes: episodes, session: VideoSession(teaching: video, controller: c), comments: FakeComments(), size: const Size(375, 667));
+      expect(find.byKey(const ValueKey('comments-preview')), findsNothing);
+      _onScreen(tester, find.byKey(const ValueKey('seed-button')));
+      await _done(tester);
+    });
+
+    testWidgets('ligne « Commentaires · 12 » : aperçu du premier commentaire, ouvre la feuille', (tester) async {
+      final c = _readyController();
+      await _pump(tester, const VideoScreen(), episodes: episodes, session: VideoSession(teaching: video, controller: c), scale: 1);
+      expect(find.text('Merci à tous pour vos messages. Rendez-vous dimanche pour la suite de la série !'), findsOneWidget);
+      await tester.tap(find.byKey(const ValueKey('comments-preview')));
+      await tester.pumpAndSettle();
+      expect(find.text('Top'), findsOneWidget);
+      expect(find.text('Récents'), findsOneWidget);
       await _done(tester);
     });
 

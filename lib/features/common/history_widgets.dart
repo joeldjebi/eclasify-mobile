@@ -160,54 +160,67 @@ class HistoryRow extends ConsumerWidget {
   }
 }
 
-/// Petite carte de « Reprendre la lecture » : pochette, barre d'avancement dorée, titre, temps restant.
+/// Carte de « Reprendre la lecture » (maquette) : carte horizontale de 248 px, pochette carrée de
+/// 64 px, titre, « Pasteur · Église », temps restant en or, barre d'avancement en bas.
+/// Toutes les cartes de la rangée ont exactement la même taille (audio comme vidéo).
 class ResumeCard extends ConsumerWidget {
-  const ResumeCard({super.key, required this.entry, this.width = 120});
+  const ResumeCard({super.key, required this.entry, this.width = 248});
   final HistoryEntry entry;
   final double width;
+
+  static const cover = 64.0;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final c = context.colors;
     final e = entry;
-    final wide = e.isVideo;
+    final who = [e.preacher ?? '', (e.orgAcronym?.isNotEmpty ?? false) ? e.orgAcronym! : e.orgName].where((s) => s.isNotEmpty).join(' · ');
     return Semantics(
       button: true,
-      label: 'Reprendre ${e.title}, ${e.statusLabel}',
+      label: 'Reprendre ${e.title}, ${e.statusLabel}${e.isVideo ? ', vidéo' : ''}',
       excludeSemantics: true,
       child: Pressable(
         onTap: () => openHistoryEntry(context, ref, e),
-        child: SizedBox(
+        child: Container(
           width: width,
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            ClipRSuperellipse(
-              borderRadius: BorderRadius.circular(AppRadius.sm),
-              child: Stack(children: [
-                wide
-                    ? WideCover(seed: e.id, imageUrl: e.coverWideUrl, squareUrl: e.coverUrl, label: e.seriesTitle ?? e.title, width: width, radius: 0, fontSize: 12)
-                    : Cover(seed: e.id, imageUrl: e.coverUrl, label: e.seriesTitle ?? e.title, size: width, radius: 0, fontSize: 13),
-                Positioned(
-                  right: 6,
-                  bottom: 9,
-                  child: Container(
-                    width: 28,
-                    height: 28,
-                    decoration: BoxDecoration(color: c.accent, shape: BoxShape.circle),
-                    child: Icon(CupertinoIcons.play_fill, color: c.onAccent, size: 13),
+          constraints: const BoxConstraints(minHeight: cover),
+          decoration: ShapeDecoration(
+            color: c.secondaryBackground,
+            shape: AppRadius.shape(10, side: BorderSide(color: c.separator)),
+          ),
+          child: ClipRSuperellipse(
+            borderRadius: BorderRadius.circular(10),
+            child: Stack(children: [
+              Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Stack(children: [
+                  Cover(seed: e.id, imageUrl: e.coverUrl, label: e.seriesTitle ?? e.title, size: cover, radius: 0, fontSize: 10),
+                  if (e.isVideo)
+                    Positioned(
+                      left: 5,
+                      top: 5,
+                      child: Icon(CupertinoIcons.play_rectangle_fill, size: 13, color: AppColors.onMedia.withValues(alpha: 0.9)),
+                    ),
+                ]),
+                Expanded(
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(10, 8, 10, 9),
+                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+                      Text(e.title, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.footnoteEmphasized.copyWith(fontWeight: FontWeight.w600)),
+                      Text(who.isEmpty ? ' ' : who, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.caption1.tint(c.secondaryLabel)),
+                      Text(e.statusLabel.isEmpty ? ' ' : e.statusLabel,
+                          maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.caption1Emphasized.tint(c.accentText).tabular),
+                    ]),
                   ),
                 ),
-                Positioned(
-                  left: 0,
-                  right: 0,
-                  bottom: 0,
-                  child: LinearProgressIndicator(value: e.progress, minHeight: 3, color: c.accent, backgroundColor: const Color(0x66000000)),
-                ),
               ]),
-            ),
-            const SizedBox(height: 6),
-            Text(e.title, maxLines: 2, overflow: TextOverflow.ellipsis, style: AppText.footnoteEmphasized.copyWith(height: 1.25)),
-            Text(e.statusLabel, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.caption1.tint(c.secondaryLabel).tabular),
-          ]),
+              Positioned(
+                left: cover,
+                right: 0,
+                bottom: 0,
+                child: LinearProgressIndicator(value: e.progress, minHeight: 3, color: c.accent, backgroundColor: c.separator),
+              ),
+            ]),
+          ),
         ),
       ),
     );
@@ -225,15 +238,18 @@ class ResumeShelf extends ConsumerWidget {
     final items = ref.watch(continueListeningProvider);
     if (items.isEmpty) return const SizedBox.shrink();
     return Padding(
-      padding: const EdgeInsets.only(bottom: 22),
+      padding: const EdgeInsets.only(bottom: 24),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         const Padding(padding: EdgeInsets.symmetric(horizontal: 16), child: SectionTitle('Reprendre la lecture', compact: true)),
         SingleChildScrollView(
           scrollDirection: Axis.horizontal,
           padding: const EdgeInsets.symmetric(horizontal: 16),
-          child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            for (final e in items.take(max)) ...[ResumeCard(entry: e), const SizedBox(width: 12)],
-          ]),
+          // Cartes de même hauteur (la plus haute fixe la rangée, si le texte est très grand)
+          child: IntrinsicHeight(
+            child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+              for (final (i, e) in items.take(max).indexed) ...[if (i > 0) const SizedBox(width: 10), ResumeCard(entry: e)],
+            ]),
+          ),
         ),
       ]),
     );

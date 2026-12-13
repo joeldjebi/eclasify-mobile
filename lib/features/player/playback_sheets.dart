@@ -11,6 +11,7 @@ import '../../core/player/playback_options.dart';
 import '../../core/player/player_controller.dart';
 import '../../core/player/sleep_timer.dart';
 import '../../core/player/video_controller.dart';
+import '../../ui/haptics.dart';
 import '../../ui/tokens.dart';
 import '../../ui/widgets.dart';
 import '../common/teaching_actions.dart';
@@ -537,6 +538,46 @@ class PlayerActionPill extends StatelessWidget {
             Icon(icon, size: 18, color: foreground),
             const SizedBox(width: 6),
             Text(label, maxLines: 1, style: AppText.footnoteEmphasized.tabular.copyWith(color: foreground)),
+          ]),
+        ),
+      ),
+    );
+  }
+}
+
+/// « Semer » compact et doré (lecteur vidéo, à côté de « Suivre ») : toujours visible.
+/// [iconOnly] : pastille ronde sans libellé (colonne étroite, en paysage).
+class SeedPill extends StatelessWidget {
+  const SeedPill({super.key, required this.onPressed, this.iconOnly = false});
+  final VoidCallback onPressed;
+  final bool iconOnly;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    return Semantics(
+      button: true,
+      label: 'Semer',
+      hint: 'Ce message m’a touché : faire un don',
+      excludeSemantics: true,
+      child: CupertinoButton(
+        key: const ValueKey('seed-button'),
+        padding: EdgeInsets.zero,
+        minimumSize: const Size(0, 44),
+        onPressed: () {
+          Haptics.light();
+          onPressed();
+        },
+        child: Container(
+          constraints: const BoxConstraints(minHeight: 32, minWidth: 32),
+          padding: EdgeInsets.symmetric(horizontal: iconOnly ? 8 : 12),
+          decoration: ShapeDecoration(color: c.accent, shape: const StadiumBorder()),
+          child: Row(mainAxisSize: MainAxisSize.min, children: [
+            Icon(CupertinoIcons.leaf_arrow_circlepath, size: 16, color: c.onAccent),
+            if (!iconOnly) ...[
+              const SizedBox(width: 5),
+              Text('Semer', maxLines: 1, style: AppText.footnote.copyWith(fontWeight: FontWeight.w800, color: c.onAccent)),
+            ],
           ]),
         ),
       ),

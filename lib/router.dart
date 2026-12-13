@@ -111,7 +111,11 @@ final routerProvider = Provider<GoRouter>((ref) {
         builder: (_, _, shell) => AppShell(shell: shell),
         branches: [
           StatefulShellBranch(routes: [
-            GoRoute(path: '/home', builder: (_, _) => const HomeScreen(), routes: [
+            GoRoute(
+                path: '/home',
+                // Développement : « /home?scroll=900 » ouvre l'accueil défilé (captures sur simulateur)
+                builder: (_, s) => HomeScreen(debugScroll: kDebugMode ? double.tryParse(s.uri.queryParameters['scroll'] ?? '') : null),
+                routes: [
               // Profil : ouvert depuis l'avatar de l'accueil
               GoRoute(path: 'profile', builder: (_, _) => const ProfileScreen(), routes: [
                 GoRoute(path: 'seeds', builder: (_, _) => const MySeedsScreen()),
@@ -135,6 +139,13 @@ final routerProvider = Provider<GoRouter>((ref) {
         ],
       ),
       // Développement uniquement : suit les ministères et passe le premier lancement (tests sur simulateur)
+      // Développement : ouvre un enseignement puis sa feuille de commentaires (captures sur simulateur)
+      if (kDebugMode)
+        GoRoute(
+          path: '/dev/comments/:id',
+          parentNavigatorKey: _rootKey,
+          builder: (_, s) => OpenTeachingScreen(id: s.pathParameters['id']!, openComments: true),
+        ),
       if (kDebugMode)
         GoRoute(
           path: '/dev/demo',

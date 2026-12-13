@@ -269,6 +269,7 @@ class Teaching {
     this.likedByMe = false,
     this.listenCount,
     this.shareCount,
+    this.commentCount,
     this.rank,
   });
 
@@ -312,6 +313,9 @@ class Teaching {
   final int? listenCount;
   final int? shareCount;
 
+  /// Nombre de commentaires visibles (null si l'API ne le fournit pas encore).
+  final int? commentCount;
+
   /// Rang dans un classement (1, 2, 3…).
   final int? rank;
 
@@ -342,6 +346,7 @@ class Teaching {
         likedByMe: likedByMe,
         listenCount: listens ?? listenCount,
         shareCount: shares ?? shareCount,
+        commentCount: commentCount,
         rank: rank,
       );
 
@@ -373,6 +378,7 @@ class Teaching {
       likedByMe: (j['likedByMe'] as bool?) ?? false,
       listenCount: count(j['listenCount'] ?? metrics?['listeners'] ?? metrics?['listens']),
       shareCount: count(j['shareCount'] ?? metrics?['openedShares'] ?? metrics?['shares']),
+      commentCount: count(j['commentCount'] ?? metrics?['comments']),
       rank: count(j['rank']),
     );
   }

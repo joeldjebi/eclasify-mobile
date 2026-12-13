@@ -668,6 +668,24 @@ class ThinProgress extends StatelessWidget {
       );
 }
 
+/// Texte sur [lines] lignes **réservées** : la hauteur ne dépend pas de la longueur du texte,
+/// pour que les cartes d'une même rangée gardent leurs métadonnées alignées (titre court ou long).
+class ReservedLinesText extends StatelessWidget {
+  const ReservedLinesText(this.text, {super.key, required this.style, this.lines = 2});
+  final String text;
+  final TextStyle style;
+  final int lines;
+
+  @override
+  Widget build(BuildContext context) => Stack(children: [
+        // Gabarit invisible de [lines] lignes (même style, même taille de texte)
+        ExcludeSemantics(
+          child: Opacity(opacity: 0, child: Text(List.filled(lines, ' ').join('\n'), maxLines: lines, style: style)),
+        ),
+        Text(text, maxLines: lines, overflow: TextOverflow.ellipsis, style: style),
+      ]);
+}
+
 /// Titre de section : « Tendances cette semaine » + action « Tout voir » (chevron).
 class SectionTitle extends StatelessWidget {
   const SectionTitle(this.text, {super.key, this.action, this.onAction, this.compact = false, this.subtitle});

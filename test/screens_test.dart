@@ -7,6 +7,8 @@ import 'package:eclesify/core/auth/auth_controller.dart';
 import 'package:eclesify/core/player/downloads.dart';
 import 'package:eclesify/core/storage/local_store.dart';
 import 'package:eclesify/core/storage/playback_history.dart';
+import 'package:eclesify/features/common/history_widgets.dart';
+import 'package:eclesify/features/common/teaching_tiles.dart';
 import 'package:eclesify/features/explore/explore_screen.dart';
 import 'package:eclesify/features/home/home_screen.dart';
 import 'package:eclesify/features/library/library_screen.dart';
@@ -20,6 +22,7 @@ import 'package:eclesify/ui/widgets.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -70,8 +73,12 @@ class _OfflineEngagement extends EngagementRepository {
 }
 
 Future<ProviderContainer> _pump(WidgetTester tester, Widget home,
-    {double scale = AppTextScale.max, Brightness brightness = Brightness.dark, void Function(ProviderContainer)? setup}) async {
-  tester.view.physicalSize = const Size(375 * 3, 812 * 3);
+    {double scale = AppTextScale.max,
+    Brightness brightness = Brightness.dark,
+    void Function(ProviderContainer)? setup,
+    Size size = const Size(375, 812),
+    List<Override> extra = const []}) async {
+  tester.view.physicalSize = size * 3;
   tester.view.devicePixelRatio = 3;
   addTearDown(tester.view.reset);
   SharedPreferences.setMockInitialValues({});
@@ -99,6 +106,7 @@ Future<ProviderContainer> _pump(WidgetTester tester, Widget home,
           teachings: _teachings,
           series: [SeriesSummary(id: 's-1', title: 'Les fondements de la foi chrétienne', type: 'SERIES')],
         )),
+    ...extra,
   ]);
   addTearDown(container.dispose);
   setup?.call(container);
@@ -154,9 +162,120 @@ void main() {
     }
   }
 
+
+  // ── Accueil : en-tête de la maquette ──
+
+  for (final brightness in Brightness.values) {
+    for (final scale in [1.0, AppTextScale.max]) {
+      testWidgets('Accueil : en-tête de la maquette (avatar · salutation · recherche, verset, puces) (${brightness.name}, $scale×)', (tester) async {
+        await _pump(tester, const HomeScreen(), scale: scale, brightness: brightness);
+        // Pas de grand titre « Accueil » : la salutation est le titre de la page
+        expect(find.text('Accueil'), findsNothing);
+        final greeting = tester.getRect(find.byKey(const ValueKey('home-greeting')));
+        final avatar = tester.getRect(find.bySemanticsLabel('Mon profil').first);
+        final search = tester.getRect(find.bySemanticsLabel('Rechercher').first);
+        final verse = tester.getRect(find.byKey(const ValueKey('home-verse')));
+        final chip = tester.getRect(find.text('Tout'));
+        // Une seule ligne en haut de l'écran : avatar à gauche, salutation, recherche à droite
+        expect(greeting.top, lessThan(40));
+        expect((avatar.center.dy - greeting.center.dy).abs(), lessThan(4));
+        expect((search.center.dy - greeting.center.dy).abs(), lessThan(4));
+        expect(avatar.right, lessThanOrEqualTo(greeting.left));
+        expect(search.left, greaterThanOrEqualTo(greeting.right));
+        // Verset dans sa carte, puis les puces
+        expect(verse.top, greaterThan(greeting.bottom));
+        expect(chip.top, greaterThan(verse.bottom));
+        if (scale == 1.0) expect(verse.height, closeTo(40, 1));
+        // La barre compacte n'apparaît qu'après défilement
+        double bar() => tester.widget<AnimatedOpacity>(find.byKey(const ValueKey('home-compact-bar'))).opacity;
+        expect(bar(), 0);
+        await tester.drag(find.byType(Scrollable).first, const Offset(0, -300));
+        await tester.pump(const Duration(milliseconds: 300));
+        expect(bar(), 1);
+        await _done(tester);
+      });
+    }
+  }
+
+  // ── Étagères : cartes de même taille dans une rangée ──
+
+  /// Regroupe les rectangles par rangée (même haut d'écran) et vérifie qu'ils ont tous la même taille.
+  void expectEqualRows(WidgetTester tester, Finder cards, {required String what, int minRows = 1}) {
+    final rows = <int, List<Rect>>{};
+    for (final e in cards.evaluate()) {
+      final r = tester.getRect(find.byWidget(e.widget).first);
+      rows.putIfAbsent(r.top.round(), () => []).add(r);
+    }
+    expect(rows.length, greaterThanOrEqualTo(minRows), reason: what);
+    for (final row in rows.values) {
+      for (final r in row) {
+        expect(r.size.width, closeTo(row.first.size.width, 0.01), reason: '$what : largeur');
+        expect(r.size.height, closeTo(row.first.size.height, 0.01), reason: '$what : hauteur');
+      }
+    }
+  }
+
+  for (final scale in [1.0, AppTextScale.max]) {
+    testWidgets('Accueil : rangées mixtes audio + vidéo, cartes et pochettes de même taille ($scale×)', (tester) async {
+      // Écran très haut : toutes les sections sont construites d'un coup
+      final history = [
+        for (final t in _teachings.take(4))
+          HistoryEntry.fromTeaching(t, at: DateTime(2026, 12, 1), positionSec: 300, durationSec: t.isVideo ? 600 : 2580),
+      ];
+      await _pump(tester, const HomeScreen(),
+          scale: scale, size: const Size(375, 5200), extra: [continueListeningProvider.overrideWithValue(history)]);
+      await tester.pump(const Duration(milliseconds: 100));
+      // Les rangées mélangent bien audio et vidéo
+      final cards = find.byType(TeachingCard);
+      final kinds = cards.evaluate().map((e) => (e.widget as TeachingCard).teaching.isVideo).toSet();
+      expect(kinds, {true, false});
+      // Rangée mixte → pochettes carrées pour tous ; même largeur, même hauteur de carte
+      for (final e in cards.evaluate()) {
+        final card = e.widget as TeachingCard;
+        expect(card.wide, isFalse, reason: card.teaching.id);
+      }
+      expectEqualRows(tester, cards, what: 'cartes d’étagère', minRows: 2);
+      expectEqualRows(tester, find.byType(TeachingThumb), what: 'pochettes', minRows: 2);
+      expectEqualRows(tester, find.byType(RankCard), what: 'tendances');
+      // « Reprendre la lecture » : audio et vidéo, mêmes cartes
+      expect(find.byType(ResumeCard), findsNWidgets(4));
+      expectEqualRows(tester, find.byType(ResumeCard), what: 'reprendre la lecture');
+      await _done(tester);
+    });
+  }
+
+  testWidgets('rangée 100 % vidéo : 16:9 pour toutes les cartes ; titres réservés sur 2 lignes', (tester) async {
+    final videos = [_t('v-1', kind: 'VIDEO'), _t('v-2', kind: 'VIDEO')];
+    final short = Teaching(
+      id: 'v-3',
+      title: 'Court',
+      bibleReferences: const [],
+      preacher: _preacher,
+      branchId: 'b-1',
+      branchName: 'Cocody',
+      org: _org,
+      durationSec: 300,
+      mediaKind: 'VIDEO',
+    );
+    final all = [...videos, short];
+    expect(wideRow(all), isTrue);
+    expect(wideRow([...all, _t('a-1')]), isFalse);
+    await _pump(
+      tester,
+      Scaffold(body: Shelf(children: [for (final t in all) TeachingCard(teaching: t, wide: wideRow(all), width: shelfCardWidth(true))])),
+      scale: 1,
+    );
+    expectEqualRows(tester, find.byType(TeachingCard), what: 'cartes vidéo');
+    final thumb = tester.getSize(find.byType(TeachingThumb).first);
+    expect(thumb.width / thumb.height, closeTo(16 / 9, 0.02));
+    await _done(tester);
+  });
+
   testWidgets('Accueil : sections dans l’ordre, cartes d’étagère, chiffres de classement', (tester) async {
     await _pump(tester, const HomeScreen(), scale: 1);
-    expect(find.text('Accueil'), findsWidgets);
+    // En-tête de la maquette : salutation (pas de grand titre « Accueil »), verset, puces
+    expect(find.byKey(const ValueKey('home-greeting')), findsOneWidget);
+    expect(find.byKey(const ValueKey('home-verse')), findsOneWidget);
     expect(find.text('Tout'), findsOneWidget);
     expect(find.text('Audio'), findsOneWidget);
     expect(find.text('Vidéo'), findsOneWidget);

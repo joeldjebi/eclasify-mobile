@@ -1,4 +1,7 @@
+import 'dart:ui' show ImageFilter;
+
 import 'package:flutter/cupertino.dart';
+import 'package:flutter/material.dart' show Scaffold;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -9,6 +12,7 @@ import '../../core/api/models.dart';
 import '../../core/auth/auth_controller.dart';
 import '../../core/storage/local_store.dart';
 import '../../router.dart';
+import '../../ui/haptics.dart';
 import '../../ui/page.dart';
 import '../../ui/tokens.dart';
 import '../../ui/widgets.dart';
@@ -64,16 +68,76 @@ class HomeFilterNotifier extends Notifier<String> {
 
 final homeFilterProvider = NotifierProvider<HomeFilterNotifier, String>(HomeFilterNotifier.new);
 
-class HomeScreen extends ConsumerWidget {
-  const HomeScreen({super.key});
+/// Accueil, comme la maquette : pas de grand titre « Accueil ». En haut, une ligne avatar ·
+/// « Bonsoir, Awa » · recherche ; dessous le verset du jour dans une carte fine, puis les puces de
+/// filtre. En défilant, une barre translucide et floutée prend le relais (avatar, salutation,
+/// recherche) dès que la salutation sort de l'écran.
+class HomeScreen extends ConsumerStatefulWidget {
+  const HomeScreen({super.key, this.debugScroll});
+
+  /// Développement : position de défilement imposée (captures sur simulateur).
+  final double? debugScroll;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<HomeScreen> createState() => _HomeScreenState();
+}
+
+class _HomeScreenState extends ConsumerState<HomeScreen> {
+  final _scroll = ScrollController();
+  bool _collapsed = false;
+
+  /// Défilement au-delà duquel la salutation est cachée sous la barre compacte.
+  static const _collapseAt = 40.0;
+
+  @override
+  void initState() {
+    super.initState();
+    _scroll.addListener(() {
+      final c = _scroll.hasClients && _scroll.offset > _collapseAt;
+      if (c != _collapsed) setState(() => _collapsed = c);
+    });
+    _applyDebugScroll();
+  }
+
+  @override
+  void didUpdateWidget(HomeScreen old) {
+    super.didUpdateWidget(old);
+    if (widget.debugScroll != old.debugScroll) _applyDebugScroll();
+  }
+
+  void _applyDebugScroll() {
+    final y = widget.debugScroll;
+    if (y == null) return;
+    Future<void>.delayed(const Duration(milliseconds: 1200), () {
+      if (mounted && _scroll.hasClients) _scroll.jumpTo(y.clamp(0, _scroll.position.maxScrollExtent));
+    });
+  }
+
+  @override
+  void dispose() {
+    _scroll.dispose();
+    super.dispose();
+  }
+
+  Future<void> _refresh() async {
+    ref.read(catalogSeedProvider.notifier).reshuffle();
+    ref.invalidate(rankingProvider);
+    ref.invalidate(preachersProvider);
+    ref.invalidate(themesProvider);
+    ref.invalidate(orgTeachingsProvider);
+    ref.invalidate(homePoolProvider);
+    await ref.read(homePoolProvider.future).catchError((_) => <Teaching>[]);
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final c = context.colors;
     final me = ref.watch(meProvider);
     final filter = ref.watch(homeFilterProvider);
     final themes = ref.watch(themesProvider).value ?? defaultThemes;
     final (ref_, verse) = verseOfTheDay();
+    final hello = '${greeting()}${me?.firstName != null ? ', ${me!.firstName}' : ''}';
+    final top = MediaQuery.paddingOf(context).top;
 
     List<Teaching> media(List<Teaching> list) => switch (filter) {
           'audio' => list.where((t) => !t.isVideo).toList(),
@@ -82,60 +146,109 @@ class HomeScreen extends ConsumerWidget {
         };
     final themeSlug = (filter == 'all' || filter == 'audio' || filter == 'video') ? null : filter;
 
-    return LargeTitlePage(
-      title: 'Accueil',
-      trailing: Semantics(
-        button: true,
-        label: 'Mon profil',
-        child: GestureDetector(onTap: context.openProfile, child: const MyAvatar(size: 32)),
-      ),
-      onRefresh: () async {
-        ref.read(catalogSeedProvider.notifier).reshuffle();
-        ref.invalidate(rankingProvider);
-        ref.invalidate(preachersProvider);
-        ref.invalidate(themesProvider);
-        ref.invalidate(orgTeachingsProvider);
-        ref.invalidate(homePoolProvider);
-        await ref.read(homePoolProvider.future).catchError((_) => <Teaching>[]);
-      },
-      slivers: [
-        // Salutation et verset du jour, sur une ligne
-        SliverToBoxAdapter(
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(16, 2, 16, 12),
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text('${greeting()}${me?.firstName != null ? ', ${me!.firstName}' : ''}',
-                  maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.title3.copyWith(fontWeight: FontWeight.w700)),
-              const SizedBox(height: 2),
-              Text.rich(
-                TextSpan(children: [
-                  TextSpan(text: '$ref_  ', style: AppText.footnote.copyWith(fontWeight: FontWeight.w700, color: c.accentText)),
-                  TextSpan(text: '« $verse »', style: AppText.footnote.copyWith(fontStyle: FontStyle.italic, color: c.secondaryLabel)),
-                ]),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
+    final header = Padding(
+      padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        // Avatar · salutation · recherche
+        Row(children: [
+          _ProfileButton(size: 36),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Semantics(
+              header: true,
+              child: Text(hello,
+                  key: const ValueKey('home-greeting'),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppText.title1.copyWith(fontWeight: FontWeight.w800, letterSpacing: -0.5)),
+            ),
+          ),
+          const SizedBox(width: 10),
+          RoundIconButton(
+            icon: CupertinoIcons.search,
+            label: 'Rechercher',
+            size: 40,
+            onPressed: () => context.go('/explore/search'),
+          ),
+        ]),
+        const SizedBox(height: 12),
+        // Verset du jour, dans une carte fine
+        Semantics(
+          label: 'Verset du jour, $ref_ : $verse',
+          excludeSemantics: true,
+          child: Container(
+            key: const ValueKey('home-verse'),
+            constraints: const BoxConstraints(minHeight: 40),
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+            decoration: ShapeDecoration(
+              color: c.secondaryBackground,
+              shape: AppRadius.shape(AppRadius.md, side: BorderSide(color: c.separator)),
+            ),
+            child: Row(children: [
+              Icon(CupertinoIcons.book, size: 18, color: c.accentText),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Text.rich(
+                  TextSpan(children: [
+                    TextSpan(text: ref_, style: AppText.footnote.copyWith(fontWeight: FontWeight.w700, color: c.accentText)),
+                    TextSpan(text: '\u00A0 «\u00A0$verse\u00A0»', style: AppText.footnote.tint(c.label)),
+                  ]),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
               ),
             ]),
           ),
         ),
-        SliverToBoxAdapter(
-          child: Padding(
-            padding: const EdgeInsets.only(bottom: 18),
-            child: ChipsRow(children: [
-              for (final (key, label) in [('all', 'Tout'), ('audio', 'Audio'), ('video', 'Vidéo')])
-                FilterPill(label: label, selected: filter == key, onTap: () => ref.read(homeFilterProvider.notifier).set(key)),
-              for (final t in themes.take(10))
-                FilterPill(
-                  label: t.name,
-                  icon: themeIcon(t.iconKey),
-                  selected: filter == t.slug,
-                  onTap: () => ref.read(homeFilterProvider.notifier).set(filter == t.slug ? 'all' : t.slug),
-                ),
-            ]),
+        const SizedBox(height: 12),
+      ]),
+    );
+
+    final chips = Padding(
+      padding: const EdgeInsets.only(bottom: 24),
+      child: ChipsRow(children: [
+        for (final (key, label) in [('all', 'Tout'), ('audio', 'Audio'), ('video', 'Vidéo')])
+          FilterPill(label: label, selected: filter == key, onTap: () => ref.read(homeFilterProvider.notifier).set(key)),
+        for (final t in themes.take(10))
+          FilterPill(
+            label: t.name,
+            icon: themeIcon(t.iconKey),
+            selected: filter == t.slug,
+            onTap: () => ref.read(homeFilterProvider.notifier).set(filter == t.slug ? 'all' : t.slug),
           ),
+      ]),
+    );
+
+    return Scaffold(
+      backgroundColor: c.background,
+      body: Stack(children: [
+        CustomScrollView(
+          controller: _scroll,
+          physics: const BouncingScrollPhysics(parent: AlwaysScrollableScrollPhysics()),
+          slivers: [
+            SliverToBoxAdapter(child: SizedBox(height: top)),
+            CupertinoSliverRefreshControl(
+              onRefresh: () async {
+                Haptics.light();
+                await _refresh();
+              },
+            ),
+            SliverToBoxAdapter(child: header),
+            SliverToBoxAdapter(child: chips),
+            if (themeSlug != null) ..._themeResults(context, ref, themeSlug) else ..._feed(context, ref, media),
+            SliverToBoxAdapter(child: SizedBox(height: MediaQuery.paddingOf(context).bottom + 20)),
+          ],
         ),
-        if (themeSlug != null) ..._themeResults(context, ref, themeSlug) else ..._feed(context, ref, media),
-      ],
+        // Barre compacte, translucide et floutée, quand la salutation est passée sous la barre d'état
+        Positioned(
+          left: 0,
+          right: 0,
+          top: 0,
+          child: _CompactHomeBar(visible: _collapsed, title: hello, onTop: () {
+            if (_scroll.hasClients) _scroll.animateTo(0, duration: const Duration(milliseconds: 380), curve: Curves.easeOutCubic);
+          }),
+        ),
+      ]),
     );
   }
 
@@ -176,7 +289,7 @@ class HomeScreen extends ConsumerWidget {
             padding: const EdgeInsets.symmetric(horizontal: 16),
             child: SectionTitle(title, compact: true, onAction: () => context.openRankings(ref, type)),
           ),
-          Shelf(children: [for (final t in items) TeachingCard(teaching: t)]),
+          _cards(items),
         ]),
       );
     }
@@ -219,9 +332,14 @@ class HomeScreen extends ConsumerWidget {
               padding: const EdgeInsets.symmetric(horizontal: 16),
               child: SectionTitle('Tendances cette semaine', compact: true, onAction: () => context.openRankings(ref)),
             ),
-            Shelf(children: [
-              for (var i = 0; i < trendItems.length; i++) RankCard(teaching: trendItems[i], rank: trendItems[i].rank ?? i + 1),
-            ]),
+            Builder(builder: (_) {
+              // Même format pour toute la rangée (carré si audio et vidéo s'y mélangent)
+              final wide = wideRow(trendItems);
+              return Shelf(children: [
+                for (var i = 0; i < trendItems.length; i++)
+                  RankCard(teaching: trendItems[i], rank: trendItems[i].rank ?? i + 1, wide: wide, width: shelfCardWidth(wide)),
+              ]);
+            }),
           ]),
         ),
       if ((preachers.value ?? const []).isNotEmpty)
@@ -258,7 +376,7 @@ class HomeScreen extends ConsumerWidget {
         SliverSection(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             const Padding(padding: EdgeInsets.symmetric(horizontal: 16), child: SectionTitle('Courts messages (< 10 min)', compact: true)),
-            Shelf(children: [for (final t in short) TeachingCard(teaching: t)]),
+            _cards(short),
           ]),
         ),
       if (follows.isEmpty)
@@ -269,6 +387,97 @@ class HomeScreen extends ConsumerWidget {
           ),
         ),
     ];
+  }
+}
+
+/// Rangée de cartes de même taille : 16:9 si la rangée ne contient que des vidéos, sinon carrée.
+Widget _cards(List<Teaching> items) {
+  final wide = wideRow(items);
+  return Shelf(children: [for (final t in items) TeachingCard(teaching: t, wide: wide, width: shelfCardWidth(wide))]);
+}
+
+/// Photo de profil (vers le profil).
+class _ProfileButton extends StatelessWidget {
+  const _ProfileButton({required this.size});
+  final double size;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+        button: true,
+        label: 'Mon profil',
+        excludeSemantics: true,
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: context.openProfile,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
+            child: Center(child: MyAvatar(size: size)),
+          ),
+        ),
+      );
+}
+
+/// Barre compacte de l'accueil (après défilement) : verre flouté sous la barre d'état, avatar,
+/// salutation au centre, recherche. Une touche sur la salutation remonte en haut.
+class _CompactHomeBar extends StatelessWidget {
+  const _CompactHomeBar({required this.visible, required this.title, required this.onTop});
+  final bool visible;
+  final String title;
+  final VoidCallback onTop;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    final top = MediaQuery.paddingOf(context).top;
+    return IgnorePointer(
+      ignoring: !visible,
+      child: AnimatedOpacity(
+        key: const ValueKey('home-compact-bar'),
+        opacity: visible ? 1 : 0,
+        duration: const Duration(milliseconds: 200),
+        child: ClipRect(
+          child: BackdropFilter(
+            filter: ImageFilter.blur(sigmaX: 24, sigmaY: 24),
+            child: DecoratedBox(
+              decoration: BoxDecoration(color: c.chrome, border: Border(bottom: BorderSide(color: c.separator, width: 0.5))),
+              child: Padding(
+                padding: EdgeInsets.only(top: top),
+                child: SizedBox(
+                  height: 44,
+                  child: MediaQuery.withClampedTextScaling(
+                    maxScaleFactor: 1.2,
+                    child: Row(children: [
+                      const SizedBox(width: 10),
+                      const _ProfileButton(size: 28),
+                      Expanded(
+                        child: Semantics(
+                          button: true,
+                          label: 'Revenir en haut',
+                          child: GestureDetector(
+                            behavior: HitTestBehavior.opaque,
+                            onTap: onTop,
+                            child: Center(
+                              child: Text(title, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.headline),
+                            ),
+                          ),
+                        ),
+                      ),
+                      CupertinoButton(
+                        padding: EdgeInsets.zero,
+                        minimumSize: const Size(44, 44),
+                        onPressed: () => context.go('/explore/search'),
+                        child: Icon(CupertinoIcons.search, size: 21, color: c.label, semanticLabel: 'Rechercher'),
+                      ),
+                      const SizedBox(width: 10),
+                    ]),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
   }
 }
 

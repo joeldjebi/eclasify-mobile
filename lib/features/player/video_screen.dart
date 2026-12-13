@@ -24,10 +24,12 @@ import '../../core/player/downloads.dart';
 import '../../ui/shell.dart' show stopPlaybackWithUndo;
 import '../common/teaching_actions.dart';
 import '../common/teaching_tiles.dart' show PreacherAvatar, ChurchTag;
+import '../comments/comments_sheet.dart';
 
 /// Lecteur vidéo, dans l'esprit de YouTube : commandes posées sur l'image (une touche les affiche,
 /// elles s'effacent après 3 s), puis sous la vidéo le titre, le pasteur et son église, une rangée
-/// d'actions (J'aime, Partager, Audio seul, Télécharger, Semer, Description…).
+/// d'actions (J'aime, Partager, Audio seul, Télécharger, Description…) ; « Semer » est épinglé à
+/// côté de « Suivre » et la ligne « Commentaires » ouvre la feuille des commentaires.
 ///
 /// La page ne défile pas : seule la liste des épisodes de la série défile, sous les informations
 /// fixes. Sans série, tout tient à l'écran (la description s'ouvre dans une feuille). Glisser vers
@@ -150,63 +152,84 @@ class _VideoInfo extends ConsumerWidget {
                 Text(meta, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.caption1.tint(c.secondaryLabel)),
               ],
               const SizedBox(height: 10),
-              Row(
-                children: [
-                  Expanded(
-                    child: Semantics(
-                      button: true,
-                      label: '${t.preacher.fullName}, voir le pasteur',
-                      excludeSemantics: true,
-                      child: GestureDetector(
-                        behavior: HitTestBehavior.opaque,
-                        onTap: t.preacher.id.isEmpty
-                            ? null
-                            : () {
-                                context.pop();
-                                context.openPreacher(t.preacher.id);
-                              },
-                        child: Row(
-                          children: [
-                            PreacherAvatar(person: t.preacher, size: 38),
-                            const SizedBox(width: 10),
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    t.preacher.fullName,
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: AppText.subheadlineEmphasized.copyWith(fontWeight: FontWeight.w600),
+              LayoutBuilder(
+                builder: (context, box) {
+                  // Colonne étroite (paysage) : « Semer » garde sa place, en pastille ronde
+                  final narrow = box.maxWidth < 330;
+                  return Row(
+                    children: [
+                      Expanded(
+                        child: Semantics(
+                          button: true,
+                          label: '${t.preacher.fullName}, voir le pasteur',
+                          excludeSemantics: true,
+                          child: GestureDetector(
+                            behavior: HitTestBehavior.opaque,
+                            onTap: t.preacher.id.isEmpty
+                                ? null
+                                : () {
+                                    context.pop();
+                                    context.openPreacher(t.preacher.id);
+                                  },
+                            child: Row(
+                              children: [
+                                PreacherAvatar(person: t.preacher, size: 38),
+                                const SizedBox(width: 10),
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        t.preacher.fullName,
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: AppText.subheadlineEmphasized.copyWith(fontWeight: FontWeight.w600),
+                                      ),
+                                      ChurchTag(org: t.org, style: AppText.caption1.tint(c.secondaryLabel)),
+                                    ],
                                   ),
-                                  ChurchTag(org: t.org, style: AppText.caption1.tint(c.secondaryLabel)),
-                                ],
-                              ),
+                                ),
+                              ],
                             ),
+                          ),
+                        ),
+                      ),
+                      // Suivre et Semer, épinglés à droite : toujours visibles, sans faire défiler les pilules
+                      MediaQuery.withClampedTextScaling(
+                        maxScaleFactor: 1.2,
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            if (t.preacher.id.isNotEmpty) ...[
+                              const SizedBox(width: 8),
+                              FollowButton(
+                                compact: true,
+                                following: following,
+                                onPressed: () async {
+                                  if (!following && !await requireLogin(context, ref, reason: 'suivre ${t.preacher.fullName}')) return;
+                                  togglePreacherFollow(ref, t.preacher);
+                                },
+                              ),
+                            ],
+                            const SizedBox(width: 8),
+                            SeedPill(iconOnly: narrow, onPressed: () => context.push('/seed/${t.id}')),
                           ],
                         ),
                       ),
-                    ),
-                  ),
-                  if (t.preacher.id.isNotEmpty) ...[
-                    const SizedBox(width: 10),
-                    FollowButton(
-                      compact: true,
-                      following: following,
-                      onPressed: () async {
-                        if (!following && !await requireLogin(context, ref, reason: 'suivre ${t.preacher.fullName}')) return;
-                        togglePreacherFollow(ref, t.preacher);
-                      },
-                    ),
-                  ],
-                ],
+                    ],
+                  );
+                },
               ),
             ],
           ),
         ),
         const SizedBox(height: 8),
         _ActionPills(teaching: t),
-        const SizedBox(height: 6),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 6, 16, 0),
+          child: CommentsPreviewRow(teaching: t),
+        ),
+        const SizedBox(height: 8),
       ],
     );
   }
@@ -350,11 +373,7 @@ class _AreaTopBar extends StatelessWidget {
       children: [
         _OverlayButton(icon: CupertinoIcons.chevron_down, label: 'Réduire le lecteur', onTap: () => context.pop()),
         const Spacer(),
-        _OverlayButton(
-          icon: CupertinoIcons.gear_alt,
-          label: 'Réglages',
-          onTap: () => showPlaybackSettings(context, isVideo: true),
-        ),
+        _OverlayButton(icon: CupertinoIcons.gear_alt, label: 'Réglages', onTap: () => showPlaybackSettings(context, isVideo: true)),
         const _CloseOverlayButton(),
       ],
     ),
@@ -485,12 +504,7 @@ class _VideoControlsState extends ConsumerState<VideoControls> {
                   ),
                   if (fullscreen)
                     Expanded(
-                      child: Text(
-                        t?.title ?? '',
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: AppText.subheadlineEmphasized,
-                      ),
+                      child: Text(t?.title ?? '', maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.subheadlineEmphasized),
                     )
                   else
                     const Spacer(),
@@ -663,12 +677,7 @@ class _VideoControlsState extends ConsumerState<VideoControls> {
                             left: fullscreen,
                             right: fullscreen,
                             child: Padding(
-                              padding: EdgeInsets.fromLTRB(
-                                fullscreen ? 8 : 0,
-                                fullscreen ? 4 : 0,
-                                fullscreen ? 8 : 0,
-                                fullscreen ? 8 : 0,
-                              ),
+                              padding: EdgeInsets.fromLTRB(fullscreen ? 8 : 0, fullscreen ? 4 : 0, fullscreen ? 8 : 0, fullscreen ? 8 : 0),
                               child: Stack(
                                 fit: StackFit.expand,
                                 children: [
@@ -691,9 +700,7 @@ class _VideoControlsState extends ConsumerState<VideoControls> {
                       bottom: 0,
                       child: IgnorePointer(
                         child: ThinProgress(
-                          value: duration.inMilliseconds == 0
-                              ? 0
-                              : (v.position.inMilliseconds / duration.inMilliseconds).clamp(0.0, 1.0),
+                          value: duration.inMilliseconds == 0 ? 0 : (v.position.inMilliseconds / duration.inMilliseconds).clamp(0.0, 1.0),
                           height: 2,
                           track: const Color(0x33FFFFFF),
                         ),
@@ -753,9 +760,7 @@ class _PlayButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final label = completed ? 'Revoir' : (playing ? 'Pause' : 'Lecture');
-    final icon = completed
-        ? CupertinoIcons.arrow_counterclockwise
-        : (playing ? CupertinoIcons.pause_fill : CupertinoIcons.play_fill);
+    final icon = completed ? CupertinoIcons.arrow_counterclockwise : (playing ? CupertinoIcons.pause_fill : CupertinoIcons.play_fill);
     return Semantics(
       button: true,
       label: label,
@@ -914,6 +919,7 @@ class _SeekRipple extends StatelessWidget {
 }
 
 /// Rangée d'actions sous la vidéo, qui défile horizontalement comme celle de YouTube.
+/// (« Semer » n'y est pas : il est épinglé à côté de « Suivre », toujours visible.)
 class _ActionPills extends ConsumerWidget {
   const _ActionPills({required this.teaching});
   final Teaching teaching;
@@ -956,19 +962,8 @@ class _ActionPills extends ConsumerWidget {
           active: downloaded,
           onPressed: () => downloadTeaching(context, ref, t),
         ),
-      PlayerActionPill(
-        icon: CupertinoIcons.leaf_arrow_circlepath,
-        label: 'Semer',
-        semanticLabel: 'Ce message m’a touché : semer',
-        primary: true,
-        onPressed: () => context.push('/seed/${t.id}'),
-      ),
       if ((t.description ?? '').isNotEmpty || t.bibleReferences.isNotEmpty)
-        PlayerActionPill(
-          icon: CupertinoIcons.text_alignleft,
-          label: 'Description',
-          onPressed: () => showDescriptionSheet(context, t),
-        ),
+        PlayerActionPill(icon: CupertinoIcons.text_alignleft, label: 'Description', onPressed: () => showDescriptionSheet(context, t)),
       if (sleep.active)
         SleepCountdown(
           builder: (left) => PlayerActionPill(
@@ -1215,10 +1210,7 @@ class _EpisodeRow extends StatelessWidget {
                                 padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 1),
                                 // Vignette de taille fixe : la durée ne suit pas la taille du texte
                                 child: MediaQuery.withNoTextScaling(
-                                  child: Text(
-                                    formatClock(Duration(seconds: t.durationSec!)),
-                                    style: AppText.caption2Emphasized.tabular,
-                                  ),
+                                  child: Text(formatClock(Duration(seconds: t.durationSec!)), style: AppText.caption2Emphasized.tabular),
                                 ),
                               ),
                             ),
@@ -1238,9 +1230,7 @@ class _EpisodeRow extends StatelessWidget {
                       t.title,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
-                      style: current
-                          ? AppText.subheadlineEmphasized.tint(context.colors.accentText)
-                          : AppText.subheadlineEmphasized,
+                      style: current ? AppText.subheadlineEmphasized.tint(context.colors.accentText) : AppText.subheadlineEmphasized,
                     ),
                     Text(
                       current ? 'En cours · $meta' : meta,

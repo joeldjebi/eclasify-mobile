@@ -12,9 +12,18 @@ import 'teaching_actions.dart';
 
 export 'teaching_actions.dart' show playAndOpen;
 
-// Cartes et lignes de prédication. Anatomie commune : pochette (carrée pour l'audio, 16:9 pour
-// la vidéo) avec durée et type, titre (2 lignes max), visage et nom du pasteur, sigle de
-// l'église + badge vérifié, compteur de J'aime.
+// Cartes et lignes de prédication. Anatomie commune : pochette avec durée et type, titre (2 lignes
+// réservées), visage et nom du pasteur, sigle de l'église + badge vérifié, compteur de J'aime.
+//
+// Règle des rangées : toutes les cartes d'une rangée ont la même largeur et la même hauteur de
+// pochette. Une rangée mélangeant audio et vidéo est carrée (pochette carrée de chaque message) ;
+// le 16:9 est réservé aux rangées 100 % vidéo (voir [wideRow]).
+
+/// Format d'une rangée de cartes : 16:9 seulement si tous les messages sont des vidéos.
+bool wideRow(Iterable<Teaching> items) => items.isNotEmpty && items.every((t) => t.isVideo);
+
+/// Largeur des cartes d'étagère : 140 px en carré, 156 px en 16:9 (comme la maquette).
+double shelfCardWidth(bool wide) => wide ? 156 : 140;
 
 /// Photo ronde d'un pasteur (initiales sans photo).
 class PreacherAvatar extends StatelessWidget {
@@ -134,12 +143,14 @@ class TeachingThumb extends StatelessWidget {
   }
 }
 
-/// Petite carte d'étagère (≈ 140 px : deux cartes et demie visibles).
+/// Petite carte d'étagère (≈ 140 px : deux cartes et demie visibles). Pochette carrée par
+/// défaut, 16:9 si [wide] (rangée 100 % vidéo) : le format est celui de la rangée, pas du média.
 class TeachingCard extends ConsumerWidget {
-  const TeachingCard({super.key, required this.teaching, this.width = 140, this.showPreacher = true});
+  const TeachingCard({super.key, required this.teaching, this.width = 140, this.showPreacher = true, this.wide = false});
   final Teaching teaching;
   final double width;
   final bool showPreacher;
+  final bool wide;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -150,9 +161,9 @@ class TeachingCard extends ConsumerWidget {
       child: SizedBox(
         width: width,
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-          TeachingThumb(teaching: t, width: width),
+          TeachingThumb(teaching: t, width: width, wide: wide),
           const SizedBox(height: 7),
-          Text(t.title, maxLines: 2, overflow: TextOverflow.ellipsis, style: AppText.footnoteEmphasized.copyWith(fontSize: 14, height: 1.25)),
+          ReservedLinesText(t.title, style: AppText.footnoteEmphasized.copyWith(fontSize: 14, height: 1.25)),
           const SizedBox(height: 4),
           if (showPreacher)
             Row(children: [
@@ -386,10 +397,11 @@ class RankRow extends StatelessWidget {
 
 /// Grande carte de tendance (rang en très grand, comme les « Top » des stores).
 class RankCard extends ConsumerWidget {
-  const RankCard({super.key, required this.teaching, required this.rank, this.width = 140});
+  const RankCard({super.key, required this.teaching, required this.rank, this.width = 140, this.wide = false});
   final Teaching teaching;
   final int rank;
   final double width;
+  final bool wide;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -405,7 +417,7 @@ class RankCard extends ConsumerWidget {
                 style: AppText.rank.copyWith(fontSize: 30, color: rank <= 3 ? c.accentText : c.tertiaryLabel).tabular),
           ),
         ),
-        TeachingCard(teaching: teaching, width: width),
+        TeachingCard(teaching: teaching, width: width, wide: wide),
       ]),
     );
   }
@@ -464,9 +476,12 @@ class PreacherCircle extends ConsumerWidget {
                 ),
             ]),
             const SizedBox(height: 6),
-            Text(preacher.name, maxLines: 2, textAlign: TextAlign.center, overflow: TextOverflow.ellipsis, style: AppText.caption1Emphasized),
+            Text(preacher.name, maxLines: 1, textAlign: TextAlign.center, overflow: TextOverflow.ellipsis, style: AppText.caption1Emphasized),
+            // Ligne de l'église toujours réservée : les cercles d'une rangée restent alignés
             if (preacher.church != null)
-              ChurchTag(org: preacher.church!, style: AppText.caption2.tint(c.secondaryLabel), badgeSize: 10),
+              ChurchTag(org: preacher.church!, style: AppText.caption2.tint(c.secondaryLabel), badgeSize: 10)
+            else
+              Text(' ', style: AppText.caption2),
           ]),
         ),
       ),
@@ -491,7 +506,7 @@ class SeriesCard extends StatelessWidget {
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Cover(seed: series.id, imageUrl: series.coverUrl, label: series.title, size: width, fontSize: 15),
           const SizedBox(height: 7),
-          Text(series.title, maxLines: 2, overflow: TextOverflow.ellipsis, style: AppText.footnoteEmphasized.copyWith(fontSize: 14, height: 1.25)),
+          ReservedLinesText(series.title, style: AppText.footnoteEmphasized.copyWith(fontSize: 14, height: 1.25)),
           Text(subtitle ?? (series.isPodcast ? 'Podcast' : 'Série'),
               maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.caption1.tint(c.secondaryLabel)),
         ]),

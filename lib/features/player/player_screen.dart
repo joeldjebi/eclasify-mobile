@@ -19,6 +19,7 @@ import '../../ui/widgets.dart';
 import '../common/sheets.dart';
 import '../common/teaching_actions.dart';
 import '../common/teaching_tiles.dart' show PreacherAvatar, ChurchTag;
+import '../comments/comments_sheet.dart';
 import 'playback_sheets.dart';
 
 /// Lecteur audio plein écran, sans défilement : la pochette se dimensionne selon la hauteur
@@ -97,6 +98,8 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
           const SizedBox(height: 16),
           Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Expanded(child: Text(t.title, maxLines: 2, overflow: TextOverflow.ellipsis, style: AppText.title3.copyWith(fontWeight: FontWeight.w700))),
+            // Commentaires (bulle + nombre), masqués si le serveur ne les propose pas encore
+            CommentsButton(teaching: t),
             _LikeButton(teaching: t),
           ]),
           const SizedBox(height: 6),
