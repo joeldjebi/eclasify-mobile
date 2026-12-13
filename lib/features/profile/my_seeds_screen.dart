@@ -32,25 +32,30 @@ class MySeedsScreen extends ConsumerWidget {
             child: const Icon(CupertinoIcons.chevron_back, color: Colors.white, semanticLabel: 'Retour'),
           ),
         ),
-        const Text('Mes semences', style: AppText.largeTitle),
+        const Text('Mes semences', maxLines: 2, overflow: TextOverflow.ellipsis, style: AppText.largeTitle),
         const SizedBox(height: 16),
         Container(
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(color: const Color(0xFF2A1F0C), borderRadius: BorderRadius.circular(16)),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text('Total semé en $year', style: const TextStyle(fontSize: 13, color: AppColors.sand)),
+            Text('Total semé en $year', style: AppText.footnote.sand.tabular),
             const SizedBox(height: 4),
-            Text(formatAmount(total), style: const TextStyle(fontSize: 32, fontWeight: FontWeight.w700, letterSpacing: -0.6)),
+            // Grand montant : réduit plutôt que renvoyé à la ligne si le texte est très grand
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: Alignment.centerLeft,
+              child: Text(formatAmount(total), maxLines: 1, style: AppText.largeTitle.copyWith(fontSize: 32, letterSpacing: -0.8).tabular),
+            ),
             const SizedBox(height: 4),
             Text('${thisYear.length} semence${thisYear.length > 1 ? 's' : ''} · $churches église${churches > 1 ? 's' : ''}',
-                style: const TextStyle(fontSize: 13, color: AppColors.sand)),
+                style: AppText.footnote.sand.tabular),
           ]),
         ),
         const SizedBox(height: 16),
         if (seeds.isEmpty)
-          const Padding(
-            padding: EdgeInsets.symmetric(vertical: 32),
-            child: Text('Vos semences et leurs reçus apparaîtront ici.', textAlign: TextAlign.center, style: AppText.subhead),
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 32),
+            child: Text('Vos semences et leurs reçus apparaîtront ici.', textAlign: TextAlign.center, style: AppText.footnote.secondary),
           )
         else
           for (final s in seeds)
@@ -63,23 +68,32 @@ class MySeedsScreen extends ConsumerWidget {
                 const SizedBox(width: 12),
                 Expanded(
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Text(s.title, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.headline),
+                    Text(s.title, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.subheadlineEmphasized),
                     const SizedBox(height: 2),
                     Text('${s.orgName.split(' · ').first} · ${DateFormat('d MMM', 'fr_FR').format(s.at)}',
-                        maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.caption.copyWith(fontSize: 12.5)),
+                        maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.caption1.secondary.tabular),
                   ]),
                 ),
-                Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
-                  Text(formatAmount(s.amount, s.symbol), style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600)),
-                  const SizedBox(height: 2),
-                  Text(s.success ? 'Reçue' : 'Échouée',
-                      style: TextStyle(fontSize: 12, fontWeight: FontWeight.w500, color: s.success ? AppColors.gold : AppColors.danger)),
-                ]),
+                const SizedBox(width: 8),
+                // Montant jamais coupé : réduit si la place manque (très grande taille de texte)
+                Flexible(
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
+                    FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(formatAmount(s.amount, s.symbol), maxLines: 1, style: AppText.subheadlineEmphasized.tabular),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(s.success ? 'Reçue' : 'Échouée',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: s.success ? AppText.caption1Emphasized.gold : AppText.caption1Emphasized.danger),
+                  ]),
+                ),
               ]),
             ),
         const SizedBox(height: 12),
-        const Text('Démonstration : ces semences sont enregistrées sur ce téléphone, sans paiement réel.',
-            textAlign: TextAlign.center, style: TextStyle(fontSize: 12.5, color: AppColors.textMuted)),
+        Text('Démonstration : ces semences sont enregistrées sur ce téléphone, sans paiement réel.',
+            textAlign: TextAlign.center, style: AppText.caption1.muted),
       ],
     );
   }

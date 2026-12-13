@@ -60,7 +60,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                 controller: _controller,
                 autofocus: _query.isEmpty,
                 placeholder: 'Rechercher',
-                style: const TextStyle(color: AppColors.text),
+                style: AppText.body,
                 backgroundColor: AppColors.chip,
                 onChanged: _onChanged,
                 onSubmitted: (v) => setState(() => _query = v.trim()),
@@ -69,7 +69,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
             CupertinoButton(
               padding: const EdgeInsets.symmetric(horizontal: 8),
               onPressed: () => context.pop(),
-              child: const Text('Annuler', style: TextStyle(color: AppColors.text, fontWeight: FontWeight.w500)),
+              child: Text('Annuler', style: AppText.bodyEmphasized),
             ),
           ]),
         ),
@@ -91,9 +91,9 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
     );
   }
 
-  Widget _hint() => const Padding(
-        padding: EdgeInsets.all(32),
-        child: Text('Cherchez une église, un prédicateur ou un message.', textAlign: TextAlign.center, style: AppText.subhead),
+  Widget _hint() => Padding(
+        padding: const EdgeInsets.all(32),
+        child: Text('Cherchez une église, un prédicateur ou un message.', textAlign: TextAlign.center, style: AppText.footnote.secondary),
       );
 
   Widget _results() {
@@ -110,7 +110,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
     if (orgList.isEmpty && teachList.isEmpty) {
       return Padding(
         padding: const EdgeInsets.all(32),
-        child: Text('Aucun résultat pour « $_query ».', textAlign: TextAlign.center, style: AppText.subhead),
+        child: Text('Aucun résultat pour « $_query ».', textAlign: TextAlign.center, style: AppText.footnote.secondary),
       );
     }
 
@@ -119,7 +119,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
       final best = teachList.firstOrNull;
       if (best != null) {
         children.addAll([
-          const SectionTitle('Meilleur résultat', size: 18),
+          const SectionTitle('Meilleur résultat', compact: true),
           GestureDetector(
             onTap: () => playAndOpen(context, ref, best),
             child: Container(
@@ -128,9 +128,9 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Cover(seed: best.id, imageUrl: best.coverUrl, label: best.series?.title ?? best.title, size: 84, fontSize: 12),
                 const SizedBox(height: 12),
-                Text(best.title, style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w700, letterSpacing: -0.4)),
+                Text(best.title, maxLines: 2, overflow: TextOverflow.ellipsis, style: AppText.title2),
                 const SizedBox(height: 4),
-                Text('Enseignement · ${best.org.name} · ${formatDuration(best.durationSec)}', style: AppText.subhead),
+                Text('Enseignement · ${best.org.name} · ${formatDuration(best.durationSec)}', style: AppText.footnote.secondary.tabular),
               ]),
             ),
           ),
@@ -157,8 +157,8 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
               const SizedBox(width: 12),
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text(t.preacher.fullName, style: AppText.headline),
-                  Text('Prédicateur · ${t.org.name}', style: AppText.subhead),
+                  Text(t.preacher.fullName, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.subheadlineEmphasized),
+                  Text('Prédicateur · ${t.org.name}', maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.footnote.secondary),
                 ]),
               ),
             ]),

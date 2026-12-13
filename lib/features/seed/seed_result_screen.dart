@@ -67,9 +67,9 @@ class _SeedResultScreenState extends ConsumerState<SeedResultScreen> {
         ),
       ),
       SafeArea(
-        child: Padding(
+        child: FillScrollView(
           padding: const EdgeInsets.fromLTRB(24, 30, 24, 24),
-          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          children: [
             Center(
               child: Container(
                 width: 88,
@@ -84,12 +84,12 @@ class _SeedResultScreenState extends ConsumerState<SeedResultScreen> {
             ),
             const SizedBox(height: 24),
             const Text('Merci, votre semence est reçue',
-                textAlign: TextAlign.center, style: TextStyle(fontSize: 26, fontWeight: FontWeight.w700, letterSpacing: -0.5)),
+                textAlign: TextAlign.center, maxLines: 2, overflow: TextOverflow.ellipsis, style: AppText.title1),
             const SizedBox(height: 8),
-            const Text('Que Dieu vous bénisse. Un reçu vous a été envoyé par SMS.',
-                textAlign: TextAlign.center, style: TextStyle(fontSize: 15, color: Color(0xFFB3B3B3), height: 1.5)),
+            Text('Que Dieu vous bénisse. Un reçu vous a été envoyé par SMS.',
+                textAlign: TextAlign.center, style: AppText.subheadline.secondary.copyWith(height: 1.5)),
             const SizedBox(height: 4),
-            const Text('(Démonstration : aucun paiement réel.)', textAlign: TextAlign.center, style: TextStyle(fontSize: 12.5, color: AppColors.gold)),
+            Text('(Démonstration : aucun paiement réel.)', textAlign: TextAlign.center, style: AppText.caption1.gold),
             const SizedBox(height: 22),
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
@@ -102,8 +102,13 @@ class _SeedResultScreenState extends ConsumerState<SeedResultScreen> {
                       border: i == rows.length - 1 ? null : const Border(bottom: BorderSide(color: Color(0xFF2E2E2E))),
                     ),
                     child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      SizedBox(width: 100, child: Text(rows[i].$1, style: const TextStyle(fontSize: 14, color: AppColors.textSecondary))),
-                      Expanded(child: Text(rows[i].$2, textAlign: TextAlign.right, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500))),
+                      SizedBox(
+                        width: MediaQuery.textScalerOf(context).scale(100).clamp(100.0, 140.0),
+                        child: Text(rows[i].$1, style: AppText.subheadline.secondary),
+                      ),
+                      Expanded(
+                          child: Text(rows[i].$2,
+                              textAlign: TextAlign.right, maxLines: 2, overflow: TextOverflow.ellipsis, style: AppText.subheadlineEmphasized.tabular)),
                     ]),
                   ),
               ]),
@@ -116,7 +121,7 @@ class _SeedResultScreenState extends ConsumerState<SeedResultScreen> {
             ),
             const SizedBox(height: 10),
             GoldButton(label: 'Reprendre l’écoute', onPressed: () => context.pop()),
-          ]),
+          ],
         ),
       ),
     ]);
@@ -125,9 +130,9 @@ class _SeedResultScreenState extends ConsumerState<SeedResultScreen> {
   Widget _failure(BuildContext context) {
     final a = widget.args.args;
     return SafeArea(
-      child: Padding(
+      child: FillScrollView(
         padding: const EdgeInsets.fromLTRB(24, 80, 24, 24),
-        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        children: [
           Center(
             child: Container(
               width: 88,
@@ -138,30 +143,30 @@ class _SeedResultScreenState extends ConsumerState<SeedResultScreen> {
           ),
           const SizedBox(height: 24),
           const Text('Le paiement n’a pas abouti',
-              textAlign: TextAlign.center, style: TextStyle(fontSize: 26, fontWeight: FontWeight.w700, letterSpacing: -0.5)),
+              textAlign: TextAlign.center, maxLines: 2, overflow: TextOverflow.ellipsis, style: AppText.title1),
           const SizedBox(height: 10),
           Text.rich(
             TextSpan(children: [
               TextSpan(text: 'La demande a expiré ou a été refusée par ${a.methodName}. '),
-              const TextSpan(text: 'Aucun montant n’a été débité.', style: TextStyle(color: AppColors.text, fontWeight: FontWeight.w600)),
+              TextSpan(text: 'Aucun montant n’a été débité.', style: AppText.subheadlineEmphasized),
             ]),
             textAlign: TextAlign.center,
-            style: const TextStyle(fontSize: 15, color: Color(0xFFB3B3B3), height: 1.5),
+            style: AppText.subheadline.secondary.copyWith(height: 1.5),
           ),
           const SizedBox(height: 24),
           Container(
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(color: AppColors.surface, borderRadius: BorderRadius.circular(14)),
-            child: const Text(
+            child: Text(
               'Vérifiez votre solde et que votre téléphone est allumé, puis réessayez. Vous pouvez aussi choisir un autre moyen de paiement.',
-              style: TextStyle(fontSize: 14, color: Color(0xFFB3B3B3), height: 1.5),
+              style: AppText.subheadline.secondary.copyWith(height: 1.5),
             ),
           ),
           const Spacer(),
           DarkButton(label: 'Choisir un autre moyen', onPressed: () => context.pushReplacement('/seed/${a.teaching.id}')),
           const SizedBox(height: 10),
           GoldButton(label: 'Réessayer', onPressed: () => context.pushReplacement('/seed-pending', extra: a)),
-        ]),
+        ],
       ),
     );
   }

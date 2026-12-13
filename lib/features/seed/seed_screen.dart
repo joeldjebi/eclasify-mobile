@@ -93,9 +93,11 @@ class _SeedScreenState extends ConsumerState<SeedScreen> {
         Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              const Text('Semer pour ce message', style: TextStyle(fontSize: 22, fontWeight: FontWeight.w700, letterSpacing: -0.4)),
+              const Text('Semer pour ce message', maxLines: 2, overflow: TextOverflow.ellipsis, style: AppText.title2),
               const SizedBox(height: 4),
-              Text('${t.title}\n${t.org.name} · ${t.branchName}', style: AppText.subhead.copyWith(height: 1.4)),
+              Text(t.title, maxLines: 2, overflow: TextOverflow.ellipsis, style: AppText.footnote.secondary.copyWith(height: 1.4)),
+              Text('${t.org.name} · ${t.branchName}',
+                  maxLines: 2, overflow: TextOverflow.ellipsis, style: AppText.footnote.secondary.copyWith(height: 1.4)),
             ]),
           ),
           RoundIconButton(
@@ -126,12 +128,16 @@ class _SeedScreenState extends ConsumerState<SeedScreen> {
                   _amount = a;
                   _custom.clear();
                 }),
-                child: Text(formatAmount(a, c.currencySymbol),
-                    style: TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w600,
-                      color: customValue == null && _amount == a ? AppColors.bg : AppColors.text,
-                    )),
+                // Le montant reste entier : réduit plutôt que coupé si le texte est très grand
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 8),
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(formatAmount(a, c.currencySymbol),
+                        maxLines: 1,
+                        style: (customValue == null && _amount == a ? AppText.calloutEmphasized.onGold : AppText.calloutEmphasized).tabular),
+                  ),
+                ),
               ),
           ],
         ),
@@ -143,16 +149,16 @@ class _SeedScreenState extends ConsumerState<SeedScreen> {
           inputFormatters: [FilteringTextInputFormatter.digitsOnly],
           onChanged: (_) => setState(() {}),
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
-          style: const TextStyle(color: AppColors.text, fontSize: 15),
-          placeholderStyle: const TextStyle(color: AppColors.textMuted, fontSize: 15),
-          suffix: Padding(padding: const EdgeInsets.only(right: 14), child: Text(c.currencySymbol, style: AppText.subhead)),
+          style: AppText.subheadline.tabular,
+          placeholderStyle: AppText.subheadline.muted,
+          suffix: Padding(padding: const EdgeInsets.only(right: 14), child: Text(c.currencySymbol, style: AppText.footnote.secondary)),
           decoration: BoxDecoration(color: AppColors.chip, borderRadius: BorderRadius.circular(12)),
         ),
         if (customValue != null && (customValue < c.minAmount || customValue > c.maxAmount))
           Padding(
             padding: const EdgeInsets.only(top: 6),
             child: Text('Entre ${formatAmount(c.minAmount, c.currencySymbol)} et ${formatAmount(c.maxAmount, c.currencySymbol)}.',
-                style: const TextStyle(color: AppColors.danger, fontSize: 12.5)),
+                style: AppText.caption1.danger.tabular),
           ),
         const SizedBox(height: 16),
         const _Label('Moyen de paiement'),
@@ -173,7 +179,7 @@ class _SeedScreenState extends ConsumerState<SeedScreen> {
                   const SizedBox(width: 12),
                   Container(width: 22, height: 22, decoration: BoxDecoration(color: methodColor(m.code), borderRadius: BorderRadius.circular(6))),
                   const SizedBox(width: 8),
-                  Flexible(child: Text(m.name, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500))),
+                  Flexible(child: Text(m.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.subheadlineEmphasized)),
                 ]),
               ),
           ],
@@ -184,8 +190,8 @@ class _SeedScreenState extends ConsumerState<SeedScreen> {
           placeholder: 'Un mot pour le prédicateur (facultatif)',
           maxLength: 200,
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
-          style: const TextStyle(color: AppColors.text, fontSize: 15),
-          placeholderStyle: const TextStyle(color: AppColors.textMuted, fontSize: 15),
+          style: AppText.subheadline,
+          placeholderStyle: AppText.subheadline.muted,
           decoration: BoxDecoration(color: AppColors.chip, borderRadius: BorderRadius.circular(12)),
         ),
         const SizedBox(height: 20),
@@ -211,7 +217,7 @@ class _SeedScreenState extends ConsumerState<SeedScreen> {
         Text(
           'Paiement sécurisé par FineoPay. Un reçu vous est envoyé.\nVotre semence va à : ${t.org.name} · ${t.branchName}.',
           textAlign: TextAlign.center,
-          style: AppText.caption.copyWith(height: 1.5),
+          style: AppText.caption1.secondary.copyWith(height: 1.5),
         ),
       ],
     );
@@ -224,7 +230,7 @@ class _Label extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Padding(
         padding: const EdgeInsets.only(bottom: 8),
-        child: Text(text, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w500, color: AppColors.textSecondary)),
+        child: Text(text, style: AppText.footnoteEmphasized.secondary),
       );
 }
 

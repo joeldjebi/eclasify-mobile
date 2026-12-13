@@ -31,12 +31,14 @@ class OrgScreen extends ConsumerWidget {
           final local = d.branches.where((b) => b.id == localId).firstOrNull;
           final teachings = ref.watch(orgTeachingsProvider(org.id));
           final top = MediaQuery.paddingOf(context).top;
+          // Textes de l'en-tête (≈ 102 px : badge, nom sur 2 lignes, pays) : l'en-tête grandit avec eux.
+          final headerGrowth = (MediaQuery.textScalerOf(context).scale(102) - 102).clamp(0.0, double.infinity);
 
           return ListView(
             padding: EdgeInsets.only(bottom: MediaQuery.paddingOf(context).bottom + 16),
             children: [
               Container(
-                height: 220 + top,
+                height: 220 + top + headerGrowth,
                 padding: EdgeInsets.fromLTRB(16, top + 8, 16, 18),
                 decoration: BoxDecoration(
                   gradient: LinearGradient(
@@ -49,19 +51,22 @@ class OrgScreen extends ConsumerWidget {
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   RoundIconButton(icon: CupertinoIcons.chevron_back, label: 'Retour', onPressed: () => context.pop()),
                   const Spacer(),
-                  const Row(children: [
-                    VerifiedBadge(size: 16),
-                    SizedBox(width: 6),
-                    Text('Ministère vérifié', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w500, color: Color(0xFFF4DFB4))),
+                  Row(children: [
+                    const VerifiedBadge(size: 16),
+                    const SizedBox(width: 6),
+                    Flexible(
+                      child: Text('Ministère vérifié',
+                          maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.footnoteEmphasized.copyWith(color: const Color(0xFFF4DFB4))),
+                    ),
                   ]),
                   const SizedBox(height: 6),
                   Text(org.name,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(fontSize: 34, fontWeight: FontWeight.w700, letterSpacing: -1, height: 1.05)),
+                      style: AppText.largeTitle),
                   const SizedBox(height: 6),
                   Text('${org.countryName ?? ''} · ${d.branches.length} ${d.branches.length > 1 ? 'églises' : 'église'}',
-                      style: const TextStyle(fontSize: 13, color: AppColors.sand)),
+                      maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.footnote.sand.tabular),
                 ]),
               ),
               Padding(
@@ -86,7 +91,7 @@ class OrgScreen extends ConsumerWidget {
                         child: Row(mainAxisSize: MainAxisSize.min, children: [
                           Flexible(
                             child: Text('Mon église : ${local?.name ?? 'choisir'}',
-                                overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 13, color: AppColors.text)),
+                                maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.footnote),
                           ),
                           const SizedBox(width: 4),
                           const Icon(CupertinoIcons.chevron_down, size: 13, color: AppColors.text),
@@ -117,16 +122,16 @@ class OrgScreen extends ConsumerWidget {
               if (org.description != null && org.description!.isNotEmpty)
                 Padding(
                   padding: const EdgeInsets.fromLTRB(16, 14, 16, 0),
-                  child: Text(org.description!, maxLines: 3, overflow: TextOverflow.ellipsis, style: AppText.subhead.copyWith(height: 1.45)),
+                  child: Text(org.description!, maxLines: 3, overflow: TextOverflow.ellipsis, style: AppText.footnote.secondary.copyWith(height: 1.45)),
                 ),
-              const Padding(padding: EdgeInsets.fromLTRB(16, 18, 16, 0), child: SectionTitle('Derniers messages', size: 18)),
+              const Padding(padding: EdgeInsets.fromLTRB(16, 18, 16, 0), child: SectionTitle('Derniers messages', compact: true)),
               teachings.when(
                 loading: () => const LoadingView(),
                 error: (e, _) => ErrorView(error: e),
                 data: (list) => Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 16),
                   child: list.isEmpty
-                      ? const Text('Aucun message publié pour le moment.', style: AppText.subhead)
+                      ? Text('Aucun message publié pour le moment.', style: AppText.footnote.secondary)
                       : Column(children: [
                           for (var i = 0; i < list.length && i < 5; i++)
                             TeachingRow(
@@ -136,7 +141,7 @@ class OrgScreen extends ConsumerWidget {
                               leading: Row(mainAxisSize: MainAxisSize.min, children: [
                                 SizedBox(
                                   width: 16,
-                                  child: Text('${i + 1}', textAlign: TextAlign.center, style: AppText.subhead.copyWith(fontSize: 15)),
+                                  child: Text('${i + 1}', textAlign: TextAlign.center, style: AppText.subheadline.secondary.tabular),
                                 ),
                                 const SizedBox(width: 12),
                                 Cover(seed: list[i].id, imageUrl: list[i].coverUrl, size: 44, radius: 4, label: null),
@@ -146,9 +151,10 @@ class OrgScreen extends ConsumerWidget {
                 ),
               ),
               if (d.series.isNotEmpty) ...[
-                const Padding(padding: EdgeInsets.fromLTRB(16, 18, 16, 0), child: SectionTitle('Séries et podcasts', size: 18)),
+                const Padding(padding: EdgeInsets.fromLTRB(16, 18, 16, 0), child: SectionTitle('Séries et podcasts', compact: true)),
                 Shelf(
                   height: 150,
+                  textHeight: 16,
                   children: [
                     for (final s in d.series)
                       GestureDetector(
@@ -158,7 +164,7 @@ class OrgScreen extends ConsumerWidget {
                           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                             Cover(seed: s.id, label: s.title, size: 110, fontSize: 14),
                             const SizedBox(height: 6),
-                            Text(s.isPodcast ? 'Podcast' : 'Série', style: const TextStyle(fontSize: 12.5, color: AppColors.textSecondary)),
+                            Text(s.isPodcast ? 'Podcast' : 'Série', style: AppText.caption1.secondary),
                           ]),
                         ),
                       ),

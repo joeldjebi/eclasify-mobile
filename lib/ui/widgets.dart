@@ -44,9 +44,9 @@ class Cover extends StatelessWidget {
           ? null
           : Text(
               label!,
-              maxLines: 3,
+              maxLines: 2,
               overflow: TextOverflow.ellipsis,
-              style: TextStyle(fontSize: fontSize, fontWeight: FontWeight.w600, height: 1.15, color: Colors.white),
+              style: AppText.headline.copyWith(fontSize: fontSize, height: 1.15, color: Colors.white),
             ),
     );
     return ClipRRect(
@@ -80,7 +80,9 @@ class OrgAvatar extends StatelessWidget {
       height: size,
       alignment: Alignment.center,
       decoration: BoxDecoration(color: AppColors.coverFor(seed), shape: BoxShape.circle),
-      child: Text(initialsOf(name), style: TextStyle(fontSize: size * 0.3, fontWeight: FontWeight.w600, color: Colors.white)),
+      // Initiales proportionnelles à l'avatar : elles ne suivent pas la taille de texte du téléphone.
+      child: Text(initialsOf(name),
+          textScaler: TextScaler.noScaling, style: AppText.headline.copyWith(fontSize: size * 0.3, color: Colors.white)),
     );
     if (imageUrl == null) return initials;
     return ClipOval(
@@ -98,7 +100,7 @@ class VerifiedBadge extends StatelessWidget {
       Icon(CupertinoIcons.checkmark_seal_fill, size: size, color: AppColors.gold, semanticLabel: 'Vérifié');
 }
 
-/// Bouton principal plein, or, en pilule (54 px).
+/// Bouton principal plein, or, en pilule (54 px au minimum : grandit avec la taille du texte).
 class GoldButton extends StatelessWidget {
   const GoldButton({super.key, required this.label, this.onPressed, this.icon, this.loading = false, this.height = 54, this.color = AppColors.gold});
   final String label;
@@ -112,10 +114,10 @@ class GoldButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final enabled = onPressed != null && !loading;
     return SizedBox(
-      height: height,
       width: double.infinity,
       child: CupertinoButton(
-        padding: EdgeInsets.zero,
+        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
+        minimumSize: Size(0, height),
         borderRadius: BorderRadius.circular(999),
         color: enabled ? color : color.withValues(alpha: 0.4),
         disabledColor: color.withValues(alpha: 0.4),
@@ -128,8 +130,10 @@ class GoldButton extends StatelessWidget {
                   if (icon != null) ...[Icon(icon, size: 20, color: AppColors.bg), const SizedBox(width: 8)],
                   Flexible(
                     child: Text(label,
+                        maxLines: 2,
+                        textAlign: TextAlign.center,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w600, color: AppColors.bg)),
+                        style: AppText.headline.onGold),
                   ),
                 ],
               ),
@@ -148,16 +152,18 @@ class DarkButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => SizedBox(
-        height: height,
         width: double.infinity,
         child: CupertinoButton(
-          padding: EdgeInsets.zero,
+          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
+          minimumSize: Size(0, height),
           borderRadius: BorderRadius.circular(999),
           color: AppColors.chip,
           onPressed: onPressed,
           child: Row(mainAxisSize: MainAxisSize.min, children: [
             if (icon != null) ...[Icon(icon, size: 18, color: AppColors.text), const SizedBox(width: 8)],
-            Text(label, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w500, color: AppColors.text)),
+            Flexible(
+                child: Text(label,
+                    maxLines: 2, textAlign: TextAlign.center, overflow: TextOverflow.ellipsis, style: AppText.calloutEmphasized)),
           ]),
         ),
       );
@@ -179,14 +185,15 @@ class FollowButton extends StatelessWidget {
       minimumSize: const Size(0, 34),
       onPressed: onPressed,
       child: Container(
-        height: 32,
+        constraints: const BoxConstraints(minHeight: 32),
         padding: const EdgeInsets.symmetric(horizontal: 14),
         alignment: Alignment.center,
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(999),
           border: Border.all(color: following ? AppColors.gold : AppColors.outline),
         ),
-        child: Text(following ? labelOn : labelOff, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w500, color: color)),
+        child: Text(following ? labelOn : labelOff,
+            maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.footnoteEmphasized.copyWith(color: color)),
       ),
     );
   }
@@ -205,7 +212,7 @@ class FilterPill extends StatelessWidget {
         minimumSize: const Size(0, 32),
         onPressed: onTap,
         child: Container(
-          height: 32,
+          constraints: const BoxConstraints(minHeight: 32),
           padding: const EdgeInsets.symmetric(horizontal: 12),
           alignment: Alignment.center,
           decoration: BoxDecoration(
@@ -213,7 +220,7 @@ class FilterPill extends StatelessWidget {
             borderRadius: BorderRadius.circular(999),
           ),
           child: Text(label,
-              style: TextStyle(fontSize: 13, fontWeight: FontWeight.w500, color: selected ? AppColors.bg : AppColors.text)),
+              maxLines: 1, overflow: TextOverflow.ellipsis, style: selected ? AppText.footnoteEmphasized.onGold : AppText.footnoteEmphasized),
         ),
       );
 }
@@ -234,11 +241,13 @@ class ThinProgress extends StatelessWidget {
 }
 
 class SectionTitle extends StatelessWidget {
-  const SectionTitle(this.text, {super.key, this.action, this.onAction, this.size = 20});
+  const SectionTitle(this.text, {super.key, this.action, this.onAction, this.compact = false});
   final String text;
   final String? action;
   final VoidCallback? onAction;
-  final double size;
+
+  /// Titre plus petit (Headline au lieu de Title 3), pour les sections secondaires.
+  final bool compact;
 
   @override
   Widget build(BuildContext context) => Padding(
@@ -246,13 +255,14 @@ class SectionTitle extends StatelessWidget {
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.end,
           children: [
-            Expanded(child: Text(text, style: AppText.title.copyWith(fontSize: size))),
+            Expanded(
+                child: Text(text, maxLines: 2, overflow: TextOverflow.ellipsis, style: compact ? AppText.headline : AppText.title3)),
             if (action != null)
               CupertinoButton(
                 padding: EdgeInsets.zero,
                 minimumSize: const Size(0, 0),
                 onPressed: onAction,
-                child: Text(action!, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500, color: AppColors.gold)),
+                child: Text(action!, style: AppText.subheadlineEmphasized.gold),
               ),
           ],
         ),
@@ -287,6 +297,25 @@ class RoundIconButton extends StatelessWidget {
       );
 }
 
+/// Colonne pleine hauteur qui défile si son contenu dépasse l'écran (grande taille de texte) :
+/// les [Spacer] y restent utilisables pour pousser les boutons en bas.
+class FillScrollView extends StatelessWidget {
+  const FillScrollView({super.key, required this.padding, required this.children});
+  final EdgeInsets padding;
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+        builder: (context, constraints) => SingleChildScrollView(
+          padding: padding,
+          child: ConstrainedBox(
+            constraints: BoxConstraints(minHeight: (constraints.maxHeight - padding.vertical).clamp(0.0, double.infinity)),
+            child: IntrinsicHeight(child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: children)),
+          ),
+        ),
+      );
+}
+
 class LoadingView extends StatelessWidget {
   const LoadingView({super.key});
   @override
@@ -306,10 +335,10 @@ class ErrorView extends StatelessWidget {
           child: Column(mainAxisSize: MainAxisSize.min, children: [
             const Icon(CupertinoIcons.wifi_exclamationmark, size: 40, color: AppColors.textSecondary),
             const SizedBox(height: 12),
-            Text(error.toString(), textAlign: TextAlign.center, style: AppText.subhead),
+            Text(error.toString(), textAlign: TextAlign.center, style: AppText.footnote.secondary),
             if (onRetry != null) ...[
               const SizedBox(height: 16),
-              CupertinoButton(onPressed: onRetry, child: const Text('Réessayer', style: TextStyle(color: AppColors.gold))),
+              CupertinoButton(onPressed: onRetry, child: Text('Réessayer', style: AppText.body.gold)),
             ],
           ]),
         ),
@@ -321,7 +350,7 @@ void showToast(BuildContext context, String message) {
   ScaffoldMessenger.of(context)
     ..hideCurrentSnackBar()
     ..showSnackBar(SnackBar(
-      content: Text(message, style: const TextStyle(color: AppColors.text)),
+      content: Text(message, style: AppText.subheadline),
       backgroundColor: const Color(0xFF2E2E2E),
       behavior: SnackBarBehavior.floating,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),

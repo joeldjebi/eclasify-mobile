@@ -36,10 +36,10 @@ class BackScaffold extends StatelessWidget {
                     ?trailing,
                   ]),
                   const SizedBox(height: 10),
-                  Text(title, style: AppText.largeTitle.copyWith(height: 1.15)),
+                  Text(title, maxLines: 2, overflow: TextOverflow.ellipsis, style: AppText.largeTitle.copyWith(height: 1.15)),
                   if (lead != null) ...[
                     const SizedBox(height: 8),
-                    Text(lead!, style: const TextStyle(fontSize: 15, color: Color(0xFFB3B3B3), height: 1.5)),
+                    Text(lead!, style: AppText.subheadline.secondary.copyWith(height: 1.5)),
                   ],
                   const SizedBox(height: 22),
                   ...children,

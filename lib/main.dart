@@ -9,6 +9,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'core/storage/local_store.dart';
 import 'router.dart';
 import 'ui/theme.dart';
+import 'ui/tokens.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -45,6 +46,13 @@ class EclesifyApp extends ConsumerWidget {
       themeMode: ThemeMode.dark,
       locale: const Locale('fr', 'FR'),
       routerConfig: ref.watch(routerProvider),
+      // Taille du texte des réglages du téléphone (Dynamic Type, taille de police Android) :
+      // respectée, mais bornée pour garder des mises en page lisibles
+      builder: (context, child) => MediaQuery.withClampedTextScaling(
+        minScaleFactor: AppTextScale.min,
+        maxScaleFactor: AppTextScale.max,
+        child: child!,
+      ),
     );
   }
 }

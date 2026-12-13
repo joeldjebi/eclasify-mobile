@@ -76,21 +76,28 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                       radius: 17,
                       backgroundColor: AppColors.gold,
                       child: Text((me?.firstName ?? 'E').characters.first.toUpperCase(),
-                          style: const TextStyle(color: AppColors.bg, fontWeight: FontWeight.w600)),
+                          textScaler: TextScaler.noScaling, style: AppText.subheadlineEmphasized.onGold),
                     ),
                   ),
                 ),
                 const SizedBox(width: 10),
-                for (final f in ['Tout', 'Enseignements', 'Podcasts']) ...[
-                  FilterPill(label: f, selected: _filter == f, onTap: () => setState(() => _filter = f)),
-                  const SizedBox(width: 8),
-                ],
+                Expanded(
+                  child: SingleChildScrollView(
+                    scrollDirection: Axis.horizontal,
+                    child: Row(children: [
+                      for (final f in ['Tout', 'Enseignements', 'Podcasts']) ...[
+                        FilterPill(label: f, selected: _filter == f, onTap: () => setState(() => _filter = f)),
+                        const SizedBox(width: 8),
+                      ],
+                    ]),
+                  ),
+                ),
               ]),
             ),
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 20, 16, 18),
               child: Text('${greeting()}${me?.firstName != null ? ', ${me!.firstName}' : ''}',
-                  style: AppText.largeTitle.copyWith(fontSize: 26)),
+                  maxLines: 2, overflow: TextOverflow.ellipsis, style: AppText.largeTitle),
             ),
             if (history.isNotEmpty) _QuickGrid(items: history.take(4).toList()),
             const SizedBox(height: 18),
@@ -101,12 +108,12 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               data: (list) {
                 final items = filtered(list);
                 if (items.isEmpty) {
-                  return const Padding(
-                    padding: EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                    child: Text('Pas encore de message dans cette catégorie.', style: AppText.subhead),
+                  return Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                    child: Text('Pas encore de message dans cette catégorie.', style: AppText.footnote.secondary),
                   );
                 }
-                return Shelf(height: 190, children: [for (final t in items.take(12)) TeachingCard(teaching: t)]);
+                return Shelf(height: 190, textHeight: 40, children: [for (final t in items.take(12)) TeachingCard(teaching: t)]);
               },
             ),
             const SizedBox(height: 18),
@@ -117,12 +124,12 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               data: (page) {
                 final others = page.items.where((o) => !followedIds.contains(o.id)).toList();
                 if (others.isEmpty) {
-                  return const Padding(
-                    padding: EdgeInsets.symmetric(horizontal: 16),
-                    child: Text('Vous suivez tous les ministères disponibles.', style: AppText.subhead),
+                  return Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                    child: Text('Vous suivez tous les ministères disponibles.', style: AppText.footnote.secondary),
                   );
                 }
-                return Shelf(height: 132, spacing: 16, children: [for (final o in others) OrgCircle(org: o)]);
+                return Shelf(height: 132, spacing: 16, textHeight: 20, children: [for (final o in others) OrgCircle(org: o)]);
               },
             ),
           ],
@@ -139,6 +146,8 @@ class _QuickGrid extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    // Les titres (2 lignes ≈ 33 px sur 56) grandissent avec la taille de texte du téléphone.
+    final textGrowth = (MediaQuery.textScalerOf(context).scale(33) - 33).clamp(0.0, double.infinity);
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16),
       child: GridView.count(
@@ -148,7 +157,7 @@ class _QuickGrid extends ConsumerWidget {
         physics: const NeverScrollableScrollPhysics(),
         mainAxisSpacing: 8,
         crossAxisSpacing: 8,
-        childAspectRatio: 175 / 56,
+        childAspectRatio: 175 / (56 + textGrowth),
         children: [
           for (final it in items)
             GestureDetector(
@@ -164,12 +173,12 @@ class _QuickGrid extends ConsumerWidget {
                     width: 56,
                     alignment: Alignment.center,
                     color: AppColors.coverFor(it.seed ?? it.id),
-                    child: Text(initialsOf(it.subtitle), style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14)),
+                    child: Text(initialsOf(it.subtitle), textScaler: TextScaler.noScaling, style: AppText.subheadlineEmphasized),
                   ),
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(it.title, maxLines: 2, overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w500, height: 1.25)),
+                        style: AppText.footnoteEmphasized.copyWith(height: 1.25)),
                   ),
                   const SizedBox(width: 8),
                 ]),
@@ -203,7 +212,7 @@ class _NewMemberHome extends ConsumerWidget {
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16),
             child: Row(children: [
-              Expanded(child: Text(greeting(), style: AppText.largeTitle.copyWith(fontSize: 26))),
+              Expanded(child: Text(greeting(), maxLines: 2, overflow: TextOverflow.ellipsis, style: AppText.largeTitle)),
               if (me == null)
                 CupertinoButton(
                   padding: const EdgeInsets.symmetric(horizontal: 14),
@@ -211,7 +220,7 @@ class _NewMemberHome extends ConsumerWidget {
                   color: Colors.white,
                   borderRadius: BorderRadius.circular(999),
                   onPressed: () => context.push('/login'),
-                  child: const Text('Se connecter', style: TextStyle(color: AppColors.bg, fontSize: 13, fontWeight: FontWeight.w600)),
+                  child: Text('Se connecter', style: AppText.footnoteEmphasized.onGold),
                 ),
             ]),
           ),
@@ -228,11 +237,11 @@ class _NewMemberHome extends ConsumerWidget {
                   child: const Icon(CupertinoIcons.house_fill, color: AppColors.gold, size: 22),
                 ),
                 const SizedBox(height: 12),
-                const Text('Retrouvez ici vos églises', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600)),
+                const Text('Retrouvez ici vos églises', maxLines: 2, overflow: TextOverflow.ellipsis, style: AppText.headline),
                 const SizedBox(height: 4),
-                const Text(
+                Text(
                   'Suivez les églises qui vous nourrissent : leurs nouveaux messages apparaîtront ici dès leur publication.',
-                  style: TextStyle(fontSize: 14, color: Color(0xFFB3B3B3), height: 1.5),
+                  style: AppText.subheadline.secondary.copyWith(height: 1.5),
                 ),
                 const SizedBox(height: 12),
                 CupertinoButton(
@@ -241,7 +250,7 @@ class _NewMemberHome extends ConsumerWidget {
                   color: AppColors.gold,
                   borderRadius: BorderRadius.circular(999),
                   onPressed: () => context.push('/welcome'),
-                  child: const Text('Choisir mes églises', style: TextStyle(color: AppColors.bg, fontSize: 14, fontWeight: FontWeight.w600)),
+                  child: Text('Choisir mes églises', style: AppText.subheadlineEmphasized.onGold),
                 ),
               ]),
             ),
@@ -250,7 +259,7 @@ class _NewMemberHome extends ConsumerWidget {
           orgs.when(
             loading: () => const SizedBox(height: 132, child: LoadingView()),
             error: (e, _) => ErrorView(error: e, onRetry: () => ref.invalidate(organizationsProvider)),
-            data: (page) => Shelf(height: 132, spacing: 16, children: [for (final o in page.items) OrgCircle(org: o)]),
+            data: (page) => Shelf(height: 132, spacing: 16, textHeight: 20, children: [for (final o in page.items) OrgCircle(org: o)]),
           ),
           const SizedBox(height: 20),
           const Padding(padding: EdgeInsets.symmetric(horizontal: 16), child: SectionTitle('Récemment publiés')),
@@ -258,11 +267,11 @@ class _NewMemberHome extends ConsumerWidget {
             loading: () => const SizedBox(height: 180, child: LoadingView()),
             error: (e, _) => const SizedBox.shrink(),
             data: (list) => list.isEmpty
-                ? const Padding(
-                    padding: EdgeInsets.symmetric(horizontal: 16),
-                    child: Text('Aucun message publié pour le moment.', style: AppText.subhead),
+                ? Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                    child: Text('Aucun message publié pour le moment.', style: AppText.footnote.secondary),
                   )
-                : Shelf(height: 180, children: [for (final t in list) TeachingCard(teaching: t, size: 128)]),
+                : Shelf(height: 180, textHeight: 40, children: [for (final t in list) TeachingCard(teaching: t, size: 128)]),
           ),
         ],
       ),

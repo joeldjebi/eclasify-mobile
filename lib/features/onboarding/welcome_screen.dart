@@ -46,21 +46,20 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
                 child: CupertinoButton(
                   padding: EdgeInsets.zero,
                   onPressed: () => _finish(follow: false),
-                  child: const Text('Passer', style: TextStyle(color: AppColors.textSecondary, fontWeight: FontWeight.w500)),
+                  child: Text('Passer', style: AppText.bodyEmphasized.secondary),
                 ),
               ),
-              const Text('Quelles églises voulez-vous suivre ?',
-                  style: TextStyle(fontSize: 28, fontWeight: FontWeight.w700, letterSpacing: -0.5, height: 1.15)),
+              const Text('Quelles églises voulez-vous suivre ?', maxLines: 2, overflow: TextOverflow.ellipsis, style: AppText.largeTitle),
               const SizedBox(height: 8),
-              const Text('Vous recevrez leurs nouveaux messages sur votre accueil. Vous pourrez changer à tout moment.',
-                  style: TextStyle(fontSize: 15, color: Color(0xFFB3B3B3), height: 1.5)),
+              Text('Vous recevrez leurs nouveaux messages sur votre accueil. Vous pourrez changer à tout moment.',
+                  style: AppText.subheadline.secondary.copyWith(height: 1.5)),
               const SizedBox(height: 16),
               CupertinoSearchTextField(
                 placeholder: 'Rechercher une église',
                 backgroundColor: Colors.white,
-                style: const TextStyle(color: AppColors.bg, fontWeight: FontWeight.w500),
+                style: AppText.bodyEmphasized.copyWith(color: AppColors.bg),
                 itemColor: AppColors.bg,
-                placeholderStyle: const TextStyle(color: Color(0xFF6E6E73), fontSize: 17),
+                placeholderStyle: AppText.body.copyWith(color: const Color(0xFF6E6E73)),
                 onChanged: (v) => setState(() => _search = v.trim().toLowerCase()),
               ),
               const SizedBox(height: 20),
@@ -69,7 +68,9 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
                 error: (e, _) => ErrorView(error: e, onRetry: () => ref.invalidate(organizationsProvider)),
                 data: (page) {
                   final list = page.items.where((o) => _search.isEmpty || o.name.toLowerCase().contains(_search)).toList();
-                  if (list.isEmpty) return const Text('Aucune église trouvée.', style: AppText.subhead);
+                  if (list.isEmpty) return Text('Aucune église trouvée.', style: AppText.footnote.secondary);
+                  // Le nom (2 lignes ≈ 34 px sur ~148 px de case) grandit avec la taille de texte du téléphone.
+                  final nameGrowth = (MediaQuery.textScalerOf(context).scale(34) - 34).clamp(0.0, double.infinity);
                   return GridView.count(
           padding: EdgeInsets.zero,
                     crossAxisCount: 3,
@@ -77,7 +78,7 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
                     physics: const NeverScrollableScrollPhysics(),
                     mainAxisSpacing: 18,
                     crossAxisSpacing: 12,
-                    childAspectRatio: 0.7,
+                    childAspectRatio: 0.7 * 148 / (148 + nameGrowth),
                     children: [
                       for (final o in list)
                         Semantics(
@@ -113,7 +114,7 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
                               ]),
                               const SizedBox(height: 8),
                               Text(o.name, textAlign: TextAlign.center, maxLines: 2, overflow: TextOverflow.ellipsis,
-                                  style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w500, height: 1.3)),
+                                  style: AppText.footnoteEmphasized.copyWith(height: 1.3)),
                             ]),
                           ),
                         ),

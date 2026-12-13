@@ -2,7 +2,9 @@
 
 App mobile des fidèles d'Eclesify (iOS et Android), en Flutter.
 
-Style : fond sombre et grandes couvertures, accent or `#F2B544`, composants et icônes iOS (Cupertino), police système (SF Pro sur iPhone). Fidèle à la maquette « Eclesify — maquette de l'app mobile ».
+Style : fond sombre et grandes couvertures, accent or `#F2B544`, composants et icônes iOS (Cupertino). Fidèle à la maquette « Eclesify — maquette de l'app mobile ».
+
+Typographie : police système uniquement (SF Pro sur iPhone, Roboto sur Android, aucune police embarquée). L'échelle `AppText` (`lib/ui/tokens.dart`) reprend les styles de texte iOS — Large Title, Title 1/2/3, Headline, Body, Callout, Subheadline, Footnote, Caption 1/2 — avec leurs interlignages et un léger resserrement des grandes tailles ; gras réservé au grand titre. Chiffres à chasse fixe (`.tabular`) pour les durées, compteurs et montants. La taille du texte choisie dans les réglages du téléphone est respectée, bornée entre 0,85× et 1,6× ; titres limités à deux lignes.
 
 ## Démarrer
 
@@ -11,10 +13,13 @@ flutter pub get
 flutter run                     # simulateur iOS ou émulateur Android
 ```
 
-L'API (`eclasify-back`) doit tourner. Adresse par défaut : `http://localhost:3000/api/v1` (iOS) et `http://10.0.2.2:3000/api/v1` (émulateur Android). Autre adresse :
+Par défaut, l'app utilise l'API de production : `https://api.3virgules.online/api/v1`.
+
+Pour travailler avec l'API lancée sur la machine (`npm run start:dev` dans `eclasify-back`) :
 
 ```bash
-flutter run --dart-define=API_URL=https://api.exemple.com/api/v1
+flutter run --dart-define=API_URL=local     # localhost (iOS) / 10.0.2.2 (Android)
+flutter run --dart-define=API_URL=https://api.exemple.com/api/v1   # autre adresse
 ```
 
 Connexion de test : n'importe quel numéro ivoirien à 10 chiffres et le code `2604` (code universel de l'API en développement).
@@ -26,7 +31,7 @@ Connexion de test : n'importe quel numéro ivoirien à 10 chiffres et le code `2
 | Accueil | Accueil (raccourcis, « De vos églises », ministères à découvrir) ; accueil d'un nouveau fidèle |
 | Explorer | Ministères vérifiés, thèmes, recherche (Tous, Messages, Églises, Prédicateurs) |
 | Pages | Ministère (suivre, église locale, derniers messages, séries) ; série / podcast |
-| Lecteur | Plein écran : vitesse, ±15 s, minuteur de sommeil, téléchargement, versets, « semer » ; mini-lecteur au-dessus des onglets |
+| Lecteur | Plein écran : vitesse, sauts, minuteur de sommeil, file d'attente, répétition, partage, téléchargement, versets, « semer » ; mini-lecteur au-dessus des onglets |
 | Semence | Montant, moyen de paiement, validation Mobile Money, reçu ; mes semences |
 | Bibliothèque | Téléchargés, séries suivies, églises suivies, historique avec reprise |
 | Compte | Connexion par code, code non reçu, récupération, profil, modifier le profil, changer de numéro, supprimer le compte |
@@ -45,6 +50,9 @@ Connexion de test : n'importe quel numéro ivoirien à 10 chiffres et le code `2
 | Semences | **Démonstration** (aucun paiement réel) jusqu'à l'intégration FineoPay |
 | Récupération de compte, code par appel vocal ou e-mail, suppression du compte | Écrans prêts ; en attente de l'API |
 | Vidéo : lecteur, bascule « Audio seul », mini-lecteur vidéo façon YouTube, plein écran | Fait |
+| Options de lecture (audio et vidéo), mémorisées sur le téléphone : vitesse de 0,5× à 2× (− / + par 0,1, curseur, raccourcis) ; sauts de 10, 15 ou 30 s en arrière et en avant ; minuteur de sommeil (5 à 60 min ou fin de l'épisode, temps restant affiché) ; lecture automatique de l'épisode suivant d'une série et boutons précédent / suivant ; répéter l'épisode ; partager le lien `eclesify://app/t/<id>` (partage natif) ; feuille « Plus d'options » (vitesse, sauts, minuteur, répétition, file d'attente, télécharger / retirer du téléphone, partager, ministère, série, arrêter) | Fait |
+| Vidéo : double-touche à gauche / à droite pour reculer / avancer, commandes en plein écran, verrouillage de l'orientation, qualité affichée (480p, seule qualité servie par l'API) | Fait |
+| Écran verrouillé : sauts réglables (10 / 15 / 30 s) | Non : just_audio_background n'affiche que lecture / pause (et précédent / suivant pour une liste de lecture) ; les boutons de saut de l'écran verrouillé demanderaient un gestionnaire audio_service maison |
 | Vidéo, téléphone verrouillé ou app quittée : passage automatique en audio seul, reprise de la vidéo au retour | Fait |
 | Vidéo en incrustation au-dessus des autres apps (picture-in-picture) | À faire (module natif iOS / Android) |
 

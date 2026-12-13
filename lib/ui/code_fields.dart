@@ -64,7 +64,7 @@ class _CodeInputState extends State<CodeInput> {
               ),
               child: Text(
                 i < _controller.text.length ? _controller.text[i] : '',
-                style: const TextStyle(fontSize: 28, fontWeight: FontWeight.w700),
+                style: AppText.largeTitle.tabular,
               ),
             ),
             if (i < widget.length - 1) const SizedBox(width: 12),
@@ -114,7 +114,7 @@ class PhoneField extends ConsumerWidget {
                 ),
         disabledColor: AppColors.chip,
         child: Row(mainAxisSize: MainAxisSize.min, children: [
-          Text('$country ${current?.phoneCode ?? ''}', style: const TextStyle(color: AppColors.text, fontSize: 16, fontWeight: FontWeight.w500)),
+          Text('$country ${current?.phoneCode ?? ''}', style: AppText.calloutEmphasized.tabular),
           if (countries.length > 1) ...[
             const SizedBox(width: 6),
             const Icon(CupertinoIcons.chevron_down, size: 14, color: AppColors.text),
@@ -130,8 +130,8 @@ class PhoneField extends ConsumerWidget {
           autofillHints: const [AutofillHints.telephoneNumberNational],
           placeholder: current == null ? 'Numéro' : '${current.phoneLength} chiffres',
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
-          style: const TextStyle(color: AppColors.text, fontSize: 17, fontWeight: FontWeight.w500),
-          placeholderStyle: const TextStyle(color: AppColors.textMuted, fontSize: 17),
+          style: AppText.bodyEmphasized.tabular,
+          placeholderStyle: AppText.body.muted,
           decoration: BoxDecoration(
             color: AppColors.chip,
             borderRadius: BorderRadius.circular(12),

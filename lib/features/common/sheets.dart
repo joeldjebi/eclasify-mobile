@@ -52,24 +52,24 @@ Future<bool> requireLogin(BuildContext context, WidgetRef ref, {required String 
         ),
         const SizedBox(height: 16),
         Text('Connectez-vous pour $reason',
-            style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w700, letterSpacing: -0.4, height: 1.25)),
+            maxLines: 2, overflow: TextOverflow.ellipsis, style: AppText.title2),
         const SizedBox(height: 8),
-        const Text(
+        Text(
           'Avec un compte, vous recevez les nouveaux messages de vos églises, vous téléchargez pour écouter hors ligne et vous pouvez semer.',
-          style: TextStyle(fontSize: 15, color: Color(0xFFB3B3B3), height: 1.5),
+          style: AppText.subheadline.secondary.copyWith(height: 1.5),
         ),
         const SizedBox(height: 16),
-        const Row(children: [
-          Icon(CupertinoIcons.device_phone_portrait, size: 16, color: AppColors.sand),
-          SizedBox(width: 8),
-          Expanded(child: Text('Juste votre numéro : pas de mot de passe à retenir.', style: TextStyle(fontSize: 13, color: AppColors.sand))),
+        Row(children: [
+          const Icon(CupertinoIcons.device_phone_portrait, size: 16, color: AppColors.sand),
+          const SizedBox(width: 8),
+          Expanded(child: Text('Juste votre numéro : pas de mot de passe à retenir.', style: AppText.footnote.sand)),
         ]),
         const SizedBox(height: 20),
         GoldButton(label: 'Continuer avec mon numéro', onPressed: () => Navigator.of(sheet).pop(true)),
         Center(
           child: CupertinoButton(
             onPressed: () => Navigator.of(sheet).pop(false),
-            child: const Text('Plus tard', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w500, color: AppColors.textSecondary)),
+            child: Text('Plus tard', style: AppText.subheadlineEmphasized.secondary),
           ),
         ),
       ]),
@@ -101,7 +101,7 @@ Future<void> showChurchChoice(BuildContext context, WidgetRef ref, OrgDetail det
       builder: (sheet, setState) => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
           const Expanded(
-            child: Text('Votre église locale', style: TextStyle(fontSize: 22, fontWeight: FontWeight.w700, letterSpacing: -0.4)),
+            child: Text('Votre église locale', maxLines: 2, overflow: TextOverflow.ellipsis, style: AppText.title2),
           ),
           RoundIconButton(
             icon: CupertinoIcons.xmark,
@@ -115,7 +115,7 @@ Future<void> showChurchChoice(BuildContext context, WidgetRef ref, OrgDetail det
         const SizedBox(height: 6),
         Text(
           '${detail.org.name} compte ${detail.branches.length} églises. Choisissez celle que vous fréquentez : ses messages et annonces passeront en premier.',
-          style: const TextStyle(fontSize: 14, color: Color(0xFFB3B3B3), height: 1.5),
+          style: AppText.subheadline.secondary.copyWith(height: 1.5),
         ),
         const SizedBox(height: 14),
         ConstrainedBox(
@@ -137,11 +137,11 @@ Future<void> showChurchChoice(BuildContext context, WidgetRef ref, OrgDetail det
                     child: Row(children: [
                       Expanded(
                         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                          Text(b.name, style: AppText.headline),
+                          Text(b.name, maxLines: 2, overflow: TextOverflow.ellipsis, style: AppText.subheadlineEmphasized),
                           if (b.city != null || b.parentId != null)
                             Text(
                               b.parentId == null ? b.city ?? '' : 'Rattachée à ${detail.branches.firstWhere((x) => x.id == b.parentId).name}',
-                              style: const TextStyle(fontSize: 12.5, color: AppColors.textSecondary),
+                              style: AppText.caption1.secondary,
                             ),
                         ]),
                       ),

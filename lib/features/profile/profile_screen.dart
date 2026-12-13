@@ -42,21 +42,24 @@ class ProfileScreen extends ConsumerWidget {
               ),
               child: Text(
                 (me?.firstName ?? me?.displayName ?? 'E').characters.first.toUpperCase(),
-                style: const TextStyle(color: AppColors.bg, fontSize: 40, fontWeight: FontWeight.w700),
+                textScaler: TextScaler.noScaling,
+                style: AppText.largeTitle.copyWith(fontSize: 40, letterSpacing: -1).onGold,
               ),
             ),
             const SizedBox(width: 16),
             Expanded(
               child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-                const Text('PROFIL', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w500, color: Color(0xFFE8D6B0))),
+                Text('PROFIL', style: AppText.caption1Emphasized.copyWith(color: const Color(0xFFE8D6B0))),
                 Text(me == null ? 'Bienvenue' : (me.firstName == null ? 'Mon compte' : me.displayName),
                     maxLines: 1, overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(fontSize: 30, fontWeight: FontWeight.w700, letterSpacing: -0.5)),
+                    style: AppText.largeTitle),
                 Text(
                   me == null
                       ? 'Écoute sans compte'
                       : '${me.phone ?? me.email ?? ''} · ${follows.length} église${follows.length > 1 ? 's' : ''} suivie${follows.length > 1 ? 's' : ''}',
-                  style: const TextStyle(fontSize: 13, color: Color(0xFFB3B3B3)),
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppText.footnote.secondary.tabular,
                 ),
               ]),
             ),
@@ -73,11 +76,11 @@ class ProfileScreen extends ConsumerWidget {
                 minimumSize: const Size(0, 32),
                 onPressed: () => context.push('/profile-edit'),
                 child: Container(
-                  height: 32,
+                  constraints: const BoxConstraints(minHeight: 32),
                   padding: const EdgeInsets.symmetric(horizontal: 16),
                   alignment: Alignment.center,
                   decoration: BoxDecoration(borderRadius: BorderRadius.circular(999), border: Border.all(color: AppColors.outline)),
-                  child: const Text('Modifier le profil', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w500, color: AppColors.text)),
+                  child: Text('Modifier le profil', style: AppText.footnoteEmphasized),
                 ),
               ),
             const SizedBox(height: 18),
@@ -92,8 +95,8 @@ class ProfileScreen extends ConsumerWidget {
                     const SizedBox(width: 12),
                     Expanded(
                       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                        const Text('Mon église', style: TextStyle(fontSize: 12, color: AppColors.textSecondary)),
-                        Text(firstFollow.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.headline),
+                        Text('Mon église', style: AppText.caption1.secondary),
+                        Text(firstFollow.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.subheadlineEmphasized),
                       ]),
                     ),
                     const Icon(CupertinoIcons.chevron_right, size: 18, color: AppColors.textSecondary),
@@ -101,21 +104,24 @@ class ProfileScreen extends ConsumerWidget {
                 ),
               ),
             const SizedBox(height: 18),
-            const Text('Réglages', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600)),
+            const Text('Réglages', maxLines: 2, overflow: TextOverflow.ellipsis, style: AppText.headline),
             const SizedBox(height: 4),
             for (final (key, label, hint) in [
               ('wifiOnly', 'Télécharger en Wi-Fi uniquement', 'Préserve vos données mobiles'),
               ('notifications', 'Nouvelles publications', 'Notification quand vos églises publient'),
               ('autoDownload', 'Télécharger les nouveautés', 'Les derniers messages de vos églises, hors ligne'),
             ])
-              SizedBox(
-                height: 56,
+              ConstrainedBox(
+                constraints: const BoxConstraints(minHeight: 56),
                 child: Row(children: [
                   Expanded(
-                    child: Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      Text(label, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w500)),
-                      Text(hint, style: AppText.caption.copyWith(fontSize: 12.5)),
-                    ]),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 4),
+                      child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+                        Text(label, style: AppText.subheadlineEmphasized),
+                        Text(hint, style: AppText.caption1.secondary),
+                      ]),
+                    ),
                   ),
                   CupertinoSwitch(
                     value: settings[key] ?? false,
@@ -150,7 +156,7 @@ class ProfileScreen extends ConsumerWidget {
                     ],
                   ),
                 ),
-                child: const Text('Se déconnecter', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w500, color: AppColors.danger)),
+                child: Text('Se déconnecter', style: AppText.subheadlineEmphasized.danger),
               ),
           ]),
         ),
@@ -169,11 +175,16 @@ class _Link extends StatelessWidget {
   Widget build(BuildContext context) => GestureDetector(
         behavior: HitTestBehavior.opaque,
         onTap: onTap,
-        child: SizedBox(
-          height: 44,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 44),
           child: Row(children: [
-            Expanded(child: Text(label, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w500))),
-            Text(value, style: AppText.subhead),
+            Expanded(child: Text(label, maxLines: 2, overflow: TextOverflow.ellipsis, style: AppText.subheadlineEmphasized)),
+            if (value.isNotEmpty) ...[
+              const SizedBox(width: 8),
+              Flexible(
+                child: Text(value, maxLines: 1, overflow: TextOverflow.ellipsis, textAlign: TextAlign.end, style: AppText.footnote.secondary),
+              ),
+            ],
           ]),
         ),
       );

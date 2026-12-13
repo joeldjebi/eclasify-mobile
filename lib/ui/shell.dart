@@ -42,7 +42,11 @@ class AppShell extends ConsumerWidget {
             left: 8,
             right: 8,
             bottom: bottomInset + 64,
-            child: showingVideo ? const MiniVideoPlayer() : const MiniPlayer(),
+            // Mini-lecteurs de hauteur fixe : taille du texte bornée à 1,3×
+            child: MediaQuery.withClampedTextScaling(
+              maxScaleFactor: 1.3,
+              child: showingVideo ? const MiniVideoPlayer() : const MiniPlayer(),
+            ),
           ),
         Positioned(
           left: 0,
@@ -76,12 +80,16 @@ class AppShell extends ConsumerWidget {
                             color: shell.currentIndex == i ? AppColors.text : AppColors.textSecondary,
                           ),
                           const SizedBox(height: 4),
-                          Text(
-                            tabs[i].label,
-                            style: TextStyle(
-                              fontSize: 11,
-                              fontWeight: shell.currentIndex == i ? FontWeight.w500 : FontWeight.w500,
-                              color: shell.currentIndex == i ? AppColors.text : AppColors.textSecondary,
+                          // Libellés d'onglets : taille du texte bornée plus bas (barre de hauteur fixe, comme sur iOS)
+                          MediaQuery.withClampedTextScaling(
+                            maxScaleFactor: 1.2,
+                            child: Text(
+                              tabs[i].label,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: AppText.caption2Emphasized.copyWith(
+                                color: shell.currentIndex == i ? AppColors.text : AppColors.textSecondary,
+                              ),
                             ),
                           ),
                         ]),
@@ -124,10 +132,8 @@ class MiniPlayer extends ConsumerWidget {
                 mainAxisAlignment: MainAxisAlignment.center,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(t.title, maxLines: 1, overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w500)),
-                  Text(t.preacher.fullName, maxLines: 1, overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(fontSize: 12, color: AppColors.sand)),
+                  Text(t.title, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.footnoteEmphasized),
+                  Text(t.preacher.fullName, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.caption1.sand),
                 ],
               ),
             ),
@@ -192,8 +198,8 @@ class MiniVideoPlayer extends ConsumerWidget {
               const SizedBox(width: 10),
               Expanded(
                 child: Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text(t.title, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w500)),
-                  Text(t.preacher.fullName, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+                  Text(t.title, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.footnoteEmphasized),
+                  Text(t.preacher.fullName, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.caption1.secondary),
                 ]),
               ),
               CupertinoButton(

@@ -53,14 +53,18 @@ class _SeedPendingScreenState extends State<SeedPendingScreen> {
     return Scaffold(
       backgroundColor: AppColors.bg,
       body: SafeArea(
-        child: Padding(
+        child: FillScrollView(
           padding: const EdgeInsets.fromLTRB(24, 8, 24, 24),
-          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            const SizedBox(
-              height: 40,
-              child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-                Text('Semence', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600)),
-                Text('Étape 2 sur 2', style: AppText.subhead),
+          children: [
+            ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: 40),
+              child: Row(children: [
+                Expanded(child: Text('Semence', maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.subheadlineEmphasized)),
+                const SizedBox(width: 12),
+                Flexible(
+                  child: Text('Étape 2 sur 2',
+                      maxLines: 1, overflow: TextOverflow.ellipsis, textAlign: TextAlign.end, style: AppText.footnote.secondary.tabular),
+                ),
               ]),
             ),
             const _DemoBanner(),
@@ -94,16 +98,16 @@ class _SeedPendingScreenState extends State<SeedPendingScreen> {
             ),
             const SizedBox(height: 28),
             const Text('Validez le paiement sur votre téléphone',
-                textAlign: TextAlign.center, style: TextStyle(fontSize: 26, fontWeight: FontWeight.w700, letterSpacing: -0.5, height: 1.2)),
+                textAlign: TextAlign.center, maxLines: 2, overflow: TextOverflow.ellipsis, style: AppText.title1),
             const SizedBox(height: 10),
             Text.rich(
               TextSpan(children: [
                 TextSpan(text: '${a.methodName} vous envoie une demande de '),
-                TextSpan(text: formatAmount(a.amount, a.symbol), style: const TextStyle(color: AppColors.text, fontWeight: FontWeight.w600)),
+                TextSpan(text: formatAmount(a.amount, a.symbol), style: AppText.subheadlineEmphasized.tabular),
                 const TextSpan(text: '. Saisissez votre code secret pour confirmer.'),
               ]),
               textAlign: TextAlign.center,
-              style: const TextStyle(fontSize: 15, color: Color(0xFFB3B3B3), height: 1.5),
+              style: AppText.subheadline.secondary.copyWith(height: 1.5),
             ),
             const SizedBox(height: 24),
             Container(
@@ -111,8 +115,8 @@ class _SeedPendingScreenState extends State<SeedPendingScreen> {
               decoration: BoxDecoration(color: AppColors.surface, borderRadius: BorderRadius.circular(14)),
               child: Column(children: [
                 for (var i = 0; i < steps.length; i++)
-                  SizedBox(
-                    height: 48,
+                  ConstrainedBox(
+                    constraints: const BoxConstraints(minHeight: 48),
                     child: Row(children: [
                       Container(
                         width: 26,
@@ -125,11 +129,15 @@ class _SeedPendingScreenState extends State<SeedPendingScreen> {
                         child: steps[i].$2 == 'done'
                             ? const Icon(CupertinoIcons.checkmark, size: 14, color: AppColors.bg)
                             : Text('${i + 1}',
-                                style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600,
-                                    color: steps[i].$2 == 'current' ? AppColors.gold : AppColors.textMuted)),
+                                style: (steps[i].$2 == 'current' ? AppText.footnoteEmphasized.gold : AppText.footnoteEmphasized.muted).tabular),
                       ),
                       const SizedBox(width: 12),
-                      Text(steps[i].$1, style: TextStyle(fontSize: 14, color: steps[i].$2 == 'todo' ? AppColors.textMuted : AppColors.text)),
+                      Expanded(
+                        child: Text(steps[i].$1,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: steps[i].$2 == 'todo' ? AppText.subheadline.muted : AppText.subheadline),
+                      ),
                     ]),
                   ),
               ]),
@@ -138,16 +146,18 @@ class _SeedPendingScreenState extends State<SeedPendingScreen> {
             Row(mainAxisAlignment: MainAxisAlignment.center, children: [
               Container(width: 8, height: 8, decoration: const BoxDecoration(color: AppColors.gold, shape: BoxShape.circle)),
               const SizedBox(width: 8),
-              Text('En attente de votre confirmation · ${_left.inMinutes}:${(_left.inSeconds % 60).toString().padLeft(2, '0')}',
-                  style: AppText.subhead),
+              Flexible(
+                child: Text('En attente de votre confirmation · ${_left.inMinutes}:${(_left.inSeconds % 60).toString().padLeft(2, '0')}',
+                    style: AppText.footnote.secondary.tabular),
+              ),
             ]),
             const Spacer(),
             DarkButton(label: 'Je n’ai rien reçu : renvoyer la demande', onPressed: () => setState(() => _left = _limit)),
             CupertinoButton(
               onPressed: () => context.pop(),
-              child: const Text('Annuler', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w500, color: AppColors.textSecondary)),
+              child: Text('Annuler', style: AppText.subheadlineEmphasized.secondary),
             ),
-          ]),
+          ],
         ),
       ),
     );
@@ -161,10 +171,10 @@ class _DemoBanner extends StatelessWidget {
         margin: const EdgeInsets.only(top: 8),
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
         decoration: BoxDecoration(color: const Color(0x1FF2B544), borderRadius: BorderRadius.circular(10)),
-        child: const Text(
+        child: Text(
           'Démonstration : aucun paiement réel. Touchez le téléphone pour simuler la validation.',
           textAlign: TextAlign.center,
-          style: TextStyle(fontSize: 12.5, color: AppColors.gold),
+          style: AppText.caption1.gold,
         ),
       );
 }

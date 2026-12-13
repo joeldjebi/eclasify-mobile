@@ -56,21 +56,23 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
         child: ListView(
           padding: const EdgeInsets.fromLTRB(12, 0, 12, 24),
           children: [
-            SizedBox(
-              height: 52,
+            ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: 52),
               child: Row(children: [
                 CupertinoButton(
                   padding: const EdgeInsets.symmetric(horizontal: 8),
                   onPressed: () => context.pop(),
-                  child: const Text('Annuler', style: TextStyle(color: AppColors.sand)),
+                  child: Text('Annuler', style: AppText.body.sand),
                 ),
-                const Expanded(child: Text('Modifier le profil', textAlign: TextAlign.center, style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600))),
+                const Expanded(
+                    child: Text('Modifier le profil',
+                        textAlign: TextAlign.center, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.headline)),
                 CupertinoButton(
                   padding: const EdgeInsets.symmetric(horizontal: 8),
                   onPressed: _saving ? null : _save,
                   child: _saving
                       ? const CupertinoActivityIndicator()
-                      : const Text('Enregistrer', style: TextStyle(color: AppColors.gold, fontWeight: FontWeight.w600)),
+                      : Text('Enregistrer', style: AppText.headline.gold),
                 ),
               ]),
             ),
@@ -82,7 +84,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
                 alignment: Alignment.center,
                 decoration: const BoxDecoration(color: AppColors.gold, shape: BoxShape.circle),
                 child: Text((me?.firstName ?? 'E').characters.first.toUpperCase(),
-                    style: const TextStyle(color: AppColors.bg, fontSize: 46, fontWeight: FontWeight.w700)),
+                    textScaler: TextScaler.noScaling, style: AppText.largeTitle.copyWith(fontSize: 46, letterSpacing: -1).onGold),
               ),
             ),
             const SizedBox(height: 22),
@@ -97,8 +99,8 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
                 const SizedBox(height: 16),
                 _Field(label: 'E-mail de secours (facultatif)', controller: _email, keyboard: TextInputType.emailAddress, hints: const [AutofillHints.email], placeholder: 'awa@exemple.com'),
                 const SizedBox(height: 6),
-                const Text('Si vous perdez votre numéro, il permet de récupérer votre compte et vos téléchargements.',
-                    style: TextStyle(fontSize: 12.5, color: AppColors.textMuted, height: 1.45)),
+                Text('Si vous perdez votre numéro, il permet de récupérer votre compte et vos téléchargements.',
+                    style: AppText.caption1.muted.copyWith(height: 1.45)),
                 const SizedBox(height: 18),
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
@@ -108,28 +110,29 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
                       behavior: HitTestBehavior.opaque,
                       onTap: () => context.push('/phone-change'),
                       child: Container(
-                        height: 58,
+                        constraints: const BoxConstraints(minHeight: 58),
+                        padding: const EdgeInsets.symmetric(vertical: 6),
                         decoration: const BoxDecoration(border: Border(bottom: BorderSide(color: Color(0xFF2E2E2E)))),
                         child: Row(children: [
                           Expanded(
-                            child: Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.start, children: [
-                              const Text('Numéro de téléphone', style: AppText.subhead),
-                              Text(me?.phone ?? 'Aucun', style: AppText.headline),
+                            child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+                              Text('Numéro de téléphone', style: AppText.footnote.secondary),
+                              Text(me?.phone ?? 'Aucun', style: AppText.subheadlineEmphasized.tabular),
                             ]),
                           ),
-                          const Text('Changer', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w500, color: AppColors.gold)),
+                          Text('Changer', style: AppText.subheadlineEmphasized.gold),
                         ]),
                       ),
                     ),
                     GestureDetector(
                       behavior: HitTestBehavior.opaque,
                       onTap: () => context.push('/delete-account'),
-                      child: const SizedBox(
+                      child: SizedBox(
                         height: 50,
                         width: double.infinity,
                         child: Align(
                           alignment: Alignment.centerLeft,
-                          child: Text('Supprimer mon compte', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w500, color: AppColors.danger)),
+                          child: Text('Supprimer mon compte', style: AppText.subheadlineEmphasized.danger),
                         ),
                       ),
                     ),
@@ -154,7 +157,7 @@ class _Field extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text(label, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w500, color: AppColors.textSecondary)),
+        Text(label, style: AppText.footnoteEmphasized.secondary),
         const SizedBox(height: 6),
         CupertinoTextField(
           controller: controller,
@@ -162,8 +165,8 @@ class _Field extends StatelessWidget {
           autofillHints: hints,
           placeholder: placeholder,
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
-          style: const TextStyle(color: AppColors.text, fontSize: 16, fontWeight: FontWeight.w500),
-          placeholderStyle: const TextStyle(color: AppColors.textMuted, fontSize: 16),
+          style: AppText.calloutEmphasized,
+          placeholderStyle: AppText.callout.muted,
           decoration: BoxDecoration(color: AppColors.chip, borderRadius: BorderRadius.circular(10)),
         ),
       ]);

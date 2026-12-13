@@ -56,54 +56,60 @@ class SeriesScreen extends ConsumerWidget {
                   ),
                 ),
                 const SizedBox(height: 18),
-                Text(s.series.title, style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w700, letterSpacing: -0.4)),
+                Text(s.series.title, maxLines: 2, overflow: TextOverflow.ellipsis, style: AppText.title1),
                 const SizedBox(height: 8),
                 GestureDetector(
                   onTap: () => context.openOrg(s.org.slug),
                   child: Row(children: [
                     OrgAvatar(seed: s.org.id, name: s.org.name, imageUrl: s.org.logoUrl, size: 24),
                     const SizedBox(width: 8),
-                    Text(s.org.name, style: AppText.headline.copyWith(fontSize: 14)),
+                    Flexible(child: Text(s.org.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.subheadlineEmphasized)),
                   ]),
                 ),
                 const SizedBox(height: 6),
                 Text(
                   '${s.series.isPodcast ? 'Podcast' : 'Série'} · ${s.teachings.length} épisode${s.teachings.length > 1 ? 's' : ''}'
                   '${totalSec > 0 ? ' · ${formatDuration(totalSec)}' : ''}',
-                  style: AppText.subhead,
+                  style: AppText.footnote.secondary.tabular,
                 ),
                 const SizedBox(height: 14),
                 Row(children: [
-                  FollowButton(
-                    following: followed,
-                    labelOn: 'Série suivie',
-                    labelOff: 'Suivre la série',
-                    onPressed: () async {
-                      if (!followed && !await requireLogin(context, ref, reason: 'suivre cette série')) return;
-                      ref.read(followedSeriesProvider.notifier).toggle(StoredItem(
-                            id: s.series.id,
-                            title: s.series.title,
-                            subtitle: '${s.series.isPodcast ? 'Podcast' : 'Série'} · ${s.org.name}',
-                            seed: s.series.id,
-                          ));
-                    },
+                  Expanded(
+                    child: Row(children: [
+                      Flexible(
+                        child: FollowButton(
+                          following: followed,
+                          labelOn: 'Série suivie',
+                          labelOff: 'Suivre la série',
+                          onPressed: () async {
+                            if (!followed && !await requireLogin(context, ref, reason: 'suivre cette série')) return;
+                            ref.read(followedSeriesProvider.notifier).toggle(StoredItem(
+                                  id: s.series.id,
+                                  title: s.series.title,
+                                  subtitle: '${s.series.isPodcast ? 'Podcast' : 'Série'} · ${s.org.name}',
+                                  seed: s.series.id,
+                                ));
+                          },
+                        ),
+                      ),
+                      const SizedBox(width: 14),
+                      RoundIconButton(
+                        icon: CupertinoIcons.arrow_down_circle,
+                        label: 'Tout télécharger',
+                        background: Colors.transparent,
+                        iconSize: 30,
+                        onPressed: () async {
+                          if (!await requireLogin(context, ref, reason: 'télécharger cette série')) return;
+                          if (context.mounted) showToast(context, 'Téléchargement de ${s.teachings.length} épisodes…');
+                          for (final t in s.teachings) {
+                            await ref.read(downloadsProvider.notifier).download(t);
+                          }
+                          if (context.mounted) showToast(context, 'Série disponible hors ligne.');
+                        },
+                      ),
+                    ]),
                   ),
-                  const SizedBox(width: 14),
-                  RoundIconButton(
-                    icon: CupertinoIcons.arrow_down_circle,
-                    label: 'Tout télécharger',
-                    background: Colors.transparent,
-                    iconSize: 30,
-                    onPressed: () async {
-                      if (!await requireLogin(context, ref, reason: 'télécharger cette série')) return;
-                      if (context.mounted) showToast(context, 'Téléchargement de ${s.teachings.length} épisodes…');
-                      for (final t in s.teachings) {
-                        await ref.read(downloadsProvider.notifier).download(t);
-                      }
-                      if (context.mounted) showToast(context, 'Série disponible hors ligne.');
-                    },
-                  ),
-                  const Spacer(),
+                  const SizedBox(width: 12),
                   Semantics(
                     button: true,
                     label: 'Écouter la série',

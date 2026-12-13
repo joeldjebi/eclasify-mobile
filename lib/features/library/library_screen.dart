@@ -122,11 +122,11 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
               radius: 17,
               backgroundColor: AppColors.gold,
               child: Text((me?.firstName ?? 'E').characters.first.toUpperCase(),
-                  style: const TextStyle(color: AppColors.bg, fontWeight: FontWeight.w600)),
+                  textScaler: TextScaler.noScaling, style: AppText.subheadlineEmphasized.onGold),
             ),
           ),
           const SizedBox(width: 10),
-          const Expanded(child: Text('Bibliothèque', style: TextStyle(fontSize: 24, fontWeight: FontWeight.w700, letterSpacing: -0.4))),
+          const Expanded(child: Text('Bibliothèque', maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.title1)),
           CupertinoButton(
             padding: EdgeInsets.zero,
             minimumSize: const Size(40, 40),
@@ -145,7 +145,7 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
           ]),
         ),
         const SizedBox(height: 16),
-        Text(summary, style: AppText.subhead),
+        Text(summary, style: AppText.footnote.secondary.tabular),
         const SizedBox(height: 6),
         if (rows.isEmpty)
           Padding(
@@ -158,7 +158,7 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
                 _ => 'Vos écoutes récentes apparaîtront ici.',
               },
               textAlign: TextAlign.center,
-              style: AppText.subhead,
+              style: AppText.footnote.secondary,
             ),
           )
         else
@@ -203,21 +203,21 @@ class _Row extends StatelessWidget {
         behavior: HitTestBehavior.opaque,
         onTap: onTap,
         onLongPress: onLongPress,
-        child: SizedBox(
-          height: 66,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 66),
           child: Row(children: [
             cover,
             const SizedBox(width: 12),
             Expanded(
-              child: Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(title, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.headline),
+              child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text(title, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.subheadlineEmphasized),
                 const SizedBox(height: 3),
                 Row(children: [
                   if (offline) ...[
                     const Icon(CupertinoIcons.arrow_down_circle_fill, size: 14, color: AppColors.gold, semanticLabel: 'Disponible hors ligne'),
                     const SizedBox(width: 5),
                   ],
-                  Expanded(child: Text(subtitle, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.subhead)),
+                  Expanded(child: Text(subtitle, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.footnote.secondary.tabular)),
                 ]),
                 if (progress != null) ...[
                   const SizedBox(height: 6),

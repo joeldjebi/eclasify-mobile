@@ -28,10 +28,10 @@ class TeachingCard extends ConsumerWidget {
             ]),
             const SizedBox(height: 8),
             Text(teaching.title, maxLines: 1, overflow: TextOverflow.ellipsis,
-                style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500)),
+                style: AppText.subheadlineEmphasized),
             const SizedBox(height: 2),
             Text(teaching.org.name, maxLines: 1, overflow: TextOverflow.ellipsis,
-                style: const TextStyle(fontSize: 12.5, color: AppColors.textSecondary)),
+                style: AppText.caption1.secondary),
           ]),
         ),
       );
@@ -52,7 +52,7 @@ class OrgCircle extends StatelessWidget {
             OrgAvatar(seed: org.id, name: org.name, imageUrl: org.logoUrl, size: size),
             const SizedBox(height: 8),
             Text(org.name, maxLines: 1, overflow: TextOverflow.ellipsis, textAlign: TextAlign.center,
-                style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w500)),
+                style: AppText.footnoteEmphasized),
           ]),
         ),
       );
@@ -60,14 +60,17 @@ class OrgCircle extends StatelessWidget {
 
 /// Rangée horizontale défilante.
 class Shelf extends StatelessWidget {
-  const Shelf({super.key, required this.children, required this.height, this.spacing = 14});
+  const Shelf({super.key, required this.children, required this.height, this.spacing = 14, this.textHeight = 0});
   final List<Widget> children;
   final double height;
   final double spacing;
 
+  /// Part de [height] occupée par du texte : elle grandit avec la taille de texte du téléphone.
+  final double textHeight;
+
   @override
   Widget build(BuildContext context) => SizedBox(
-        height: height,
+        height: height + (MediaQuery.textScalerOf(context).scale(textHeight) - textHeight).clamp(0.0, double.infinity),
         child: ListView.separated(
           scrollDirection: Axis.horizontal,
           padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -99,10 +102,10 @@ class TeachingRow extends ConsumerWidget {
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Text(teaching.title, maxLines: 1, overflow: TextOverflow.ellipsis,
-                    style: TextStyle(fontSize: 15, fontWeight: FontWeight.w500, color: highlight ? AppColors.gold : AppColors.text)),
+                    style: highlight ? AppText.subheadlineEmphasized.gold : AppText.subheadlineEmphasized),
                 const SizedBox(height: 3),
                 Text(subtitle ?? '${teaching.isVideo ? 'Vidéo · ' : ''}${teaching.org.name} · ${formatDuration(teaching.durationSec)}',
-                    maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.subhead),
+                    maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.footnote.secondary.tabular),
               ]),
             ),
             trailing ?? const Icon(CupertinoIcons.ellipsis, color: AppColors.textSecondary, size: 20),
@@ -115,14 +118,18 @@ class TeachingRow extends ConsumerWidget {
 class VideoBadge extends StatelessWidget {
   const VideoBadge({super.key});
   @override
-  Widget build(BuildContext context) => Container(
-        height: 22,
-        padding: const EdgeInsets.symmetric(horizontal: 8),
-        decoration: BoxDecoration(color: Colors.black.withValues(alpha: 0.6), borderRadius: BorderRadius.circular(999)),
-        child: const Row(mainAxisSize: MainAxisSize.min, children: [
-          Icon(CupertinoIcons.videocam_fill, size: 12, color: AppColors.gold),
-          SizedBox(width: 4),
-          Text('Vidéo', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: AppColors.gold)),
-        ]),
+  // Pastille posée sur une couverture de taille fixe : elle grandit peu avec la taille du texte.
+  Widget build(BuildContext context) => MediaQuery.withClampedTextScaling(
+        maxScaleFactor: 1.2,
+        child: Container(
+          constraints: const BoxConstraints(minHeight: 22),
+          padding: const EdgeInsets.symmetric(horizontal: 8),
+          decoration: BoxDecoration(color: Colors.black.withValues(alpha: 0.6), borderRadius: BorderRadius.circular(999)),
+          child: Row(mainAxisSize: MainAxisSize.min, children: [
+            const Icon(CupertinoIcons.videocam_fill, size: 12, color: AppColors.gold),
+            const SizedBox(width: 4),
+            Text('Vidéo', style: AppText.caption2Emphasized.gold),
+          ]),
+        ),
       );
 }

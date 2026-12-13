@@ -24,10 +24,12 @@ class ExploreScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final orgs = ref.watch(organizationsProvider(null));
+    // Nom du thème (2 lignes ≈ 44 px sur 92) : la case grandit avec la taille de texte du téléphone.
+    final themeGrowth = (MediaQuery.textScalerOf(context).scale(44) - 44).clamp(0.0, double.infinity);
     return ListView(
       padding: EdgeInsets.fromLTRB(16, MediaQuery.paddingOf(context).top + 16, 16, MediaQuery.paddingOf(context).bottom + 16),
       children: [
-        const Text('Explorer', style: AppText.largeTitle),
+        const Text('Explorer', maxLines: 2, overflow: TextOverflow.ellipsis, style: AppText.largeTitle),
         const SizedBox(height: 16),
         GestureDetector(
           onTap: () => context.push('/explore/search'),
@@ -35,23 +37,27 @@ class ExploreScreen extends ConsumerWidget {
             height: 48,
             padding: const EdgeInsets.symmetric(horizontal: 14),
             decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(8)),
-            child: const Row(children: [
-              Icon(CupertinoIcons.search, color: AppColors.bg, size: 22),
-              SizedBox(width: 10),
-              Text('Église, prédicateur, enseignement…',
-                  style: TextStyle(color: Color(0xFF535353), fontSize: 15, fontWeight: FontWeight.w500)),
+            child: Row(children: [
+              const Icon(CupertinoIcons.search, color: AppColors.bg, size: 22),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Text('Église, prédicateur, enseignement…',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: AppText.subheadlineEmphasized.copyWith(color: const Color(0xFF535353))),
+              ),
             ]),
           ),
         ),
         const SizedBox(height: 18),
-        const SectionTitle('Ministères vérifiés', size: 18),
+        const SectionTitle('Ministères vérifiés', compact: true),
         orgs.when(
           loading: () => const LoadingView(),
           error: (e, _) => ErrorView(error: e, onRetry: () => ref.invalidate(organizationsProvider)),
           data: (page) => Column(children: [for (final o in page.items) OrgListTile(org: o)]),
         ),
         const SizedBox(height: 18),
-        const SectionTitle('Parcourir par thème', size: 18),
+        const SectionTitle('Parcourir par thème', compact: true),
         GridView.count(
           padding: EdgeInsets.zero,
           crossAxisCount: 2,
@@ -59,7 +65,7 @@ class ExploreScreen extends ConsumerWidget {
           physics: const NeverScrollableScrollPhysics(),
           mainAxisSpacing: 10,
           crossAxisSpacing: 10,
-          childAspectRatio: 171 / 92,
+          childAspectRatio: 171 / (92 + themeGrowth),
           children: [
             for (final t in themes)
               GestureDetector(
@@ -69,7 +75,7 @@ class ExploreScreen extends ConsumerWidget {
                   clipBehavior: Clip.antiAlias,
                   padding: const EdgeInsets.all(12),
                   child: Stack(children: [
-                    Text(t.label, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w600)),
+                    Text(t.label, maxLines: 2, overflow: TextOverflow.ellipsis, style: AppText.headline),
                     Positioned(
                       right: -22,
                       bottom: -20,
@@ -114,11 +120,12 @@ class OrgListTile extends ConsumerWidget {
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Row(children: [
-                    Flexible(child: Text(org.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.headline)),
+                    Flexible(child: Text(org.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.subheadlineEmphasized)),
                     const SizedBox(width: 5),
                     const VerifiedBadge(),
                   ]),
-                  Text(subtitle ?? org.countryName ?? 'Ministère vérifié', style: AppText.subhead),
+                  Text(subtitle ?? org.countryName ?? 'Ministère vérifié',
+                      maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.footnote.secondary),
                 ]),
               ),
             ]),

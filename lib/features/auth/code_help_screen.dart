@@ -35,12 +35,12 @@ class _CodeHelpScreenState extends State<CodeHelpScreen> {
         padding: const EdgeInsets.all(14),
         decoration: BoxDecoration(color: AppColors.surface, borderRadius: BorderRadius.circular(14)),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          const Text('Vous n’avez plus accès à ce numéro ?', style: TextStyle(fontSize: 14, color: Color(0xFFB3B3B3))),
+          Text('Vous n’avez plus accès à ce numéro ?', style: AppText.subheadline.secondary),
           CupertinoButton(
             padding: const EdgeInsets.only(top: 6),
             minimumSize: const Size(0, 0),
             onPressed: () => context.push('/recover'),
-            child: const Text('J’ai changé de numéro', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: AppColors.gold)),
+            child: Text('J’ai changé de numéro', style: AppText.subheadlineEmphasized.gold),
           ),
         ]),
       ),
@@ -70,14 +70,14 @@ class _CodeHelpScreenState extends State<CodeHelpScreen> {
                     height: 40,
                     alignment: Alignment.center,
                     decoration: BoxDecoration(color: AppColors.goldSoft, borderRadius: BorderRadius.circular(12)),
-                    child: Text(o.tag, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.gold)),
+                    child: Text(o.tag, style: AppText.caption1Emphasized.gold.tabular),
                   ),
                   const SizedBox(width: 14),
                   Expanded(
                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      Text(o.title, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600)),
+                      Text(o.title, maxLines: 2, overflow: TextOverflow.ellipsis, style: AppText.subheadlineEmphasized),
                       const SizedBox(height: 3),
-                      Text(o.desc, style: AppText.subhead.copyWith(height: 1.4)),
+                      Text(o.desc, style: AppText.footnote.secondary.copyWith(height: 1.4)),
                     ]),
                   ),
                 ]),
@@ -90,7 +90,7 @@ class _CodeHelpScreenState extends State<CodeHelpScreen> {
             child: Row(children: [
               const Icon(CupertinoIcons.info_circle, size: 18, color: AppColors.gold),
               const SizedBox(width: 8),
-              Expanded(child: Text(picked.done, style: const TextStyle(fontSize: 14, color: AppColors.gold, fontWeight: FontWeight.w500))),
+              Expanded(child: Text(picked.done, style: AppText.subheadlineEmphasized.gold)),
             ]),
           ),
       ],
