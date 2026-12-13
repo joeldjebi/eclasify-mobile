@@ -78,20 +78,19 @@ void main() {
         body: ListView(children: [
           const SectionTitle('Récemment publiés dans les églises que vous suivez', action: 'Tout voir'),
           const SectionTitle('Séries et podcasts de ce ministère', compact: true),
-          Shelf(height: 190, textHeight: 40, children: [
+          Shelf(children: [
             TeachingCard(teaching: teaching('t-1')),
             TeachingCard(teaching: teaching('t-2', mediaKind: 'VIDEO')),
           ]),
-          Shelf(height: 180, textHeight: 40, children: [TeachingCard(teaching: teaching('t-3'), size: 128)]),
-          Shelf(height: 132, spacing: 16, textHeight: 20, children: [OrgCircle(org: org), OrgCircle(org: org)]),
+          Shelf(children: [RankCard(teaching: teaching('t-3'), rank: 1), FeaturedCardBox(teaching: teaching('t-3'))]),
+          Shelf(spacing: 16, children: [OrgCircle(org: org), OrgCircle(org: org)]),
+          Shelf(children: [PreacherCircle(preacher: Preacher.fromTeachings([teaching('t-1')]))]),
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16),
+            padding: EdgeInsets.zero,
             child: Column(children: [
               TeachingRow(teaching: teaching('t-4'), highlight: true),
-              TeachingRow(
-                teaching: teaching('t-5', mediaKind: 'VIDEO'),
-                leading: const Cover(seed: 't-5', size: 48, radius: 4),
-              ),
+              TeachingRow(teaching: teaching('t-5', mediaKind: 'VIDEO')),
+              RankRow(teaching: teaching('t-6'), rank: 12, metric: '1,2 k auditeurs qualifiés · il y a 3 j'),
               OrgListTile(org: org),
               OrgListTile(org: org, subtitle: 'Abidjan, Bouaké, Yamoussoukro et 12 autres églises'),
             ]),
@@ -194,4 +193,12 @@ void main() {
     await pumpScaled(tester, const DeleteAccountScreen());
     await expectNoOverflow(tester);
   });
+}
+
+/// Carte « À la une » à largeur de téléphone dans une étagère.
+class FeaturedCardBox extends StatelessWidget {
+  const FeaturedCardBox({super.key, required this.teaching});
+  final Teaching teaching;
+  @override
+  Widget build(BuildContext context) => SizedBox(width: 343, child: FeaturedCard(teaching: teaching));
 }

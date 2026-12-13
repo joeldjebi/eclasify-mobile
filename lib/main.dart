@@ -6,10 +6,12 @@ import 'package:intl/date_symbol_data_local.dart';
 import 'package:just_audio_background/just_audio_background.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'core/api/engagement_state.dart';
 import 'core/player/playback_sync.dart';
 import 'core/player/progress_tracker.dart';
 import 'core/storage/local_store.dart';
 import 'router.dart';
+import 'ui/banner.dart';
 import 'ui/theme.dart';
 import 'ui/tokens.dart';
 
@@ -26,7 +28,6 @@ Future<void> main() async {
   await session.configure(const AudioSessionConfiguration.speech());
 
   await initializeDateFormatting('fr_FR');
-  SystemChrome.setSystemUIOverlayStyle(SystemUiOverlayStyle.light);
   final prefs = await SharedPreferences.getInstance();
 
   runApp(ProviderScope(
@@ -35,44 +36,42 @@ Future<void> main() async {
   ));
 }
 
-/// Messages brefs affichés hors d'un écran précis (ex : « Reprise à 12:34 »).
-final appMessengerKey = GlobalKey<ScaffoldMessengerState>();
-
 class EclesifyApp extends ConsumerWidget {
   const EclesifyApp({super.key});
+
+  static final _light = buildTheme(Brightness.light);
+  static final _dark = buildTheme(Brightness.dark);
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     // Synchronisation de l'historique d'écoute avec le compte (active pendant toute la vie de l'app)
     ref.watch(playbackSyncProvider);
+    // Abonnements et J'aime : fusion téléphone ↔ compte à la connexion
+    ref.watch(engagementSyncProvider);
     ref.listen(resumeNoticeProvider, (_, message) {
       if (message == null) return;
-      appMessengerKey.currentState
-        ?..hideCurrentSnackBar()
-        ..showSnackBar(SnackBar(
-          content: Text(message, style: AppText.subheadline),
-          backgroundColor: const Color(0xFF2E2E2E),
-          behavior: SnackBarBehavior.floating,
-          duration: const Duration(seconds: 3),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-        ));
+      showBanner(null, message);
       ref.read(resumeNoticeProvider.notifier).clear();
     });
     return MaterialApp.router(
-      scaffoldMessengerKey: appMessengerKey,
       title: 'Eclesify',
       debugShowCheckedModeBanner: false,
-      theme: buildTheme(),
-      darkTheme: buildTheme(),
-      themeMode: ThemeMode.dark,
+      theme: _light,
+      darkTheme: _dark,
+      // Automatique (réglage du téléphone) par défaut ; Clair ou Sombre au choix dans le profil
+      themeMode: ref.watch(themeModeProvider),
       locale: const Locale('fr', 'FR'),
       routerConfig: ref.watch(routerProvider),
       // Taille du texte des réglages du téléphone (Dynamic Type, taille de police Android) :
       // respectée, mais bornée pour garder des mises en page lisibles
-      builder: (context, child) => MediaQuery.withClampedTextScaling(
-        minScaleFactor: AppTextScale.min,
-        maxScaleFactor: AppTextScale.max,
-        child: child!,
+      builder: (context, child) => AnnotatedRegion<SystemUiOverlayStyle>(
+        // Barre d'état lisible sur le fond clair ou sombre
+        value: Theme.of(context).brightness == Brightness.dark ? SystemUiOverlayStyle.light : SystemUiOverlayStyle.dark,
+        child: MediaQuery.withClampedTextScaling(
+          minScaleFactor: AppTextScale.min,
+          maxScaleFactor: AppTextScale.max,
+          child: child!,
+        ),
       ),
     );
   }

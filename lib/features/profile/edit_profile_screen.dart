@@ -53,7 +53,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
     final me = ref.watch(meProvider);
     final uploading = ref.watch(avatarUploadProvider) != null;
     return Scaffold(
-      backgroundColor: AppColors.bg,
+      backgroundColor: context.colors.background,
       body: SafeArea(
         child: ListView(
           padding: const EdgeInsets.fromLTRB(12, 0, 12, 24),
@@ -67,7 +67,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
                   child: CupertinoButton(
                     padding: const EdgeInsets.symmetric(horizontal: 8),
                     onPressed: () => context.pop(),
-                    child: Text('Annuler', maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.body.sand),
+                    child: Text('Annuler', maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.body.tint(context.colors.secondaryLabel)),
                   ),
                 ),
                 const Expanded(
@@ -81,7 +81,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
                     onPressed: _saving ? null : _save,
                     child: _saving
                         ? const CupertinoActivityIndicator()
-                        : Text('Enregistrer', maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.headline.gold),
+                        : Text('Enregistrer', maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.headline.tint(context.colors.accentText)),
                   ),
                 ),
               ]),
@@ -98,7 +98,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
                   textAlign: TextAlign.center,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
-                  style: AppText.subheadlineEmphasized.gold,
+                  style: AppText.subheadlineEmphasized.tint(context.colors.accentText),
                 ),
               ),
             ),
@@ -115,11 +115,11 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
                 _Field(label: 'E-mail de secours (facultatif)', controller: _email, keyboard: TextInputType.emailAddress, hints: const [AutofillHints.email], placeholder: 'awa@exemple.com'),
                 const SizedBox(height: 6),
                 Text('Si vous perdez votre numéro, il permet de récupérer votre compte et vos téléchargements.',
-                    style: AppText.caption1.muted.copyWith(height: 1.45)),
+                    style: AppText.caption1.tint(context.colors.tertiaryLabel).copyWith(height: 1.45)),
                 const SizedBox(height: 18),
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
-                  decoration: BoxDecoration(color: AppColors.surface, borderRadius: BorderRadius.circular(12)),
+                  decoration: BoxDecoration(color: context.colors.secondaryBackground, borderRadius: BorderRadius.circular(12)),
                   child: Column(children: [
                     GestureDetector(
                       behavior: HitTestBehavior.opaque,
@@ -127,15 +127,15 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
                       child: Container(
                         constraints: const BoxConstraints(minHeight: 58),
                         padding: const EdgeInsets.symmetric(vertical: 6),
-                        decoration: const BoxDecoration(border: Border(bottom: BorderSide(color: Color(0xFF2E2E2E)))),
+                        decoration: BoxDecoration(border: Border(bottom: BorderSide(color: context.colors.separator))),
                         child: Row(children: [
                           Expanded(
                             child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-                              Text('Numéro de téléphone', style: AppText.footnote.secondary),
+                              Text('Numéro de téléphone', style: AppText.footnote.tint(context.colors.secondaryLabel)),
                               Text(me?.phone ?? 'Aucun', style: AppText.subheadlineEmphasized.tabular),
                             ]),
                           ),
-                          Text('Changer', style: AppText.subheadlineEmphasized.gold),
+                          Text('Changer', style: AppText.subheadlineEmphasized.tint(context.colors.accentText)),
                         ]),
                       ),
                     ),
@@ -147,7 +147,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
                         width: double.infinity,
                         child: Align(
                           alignment: Alignment.centerLeft,
-                          child: Text('Supprimer mon compte', style: AppText.subheadlineEmphasized.danger),
+                          child: Text('Supprimer mon compte', style: AppText.subheadlineEmphasized.tint(context.colors.danger)),
                         ),
                       ),
                     ),
@@ -172,7 +172,7 @@ class _Field extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text(label, style: AppText.footnoteEmphasized.secondary),
+        Text(label, style: AppText.footnoteEmphasized.tint(context.colors.secondaryLabel)),
         const SizedBox(height: 6),
         CupertinoTextField(
           controller: controller,
@@ -181,8 +181,8 @@ class _Field extends StatelessWidget {
           placeholder: placeholder,
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
           style: AppText.calloutEmphasized,
-          placeholderStyle: AppText.callout.muted,
-          decoration: BoxDecoration(color: AppColors.chip, borderRadius: BorderRadius.circular(10)),
+          placeholderStyle: AppText.callout.tint(context.colors.tertiaryLabel),
+          decoration: BoxDecoration(color: context.colors.fill, borderRadius: BorderRadius.circular(10)),
         ),
       ]);
 }

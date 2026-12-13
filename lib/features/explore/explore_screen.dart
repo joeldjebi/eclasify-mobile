@@ -1,113 +1,169 @@
 import 'package:flutter/cupertino.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/api/catalog.dart';
+import '../../core/api/engagement.dart';
+import '../../core/api/engagement_state.dart';
 import '../../core/api/models.dart';
 import '../../core/storage/local_store.dart';
 import '../../router.dart';
+import '../../ui/page.dart';
 import '../../ui/tokens.dart';
 import '../../ui/widgets.dart';
 import '../common/sheets.dart';
+import '../common/teaching_tiles.dart';
+import 'theme_icons.dart';
 
-const themes = [
-  (label: 'Foi', color: Color(0xFF8A5A12)),
-  (label: 'Prière', color: Color(0xFF1F4E5F)),
-  (label: 'Famille', color: Color(0xFF6B2737)),
-  (label: 'Louange', color: Color(0xFF2E2A6B)),
-];
-
+/// Explorer : recherche, thèmes de besoin (icônes + nombre de messages), formats, pasteurs et
+/// églises vérifiées.
 class ExploreScreen extends ConsumerWidget {
   const ExploreScreen({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final c = context.colors;
+    final themes = ref.watch(themesProvider);
     final orgs = ref.watch(organizationsProvider(null));
-    // Nom du thème (2 lignes ≈ 44 px sur 92) : la case grandit avec la taille de texte du téléphone.
-    final themeGrowth = (MediaQuery.textScalerOf(context).scale(44) - 44).clamp(0.0, double.infinity);
-    return RefreshIndicator(
-      color: AppColors.gold,
-      // Tirer pour actualiser : nouvel ordre aléatoire des ministères
+    final preachers = ref.watch(preachersProvider);
+    final width = MediaQuery.sizeOf(context).width;
+    final tile = (width - 32 - 10) / 2;
+
+    return LargeTitlePage(
+      title: 'Explorer',
       onRefresh: () async {
         ref.read(catalogSeedProvider.notifier).reshuffle();
-        await ref.read(organizationsProvider(null).future);
+        ref.invalidate(themesProvider);
+        ref.invalidate(preachersProvider);
+        await ref.read(organizationsProvider(null).future).catchError((_) => Paginated<OrgSummary>(items: const [], total: 0));
       },
-      child: ListView(
-        physics: const AlwaysScrollableScrollPhysics(),
-        padding: EdgeInsets.fromLTRB(16, MediaQuery.paddingOf(context).top + 16, 16, MediaQuery.paddingOf(context).bottom + 16),
-        children: [
-          const Text('Explorer', maxLines: 2, overflow: TextOverflow.ellipsis, style: AppText.largeTitle),
-          const SizedBox(height: 16),
-          GestureDetector(
-            onTap: () => context.push('/explore/search'),
-            child: Container(
-              height: 48,
-              padding: const EdgeInsets.symmetric(horizontal: 14),
-              decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(8)),
-              child: Row(children: [
-                const Icon(CupertinoIcons.search, color: AppColors.bg, size: 22),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: Text('Église, prédicateur, enseignement…',
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: AppText.subheadlineEmphasized.copyWith(color: const Color(0xFF535353))),
+      slivers: [
+        SliverToBoxAdapter(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 18),
+            child: Semantics(
+              button: true,
+              label: 'Rechercher',
+              child: GestureDetector(
+                onTap: () => context.push('/explore/search'),
+                child: Container(
+                  constraints: const BoxConstraints(minHeight: 40),
+                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                  decoration: ShapeDecoration(color: c.fill, shape: AppRadius.shape(10)),
+                  child: Row(children: [
+                    Icon(CupertinoIcons.search, color: c.secondaryLabel, size: 19),
+                    const SizedBox(width: 6),
+                    Expanded(
+                      child: Text('Un besoin, un pasteur, une église…',
+                          maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.body.tint(c.secondaryLabel)),
+                    ),
+                  ]),
                 ),
-              ]),
+              ),
             ),
           ),
-          const SizedBox(height: 18),
-          const SectionTitle('Ministères vérifiés', compact: true),
-          orgs.when(
-            loading: () => const LoadingView(),
-            error: (e, _) => ErrorView(error: e, onRetry: () => ref.invalidate(organizationsProvider)),
-            data: (page) => Column(children: [for (final o in page.items) OrgListTile(org: o)]),
+        ),
+        const SliverToBoxAdapter(child: Padding(padding: EdgeInsets.symmetric(horizontal: 16), child: SectionTitle('Par besoin', compact: true))),
+        SliverToBoxAdapter(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
+            child: Wrap(spacing: 10, runSpacing: 10, children: [
+              for (final t in themes.value ?? defaultThemes) ThemeTile(theme: t, width: tile),
+            ]),
           ),
-          const SizedBox(height: 18),
-          const SectionTitle('Parcourir par thème', compact: true),
-          GridView.count(
-            padding: EdgeInsets.zero,
-            crossAxisCount: 2,
-            shrinkWrap: true,
-            physics: const NeverScrollableScrollPhysics(),
-            mainAxisSpacing: 10,
-            crossAxisSpacing: 10,
-            childAspectRatio: 171 / (92 + themeGrowth),
-            children: [
-              for (final t in themes)
-                GestureDetector(
-                  onTap: () => context.push('/explore/search', extra: t.label),
-                  child: Container(
-                    decoration: BoxDecoration(color: t.color, borderRadius: BorderRadius.circular(8)),
-                    clipBehavior: Clip.antiAlias,
-                    padding: const EdgeInsets.all(12),
-                    child: Stack(children: [
-                      Text(t.label, maxLines: 2, overflow: TextOverflow.ellipsis, style: AppText.headline),
-                      Positioned(
-                        right: -22,
-                        bottom: -20,
-                        child: Transform.rotate(
-                          angle: 0.42,
-                          child: Container(
-                            width: 62,
-                            height: 62,
-                            decoration: BoxDecoration(color: Colors.black.withValues(alpha: 0.22), borderRadius: BorderRadius.circular(6)),
-                          ),
-                        ),
-                      ),
-                    ]),
-                  ),
-                ),
-            ],
+        ),
+        SliverToBoxAdapter(
+          child: Padding(
+            padding: const EdgeInsets.only(bottom: 24),
+            child: InsetGroup(
+              header: 'Par format',
+              children: [
+                InsetRow(icon: CupertinoIcons.headphones, title: 'Audio', onTap: () => context.push('/explore/format/audio')),
+                InsetRow(
+                    icon: CupertinoIcons.play_rectangle_fill,
+                    iconColor: const Color(0xFF8C3F24),
+                    title: 'Vidéo',
+                    onTap: () => context.push('/explore/format/video')),
+                InsetRow(
+                    icon: CupertinoIcons.square_stack_fill,
+                    iconColor: const Color(0xFF1F2F55),
+                    title: 'Séries & podcasts',
+                    onTap: () => context.push('/explore/format/series')),
+                InsetRow(
+                    icon: CupertinoIcons.timer,
+                    iconColor: const Color(0xFF4C5A24),
+                    title: 'Courts (< 10 min)',
+                    onTap: () => context.push('/explore/format/short')),
+              ],
+            ),
           ),
-        ],
+        ),
+        if ((preachers.value ?? const []).isNotEmpty)
+          SliverSection(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              const Padding(padding: EdgeInsets.symmetric(horizontal: 16), child: SectionTitle('Pasteurs', compact: true)),
+              Shelf(spacing: 8, children: [for (final p in preachers.value!) PreacherCircle(preacher: p)]),
+            ]),
+          ),
+        const SliverToBoxAdapter(
+            child: Padding(padding: EdgeInsets.symmetric(horizontal: 16), child: SectionTitle('Églises vérifiées', compact: true))),
+        orgs.when(
+          loading: () => const SliverToBoxAdapter(child: LoadingView()),
+          error: (e, _) => SliverToBoxAdapter(child: ErrorView(error: e, onRetry: () => ref.invalidate(organizationsProvider))),
+          data: (page) => SliverToBoxAdapter(
+            child: InsetGroup(dividerIndent: 76, children: [for (final o in page.items) OrgListTile(org: o)]),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// Tuile d'un thème : icône, nom, nombre de messages.
+class ThemeTile extends StatelessWidget {
+  const ThemeTile({super.key, required this.theme, required this.width});
+  final ThemeInfo theme;
+  final double width;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    final tint = themeTint(theme.slug);
+    return Semantics(
+      button: true,
+      label: '${theme.name}${theme.count == null || theme.count == 0 ? '' : ', ${theme.count} messages'}',
+      excludeSemantics: true,
+      child: Pressable(
+        onTap: () => context.openTheme(theme.slug),
+        child: Container(
+          width: width,
+          constraints: const BoxConstraints(minHeight: 64),
+          padding: const EdgeInsets.all(12),
+          decoration: ShapeDecoration(color: c.secondaryBackground, shape: AppRadius.shape(AppRadius.md, side: BorderSide(color: c.separator, width: 0.5))),
+          child: Row(children: [
+            Container(
+              width: 36,
+              height: 36,
+              decoration: ShapeDecoration(color: tint, shape: AppRadius.shape(9)),
+              child: Icon(themeIcon(theme.iconKey), color: AppColors.onMedia, size: 19),
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+                Text(theme.name, maxLines: 2, overflow: TextOverflow.ellipsis, style: AppText.subheadlineEmphasized.copyWith(fontWeight: FontWeight.w600, height: 1.2)),
+                if (theme.count != null)
+                  Text(theme.count == 0 ? 'Bientôt' : '${theme.count} message${theme.count! > 1 ? 's' : ''}',
+                      maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.caption1.tint(c.secondaryLabel).tabular),
+              ]),
+            ),
+          ]),
+        ),
       ),
     );
   }
 }
 
-/// Ligne « ministère » avec avatar, badge vérifié et bouton Suivre.
+/// Ligne « église » (dans un groupe) : logo, nom ou sigle, badge vérifié, bouton Suivre.
 class OrgListTile extends ConsumerWidget {
   const OrgListTile({super.key, required this.org, this.subtitle});
   final OrgSummary org;
@@ -115,13 +171,14 @@ class OrgListTile extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final c = context.colors;
     final following = ref.watch(followsProvider).any((o) => o.id == org.id);
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 8),
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
       child: Row(children: [
         Expanded(
-          child: GestureDetector(
-            behavior: HitTestBehavior.opaque,
+          child: Pressable(
+            scale: 0.98,
             onTap: () => context.openOrg(org.slug),
             child: Row(children: [
               OrgAvatar(seed: org.id, name: org.name, acronym: org.acronym, imageUrl: org.logoUrl),
@@ -133,8 +190,16 @@ class OrgListTile extends ConsumerWidget {
                     const SizedBox(width: 5),
                     const VerifiedBadge(),
                   ]),
-                  Text(subtitle ?? org.countryName ?? 'Ministère vérifié',
-                      maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.footnote.secondary),
+                  Text(
+                    subtitle ??
+                        [
+                          org.countryName ?? 'Ministère vérifié',
+                          if (org.followerCount != null) '${formatCount(org.followerCount!)} abonnés',
+                        ].join(' · '),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: AppText.footnote.tint(c.secondaryLabel),
+                  ),
                 ]),
               ),
             ]),
@@ -143,10 +208,11 @@ class OrgListTile extends ConsumerWidget {
         // Espace net entre le nom et le bouton (le nom passe au sigle ou se tronque avant)
         const SizedBox(width: 12),
         FollowButton(
+          compact: true,
           following: following,
           onPressed: () async {
             if (!following && !await requireLogin(context, ref, reason: 'suivre ${org.name}')) return;
-            ref.read(followsProvider.notifier).toggle(org);
+            toggleOrgFollow(ref, org);
           },
         ),
       ]),

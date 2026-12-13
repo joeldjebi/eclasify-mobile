@@ -6,12 +6,17 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/api/catalog.dart';
+import '../../core/api/engagement_state.dart';
 import '../../core/api/models.dart';
+import '../../core/storage/local_store.dart';
+import '../../router.dart';
 import '../../ui/tokens.dart';
 import '../../ui/widgets.dart';
+import '../common/sheets.dart';
 import '../common/teaching_tiles.dart';
 import 'explore_screen.dart';
 
+/// Recherche : résultats groupés Prédications / Pasteurs / Églises ; recherches récentes.
 class SearchScreen extends ConsumerStatefulWidget {
   const SearchScreen({super.key});
   @override
@@ -22,7 +27,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
   final _controller = TextEditingController();
   Timer? _debounce;
   String _query = '';
-  String _tab = 'Tous';
+  String _tab = 'all';
 
   @override
   void didChangeDependencies() {
@@ -46,128 +51,194 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
     _debounce = Timer(const Duration(milliseconds: 350), () => setState(() => _query = v.trim()));
   }
 
+  void _submit(String v) {
+    setState(() => _query = v.trim());
+    ref.read(recentSearchesProvider.notifier).add(v);
+  }
+
   @override
   Widget build(BuildContext context) {
+    final c = context.colors;
     final top = MediaQuery.paddingOf(context).top;
     return Scaffold(
-      backgroundColor: AppColors.bg,
+      backgroundColor: c.background,
       body: Column(children: [
         Padding(
-          padding: EdgeInsets.fromLTRB(16, top + 12, 8, 0),
+          padding: EdgeInsets.fromLTRB(16, top + 10, 4, 0),
           child: Row(children: [
             Expanded(
               child: CupertinoSearchTextField(
                 controller: _controller,
                 autofocus: _query.isEmpty,
                 placeholder: 'Rechercher',
-                style: AppText.body,
-                backgroundColor: AppColors.chip,
+                style: AppText.body.tint(c.label),
+                placeholderStyle: AppText.body.tint(c.secondaryLabel),
+                backgroundColor: c.fill,
                 onChanged: _onChanged,
-                onSubmitted: (v) => setState(() => _query = v.trim()),
+                onSubmitted: _submit,
               ),
             ),
             CupertinoButton(
-              padding: const EdgeInsets.symmetric(horizontal: 8),
+              padding: const EdgeInsets.symmetric(horizontal: 10),
               onPressed: () => context.pop(),
-              child: Text('Annuler', style: AppText.bodyEmphasized),
+              child: Text('Annuler', style: AppText.body.tint(c.accentText)),
             ),
           ]),
         ),
-        SizedBox(
-          height: 52,
-          child: ListView(
-            scrollDirection: Axis.horizontal,
-            padding: const EdgeInsets.fromLTRB(16, 10, 16, 10),
-            children: [
-              for (final t in ['Tous', 'Messages', 'Églises', 'Prédicateurs']) ...[
-                FilterPill(label: t, selected: _tab == t, onTap: () => setState(() => _tab = t)),
-                const SizedBox(width: 8),
-              ],
-            ],
+        if (_query.length >= 2)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 10, 16, 6),
+            child: SizedBox(
+              width: double.infinity,
+              child: Segmented<String>(
+                value: _tab,
+                segments: const {'all': 'Tout', 'teachings': 'Prédications', 'preachers': 'Pasteurs', 'orgs': 'Églises'},
+                onChanged: (v) => setState(() => _tab = v),
+              ),
+            ),
           ),
-        ),
-        Expanded(child: _query.length < 2 ? _hint() : _results()),
+        Expanded(child: _query.length < 2 ? _recent() : _results()),
       ]),
     );
   }
 
-  Widget _hint() => Padding(
-        padding: const EdgeInsets.all(32),
-        child: Text('Cherchez une église, un prédicateur ou un message.', textAlign: TextAlign.center, style: AppText.footnote.secondary),
+  Widget _recent() {
+    final c = context.colors;
+    final recent = ref.watch(recentSearchesProvider);
+    if (recent.isEmpty) {
+      return const EmptyState(
+        icon: CupertinoIcons.search,
+        title: 'Rechercher',
+        message: 'Un besoin, un pasteur, une église ou le titre d’un message.',
       );
+    }
+    return ListView(padding: const EdgeInsets.only(top: 16), children: [
+      Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 16),
+        child: Row(children: [
+          Expanded(child: Text('RÉCENTES', style: AppText.footnote.copyWith(fontWeight: FontWeight.w700, letterSpacing: 0.6, color: c.secondaryLabel))),
+          CupertinoButton(
+            padding: EdgeInsets.zero,
+            minimumSize: const Size(0, 32),
+            onPressed: () => ref.read(recentSearchesProvider.notifier).clear(),
+            child: Text('Effacer', style: AppText.footnote.tint(c.accentText)),
+          ),
+        ]),
+      ),
+      for (final q in recent)
+        InsetRow(
+          leading: Icon(CupertinoIcons.clock, size: 18, color: c.tertiaryLabel),
+          title: q,
+          chevron: false,
+          onTap: () {
+            _controller.text = q;
+            _submit(q);
+          },
+        ),
+    ]);
+  }
 
   Widget _results() {
+    final c = context.colors;
     final orgs = ref.watch(organizationsProvider(_query));
     final teachings = ref.watch(searchTeachingsProvider(_query));
-    if (orgs.isLoading || teachings.isLoading) return const LoadingView();
-    if (teachings.hasError) return ErrorView(error: teachings.error!);
+    final preachers = ref.watch(searchPreachersProvider(_query));
+    if (teachings.isLoading && orgs.isLoading) return const LoadingView();
+    if (teachings.hasError && orgs.hasError) return ErrorView(error: teachings.error!);
 
     final orgList = orgs.value?.items ?? <OrgSummary>[];
     final teachList = teachings.value ?? <Teaching>[];
-    final preachers = <String, Teaching>{for (final t in teachList) t.preacher.id: t};
+    final preacherList = preachers.value ?? <Preacher>[];
     final bottom = MediaQuery.paddingOf(context).bottom + 16;
 
-    if (orgList.isEmpty && teachList.isEmpty) {
-      return Padding(
-        padding: const EdgeInsets.all(32),
-        child: Text('Aucun résultat pour « $_query ».', textAlign: TextAlign.center, style: AppText.footnote.secondary),
-      );
+    if (orgList.isEmpty && teachList.isEmpty && preacherList.isEmpty && !teachings.isLoading) {
+      return EmptyState(icon: CupertinoIcons.search, title: 'Aucun résultat', message: 'Rien ne correspond à « $_query ».');
     }
 
-    final children = <Widget>[];
-    if (_tab == 'Tous') {
-      final best = teachList.firstOrNull;
-      if (best != null) {
-        children.addAll([
-          const SectionTitle('Meilleur résultat', compact: true),
-          GestureDetector(
-            onTap: () => playAndOpen(context, ref, best),
-            child: Container(
-              padding: const EdgeInsets.all(16),
-              decoration: BoxDecoration(color: AppColors.surface, borderRadius: BorderRadius.circular(10)),
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Cover(seed: best.id, imageUrl: best.coverUrl, label: best.series?.title ?? best.title, size: 84, fontSize: 12),
-                const SizedBox(height: 12),
-                Text(best.title, maxLines: 2, overflow: TextOverflow.ellipsis, style: AppText.title2),
-                const SizedBox(height: 4),
-                OrgName(best.org.name,
-                    acronym: best.org.acronym,
-                    prefix: 'Enseignement · ',
-                    suffix: ' · ${formatDuration(best.durationSec)}',
-                    style: AppText.footnote.secondary.tabular),
-              ]),
+    Widget header(String title, int count) => Padding(
+          padding: const EdgeInsets.fromLTRB(16, 18, 16, 6),
+          child: Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
+            Expanded(child: Text(title, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.headline.copyWith(fontWeight: FontWeight.w700))),
+            Text('$count résultat${count > 1 ? 's' : ''}', style: AppText.footnote.tint(c.secondaryLabel).tabular),
+          ]),
+        );
+
+    final all = _tab == 'all';
+    return ListView(padding: EdgeInsets.only(bottom: bottom), children: [
+      if ((all || _tab == 'teachings') && teachList.isNotEmpty) ...[
+        header('Prédications', teachList.length),
+        for (final t in all ? teachList.take(5) : teachList) TeachingRow(teaching: t),
+        if (all && teachList.length > 5)
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: CupertinoButton(
+              padding: EdgeInsets.zero,
+              alignment: Alignment.centerLeft,
+              onPressed: () => setState(() => _tab = 'teachings'),
+              child: Text('Voir les ${teachList.length} prédications', style: AppText.subheadline.tint(c.accentText)),
             ),
           ),
-          const SizedBox(height: 12),
-        ]);
-      }
-    }
-    if (_tab == 'Tous' || _tab == 'Églises') {
-      children.addAll(orgList.map((o) => OrgListTile(org: o)));
-    }
-    if (_tab == 'Tous' || _tab == 'Messages') {
-      children.addAll(teachList.skip(_tab == 'Tous' ? 1 : 0).map((t) => TeachingRow(
-            teaching: t,
-            leading: Cover(seed: t.id, imageUrl: t.coverUrl, size: 48, radius: 4, label: null),
-            subtitlePrefix: 'Enseignement · ',
-            trailing: const SizedBox.shrink(),
-          )));
-    }
-    if (_tab == 'Prédicateurs') {
-      children.addAll(preachers.values.map((t) => Padding(
-            padding: const EdgeInsets.symmetric(vertical: 8),
+      ],
+      if ((all || _tab == 'preachers') && preacherList.isNotEmpty) ...[
+        header('Pasteurs', preacherList.length),
+        InsetGroup(dividerIndent: 72, children: [for (final p in preacherList) _PreacherTile(preacher: p)]),
+      ],
+      if ((all || _tab == 'orgs') && orgList.isNotEmpty) ...[
+        header('Églises', orgList.length),
+        InsetGroup(dividerIndent: 76, children: [for (final o in orgList) OrgListTile(org: o)]),
+      ],
+    ]);
+  }
+}
+
+/// Ligne « pasteur » : photo, nom, église ✓ et abonnés, bouton Suivre.
+class _PreacherTile extends ConsumerWidget {
+  const _PreacherTile({required this.preacher});
+  final Preacher preacher;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final c = context.colors;
+    final p = preacher;
+    final following = ref.watch(followedPreachersProvider).any((x) => x.id == p.id);
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+      child: Row(children: [
+        Expanded(
+          child: Pressable(
+            scale: 0.98,
+            onTap: () => context.openPreacher(p.id),
             child: Row(children: [
-              OrgAvatar(seed: t.preacher.id, name: t.preacher.fullName, size: 48),
+              PreacherAvatar(person: p.asPerson, size: 44),
               const SizedBox(width: 12),
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text(t.preacher.fullName, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.subheadlineEmphasized),
-                  OrgName(t.org.name, acronym: t.org.acronym, prefix: 'Prédicateur · ', style: AppText.footnote.secondary),
+                  Text(p.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.subheadlineEmphasized),
+                  Text(
+                    [
+                      if (p.church != null) '${p.church!.shortName} ✓',
+                      if (p.followerCount != null) '${formatCount(p.followerCount!)} abonnés',
+                      if (p.teachingCount != null) '${p.teachingCount} messages',
+                    ].join(' · '),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: AppText.footnote.tint(c.secondaryLabel),
+                  ),
                 ]),
               ),
             ]),
-          )));
-    }
-    return ListView(padding: EdgeInsets.fromLTRB(16, 4, 16, bottom), children: children);
+          ),
+        ),
+        const SizedBox(width: 12),
+        FollowButton(
+          compact: true,
+          following: following,
+          onPressed: () async {
+            if (!following && !await requireLogin(context, ref, reason: 'suivre ${p.name}')) return;
+            togglePreacherFollow(ref, p.asPerson);
+          },
+        ),
+      ]),
+    );
   }
 }

@@ -22,10 +22,10 @@ class RecoverScreen extends StatelessWidget {
           Container(
             width: double.infinity,
             padding: const EdgeInsets.all(14),
-            decoration: BoxDecoration(color: AppColors.surface, borderRadius: BorderRadius.circular(14)),
+            decoration: BoxDecoration(color: context.colors.secondaryBackground, borderRadius: BorderRadius.circular(14)),
             child: Text(
               'Pas d’e-mail de secours ? Contactez le support : nous vérifierons votre identité avec votre église.',
-              style: AppText.subheadline.secondary.copyWith(height: 1.5),
+              style: AppText.subheadline.tint(context.colors.secondaryLabel).copyWith(height: 1.5),
             ),
           ),
         ]),
@@ -33,13 +33,13 @@ class RecoverScreen extends StatelessWidget {
           Row(children: [
             for (var i = 0; i < 3; i++) ...[
               Expanded(
-                child: Container(height: 4, decoration: BoxDecoration(color: i == 0 ? AppColors.gold : AppColors.chip, borderRadius: BorderRadius.circular(99))),
+                child: Container(height: 4, decoration: BoxDecoration(color: i == 0 ? context.colors.accentText : context.colors.fill, borderRadius: BorderRadius.circular(99))),
               ),
               if (i < 2) const SizedBox(width: 6),
             ],
           ]),
           const SizedBox(height: 22),
-          Text('E-mail de secours', style: AppText.footnoteEmphasized.secondary),
+          Text('E-mail de secours', style: AppText.footnoteEmphasized.tint(context.colors.secondaryLabel)),
           const SizedBox(height: 8),
           CupertinoTextField(
             keyboardType: TextInputType.emailAddress,
@@ -47,8 +47,8 @@ class RecoverScreen extends StatelessWidget {
             placeholder: 'awa@exemple.com',
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 15),
             style: AppText.calloutEmphasized,
-            placeholderStyle: AppText.callout.muted,
-            decoration: BoxDecoration(color: AppColors.chip, borderRadius: BorderRadius.circular(12), border: Border.all(color: AppColors.gold, width: 2)),
+            placeholderStyle: AppText.callout.tint(context.colors.tertiaryLabel),
+            decoration: BoxDecoration(color: context.colors.fill, borderRadius: BorderRadius.circular(12), border: Border.all(color: context.colors.accentText, width: 2)),
           ),
         ],
       );

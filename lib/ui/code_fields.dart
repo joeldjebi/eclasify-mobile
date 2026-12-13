@@ -55,10 +55,10 @@ class _CodeInputState extends State<CodeInput> {
               height: 68,
               alignment: Alignment.center,
               decoration: BoxDecoration(
-                color: AppColors.chip,
+                color: context.colors.fill,
                 borderRadius: BorderRadius.circular(14),
                 border: Border.all(
-                  color: i == _controller.text.length.clamp(0, widget.length - 1) && _focus.hasFocus ? AppColors.gold : const Color(0xFF3A3A3A),
+                  color: i == _controller.text.length.clamp(0, widget.length - 1) && _focus.hasFocus ? context.colors.accentText : context.colors.opaqueSeparator,
                   width: 2,
                 ),
               ),
@@ -91,7 +91,7 @@ class PhoneField extends ConsumerWidget {
       CupertinoButton(
         padding: const EdgeInsets.symmetric(horizontal: 14),
         minimumSize: const Size(0, 52),
-        color: AppColors.chip,
+        color: context.colors.fill,
         borderRadius: BorderRadius.circular(12),
         onPressed: countries.length < 2
             ? null
@@ -112,12 +112,12 @@ class PhoneField extends ConsumerWidget {
                     cancelButton: CupertinoActionSheetAction(onPressed: () => Navigator.pop(sheet), child: const Text('Annuler')),
                   ),
                 ),
-        disabledColor: AppColors.chip,
+        disabledColor: context.colors.fill,
         child: Row(mainAxisSize: MainAxisSize.min, children: [
           Text('$country ${current?.phoneCode ?? ''}', style: AppText.calloutEmphasized.tabular),
           if (countries.length > 1) ...[
             const SizedBox(width: 6),
-            const Icon(CupertinoIcons.chevron_down, size: 14, color: AppColors.text),
+            Icon(CupertinoIcons.chevron_down, size: 14, color: context.colors.label),
           ],
         ]),
       ),
@@ -131,11 +131,11 @@ class PhoneField extends ConsumerWidget {
           placeholder: current == null ? 'Numéro' : '${current.phoneLength} chiffres',
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
           style: AppText.bodyEmphasized.tabular,
-          placeholderStyle: AppText.body.muted,
+          placeholderStyle: AppText.body.tint(context.colors.tertiaryLabel),
           decoration: BoxDecoration(
-            color: AppColors.chip,
+            color: context.colors.fill,
             borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: AppColors.gold, width: 2),
+            border: Border.all(color: context.colors.accentText, width: 2),
           ),
         ),
       ),

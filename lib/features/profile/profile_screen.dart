@@ -4,134 +4,152 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/auth/auth_controller.dart';
+import '../../core/player/downloads.dart';
 import '../../core/storage/local_store.dart';
 import '../../router.dart';
+import '../../ui/page.dart';
+import '../../ui/theme.dart';
 import '../../ui/tokens.dart';
 import '../../ui/widgets.dart';
 import 'avatar.dart';
 
+/// Profil (ouvert depuis l'avatar de l'accueil) : compte, église, apparence, téléchargements,
+/// notifications, semences, aide.
 class ProfileScreen extends ConsumerWidget {
   const ProfileScreen({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final c = context.colors;
     final me = ref.watch(meProvider);
     final follows = ref.watch(followsProvider);
     final settings = ref.watch(settingsProvider);
-    final top = MediaQuery.paddingOf(context).top;
+    final mode = ref.watch(themeModeProvider);
     final firstFollow = follows.firstOrNull;
+    final downloadsBytes = ref.watch(downloadsProvider).values.fold<int>(0, (a, d) => a + d.sizeBytes);
 
-    return ListView(
-      padding: EdgeInsets.only(bottom: MediaQuery.paddingOf(context).bottom + 16),
-      children: [
-        Container(
-          height: 190 + top,
-          padding: EdgeInsets.fromLTRB(16, top + 24, 16, 6),
-          decoration: const BoxDecoration(
-            gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFF5A4216), AppColors.bg]),
-          ),
-          alignment: Alignment.bottomLeft,
-          child: Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
-            DecoratedBox(
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.4), blurRadius: 24, offset: const Offset(0, 8))],
-              ),
-              child: const MyAvatar(size: 96, editable: true),
-            ),
-            const SizedBox(width: 16),
-            Expanded(
-              child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text('PROFIL', style: AppText.caption1Emphasized.copyWith(color: const Color(0xFFE8D6B0))),
-                Text(me == null ? 'Bienvenue' : (me.firstName == null ? 'Mon compte' : me.displayName),
-                    maxLines: 1, overflow: TextOverflow.ellipsis,
-                    style: AppText.largeTitle),
-                Text(
-                  me == null
-                      ? 'Écoute sans compte'
-                      : '${me.phone ?? me.email ?? ''} · ${follows.length} église${follows.length > 1 ? 's' : ''} suivie${follows.length > 1 ? 's' : ''}',
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: AppText.footnote.secondary.tabular,
-                ),
-              ]),
-            ),
-          ]),
-        ),
-        Padding(
-          padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            if (me == null)
-              GoldButton(label: 'Se connecter avec mon numéro', onPressed: () => context.push('/login'))
-            else
-              CupertinoButton(
-                padding: EdgeInsets.zero,
-                minimumSize: const Size(0, 32),
-                onPressed: () => context.push('/profile-edit'),
-                child: Container(
-                  constraints: const BoxConstraints(minHeight: 32),
-                  padding: const EdgeInsets.symmetric(horizontal: 16),
-                  alignment: Alignment.center,
-                  decoration: BoxDecoration(borderRadius: BorderRadius.circular(999), border: Border.all(color: AppColors.outline)),
-                  child: Text('Modifier le profil', style: AppText.footnoteEmphasized),
-                ),
-              ),
-            const SizedBox(height: 18),
-            if (firstFollow != null)
-              GestureDetector(
-                onTap: () => context.openOrg(firstFollow.slug),
-                child: Container(
-                  padding: const EdgeInsets.all(12),
-                  decoration: BoxDecoration(color: AppColors.surface, borderRadius: BorderRadius.circular(10)),
-                  child: Row(children: [
-                    OrgAvatar(seed: firstFollow.id, name: firstFollow.name, acronym: firstFollow.acronym, imageUrl: firstFollow.logoUrl),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                        Text('Mon église', style: AppText.caption1.secondary),
-                        OrgName(firstFollow.name, acronym: firstFollow.acronym, style: AppText.subheadlineEmphasized),
-                      ]),
-                    ),
-                    const Icon(CupertinoIcons.chevron_right, size: 18, color: AppColors.textSecondary),
-                  ]),
-                ),
-              ),
-            const SizedBox(height: 18),
-            const Text('Réglages', maxLines: 2, overflow: TextOverflow.ellipsis, style: AppText.headline),
-            const SizedBox(height: 4),
-            for (final (key, label, hint) in [
-              ('wifiOnly', 'Télécharger en Wi-Fi uniquement', 'Préserve vos données mobiles'),
-              ('notifications', 'Nouvelles publications', 'Notification quand vos églises publient'),
-              ('autoDownload', 'Télécharger les nouveautés', 'Les derniers messages de vos églises, hors ligne'),
-            ])
-              ConstrainedBox(
-                constraints: const BoxConstraints(minHeight: 56),
-                child: Row(children: [
-                  Expanded(
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 4),
-                      child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-                        Text(label, style: AppText.subheadlineEmphasized),
-                        Text(hint, style: AppText.caption1.secondary),
-                      ]),
-                    ),
-                  ),
-                  CupertinoSwitch(
-                    value: settings[key] ?? false,
-                    activeTrackColor: AppColors.gold,
-                    onChanged: (_) => ref.read(settingsProvider.notifier).toggle(key),
+    Widget toggle(String key) => CupertinoSwitch(
+          value: settings[key] ?? false,
+          activeTrackColor: c.accent,
+          onChanged: (_) => ref.read(settingsProvider.notifier).toggle(key),
+        );
+
+    return LargeTitlePage(
+      title: 'Profil',
+      previousPageTitle: 'Accueil',
+      slivers: [
+        SliverToBoxAdapter(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(16, 4, 16, 22),
+            child: Row(children: [
+              const MyAvatar(size: 72, editable: true),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Text(me == null ? 'Bienvenue' : me.displayName,
+                      maxLines: 2, overflow: TextOverflow.ellipsis, style: AppText.title2.copyWith(fontWeight: FontWeight.w700)),
+                  Text(
+                    me == null
+                        ? 'Écoute sans compte'
+                        : '${me.phone ?? me.email ?? ''} · ${follows.length} église${follows.length > 1 ? 's' : ''} suivie${follows.length > 1 ? 's' : ''}',
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: AppText.footnote.tint(c.secondaryLabel).tabular,
                   ),
                 ]),
               ),
-            const SizedBox(height: 8),
-            _Link(label: 'Mes semences', value: 'Historique et reçus', onTap: () => context.push('/profile/seeds')),
-            _Link(label: 'Langue', value: 'Français', onTap: () {}),
-            _Link(label: 'Aide et contact', value: '', onTap: () => context.push('/login-help')),
-            if (me != null)
-              CupertinoButton(
-                padding: EdgeInsets.zero,
-                alignment: Alignment.centerLeft,
-                onPressed: () => showCupertinoDialog<void>(
+            ]),
+          ),
+        ),
+        SliverSection(
+          child: me == null
+              ? Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  child: GoldButton(label: 'Se connecter avec mon numéro', onPressed: () => context.push('/login')),
+                )
+              : InsetGroup(children: [
+                  InsetRow(icon: CupertinoIcons.person_crop_circle, title: 'Modifier le profil', onTap: () => context.push('/profile-edit')),
+                  if (firstFollow != null)
+                    InsetRow(
+                      leading: OrgAvatar(seed: firstFollow.id, name: firstFollow.name, acronym: firstFollow.acronym, imageUrl: firstFollow.logoUrl, size: 29),
+                      title: 'Mon église',
+                      value: firstFollow.shortName,
+                      onTap: () => context.openOrg(firstFollow.slug),
+                    ),
+                ]),
+        ),
+        SliverSection(
+          child: InsetGroup(
+            header: 'Apparence',
+            footer: 'Automatique suit le réglage du téléphone (clair le jour, sombre le soir si activé).',
+            children: [
+              Padding(
+                padding: const EdgeInsets.all(12),
+                child: SizedBox(
+                  width: double.infinity,
+                  child: Segmented<ThemeMode>(
+                    value: mode,
+                    segments: {for (final m in [ThemeMode.system, ThemeMode.light, ThemeMode.dark]) m: themeModeLabel(m)},
+                    onChanged: (m) => ref.read(themeModeProvider.notifier).set(m),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+        SliverSection(
+          child: InsetGroup(
+            header: 'Téléchargements',
+            footer: downloadsBytes > 0 ? '${formatBytes(downloadsBytes)} utilisés sur ce téléphone.' : 'La taille de chaque message s’affiche avant le téléchargement.',
+            children: [
+              InsetRow(
+                icon: CupertinoIcons.wifi,
+                iconColor: const Color(0xFF1E4A52),
+                title: 'Wi-Fi uniquement',
+                subtitle: 'Préserve vos données mobiles',
+                trailing: toggle('wifiOnly'),
+              ),
+              InsetRow(
+                icon: CupertinoIcons.arrow_down_circle_fill,
+                iconColor: const Color(0xFF4C5A24),
+                title: 'Télécharger les nouveautés',
+                subtitle: 'Les derniers messages de vos églises',
+                trailing: toggle('autoDownload'),
+              ),
+            ],
+          ),
+        ),
+        SliverSection(
+          child: InsetGroup(header: 'Notifications', children: [
+            InsetRow(
+              icon: CupertinoIcons.bell_fill,
+              iconColor: const Color(0xFFC8442B),
+              title: 'Nouvelles publications',
+              subtitle: 'Quand vos églises et pasteurs publient',
+              trailing: toggle('notifications'),
+            ),
+          ]),
+        ),
+        SliverSection(
+          child: InsetGroup(children: [
+            InsetRow(
+                icon: CupertinoIcons.leaf_arrow_circlepath, title: 'Mes semences', value: 'Reçus', onTap: () => context.push('/home/profile/seeds')),
+            InsetRow(icon: CupertinoIcons.globe, iconColor: const Color(0xFF1F2F55), title: 'Langue', value: 'Français', chevron: false),
+            InsetRow(
+                icon: CupertinoIcons.question_circle_fill,
+                iconColor: const Color(0xFF6B6250),
+                title: 'Aide et contact',
+                onTap: () => context.push('/login-help')),
+          ]),
+        ),
+        if (me != null)
+          SliverSection(
+            child: InsetGroup(children: [
+              InsetRow(
+                title: 'Se déconnecter',
+                destructive: true,
+                chevron: false,
+                onTap: () => showCupertinoDialog<void>(
                   context: context,
                   builder: (d) => CupertinoAlertDialog(
                     title: const Text('Se déconnecter ?'),
@@ -149,36 +167,10 @@ class ProfileScreen extends ConsumerWidget {
                     ],
                   ),
                 ),
-                child: Text('Se déconnecter', style: AppText.subheadlineEmphasized.danger),
               ),
-          ]),
-        ),
+            ]),
+          ),
       ],
     );
   }
-}
-
-class _Link extends StatelessWidget {
-  const _Link({required this.label, required this.value, required this.onTap});
-  final String label;
-  final String value;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) => GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        onTap: onTap,
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: 44),
-          child: Row(children: [
-            Expanded(child: Text(label, maxLines: 2, overflow: TextOverflow.ellipsis, style: AppText.subheadlineEmphasized)),
-            if (value.isNotEmpty) ...[
-              const SizedBox(width: 8),
-              Flexible(
-                child: Text(value, maxLines: 1, overflow: TextOverflow.ellipsis, textAlign: TextAlign.end, style: AppText.footnote.secondary),
-              ),
-            ],
-          ]),
-        ),
-      );
 }

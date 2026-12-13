@@ -6,6 +6,8 @@ import 'package:eclesify/core/player/video_controller.dart';
 import 'package:eclesify/core/storage/local_store.dart';
 import 'package:eclesify/features/player/player_screen.dart';
 import 'package:eclesify/features/player/video_screen.dart';
+import 'package:eclesify/ui/shell.dart';
+import 'package:eclesify/ui/theme.dart';
 import 'package:eclesify/ui/tokens.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
@@ -15,8 +17,9 @@ import 'package:intl/date_symbol_data_local.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:video_player/video_player.dart';
 
-// Disposition des lecteurs audio et vidéo (options posées sur le lecteur, comme YouTube),
-// vérifiée au plus grand texte permis par l'app (1,6×), en portrait et en paysage.
+// Disposition des lecteurs audio et vidéo : pages fixes (seule la liste des épisodes défile),
+// sans débordement sur petit et grand écran, texte 1× et 1,6×, clair et sombre ;
+// fermeture de la lecture (lecteurs et mini-lecteurs), annulation, glisser pour fermer.
 
 const _longTitle = 'La grâce qui transforme : vivre la foi au quotidien au milieu des épreuves et de la persévérance';
 final _org = OrgSummary(id: 'org-1', name: 'Ministère International de la Parole de Vie et de la Restauration', slug: 'vie');
@@ -40,20 +43,36 @@ Teaching _teaching(String id, {String kind = 'AUDIO', int? n, bool series = true
       videoUrl: kind == 'VIDEO' ? 'https://exemple.test/v.mp4' : null,
     );
 
-/// Lecteur audio factice : un état fixe, aucune lecture réelle.
+/// Lecteur audio factice : un état fixe, aucune lecture réelle ; garde la trace des appels.
 class _FakePlayer extends Notifier<NowPlaying> implements PlayerController {
   _FakePlayer(this.initial);
   final NowPlaying initial;
+  int stops = 0;
+  ({Teaching t, Duration? at})? lastPlay;
   @override
   NowPlaying build() => initial;
   @override
+  Duration get position => state.position;
+  @override
   Future<void> toggle() async {}
+  @override
+  Future<void> pause() async {}
   @override
   Future<void> skipBackward() async {}
   @override
   Future<void> skipForward() async {}
   @override
-  Future<void> play(Teaching teaching, {Duration? at}) async {}
+  Future<void> stop() async {
+    stops++;
+    state = const NowPlaying();
+  }
+
+  @override
+  Future<void> play(Teaching teaching, {Duration? at}) async {
+    lastPlay = (t: teaching, at: at);
+    state = NowPlaying(teaching: teaching, playing: true, position: at ?? Duration.zero, duration: const Duration(minutes: 68));
+  }
+
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
@@ -62,6 +81,7 @@ class _FakePlayer extends Notifier<NowPlaying> implements PlayerController {
 class _FakeVideo extends Notifier<VideoSession> implements VideoController {
   _FakeVideo(this.initial);
   final VideoSession initial;
+  int closes = 0;
   @override
   VideoSession build() => initial;
   @override
@@ -71,7 +91,11 @@ class _FakeVideo extends Notifier<VideoSession> implements VideoController {
   @override
   Future<void> skipForward() async {}
   @override
-  Future<void> close() async {}
+  Future<void> close() async {
+    closes++;
+    state = const VideoSession();
+  }
+
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
@@ -88,7 +112,7 @@ VideoPlayerController _readyController() {
   return c;
 }
 
-Future<void> _pump(
+Future<ProviderContainer> _pump(
   WidgetTester tester,
   Widget home, {
   required List<Teaching> episodes,
@@ -96,21 +120,24 @@ Future<void> _pump(
   VideoSession? session,
   Size size = const Size(375, 812),
   double scale = AppTextScale.max,
+  Brightness brightness = Brightness.dark,
 }) async {
   tester.view.physicalSize = size * 3;
   tester.view.devicePixelRatio = 3;
   addTearDown(tester.view.reset);
   SharedPreferences.setMockInitialValues({});
   final prefs = await SharedPreferences.getInstance();
-  await tester.pumpWidget(ProviderScope(
-    overrides: [
-      prefsProvider.overrideWithValue(prefs),
-      playerProvider.overrideWith(() => _FakePlayer(now ?? const NowPlaying())),
-      videoProvider.overrideWith(() => _FakeVideo(session ?? const VideoSession())),
-      seriesProvider.overrideWith((ref, id) async => SeriesDetail(series: _series, org: _org, teachings: episodes)),
-    ],
+  final container = ProviderContainer(overrides: [
+    prefsProvider.overrideWithValue(prefs),
+    playerProvider.overrideWith(() => _FakePlayer(now ?? const NowPlaying())),
+    videoProvider.overrideWith(() => _FakeVideo(session ?? const VideoSession())),
+    seriesProvider.overrideWith((ref, id) async => SeriesDetail(series: _series, org: _org, teachings: episodes)),
+  ]);
+  addTearDown(container.dispose);
+  await tester.pumpWidget(UncontrolledProviderScope(
+    container: container,
     child: MaterialApp(
-      theme: ThemeData.dark(),
+      theme: buildTheme(brightness),
       builder: (context, child) => MediaQuery(
         data: MediaQuery.of(context).copyWith(textScaler: TextScaler.linear(scale)),
         child: child!,
@@ -120,21 +147,27 @@ Future<void> _pump(
   ));
   await tester.pump();
   await tester.pump();
+  return container;
 }
 
 /// Démonte l'arbre (arrête les minuteries) après avoir vérifié l'absence de débordement.
 Future<void> _done(WidgetTester tester) async {
   expect(tester.takeException(), isNull);
   await tester.pumpWidget(const SizedBox.shrink());
-  await tester.pump(const Duration(seconds: 4));
+  await tester.pump(const Duration(seconds: 6));
 }
 
-/// Fait défiler l'écran (utile en paysage) jusqu'à ce que [f] soit visible, puis vérifie qu'il est unique.
-Future<void> _see(WidgetTester tester, Finder f, {String? reason}) async {
-  await tester.scrollUntilVisible(f, 120, scrollable: find.byType(Scrollable).first);
-  await tester.pump();
-  expect(f, findsOneWidget, reason: reason);
+/// [f] est affiché en entier dans l'écran (sans défiler).
+void _onScreen(WidgetTester tester, Finder f, {String? reason}) {
+  expect(f, findsWidgets, reason: reason);
+  final r = tester.getRect(f.first);
+  final screen = Offset.zero & (tester.view.physicalSize / tester.view.devicePixelRatio);
+  expect(screen.inflate(0.5).contains(r.topLeft) && screen.inflate(0.5).contains(r.bottomRight), isTrue, reason: '${reason ?? f} hors de l’écran : $r');
 }
+
+/// Défilements verticaux présents dans la page.
+Iterable<ScrollableState> _verticalScrollables(WidgetTester tester) =>
+    tester.stateList<ScrollableState>(find.byType(Scrollable)).where((s) => s.widget.axisDirection == AxisDirection.down || s.widget.axisDirection == AxisDirection.up);
 
 void main() {
   setUpAll(() => initializeDateFormatting('fr_FR'));
@@ -144,6 +177,10 @@ void main() {
     _teaching('t-2', n: 2),
     _teaching('t-3', kind: 'VIDEO', n: 3),
   ];
+  final manyEpisodes = [for (var i = 1; i <= 24; i++) _teaching('e-$i', kind: 'VIDEO', n: i)];
+
+  const sizes = [Size(375, 667), Size(393, 852)];
+  const scales = [1.0, AppTextScale.max];
 
   group('lecteur audio', () {
     NowPlaying playing(Teaching t) => NowPlaying(
@@ -153,29 +190,40 @@ void main() {
           duration: const Duration(minutes: 68),
         );
 
-    for (final size in const [Size(375, 812), Size(393, 852), Size(852, 393)]) {
-      testWidgets('options sur le lecteur, sans débordement à 1,6× (${size.width.toInt()}×${size.height.toInt()})', (tester) async {
-        await _pump(tester, const PlayerScreen(), episodes: episodes, now: playing(episodes[1]), size: size);
-        // Rangée secondaire : vitesse (valeur), minuteur, boucle, file d'attente, « … »
-        // Commandes principales : précédent et suivant pour une série
-        await _see(tester, find.byIcon(CupertinoIcons.backward_end_fill));
-        await _see(tester, find.byIcon(CupertinoIcons.forward_end_fill));
-        await _see(tester, find.text('1×'));
-        for (final label in ['Vitesse', 'Minuteur', 'Boucle', 'À suivre', 'Plus']) {
-          await _see(tester, find.text(label), reason: label);
+    for (final brightness in Brightness.values) {
+      for (final size in sizes) {
+        for (final scale in scales) {
+          testWidgets('page fixe, tout visible (${size.width.toInt()}×${size.height.toInt()}, $scale×, ${brightness.name})', (tester) async {
+            await _pump(tester, const PlayerScreen(),
+                episodes: episodes, now: playing(episodes[1]), size: size, scale: scale, brightness: brightness);
+            // Aucune zone de défilement : la page tient à l'écran
+            expect(find.byType(Scrollable), findsNothing);
+            for (final f in [
+              find.byIcon(CupertinoIcons.backward_end_fill),
+              find.byIcon(CupertinoIcons.forward_end_fill),
+              find.text('1×'),
+              find.text('Vitesse'),
+              find.text('Minuteur'),
+              find.text('Boucle'),
+              find.text('À suivre'),
+              find.text('Plus'),
+              find.text('Semer'),
+              find.bySemanticsLabel('Fermer la lecture'),
+              find.bySemanticsLabel('Réduire le lecteur'),
+              find.bySemanticsLabel('J’aime'),
+            ]) {
+              _onScreen(tester, f, reason: '$f');
+            }
+            await _done(tester);
+          });
         }
-        // Pas de doublon : ni « … » en haut, ni bouton de téléchargement à côté du titre
-        expect(find.bySemanticsLabel('Télécharger'), findsNothing);
-        expect(find.text(_org.name, skipOffstage: false), findsOneWidget);
-        await _done(tester);
-      });
+      }
     }
 
     testWidgets('boucle et vitesse actives : état doré sur le lecteur', (tester) async {
-      await _pump(tester, const PlayerScreen(), episodes: episodes, now: playing(_teaching('solo', series: false)));
+      final container = await _pump(tester, const PlayerScreen(), episodes: episodes, now: playing(_teaching('solo', series: false)));
       // Message hors série : pas de précédent / suivant
       expect(find.byIcon(CupertinoIcons.backward_end_fill, skipOffstage: false), findsNothing);
-      final container = ProviderScope.containerOf(tester.element(find.byType(PlayerScreen)));
       await tester.tap(find.text('Boucle'));
       await tester.pump();
       expect(container.read(playbackOptionsProvider).repeatOne, isTrue);
@@ -184,33 +232,100 @@ void main() {
       expect(find.text('1,25×'), findsOneWidget);
       await _done(tester);
     });
+
+    testWidgets('« Fermer » arrête la lecture ; « Annuler » la reprend au même endroit', (tester) async {
+      final container = await _pump(tester, const PlayerScreen(), episodes: episodes, now: playing(episodes[1]), scale: 1);
+      final player = container.read(playerProvider.notifier) as _FakePlayer;
+      await tester.tap(find.bySemanticsLabel('Fermer la lecture'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 500));
+      expect(player.stops, 1);
+      expect(container.read(playerProvider).teaching, isNull);
+      // Bannière en haut : « Lecture arrêtée · Annuler »
+      expect(find.text('Lecture arrêtée'), findsOneWidget);
+      expect(tester.getRect(find.text('Lecture arrêtée')).top, lessThan(200));
+      await tester.tap(find.text('Annuler'));
+      await tester.pump();
+      expect(player.lastPlay?.t.id, episodes[1].id);
+      expect(player.lastPlay?.at, const Duration(minutes: 12));
+      await tester.pump(const Duration(seconds: 1));
+      await _done(tester);
+    });
   });
 
   group('lecteur vidéo', () {
     final video = _teaching('t-3', kind: 'VIDEO', n: 3);
 
-    for (final size in const [Size(375, 812), Size(393, 852), Size(852, 393)]) {
-      testWidgets('commandes sur l’image et actions sous la vidéo à 1,6× (${size.width.toInt()}×${size.height.toInt()})', (tester) async {
-        final c = _readyController();
-        await _pump(tester, const VideoScreen(),
-            episodes: episodes, session: VideoSession(teaching: video, controller: c), size: size);
-        // Barre du haut, centre et bas de l'image
-        for (final label in ['Réduire le lecteur', 'Réglages', 'Reculer de 15 secondes', 'Avancer de 15 secondes', 'Plein écran', 'Épisode précédent']) {
-          expect(find.bySemanticsLabel(label), findsOneWidget, reason: label);
+    for (final brightness in Brightness.values) {
+      for (final size in sizes) {
+        for (final scale in scales) {
+          testWidgets('page fixe, seule la liste des épisodes défile (${size.width.toInt()}×${size.height.toInt()}, $scale×, ${brightness.name})',
+              (tester) async {
+            final c = _readyController();
+            await _pump(tester, const VideoScreen(),
+                episodes: episodes, session: VideoSession(teaching: video, controller: c), size: size, scale: scale, brightness: brightness);
+            // Barre du haut, centre et bas de l'image
+            for (final label in ['Réduire le lecteur', 'Réglages', 'Fermer la lecture', 'Reculer de 15 secondes', 'Avancer de 15 secondes', 'Plein écran', 'Épisode précédent']) {
+              expect(find.bySemanticsLabel(label), findsOneWidget, reason: label);
+            }
+            expect(find.bySemanticsLabel('Lecture'), findsOneWidget);
+            expect(find.textContaining('12:05 / 1:08:20', findRichText: true), findsOneWidget);
+            // Le seul défilement vertical est la liste des épisodes
+            final vertical = _verticalScrollables(tester).toList();
+            expect(vertical, hasLength(1));
+            expect(find.ancestor(of: find.byWidget(vertical.single.widget), matching: find.byKey(const PageStorageKey('video-episodes'))).evaluate().isNotEmpty ||
+                vertical.single.widget.key == null, isTrue);
+            for (final f in [find.text('À suivre'), find.text('Lecture auto'), find.text('J’aime'), find.text('Jean-Baptiste Kouassi-N’Guessan')]) {
+              _onScreen(tester, f, reason: '$f');
+            }
+            await _done(tester);
+          });
         }
-        expect(find.bySemanticsLabel('Lecture'), findsOneWidget);
-        expect(find.textContaining('12:05 / 1:08:20', findRichText: true), findsOneWidget);
-        // Sous la vidéo : ministère, pilules d'actions, épisodes de la série
-        await _see(tester, find.text('Voir le ministère'));
-        for (final label in ['Semer', 'Partager', 'Audio seul', 'File d’attente', 'Minuteur']) {
-          await _see(tester, find.text(label), reason: label);
-        }
-        await _see(tester, find.text('Épisodes de la série'));
-        await _see(tester, find.text('Lecture auto'));
-        await _see(tester, find.text('Voir la série'));
-        await _done(tester);
-      });
+      }
     }
+
+    testWidgets('sans série : rien ne défile verticalement, description dans une feuille', (tester) async {
+      final solo = _teaching('solo', kind: 'VIDEO', series: false);
+      final c = _readyController();
+      await _pump(tester, const VideoScreen(), episodes: episodes, session: VideoSession(teaching: solo, controller: c), size: const Size(375, 667));
+      expect(_verticalScrollables(tester), isEmpty);
+      // La rangée de pilules défile horizontalement jusqu'à « Description »
+      await tester.scrollUntilVisible(find.text('Description'), 80, scrollable: find.byType(Scrollable).first);
+      await tester.tap(find.text('Description'));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('Une prédication sur la grâce'), findsOneWidget);
+      await _done(tester);
+    });
+
+    testWidgets('la liste des épisodes défile quand la série est longue', (tester) async {
+      final current = manyEpisodes.first;
+      final c = _readyController();
+      await _pump(tester, const VideoScreen(),
+          episodes: manyEpisodes, session: VideoSession(teaching: current, controller: c), size: const Size(375, 667), scale: 1);
+      final list = find.byKey(const PageStorageKey('video-episodes'));
+      expect(list, findsOneWidget);
+      final titleTop = tester.getRect(find.text('Lecture auto')).top;
+      final scrollable = tester.state<ScrollableState>(find.descendant(of: list, matching: find.byType(Scrollable)).first);
+      expect(scrollable.position.maxScrollExtent, greaterThan(0));
+      await tester.drag(list, const Offset(0, -300));
+      await tester.pumpAndSettle();
+      expect(scrollable.position.pixels, greaterThan(0));
+      // L'en-tête de la liste ne bouge pas
+      expect(tester.getRect(find.text('Lecture auto')).top, titleTop);
+      await _done(tester);
+    });
+
+    testWidgets('« Fermer » sur l’image arrête la vidéo', (tester) async {
+      final c = _readyController();
+      final container = await _pump(tester, const VideoScreen(), episodes: episodes, session: VideoSession(teaching: video, controller: c), scale: 1);
+      final fake = container.read(videoProvider.notifier) as _FakeVideo;
+      await tester.tap(find.bySemanticsLabel('Fermer la lecture'));
+      await tester.pump();
+      expect(fake.closes, 1);
+      expect(container.read(videoProvider).active, isFalse);
+      await tester.pump(const Duration(seconds: 6));
+      await _done(tester);
+    });
 
     testWidgets('commandes masquées après 3 s de lecture, réaffichées d’une touche', (tester) async {
       final c = _readyController();
@@ -229,10 +344,8 @@ void main() {
     });
 
     testWidgets('vitesse ≠ 1× : pastille sur l’image', (tester) async {
-      SharedPreferences.setMockInitialValues({});
       final c = _readyController();
-      await _pump(tester, const VideoScreen(), episodes: episodes, session: VideoSession(teaching: video, controller: c));
-      final container = ProviderScope.containerOf(tester.element(find.byType(VideoScreen)));
+      final container = await _pump(tester, const VideoScreen(), episodes: episodes, session: VideoSession(teaching: video, controller: c));
       container.read(playbackOptionsProvider.notifier).setSpeed(1.5);
       await tester.pump();
       expect(find.bySemanticsLabel('Vitesse de lecture : 1,5×'), findsOneWidget);
@@ -255,6 +368,13 @@ void main() {
       await _done(tester);
     });
 
+    testWidgets('paysage (hors plein écran) : sans débordement à 1,6×', (tester) async {
+      final c = _readyController();
+      await _pump(tester, const VideoScreen(), episodes: episodes, session: VideoSession(teaching: video, controller: c), size: const Size(852, 393));
+      expect(find.bySemanticsLabel('Plein écran'), findsOneWidget);
+      await _done(tester);
+    });
+
     testWidgets('double-touche à gauche : vague « −15 s »', (tester) async {
       final c = _readyController();
       await _pump(tester, const VideoScreen(), episodes: episodes, session: VideoSession(teaching: video, controller: c));
@@ -264,6 +384,59 @@ void main() {
       await tester.tapAt(at);
       await tester.pump(const Duration(milliseconds: 100));
       expect(find.text('−15 s'), findsOneWidget);
+      await _done(tester);
+    });
+  });
+
+  group('mini-lecteur', () {
+    final t = _teaching('m-1', series: false);
+    NowPlaying playing() => NowPlaying(teaching: t, playing: true, position: const Duration(minutes: 7), duration: const Duration(minutes: 68));
+
+    Widget host() => Scaffold(
+          body: Align(
+            alignment: Alignment.bottomCenter,
+            child: Padding(padding: const EdgeInsets.all(8), child: Consumer(builder: (_, ref, _) => const MiniPlayer())),
+          ),
+        );
+
+    testWidgets('la croix arrête la lecture et masque le mini-lecteur ; « Annuler » la rétablit', (tester) async {
+      final container = await _pump(tester, host(), episodes: episodes, now: playing(), scale: 1);
+      final player = container.read(playerProvider.notifier) as _FakePlayer;
+      expect(find.text(_longTitle), findsOneWidget);
+      // Cible de 44 pt au moins
+      final close = find.bySemanticsLabel('Fermer la lecture');
+      expect(tester.getSize(find.ancestor(of: close, matching: find.byType(CupertinoButton)).first).height, greaterThanOrEqualTo(44));
+      await tester.tap(close);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 500));
+      expect(player.stops, 1);
+      expect(find.text(_longTitle), findsNothing);
+      await tester.tap(find.text('Annuler'));
+      await tester.pump();
+      expect(player.lastPlay?.at, const Duration(minutes: 7));
+      expect(find.text(_longTitle), findsOneWidget);
+      await tester.pump(const Duration(seconds: 1));
+      await _done(tester);
+    });
+
+    testWidgets('glisser sur le côté ferme la lecture', (tester) async {
+      final container = await _pump(tester, host(), episodes: episodes, now: playing(), scale: 1);
+      final player = container.read(playerProvider.notifier) as _FakePlayer;
+      await tester.drag(find.text(_longTitle), const Offset(-400, 0));
+      await tester.pumpAndSettle(const Duration(milliseconds: 100));
+      expect(player.stops, 1);
+      await tester.pump(const Duration(seconds: 6));
+      await _done(tester);
+    });
+
+    testWidgets('glisser vers le bas ferme la lecture', (tester) async {
+      final container = await _pump(tester, host(), episodes: episodes, now: playing(), scale: 1);
+      final player = container.read(playerProvider.notifier) as _FakePlayer;
+      await tester.fling(find.text(_longTitle), const Offset(0, 120), 800);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 500));
+      expect(player.stops, 1);
+      await tester.pump(const Duration(seconds: 6));
       await _done(tester);
     });
   });

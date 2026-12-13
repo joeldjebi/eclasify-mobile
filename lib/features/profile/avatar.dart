@@ -152,7 +152,7 @@ class UserAvatar extends StatelessWidget {
       height: size,
       alignment: Alignment.center,
       padding: EdgeInsets.all(size * 0.14),
-      decoration: const BoxDecoration(color: AppColors.gold, shape: BoxShape.circle),
+      decoration: BoxDecoration(color: context.colors.accent, shape: BoxShape.circle),
       // Texte proportionnel à l'avatar : il ne suit pas la taille de texte du téléphone.
       child: FittedBox(
         fit: BoxFit.scaleDown,
@@ -160,7 +160,7 @@ class UserAvatar extends StatelessWidget {
           me?.initials ?? 'E',
           maxLines: 1,
           textScaler: TextScaler.noScaling,
-          style: AppText.largeTitle.copyWith(fontSize: size * 0.4, letterSpacing: -0.5).onGold,
+          style: AppText.largeTitle.copyWith(fontSize: size * 0.4, letterSpacing: -0.5).tint(context.colors.onAccent),
         ),
       ),
     );
@@ -219,7 +219,7 @@ class MyAvatar extends ConsumerWidget {
           child: CircularProgressIndicator(
             value: upload.progress > 0 && upload.progress < 1 ? upload.progress : null,
             strokeWidth: 3,
-            color: AppColors.gold,
+            color: context.colors.accentText,
             backgroundColor: Colors.white24,
             semanticsLabel: 'Envoi de la photo',
           ),
@@ -238,11 +238,11 @@ class MyAvatar extends ConsumerWidget {
             width: badge,
             height: badge,
             decoration: BoxDecoration(
-              color: AppColors.surface,
+              color: context.colors.secondaryBackground,
               shape: BoxShape.circle,
-              border: Border.all(color: AppColors.bg, width: 2),
+              border: Border.all(color: context.colors.background, width: 2),
             ),
-            child: Icon(CupertinoIcons.camera_fill, size: badge * 0.5, color: Colors.white),
+            child: Icon(CupertinoIcons.camera_fill, size: badge * 0.5, color: context.colors.label),
           ),
         ),
       ]);

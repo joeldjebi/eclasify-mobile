@@ -51,7 +51,7 @@ class _SeedPendingScreenState extends State<SeedPendingScreen> {
       ('Reçu envoyé par SMS', 'todo'),
     ];
     return Scaffold(
-      backgroundColor: AppColors.bg,
+      backgroundColor: context.colors.background,
       body: SafeArea(
         child: FillScrollView(
           padding: const EdgeInsets.fromLTRB(24, 8, 24, 24),
@@ -63,7 +63,7 @@ class _SeedPendingScreenState extends State<SeedPendingScreen> {
                 const SizedBox(width: 12),
                 Flexible(
                   child: Text('Étape 2 sur 2',
-                      maxLines: 1, overflow: TextOverflow.ellipsis, textAlign: TextAlign.end, style: AppText.footnote.secondary.tabular),
+                      maxLines: 1, overflow: TextOverflow.ellipsis, textAlign: TextAlign.end, style: AppText.footnote.tint(context.colors.secondaryLabel).tabular),
                 ),
               ]),
             ),
@@ -88,8 +88,8 @@ class _SeedPendingScreenState extends State<SeedPendingScreen> {
                       child: Container(
                         width: 72,
                         height: 72,
-                        decoration: const BoxDecoration(color: AppColors.gold, shape: BoxShape.circle),
-                        child: const Icon(CupertinoIcons.device_phone_portrait, color: AppColors.bg, size: 34),
+                        decoration: BoxDecoration(color: context.colors.accent, shape: BoxShape.circle),
+                        child: Icon(CupertinoIcons.device_phone_portrait, color: context.colors.onAccent, size: 34),
                       ),
                     ),
                   ),
@@ -107,12 +107,12 @@ class _SeedPendingScreenState extends State<SeedPendingScreen> {
                 const TextSpan(text: '. Saisissez votre code secret pour confirmer.'),
               ]),
               textAlign: TextAlign.center,
-              style: AppText.subheadline.secondary.copyWith(height: 1.5),
+              style: AppText.subheadline.tint(context.colors.secondaryLabel).copyWith(height: 1.5),
             ),
             const SizedBox(height: 24),
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
-              decoration: BoxDecoration(color: AppColors.surface, borderRadius: BorderRadius.circular(14)),
+              decoration: BoxDecoration(color: context.colors.secondaryBackground, borderRadius: BorderRadius.circular(14)),
               child: Column(children: [
                 for (var i = 0; i < steps.length; i++)
                   ConstrainedBox(
@@ -124,19 +124,19 @@ class _SeedPendingScreenState extends State<SeedPendingScreen> {
                         alignment: Alignment.center,
                         decoration: BoxDecoration(
                           shape: BoxShape.circle,
-                          color: switch (steps[i].$2) { 'done' => AppColors.gold, 'current' => const Color(0x2EF2B544), _ => AppColors.chip },
+                          color: switch (steps[i].$2) { 'done' => context.colors.accent, 'current' => const Color(0x2EF2B544), _ => context.colors.fill },
                         ),
                         child: steps[i].$2 == 'done'
-                            ? const Icon(CupertinoIcons.checkmark, size: 14, color: AppColors.bg)
+                            ? Icon(CupertinoIcons.checkmark, size: 14, color: context.colors.onAccent)
                             : Text('${i + 1}',
-                                style: (steps[i].$2 == 'current' ? AppText.footnoteEmphasized.gold : AppText.footnoteEmphasized.muted).tabular),
+                                style: (steps[i].$2 == 'current' ? AppText.footnoteEmphasized.tint(context.colors.accentText) : AppText.footnoteEmphasized.tint(context.colors.tertiaryLabel)).tabular),
                       ),
                       const SizedBox(width: 12),
                       Expanded(
                         child: Text(steps[i].$1,
                             maxLines: 2,
                             overflow: TextOverflow.ellipsis,
-                            style: steps[i].$2 == 'todo' ? AppText.subheadline.muted : AppText.subheadline),
+                            style: steps[i].$2 == 'todo' ? AppText.subheadline.tint(context.colors.tertiaryLabel) : AppText.subheadline),
                       ),
                     ]),
                   ),
@@ -144,18 +144,18 @@ class _SeedPendingScreenState extends State<SeedPendingScreen> {
             ),
             const SizedBox(height: 16),
             Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-              Container(width: 8, height: 8, decoration: const BoxDecoration(color: AppColors.gold, shape: BoxShape.circle)),
+              Container(width: 8, height: 8, decoration: BoxDecoration(color: context.colors.accentText, shape: BoxShape.circle)),
               const SizedBox(width: 8),
               Flexible(
                 child: Text('En attente de votre confirmation · ${_left.inMinutes}:${(_left.inSeconds % 60).toString().padLeft(2, '0')}',
-                    style: AppText.footnote.secondary.tabular),
+                    style: AppText.footnote.tint(context.colors.secondaryLabel).tabular),
               ),
             ]),
             const Spacer(),
             DarkButton(label: 'Je n’ai rien reçu : renvoyer la demande', onPressed: () => setState(() => _left = _limit)),
             CupertinoButton(
               onPressed: () => context.pop(),
-              child: Text('Annuler', style: AppText.subheadlineEmphasized.secondary),
+              child: Text('Annuler', style: AppText.subheadlineEmphasized.tint(context.colors.secondaryLabel)),
             ),
           ],
         ),
@@ -174,7 +174,7 @@ class _DemoBanner extends StatelessWidget {
         child: Text(
           'Démonstration : aucun paiement réel. Touchez le téléphone pour simuler la validation.',
           textAlign: TextAlign.center,
-          style: AppText.caption1.gold,
+          style: AppText.caption1.tint(context.colors.accentText),
         ),
       );
 }

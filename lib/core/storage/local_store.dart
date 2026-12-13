@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:math';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -46,6 +47,15 @@ class FollowsNotifier extends Notifier<List<OrgSummary>> {
     _save();
   }
 
+  /// Ajoute les églises suivies depuis un autre appareil (abonnements du compte).
+  void addAll(Iterable<OrgSummary> orgs) {
+    final known = state.map((o) => o.id).toSet();
+    final added = orgs.where((o) => !known.contains(o.id)).toList();
+    if (added.isEmpty) return;
+    state = [...state, ...added];
+    _save();
+  }
+
   void setAll(List<OrgSummary> orgs) {
     state = orgs;
     _save();
@@ -77,7 +87,7 @@ final localChurchProvider = NotifierProvider<LocalChurchNotifier, Map<String, St
 /// Réglages du profil (interrupteurs).
 class SettingsNotifier extends Notifier<Map<String, bool>> {
   static const _key = 'eclesify.settings';
-  static const defaults = {'wifiOnly': true, 'notifications': true, 'autoDownload': false};
+  static const defaults = {'wifiOnly': true, 'notifications': true, 'autoDownload': false, 'hapticsOff': false};
 
   @override
   Map<String, bool> build() {
@@ -158,3 +168,53 @@ class StoredListNotifier extends Notifier<List<StoredItem>> {
 final followedSeriesProvider = NotifierProvider<StoredListNotifier, List<StoredItem>>(
   () => StoredListNotifier('eclesify.followedSeries', max: 100),
 );
+
+/// Identifiant anonyme et aléatoire de l'installation (écoutes qualifiées sans compte) :
+/// le serveur n'en garde qu'une empreinte.
+final deviceIdProvider = Provider<String>((ref) {
+  const key = 'eclesify.deviceId';
+  final prefs = ref.read(prefsProvider);
+  final existing = prefs.getString(key);
+  if (existing != null) return existing;
+  final random = Random.secure();
+  final id = List.generate(16, (_) => random.nextInt(256).toRadixString(16).padLeft(2, '0')).join();
+  prefs.setString(key, id);
+  return id;
+});
+
+/// Pasteurs suivis, gardés sur le téléphone (fusionnés avec le compte à la connexion).
+class FollowedPreachersNotifier extends Notifier<List<Person>> {
+  static const _key = 'eclesify.followedPreachers';
+
+  @override
+  List<Person> build() {
+    final raw = ref.read(prefsProvider).getString(_key);
+    if (raw == null) return [];
+    return (jsonDecode(raw) as List).map((p) => Person.fromJson(p as Map<String, dynamic>)).toList();
+  }
+
+  bool isFollowing(String id) => state.any((p) => p.id == id);
+
+  void toggle(Person p) {
+    state = isFollowing(p.id) ? state.where((x) => x.id != p.id).toList() : [...state, p];
+    _save();
+  }
+
+  /// Ajoute les pasteurs suivis depuis un autre appareil (abonnements du compte).
+  void addAll(Iterable<Person> list) {
+    final known = state.map((p) => p.id).toSet();
+    final added = list.where((p) => !known.contains(p.id)).toList();
+    if (added.isEmpty) return;
+    state = [...state, ...added];
+    _save();
+  }
+
+  void _save() => ref.read(prefsProvider).setString(
+      _key,
+      jsonEncode(state
+          .map((p) => {'id': p.id, 'name': p.fullName, 'title': p.title, 'avatarUrl': p.avatarUrl})
+          .toList()));
+}
+
+final followedPreachersProvider =
+    NotifierProvider<FollowedPreachersNotifier, List<Person>>(FollowedPreachersNotifier.new);

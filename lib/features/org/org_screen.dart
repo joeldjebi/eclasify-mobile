@@ -1,202 +1,254 @@
 import 'package:flutter/cupertino.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 
 import '../../core/api/catalog.dart';
+import '../../core/api/engagement_state.dart';
+import '../../core/api/models.dart';
 import '../../core/storage/local_store.dart';
 import '../../router.dart';
+import '../../ui/page.dart';
 import '../../ui/tokens.dart';
 import '../../ui/widgets.dart';
 import '../common/sheets.dart';
 import '../common/teaching_tiles.dart';
+import '../preacher/preacher_screen.dart' show channelStats;
 
-class OrgScreen extends ConsumerWidget {
+/// Page d'une église (le garant) : logo, nom, badge vérifié, sigle, branches, abonnés, Suivre,
+/// église locale ; onglets Messages / Séries / Pasteurs / À propos (masqués s'ils sont vides).
+class OrgScreen extends ConsumerStatefulWidget {
   const OrgScreen({super.key, required this.slug});
   final String slug;
+  @override
+  ConsumerState<OrgScreen> createState() => _OrgScreenState();
+}
+
+class _OrgScreenState extends ConsumerState<OrgScreen> {
+  String _tab = 'messages';
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    final detail = ref.watch(organizationProvider(widget.slug));
+    return detail.when(
+      loading: () => ColoredBox(color: c.background, child: const LoadingView()),
+      error: (e, _) => ChannelPage(
+        title: 'Église',
+        header: ErrorView(error: e, onRetry: () => ref.invalidate(organizationProvider(widget.slug))),
+        slivers: const [],
+      ),
+      data: (d) {
+        final org = d.org;
+        final teachings = ref.watch(orgTeachingsProvider(org.id));
+        final list = teachings.value ?? const <Teaching>[];
+        // Pasteurs : fournis par l'API, sinon déduits des messages
+        final preachers = d.preachers.isNotEmpty ? d.preachers : {for (final t in list) t.preacher.id: t.preacher}.values.toList();
+        final tabs = {
+          'messages': 'Messages',
+          if (d.series.isNotEmpty) 'series': 'Séries',
+          if (preachers.isNotEmpty) 'preachers': 'Pasteurs',
+          'about': 'À propos',
+        };
+        final tab = tabs.containsKey(_tab) ? _tab : 'messages';
+        return ChannelPage(
+          title: org.shortName,
+          onRefresh: () async {
+            ref.invalidate(organizationProvider(widget.slug));
+            ref.invalidate(orgTeachingsProvider(org.id));
+            await ref.read(organizationProvider(widget.slug).future).catchError((_) => d);
+          },
+          header: _OrgHeader(detail: d, latest: list.firstOrNull),
+          slivers: [
+            SliverToBoxAdapter(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(16, 4, 16, 10),
+                child: Segmented<String>(value: tab, segments: tabs, onChanged: (v) => setState(() => _tab = v)),
+              ),
+            ),
+            ...switch (tab) {
+              'messages' => teachings.when(
+                  loading: () => [const SliverToBoxAdapter(child: LoadingView())],
+                  error: (e, _) => [SliverToBoxAdapter(child: ErrorView(error: e))],
+                  data: (l) => l.isEmpty
+                      ? [const SliverToBoxAdapter(child: EmptyState(icon: CupertinoIcons.mic, title: 'Aucun message publié pour le moment'))]
+                      : [SliverList.list(children: [for (final t in l) TeachingRow(teaching: t)])],
+                ),
+              'series' => [
+                  SliverPadding(
+                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                    sliver: SliverToBoxAdapter(
+                      child: Wrap(spacing: 12, runSpacing: 16, children: [
+                        for (final s in d.series) SeriesCard(series: s, width: (MediaQuery.sizeOf(context).width - 44) / 2),
+                      ]),
+                    ),
+                  ),
+                ],
+              'preachers' => [
+                  SliverToBoxAdapter(
+                    child: InsetGroup(dividerIndent: 68, children: [
+                      for (final p in preachers)
+                        InsetRow(
+                          leading: PreacherAvatar(person: p, size: 40),
+                          title: p.fullName,
+                          subtitle: p.title,
+                          onTap: () => context.openPreacher(p.id),
+                        ),
+                    ]),
+                  ),
+                ],
+              _ => [SliverToBoxAdapter(child: _OrgAbout(detail: d))],
+            },
+          ],
+        );
+      },
+    );
+  }
+}
+
+class _OrgHeader extends ConsumerWidget {
+  const _OrgHeader({required this.detail, this.latest});
+  final OrgDetail detail;
+  final Teaching? latest;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final detail = ref.watch(organizationProvider(slug));
-    return Scaffold(
-      backgroundColor: AppColors.bg,
-      body: detail.when(
-        loading: () => const LoadingView(),
-        error: (e, _) => SafeArea(child: ErrorView(error: e, onRetry: () => ref.invalidate(organizationProvider(slug)))),
-        data: (d) {
-          final org = d.org;
-          final color = AppColors.coverFor(org.id);
-          final following = ref.watch(followsProvider).any((o) => o.id == org.id);
-          final localId = ref.watch(localChurchProvider)[org.id];
-          final local = d.branches.where((b) => b.id == localId).firstOrNull;
-          final teachings = ref.watch(orgTeachingsProvider(org.id));
-          final top = MediaQuery.paddingOf(context).top;
-          // Textes de l'en-tête (≈ 102 px : badge, nom sur 2 lignes, pays) : l'en-tête grandit avec eux.
-          final headerGrowth = (MediaQuery.textScalerOf(context).scale(102) - 102).clamp(0.0, double.infinity);
-
-          return ListView(
-            padding: EdgeInsets.only(bottom: MediaQuery.paddingOf(context).bottom + 16),
-            children: [
+    final c = context.colors;
+    final org = detail.org;
+    final following = ref.watch(followsProvider).any((o) => o.id == org.id);
+    final localId = ref.watch(localChurchProvider)[org.id];
+    final local = detail.branches.where((b) => b.id == localId).firstOrNull;
+    final base = org.followerCount;
+    final followers = base == null ? null : (base + (following ? 1 : 0) - ((org.followedByMe ?? false) ? 1 : 0)).clamp(0, 1 << 31);
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 4, 16, 14),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Row(children: [
+          DecoratedBox(
+            decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: c.separator)),
+            child: OrgAvatar(seed: org.id, name: org.name, acronym: org.acronym, imageUrl: org.logoUrl, size: 84),
+          ),
+          const SizedBox(width: 14),
+          Expanded(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(org.name, maxLines: 3, overflow: TextOverflow.ellipsis, style: AppText.title2.copyWith(fontWeight: FontWeight.w800)),
+              const SizedBox(height: 4),
               Container(
-                height: 220 + top + headerGrowth,
-                padding: EdgeInsets.fromLTRB(16, top + 8, 16, 18),
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
-                    colors: [color, Color.lerp(color, AppColors.bg, 0.6)!, AppColors.bg],
-                    stops: const [0, 0.7, 1],
-                  ),
-                ),
-                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  RoundIconButton(icon: CupertinoIcons.chevron_back, label: 'Retour', onPressed: () => context.pop()),
-                  const Spacer(),
-                  // Logo (ou sigle / initiales) à gauche du nom : la hauteur de l'en-tête ne change pas.
-                  Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
-                    DecoratedBox(
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        border: Border.all(color: Colors.white.withValues(alpha: 0.85), width: 2),
-                        boxShadow: const [BoxShadow(color: Color(0x55000000), blurRadius: 12, offset: Offset(0, 4))],
-                      ),
-                      child: OrgAvatar(seed: org.id, name: org.name, acronym: org.acronym, imageUrl: org.logoUrl, size: 76),
-                    ),
-                    const SizedBox(width: 14),
-                    Expanded(
-                      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                        Row(children: [
-                          const VerifiedBadge(size: 16),
-                          const SizedBox(width: 6),
-                          Flexible(
-                            child: Text('Ministère vérifié',
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: AppText.footnoteEmphasized.copyWith(color: const Color(0xFFF4DFB4))),
-                          ),
-                        ]),
-                        const SizedBox(height: 6),
-                        Text(org.name, maxLines: 2, overflow: TextOverflow.ellipsis, style: AppText.largeTitle),
-                        const SizedBox(height: 6),
-                        Text(
-                            [
-                              if (org.acronym != null && org.acronym!.isNotEmpty) org.acronym!,
-                              if (org.countryName != null) org.countryName!,
-                              '${d.branches.length} ${d.branches.length > 1 ? 'églises' : 'église'}',
-                            ].join(' · '),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: AppText.footnote.sand.tabular),
-                      ]),
-                    ),
-                  ]),
-                ]),
-              ),
-              Padding(
-                padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
-                child: Row(children: [
-                  FollowButton(
-                    following: following,
-                    onPressed: () async {
-                      if (!following && !await requireLogin(context, ref, reason: 'suivre ${org.name}')) return;
-                      ref.read(followsProvider.notifier).toggle(org);
-                    },
-                  ),
-                  const SizedBox(width: 12),
-                  if (d.branches.length > 1)
-                    Flexible(
-                      child: CupertinoButton(
-                        padding: const EdgeInsets.symmetric(horizontal: 12),
-                        minimumSize: const Size(0, 34),
-                        color: AppColors.chip,
-                        borderRadius: BorderRadius.circular(999),
-                        onPressed: () => showChurchChoice(context, ref, d),
-                        child: Row(mainAxisSize: MainAxisSize.min, children: [
-                          Flexible(
-                            child: Text('Mon église : ${local?.name ?? 'choisir'}',
-                                maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.footnote),
-                          ),
-                          const SizedBox(width: 4),
-                          const Icon(CupertinoIcons.chevron_down, size: 13, color: AppColors.text),
-                        ]),
-                      ),
-                    )
-                  else
-                    const Spacer(),
-                  const SizedBox(width: 12),
-                  Semantics(
-                    button: true,
-                    label: 'Écouter',
-                    child: GestureDetector(
-                      onTap: () {
-                        final first = teachings.value?.firstOrNull;
-                        if (first != null) playAndOpen(context, ref, first);
-                      },
-                      child: Container(
-                        width: 54,
-                        height: 54,
-                        decoration: const BoxDecoration(color: AppColors.gold, shape: BoxShape.circle),
-                        child: const Icon(CupertinoIcons.play_fill, color: AppColors.bg, size: 24),
-                      ),
-                    ),
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                decoration: ShapeDecoration(color: c.accentSoft, shape: const StadiumBorder()),
+                child: Row(mainAxisSize: MainAxisSize.min, children: [
+                  const VerifiedBadge(size: 13),
+                  const SizedBox(width: 4),
+                  Flexible(
+                    child: Text('Ministère vérifié',
+                        maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.caption1.copyWith(fontWeight: FontWeight.w700, color: c.accentText)),
                   ),
                 ]),
               ),
-              if (org.description != null && org.description!.isNotEmpty)
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 14, 16, 0),
-                  child: Text(org.description!, maxLines: 3, overflow: TextOverflow.ellipsis, style: AppText.footnote.secondary.copyWith(height: 1.45)),
-                ),
-              const Padding(padding: EdgeInsets.fromLTRB(16, 18, 16, 0), child: SectionTitle('Derniers messages', compact: true)),
-              teachings.when(
-                loading: () => const LoadingView(),
-                error: (e, _) => ErrorView(error: e),
-                data: (list) => Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 16),
-                  child: list.isEmpty
-                      ? Text('Aucun message publié pour le moment.', style: AppText.footnote.secondary)
-                      : Column(children: [
-                          for (var i = 0; i < list.length && i < 5; i++)
-                            TeachingRow(
-                              teaching: list[i],
-                              highlight: i == 0,
-                              subtitle: '${list[i].preacher.fullName} · ${formatDuration(list[i].durationSec)}',
-                              leading: Row(mainAxisSize: MainAxisSize.min, children: [
-                                SizedBox(
-                                  width: 16,
-                                  child: Text('${i + 1}', textAlign: TextAlign.center, style: AppText.subheadline.secondary.tabular),
-                                ),
-                                const SizedBox(width: 12),
-                                Cover(seed: list[i].id, imageUrl: list[i].coverUrl, size: 44, radius: 4, label: null),
-                              ]),
-                            ),
-                        ]),
-                ),
+            ]),
+          ),
+        ]),
+        const SizedBox(height: 10),
+        Text(
+          [
+            if (org.acronym != null && org.acronym!.isNotEmpty) org.acronym!,
+            if (org.countryName != null) org.countryName!,
+            '${detail.branches.length} ${detail.branches.length > 1 ? 'églises' : 'église'}',
+            if (channelStats(followers: followers).isNotEmpty) channelStats(followers: followers),
+          ].join(' · '),
+          style: AppText.footnote.tint(c.secondaryLabel).tabular,
+        ),
+        if (org.description != null && org.description!.isNotEmpty) ...[
+          const SizedBox(height: 8),
+          Text(org.description!, maxLines: 3, overflow: TextOverflow.ellipsis, style: AppText.footnote.tint(c.secondaryLabel).copyWith(height: 1.45)),
+        ],
+        const SizedBox(height: 12),
+        Row(children: [
+          Expanded(
+            child: FollowButton(
+              gold: true,
+              following: following,
+              onPressed: () async {
+                if (!following && !await requireLogin(context, ref, reason: 'suivre ${org.name}')) return;
+                toggleOrgFollow(ref, org);
+              },
+            ),
+          ),
+          if (latest != null) ...[
+            const SizedBox(width: 10),
+            Expanded(
+              child: CupertinoButton(
+                padding: const EdgeInsets.symmetric(horizontal: 12),
+                minimumSize: const Size(0, 44),
+                color: c.fill,
+                borderRadius: BorderRadius.circular(999),
+                onPressed: () => playAndOpen(context, ref, latest!),
+                child: Row(mainAxisSize: MainAxisSize.min, children: [
+                  Icon(CupertinoIcons.play_fill, size: 16, color: c.label),
+                  const SizedBox(width: 6),
+                  Flexible(child: Text('Écouter', maxLines: 1, style: AppText.subheadline.copyWith(fontWeight: FontWeight.w700, color: c.label))),
+                ]),
               ),
-              if (d.series.isNotEmpty) ...[
-                const Padding(padding: EdgeInsets.fromLTRB(16, 18, 16, 0), child: SectionTitle('Séries et podcasts', compact: true)),
-                Shelf(
-                  height: 150,
-                  textHeight: 16,
-                  children: [
-                    for (final s in d.series)
-                      GestureDetector(
-                        onTap: () => context.openSeries(s.id),
-                        child: SizedBox(
-                          width: 110,
-                          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                            Cover(seed: s.id, imageUrl: s.coverUrl, label: s.title, size: 110, fontSize: 14),
-                            const SizedBox(height: 6),
-                            Text(s.isPodcast ? 'Podcast' : 'Série', style: AppText.caption1.secondary),
-                          ]),
-                        ),
-                      ),
-                  ],
-                ),
-              ],
+            ),
+          ],
+        ]),
+        if (detail.branches.length > 1) ...[
+          const SizedBox(height: 10),
+          InsetGroup(
+            margin: EdgeInsets.zero,
+            children: [
+              InsetRow(
+                icon: CupertinoIcons.location_solid,
+                title: 'Mon église',
+                value: local?.name ?? 'Choisir',
+                onTap: () => showChurchChoice(context, ref, detail),
+              ),
             ],
-          );
-        },
-      ),
+          ),
+        ],
+      ]),
     );
+  }
+}
+
+class _OrgAbout extends StatelessWidget {
+  const _OrgAbout({required this.detail});
+  final OrgDetail detail;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    // Branches dans l'ordre de l'arbre (église mère puis rattachées)
+    final ordered = <(BranchSummary, int)>[];
+    void walk(String? parent, int depth) {
+      for (final b in detail.branches.where((b) => b.parentId == parent)) {
+        ordered.add((b, depth));
+        walk(b.id, depth + 1);
+      }
+    }
+
+    walk(null, 0);
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      if (detail.org.description != null && detail.org.description!.isNotEmpty)
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 4, 16, 18),
+          child: Text(detail.org.description!, style: AppText.subheadline.copyWith(height: 1.45)),
+        ),
+      if (ordered.isNotEmpty)
+        InsetGroup(
+          header: 'Églises (${ordered.length})',
+          footer: 'Les semences vont au compte vérifié de l’église, jamais à une personne.',
+          children: [
+            for (final (b, depth) in ordered)
+              Padding(
+                padding: EdgeInsets.only(left: depth * 18.0),
+                child: InsetRow(
+                  icon: depth == 0 ? CupertinoIcons.building_2_fill : CupertinoIcons.arrow_turn_down_right,
+                  iconColor: depth == 0 ? null : c.tertiaryLabel,
+                  title: b.name,
+                  subtitle: b.city,
+                ),
+              ),
+          ],
+        ),
+    ]);
   }
 }

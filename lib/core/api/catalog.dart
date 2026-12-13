@@ -33,11 +33,20 @@ class CatalogRepository {
       OrgDetail.fromJson(await api.get<Map<String, dynamic>>('/catalog/organizations/$slug', query: {'seed': seed}));
 
   /// [seed] : ordre aléatoire stable (sans graine : les plus récents d'abord).
+  /// [theme] (slug) et [preacherId] : filtres ajoutés avec la refonte (refusés par une API plus ancienne).
   Future<Paginated<Teaching>> teachings(
-      {String? organizationId, String? seriesId, String? search, String? seed, int limit = 20}) async {
+      {String? organizationId,
+      String? seriesId,
+      String? preacherId,
+      String? theme,
+      String? search,
+      String? seed,
+      int limit = 20}) async {
     final data = await api.get<Map<String, dynamic>>('/catalog/teachings', query: {
       'organizationId': organizationId,
       'seriesId': seriesId,
+      'preacherId': preacherId,
+      'theme': theme,
       'search': search,
       'seed': seed,
       'limit': limit,
@@ -55,8 +64,25 @@ class CatalogRepository {
   Future<SeriesDetail> series(String id) async =>
       SeriesDetail.fromJson(await api.get<Map<String, dynamic>>('/catalog/series/$id'));
 
-  Future<void> recordListen(String teachingId, int seconds) =>
-      api.post<dynamic>('/catalog/teachings/$teachingId/listens', {'secondsListened': seconds});
+  bool _legacyListens = false;
+
+  /// Écoute (statistiques) ; avec [positionSec] et [deviceId], le serveur compte aussi une
+  /// écoute qualifiée (≥ 25 % ou ≥ 10 min, une par appareil et par jour). Une API plus ancienne
+  /// refuse ces champs : on renvoie alors la durée seule.
+  Future<void> recordListen(String teachingId, int seconds, {int? positionSec, String? deviceId}) async {
+    final path = '/catalog/teachings/$teachingId/listens';
+    if (_legacyListens || positionSec == null) {
+      await api.post<dynamic>(path, {'secondsListened': seconds});
+      return;
+    }
+    try {
+      await api.post<dynamic>(path, {'secondsListened': seconds, 'positionSec': positionSec, 'deviceId': ?deviceId});
+    } on ApiException catch (e) {
+      if (e.status != 400) rethrow;
+      _legacyListens = true;
+      await api.post<dynamic>(path, {'secondsListened': seconds});
+    }
+  }
 }
 
 final catalogProvider = Provider((ref) => CatalogRepository(ref.read(apiProvider)));
@@ -107,7 +133,7 @@ final recentTeachingsProvider = FutureProvider(
 
 final orgTeachingsProvider = FutureProvider.family<List<Teaching>, String>(
   (ref, orgId) async =>
-      _refreshHistory(ref, (await ref.read(catalogProvider).teachings(organizationId: orgId, limit: 10)).items),
+      _refreshHistory(ref, (await ref.read(catalogProvider).teachings(organizationId: orgId, limit: 30)).items),
 );
 
 final seriesProvider = FutureProvider.family<SeriesDetail, String>((ref, id) async {

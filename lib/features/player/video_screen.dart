@@ -5,7 +5,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:intl/intl.dart';
 import 'package:video_player/video_player.dart';
 
 import '../../core/api/catalog.dart';
@@ -20,88 +19,246 @@ import '../../ui/tokens.dart';
 import '../../ui/widgets.dart';
 import '../common/sheets.dart';
 import 'playback_sheets.dart';
-import 'player_parts.dart';
+import '../../core/api/engagement_state.dart';
+import '../../core/player/downloads.dart';
+import '../../ui/shell.dart' show stopPlaybackWithUndo;
+import '../common/teaching_actions.dart';
+import '../common/teaching_tiles.dart' show PreacherAvatar, ChurchTag;
 
 /// Lecteur vidéo, dans l'esprit de YouTube : commandes posées sur l'image (une touche les affiche,
-/// elles s'effacent après 3 s), puis sous la vidéo le titre, le ministère, une rangée d'actions,
-/// les épisodes de la série et la description.
+/// elles s'effacent après 3 s), puis sous la vidéo le titre, le pasteur et son église, une rangée
+/// d'actions (J'aime, Partager, Audio seul, Télécharger, Semer, Description…).
+///
+/// La page ne défile pas : seule la liste des épisodes de la série défile, sous les informations
+/// fixes. Sans série, tout tient à l'écran (la description s'ouvre dans une feuille). Glisser vers
+/// le bas réduit le lecteur (la vidéo continue dans le mini-lecteur).
 class VideoScreen extends ConsumerWidget {
   const VideoScreen({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    // Séance terminée ailleurs (épisode suivant en audio, fermeture depuis les réglages) : on referme l'écran
+    // Séance terminée ailleurs (épisode suivant en audio, fermeture) : on referme l'écran
     ref.listen(videoProvider.select((v) => v.active), (was, active) {
       final current = ModalRoute.of(context)?.isCurrent ?? false;
-      if (was == true && !active && current && context.canPop()) context.pop();
+      if (was == true && !active && current && Navigator.of(context).canPop()) Navigator.of(context).pop();
     });
+    final c = context.colors;
     final session = ref.watch(videoProvider);
     final t = session.teaching;
-    if (t == null) return const Scaffold(backgroundColor: AppColors.bg, body: LoadingView());
-    final following = ref.watch(followsProvider).any((o) => o.id == t.org.id);
-    final meta = [
-      t.preacher.fullName,
-      t.branchName,
-      if (t.publishedAt != null) DateFormat('d MMM y', 'fr_FR').format(t.publishedAt!),
-    ].where((s) => s.isNotEmpty).join(' · ');
+    if (t == null) return Scaffold(backgroundColor: c.background, body: const LoadingView());
+    final episodes = t.series == null ? null : ref.watch(seriesProvider(t.series!.id)).value?.teachings;
+    final hasEpisodes = episodes != null && episodes.length > 1;
+    final landscape = MediaQuery.orientationOf(context) == Orientation.landscape;
+
+    final info = _VideoInfo(teaching: t);
+    // Informations fixes : si la place manque (petit écran, très grand texte), elles se
+    // réduisent proportionnellement au lieu de faire défiler la page
+    Widget fitted(BoxConstraints box, double maxShare) => ConstrainedBox(
+      constraints: BoxConstraints(maxHeight: box.maxHeight * maxShare),
+      child: FittedBox(
+        fit: BoxFit.scaleDown,
+        alignment: Alignment.topCenter,
+        child: SizedBox(width: box.maxWidth, child: info),
+      ),
+    );
+    final below = LayoutBuilder(
+      builder: (context, box) => Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          fitted(box, hasEpisodes ? 0.62 : 1.0),
+          if (hasEpisodes)
+            Expanded(
+              child: _EpisodePanel(current: t, episodes: episodes),
+            ),
+        ],
+      ),
+    );
 
     return Scaffold(
-      backgroundColor: AppColors.bg,
+      backgroundColor: c.background,
       body: SafeArea(
         bottom: false,
-        child: ListView(
-          key: const PageStorageKey('video-screen'),
-          padding: EdgeInsets.only(bottom: MediaQuery.paddingOf(context).bottom + 24),
-          children: [
-            const _PlayerArea(),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(t.title, maxLines: 2, overflow: TextOverflow.ellipsis, style: AppText.title3),
-                const SizedBox(height: 4),
-                Text(meta, maxLines: 2, overflow: TextOverflow.ellipsis, style: AppText.caption1.secondary),
-                const SizedBox(height: 12),
-                MinistryRow(
-                  org: t.org,
-                  subtitle: 'Voir le ministère',
-                  subtitleStyle: AppText.caption1Emphasized.gold,
-                  onTap: () => _openOrg(context, t),
-                  trailing: FollowButton(
-                    following: following,
-                    onPressed: () async {
-                      if (!following && !await requireLogin(context, ref, reason: 'suivre ${t.org.name}')) return;
-                      ref.read(followsProvider.notifier).toggle(t.org);
-                    },
-                  ),
+        child: GestureDetector(
+          // Glisser vers le bas : réduire (pas fermer)
+          onVerticalDragEnd: (d) {
+            if ((d.primaryVelocity ?? 0) > 500) Navigator.of(context).maybePop();
+          },
+          child: landscape
+              ? Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Expanded(flex: 3, child: _PlayerArea()),
+                    Expanded(
+                      flex: 2,
+                      child: Padding(
+                        padding: EdgeInsets.only(bottom: MediaQuery.paddingOf(context).bottom),
+                        child: below,
+                      ),
+                    ),
+                  ],
+                )
+              : Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    const _PlayerArea(),
+                    Expanded(
+                      child: Padding(
+                        padding: EdgeInsets.only(bottom: MediaQuery.paddingOf(context).bottom),
+                        child: below,
+                      ),
+                    ),
+                  ],
                 ),
-              ]),
-            ),
-            const SizedBox(height: 8),
-            _ActionPills(teaching: t),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                if (t.series != null) _UpNext(current: t),
-                if ((t.description ?? '').isNotEmpty || t.bibleReferences.isNotEmpty) ...[
-                  const SizedBox(height: 20),
-                  ExpandableDescription(
-                    header: t.bibleReferences.isEmpty ? 'Description' : t.bibleReferences.join(' · '),
-                    text: (t.description ?? '').isEmpty ? 'Aucune description.' : t.description!,
-                  ),
-                ],
-              ]),
-            ),
-          ],
         ),
       ),
     );
   }
+}
 
-  static void _openOrg(BuildContext context, Teaching t) {
-    context.pop();
-    context.openOrg(t.org.slug);
+/// Titre, métadonnées, pasteur + église et rangée d'actions (partie fixe sous la vidéo).
+class _VideoInfo extends ConsumerWidget {
+  const _VideoInfo({required this.teaching});
+  final Teaching teaching;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final c = context.colors;
+    final t = teaching;
+    final following = ref.watch(followedPreachersProvider).any((p) => p.id == t.preacher.id);
+    final meta = [
+      if (t.listenCount != null && t.listenCount! > 0) '${formatCount(t.listenCount!)} vues',
+      formatAgo(t.publishedAt),
+      ...t.themes.take(2).map((x) => x.name),
+    ].where((s) => s.isNotEmpty).join(' · ');
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                t.title,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: AppText.headline.copyWith(fontSize: 18, fontWeight: FontWeight.w700),
+              ),
+              if (meta.isNotEmpty) ...[
+                const SizedBox(height: 3),
+                Text(meta, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.caption1.tint(c.secondaryLabel)),
+              ],
+              const SizedBox(height: 10),
+              Row(
+                children: [
+                  Expanded(
+                    child: Semantics(
+                      button: true,
+                      label: '${t.preacher.fullName}, voir le pasteur',
+                      excludeSemantics: true,
+                      child: GestureDetector(
+                        behavior: HitTestBehavior.opaque,
+                        onTap: t.preacher.id.isEmpty
+                            ? null
+                            : () {
+                                context.pop();
+                                context.openPreacher(t.preacher.id);
+                              },
+                        child: Row(
+                          children: [
+                            PreacherAvatar(person: t.preacher, size: 38),
+                            const SizedBox(width: 10),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    t.preacher.fullName,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: AppText.subheadlineEmphasized.copyWith(fontWeight: FontWeight.w600),
+                                  ),
+                                  ChurchTag(org: t.org, style: AppText.caption1.tint(c.secondaryLabel)),
+                                ],
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                  if (t.preacher.id.isNotEmpty) ...[
+                    const SizedBox(width: 10),
+                    FollowButton(
+                      compact: true,
+                      following: following,
+                      onPressed: () async {
+                        if (!following && !await requireLogin(context, ref, reason: 'suivre ${t.preacher.fullName}')) return;
+                        togglePreacherFollow(ref, t.preacher);
+                      },
+                    ),
+                  ],
+                ],
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 8),
+        _ActionPills(teaching: t),
+        const SizedBox(height: 6),
+      ],
+    );
   }
 }
+
+/// Description et références dans une feuille (au lieu d'un bloc qui allongerait la page).
+Future<void> showDescriptionSheet(BuildContext context, Teaching t) => showAppSheet<void>(
+  context,
+  Builder(
+    builder: (sheet) {
+      final c = sheet.colors;
+      return ConstrainedBox(
+        constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(sheet).height * 0.6),
+        child: SingleChildScrollView(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text('Description', style: AppText.title3.copyWith(fontWeight: FontWeight.w700)),
+              const SizedBox(height: 4),
+              Text(t.title, style: AppText.subheadlineEmphasized),
+              if (t.bibleReferences.isNotEmpty) ...[
+                const SizedBox(height: 10),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: [
+                    for (final v in t.bibleReferences)
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                        decoration: ShapeDecoration(color: c.accentSoft, shape: const StadiumBorder()),
+                        child: Text(v, style: AppText.footnoteEmphasized.tint(c.accentText).tabular),
+                      ),
+                  ],
+                ),
+              ],
+              const SizedBox(height: 12),
+              Text(
+                (t.description ?? '').isEmpty ? 'Aucune description.' : t.description!,
+                style: AppText.subheadline.tint(c.secondaryLabel).copyWith(height: 1.5),
+              ),
+              const SizedBox(height: 12),
+              Text(
+                [t.preacher.fullName, t.branchName, t.org.name].where((s) => s.isNotEmpty).join(' · '),
+                style: AppText.footnote.tint(c.tertiaryLabel),
+              ),
+            ],
+          ),
+        ),
+      );
+    },
+  ),
+);
 
 /// Lance un épisode depuis le lecteur vidéo : une vidéo reste dans ce lecteur,
 /// un audio referme la vidéo et ouvre le lecteur audio.
@@ -130,19 +287,25 @@ class _PlayerArea extends ConsumerWidget {
     final c = session.controller;
     final Widget child;
     if (session.error != null) {
-      child = Stack(fit: StackFit.expand, children: [
-        ErrorView(error: session.error!),
-        const _AreaTopBar(),
-      ]);
+      child = Stack(
+        fit: StackFit.expand,
+        children: [
+          ErrorView(error: session.error!),
+          const _AreaTopBar(),
+        ],
+      );
     } else if (session.audioOnly) {
       child = const _AudioOnlyPanel();
     } else if (c == null) {
       // Affiche de la vidéo (pochette 16:9) pendant le chargement
-      child = Stack(fit: StackFit.expand, children: [
-        if (session.teaching != null) VideoPoster(teaching: session.teaching!),
-        const LoadingView(),
-        const _AreaTopBar(),
-      ]);
+      child = Stack(
+        fit: StackFit.expand,
+        children: [
+          if (session.teaching != null) VideoPoster(teaching: session.teaching!),
+          const LoadingView(),
+          const _AreaTopBar(),
+        ],
+      );
     } else {
       child = VideoControls(controller: c);
     }
@@ -166,14 +329,14 @@ class VideoPoster extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Semantics(
-        label: 'Affiche de « ${teaching.title} »',
-        image: true,
-        excludeSemantics: true,
-        child: Opacity(
-          opacity: 0.85,
-          child: WideCover(seed: teaching.id, imageUrl: teaching.coverWideUrl, squareUrl: teaching.coverUrl, radius: 0),
-        ),
-      );
+    label: 'Affiche de « ${teaching.title} »',
+    image: true,
+    excludeSemantics: true,
+    child: Opacity(
+      opacity: 0.85,
+      child: WideCover(seed: teaching.id, imageUrl: teaching.coverWideUrl, squareUrl: teaching.coverUrl, radius: 0),
+    ),
+  );
 }
 
 /// Barre du haut minimale (chargement, erreur) : réduire le lecteur, réglages.
@@ -182,17 +345,20 @@ class _AreaTopBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Align(
-        alignment: Alignment.topCenter,
-        child: Row(children: [
-          _OverlayButton(icon: CupertinoIcons.chevron_down, label: 'Réduire le lecteur', onTap: () => context.pop()),
-          const Spacer(),
-          _OverlayButton(
-            icon: CupertinoIcons.gear_alt,
-            label: 'Réglages',
-            onTap: () => showPlaybackSettings(context, isVideo: true),
-          ),
-        ]),
-      );
+    alignment: Alignment.topCenter,
+    child: Row(
+      children: [
+        _OverlayButton(icon: CupertinoIcons.chevron_down, label: 'Réduire le lecteur', onTap: () => context.pop()),
+        const Spacer(),
+        _OverlayButton(
+          icon: CupertinoIcons.gear_alt,
+          label: 'Réglages',
+          onTap: () => showPlaybackSettings(context, isVideo: true),
+        ),
+        const _CloseOverlayButton(),
+      ],
+    ),
+  );
 }
 
 /// Image et commandes de la vidéo, posées dessus comme sur YouTube.
@@ -275,9 +441,10 @@ class _VideoControlsState extends ConsumerState<VideoControls> {
     if (widget.fullscreen) {
       Navigator.of(context).pop();
     } else {
-      Navigator.of(context, rootNavigator: true).push(
-        PageRouteBuilder<void>(pageBuilder: (_, _, _) => _FullscreenVideo(controller: c), opaque: true),
-      );
+      Navigator.of(
+        context,
+        rootNavigator: true,
+      ).push(PageRouteBuilder<void>(pageBuilder: (_, _, _) => _FullscreenVideo(controller: c), opaque: true));
     }
   }
 
@@ -296,205 +463,258 @@ class _VideoControlsState extends ConsumerState<VideoControls> {
 
     return ColoredBox(
       color: Colors.black,
-      // Commandes posées sur l'image : taille du texte bornée à 1,3× pour tenir dans le cadre 16:9
-      child: MediaQuery.withClampedTextScaling(
-        maxScaleFactor: 1.3,
-        child: ValueListenableBuilder<VideoPlayerValue>(
-          valueListenable: c,
-          builder: (context, v, _) {
-            final duration = v.duration;
-            final shown = _scrub == null ? v.position : duration * _scrub!;
-            final buffered = v.buffered.fold<Duration>(Duration.zero, (m, r) => r.end > m ? r.end : m);
-            final waiting = v.isBuffering && !v.isPlaying || !v.isInitialized;
+      // Commandes posées sur l'image : texte blanc, taille bornée à 1,3× pour tenir dans le cadre 16:9
+      child: DefaultTextStyle.merge(
+        style: const TextStyle(color: Colors.white),
+        child: MediaQuery.withClampedTextScaling(
+          maxScaleFactor: 1.3,
+          child: ValueListenableBuilder<VideoPlayerValue>(
+            valueListenable: c,
+            builder: (context, v, _) {
+              final duration = v.duration;
+              final shown = _scrub == null ? v.position : duration * _scrub!;
+              final buffered = v.buffered.fold<Duration>(Duration.zero, (m, r) => r.end > m ? r.end : m);
+              final waiting = v.isBuffering && !v.isPlaying || !v.isInitialized;
 
-            final topBar = Row(children: [
-              _OverlayButton(
-                icon: CupertinoIcons.chevron_down,
-                label: fullscreen ? 'Quitter le plein écran' : 'Réduire le lecteur',
-                onTap: fullscreen ? () => Navigator.of(context).pop() : () => context.pop(),
-              ),
-              if (fullscreen)
-                Expanded(
-                  child: Text(t?.title ?? '', maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.subheadlineEmphasized),
-                )
-              else
-                const Spacer(),
-              if (options.speed != 1.0)
-                _SpeedBadge(speed: options.speed, onTap: () => _act(() => showSpeedSheet(context))),
-              if (fullscreen && lock != null)
-                _OverlayButton(
-                  icon: lock.locked ? CupertinoIcons.lock_rotation : CupertinoIcons.lock_rotation_open,
-                  label: lock.locked ? 'Déverrouiller l’orientation' : 'Verrouiller l’orientation',
-                  color: lock.locked ? AppColors.gold : Colors.white,
-                  onTap: () => _act(lock.toggle),
-                ),
-              _OverlayButton(
-                icon: CupertinoIcons.gear_alt,
-                label: 'Réglages',
-                onTap: () => _act(() => showPlaybackSettings(
-                      context,
-                      isVideo: true,
-                      onClose: fullscreen ? null : video.close,
-                    )),
-              ),
-            ]);
-
-            final gap = SizedBox(width: fullscreen ? 36 : 14);
-            final center = Row(mainAxisSize: MainAxisSize.min, children: [
-              if (episodes != null) ...[
-                _OverlayButton(
-                  icon: CupertinoIcons.backward_end_fill,
-                  label: 'Épisode précédent',
-                  size: 22,
-                  onTap: previous == null ? null : () => _act(() => video.skipToNeighbor(-1)),
-                ),
-                gap,
-              ],
-              _OverlayButton(
-                icon: skipBackIcon(options.skipBack),
-                label: 'Reculer de ${options.skipBack} secondes',
-                size: 28,
-                onTap: () => _act(video.skipBackward),
-              ),
-              gap,
-              _PlayButton(
-                playing: v.isPlaying,
-                completed: v.isCompleted,
-                waiting: waiting,
-                size: fullscreen ? 72 : 60,
-                onTap: () => _act(video.toggle),
-              ),
-              gap,
-              _OverlayButton(
-                icon: skipForwardIcon(options.skipForward),
-                label: 'Avancer de ${options.skipForward} secondes',
-                size: 28,
-                onTap: () => _act(video.skipForward),
-              ),
-              if (episodes != null) ...[
-                gap,
-                _OverlayButton(
-                  icon: CupertinoIcons.forward_end_fill,
-                  label: 'Épisode suivant',
-                  size: 22,
-                  onTap: next == null ? null : () => _act(() => video.skipToNeighbor(1)),
-                ),
-              ],
-            ]);
-
-            final bottom = Column(mainAxisSize: MainAxisSize.min, children: [
-              Row(children: [
-                SizedBox(width: fullscreen ? 8 : 4),
-                Text.rich(
-                  TextSpan(children: [
-                    TextSpan(text: formatClock(shown), style: AppText.caption1Emphasized.tabular),
-                    TextSpan(text: ' / ${formatClock(duration)}', style: AppText.caption1.tabular.copyWith(color: const Color(0xFFCFCFCF))),
-                  ]),
-                  maxLines: 1,
-                ),
-                const Spacer(),
-                _OverlayButton(
-                  icon: fullscreen ? CupertinoIcons.fullscreen_exit : CupertinoIcons.fullscreen,
-                  label: fullscreen ? 'Quitter le plein écran' : 'Plein écran',
-                  size: 20,
-                  onTap: _toggleFullscreen,
-                ),
-              ]),
-              _SeekBar(
-                position: v.position,
-                duration: duration,
-                buffered: buffered,
-                scrub: _scrub,
-                onScrub: (f) {
-                  _hide?.cancel();
-                  setState(() => _scrub = f);
-                },
-                onSeek: (f) {
-                  setState(() => _scrub = null);
-                  _act(() => ref.read(videoProvider.notifier).seekTo(duration * f));
-                },
-              ),
-            ]);
-
-            return Stack(fit: StackFit.expand, children: [
-              if (v.isInitialized)
-                Center(child: AspectRatio(aspectRatio: v.aspectRatio, child: VideoPlayer(c)))
-              else if (t != null)
-                VideoPoster(teaching: t),
-              // Zones de touche : gauche / droite (touche : commandes ; double-touche : saut)
-              Row(children: [
-                for (final side in [-1, 1])
-                  Expanded(
-                    child: GestureDetector(
-                      behavior: HitTestBehavior.opaque,
-                      onTap: _toggleVisible,
-                      onDoubleTap: () => _doubleTap(side),
+              final topBar = Row(
+                children: [
+                  _OverlayButton(
+                    icon: CupertinoIcons.chevron_down,
+                    label: fullscreen ? 'Quitter le plein écran' : 'Réduire le lecteur',
+                    onTap: fullscreen ? () => Navigator.of(context).pop() : () => context.pop(),
+                  ),
+                  if (fullscreen)
+                    Expanded(
+                      child: Text(
+                        t?.title ?? '',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: AppText.subheadlineEmphasized,
+                      ),
+                    )
+                  else
+                    const Spacer(),
+                  if (options.speed != 1.0) _SpeedBadge(speed: options.speed, onTap: () => _act(() => showSpeedSheet(context))),
+                  if (fullscreen && lock != null)
+                    _OverlayButton(
+                      icon: lock.locked ? CupertinoIcons.lock_rotation : CupertinoIcons.lock_rotation_open,
+                      label: lock.locked ? 'Déverrouiller l’orientation' : 'Verrouiller l’orientation',
+                      color: lock.locked ? AppColors.gold : Colors.white,
+                      onTap: () => _act(lock.toggle),
+                    ),
+                  _OverlayButton(
+                    icon: CupertinoIcons.gear_alt,
+                    label: 'Réglages',
+                    onTap: () => _act(
+                      () => showPlaybackSettings(
+                        context,
+                        isVideo: true,
+                        onClose: fullscreen ? null : () => stopPlaybackWithUndo(context, ref),
+                      ),
                     ),
                   ),
-              ]),
-              // Vague de la double-touche, côté gauche ou droit, avec « −15 s »
-              IgnorePointer(
-                child: AnimatedOpacity(
-                  opacity: _flashSide == 0 ? 0 : 1,
-                  duration: const Duration(milliseconds: 180),
-                  child: _SeekRipple(side: _lastFlashSide, seconds: _flashSeconds),
-                ),
-              ),
-              IgnorePointer(
-                ignoring: !_visible,
-                child: AnimatedOpacity(
-                  opacity: _visible ? 1 : 0,
-                  duration: const Duration(milliseconds: 220),
-                  child: Stack(fit: StackFit.expand, children: [
-                    const IgnorePointer(
-                      child: DecoratedBox(
-                        decoration: BoxDecoration(
-                          gradient: LinearGradient(
-                            begin: Alignment.topCenter,
-                            end: Alignment.bottomCenter,
-                            colors: [Color(0x99000000), Color(0x4D000000), Color(0x4D000000), Color(0xB3000000)],
-                            stops: [0, 0.3, 0.65, 1],
+                  if (!fullscreen) const _CloseOverlayButton(),
+                ],
+              );
+
+              final gap = SizedBox(width: fullscreen ? 36 : 14);
+              final center = Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  if (episodes != null) ...[
+                    _OverlayButton(
+                      icon: CupertinoIcons.backward_end_fill,
+                      label: 'Épisode précédent',
+                      size: 22,
+                      onTap: previous == null ? null : () => _act(() => video.skipToNeighbor(-1)),
+                    ),
+                    gap,
+                  ],
+                  _OverlayButton(
+                    icon: skipBackIcon(options.skipBack),
+                    label: 'Reculer de ${options.skipBack} secondes',
+                    size: 28,
+                    onTap: () => _act(video.skipBackward),
+                  ),
+                  gap,
+                  _PlayButton(
+                    playing: v.isPlaying,
+                    completed: v.isCompleted,
+                    waiting: waiting,
+                    size: fullscreen ? 72 : 60,
+                    onTap: () => _act(video.toggle),
+                  ),
+                  gap,
+                  _OverlayButton(
+                    icon: skipForwardIcon(options.skipForward),
+                    label: 'Avancer de ${options.skipForward} secondes',
+                    size: 28,
+                    onTap: () => _act(video.skipForward),
+                  ),
+                  if (episodes != null) ...[
+                    gap,
+                    _OverlayButton(
+                      icon: CupertinoIcons.forward_end_fill,
+                      label: 'Épisode suivant',
+                      size: 22,
+                      onTap: next == null ? null : () => _act(() => video.skipToNeighbor(1)),
+                    ),
+                  ],
+                ],
+              );
+
+              final bottom = Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Row(
+                    children: [
+                      SizedBox(width: fullscreen ? 8 : 4),
+                      Text.rich(
+                        TextSpan(
+                          children: [
+                            TextSpan(text: formatClock(shown), style: AppText.caption1Emphasized.tabular),
+                            TextSpan(
+                              text: ' / ${formatClock(duration)}',
+                              style: AppText.caption1.tabular.copyWith(color: const Color(0xFFCFCFCF)),
+                            ),
+                          ],
+                        ),
+                        maxLines: 1,
+                      ),
+                      const Spacer(),
+                      _OverlayButton(
+                        icon: fullscreen ? CupertinoIcons.fullscreen_exit : CupertinoIcons.fullscreen,
+                        label: fullscreen ? 'Quitter le plein écran' : 'Plein écran',
+                        size: 20,
+                        onTap: _toggleFullscreen,
+                      ),
+                    ],
+                  ),
+                  _SeekBar(
+                    position: v.position,
+                    duration: duration,
+                    buffered: buffered,
+                    scrub: _scrub,
+                    onScrub: (f) {
+                      _hide?.cancel();
+                      setState(() => _scrub = f);
+                    },
+                    onSeek: (f) {
+                      setState(() => _scrub = null);
+                      _act(() => ref.read(videoProvider.notifier).seekTo(duration * f));
+                    },
+                  ),
+                ],
+              );
+
+              return Stack(
+                fit: StackFit.expand,
+                children: [
+                  if (v.isInitialized)
+                    Center(
+                      child: AspectRatio(aspectRatio: v.aspectRatio, child: VideoPlayer(c)),
+                    )
+                  else if (t != null)
+                    VideoPoster(teaching: t),
+                  // Zones de touche : gauche / droite (touche : commandes ; double-touche : saut)
+                  Row(
+                    children: [
+                      for (final side in [-1, 1])
+                        Expanded(
+                          child: GestureDetector(
+                            behavior: HitTestBehavior.opaque,
+                            onTap: _toggleVisible,
+                            onDoubleTap: () => _doubleTap(side),
                           ),
+                        ),
+                    ],
+                  ),
+                  // Vague de la double-touche, côté gauche ou droit, avec « −15 s »
+                  IgnorePointer(
+                    child: AnimatedOpacity(
+                      opacity: _flashSide == 0 ? 0 : 1,
+                      duration: const Duration(milliseconds: 180),
+                      child: _SeekRipple(side: _lastFlashSide, seconds: _flashSeconds),
+                    ),
+                  ),
+                  IgnorePointer(
+                    ignoring: !_visible,
+                    child: AnimatedOpacity(
+                      opacity: _visible ? 1 : 0,
+                      duration: const Duration(milliseconds: 220),
+                      child: Stack(
+                        fit: StackFit.expand,
+                        children: [
+                          const IgnorePointer(
+                            child: DecoratedBox(
+                              decoration: BoxDecoration(
+                                gradient: LinearGradient(
+                                  begin: Alignment.topCenter,
+                                  end: Alignment.bottomCenter,
+                                  colors: [Color(0x99000000), Color(0x4D000000), Color(0x4D000000), Color(0xB3000000)],
+                                  stops: [0, 0.3, 0.65, 1],
+                                ),
+                              ),
+                            ),
+                          ),
+                          SafeArea(
+                            top: fullscreen,
+                            bottom: fullscreen,
+                            left: fullscreen,
+                            right: fullscreen,
+                            child: Padding(
+                              padding: EdgeInsets.fromLTRB(
+                                fullscreen ? 8 : 0,
+                                fullscreen ? 4 : 0,
+                                fullscreen ? 8 : 0,
+                                fullscreen ? 8 : 0,
+                              ),
+                              child: Stack(
+                                fit: StackFit.expand,
+                                children: [
+                                  Align(alignment: Alignment.topCenter, child: topBar),
+                                  Center(child: center),
+                                  Align(alignment: Alignment.bottomCenter, child: bottom),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                  // Commandes masquées : fine barre de progression au bas de l'image (pas en plein écran)
+                  if (!_visible && !fullscreen)
+                    Positioned(
+                      left: 0,
+                      right: 0,
+                      bottom: 0,
+                      child: IgnorePointer(
+                        child: ThinProgress(
+                          value: duration.inMilliseconds == 0
+                              ? 0
+                              : (v.position.inMilliseconds / duration.inMilliseconds).clamp(0.0, 1.0),
+                          height: 2,
+                          track: const Color(0x33FFFFFF),
                         ),
                       ),
                     ),
-                    SafeArea(
-                      top: fullscreen,
-                      bottom: fullscreen,
-                      left: fullscreen,
-                      right: fullscreen,
-                      child: Padding(
-                        padding: EdgeInsets.fromLTRB(fullscreen ? 8 : 0, fullscreen ? 4 : 0, fullscreen ? 8 : 0, fullscreen ? 8 : 0),
-                        child: Stack(fit: StackFit.expand, children: [
-                          Align(alignment: Alignment.topCenter, child: topBar),
-                          Center(child: center),
-                          Align(alignment: Alignment.bottomCenter, child: bottom),
-                        ]),
-                      ),
-                    ),
-                  ]),
-                ),
-              ),
-              // Commandes masquées : fine barre de progression au bas de l'image (pas en plein écran)
-              if (!_visible && !fullscreen)
-                Positioned(
-                  left: 0,
-                  right: 0,
-                  bottom: 0,
-                  child: IgnorePointer(
-                    child: ThinProgress(
-                      value: duration.inMilliseconds == 0 ? 0 : (v.position.inMilliseconds / duration.inMilliseconds).clamp(0.0, 1.0),
-                      height: 2,
-                      track: const Color(0x33FFFFFF),
-                    ),
-                  ),
-                ),
-            ]);
-          },
+                ],
+              );
+            },
+          ),
         ),
       ),
     );
   }
+}
+
+/// « Fermer » sur l'image : arrête la vidéo (position gardée) et ferme le lecteur.
+class _CloseOverlayButton extends ConsumerWidget {
+  const _CloseOverlayButton();
+  @override
+  Widget build(BuildContext context, WidgetRef ref) =>
+      _OverlayButton(icon: CupertinoIcons.xmark, label: 'Fermer la lecture', onTap: () => stopPlaybackWithUndo(context, ref));
 }
 
 /// Bouton icône posé sur l'image (44 pt de zone de touche au moins), ombré pour rester lisible.
@@ -508,17 +728,17 @@ class _OverlayButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => CupertinoButton(
-        padding: EdgeInsets.zero,
-        minimumSize: const Size(44, 44),
-        onPressed: onTap,
-        child: Icon(
-          icon,
-          size: size,
-          color: onTap == null ? Colors.white30 : color,
-          semanticLabel: label,
-          shadows: const [Shadow(color: Color(0x80000000), blurRadius: 8)],
-        ),
-      );
+    padding: EdgeInsets.zero,
+    minimumSize: const Size(44, 44),
+    onPressed: onTap,
+    child: Icon(
+      icon,
+      size: size,
+      color: onTap == null ? Colors.white30 : color,
+      semanticLabel: label,
+      shadows: const [Shadow(color: Color(0x80000000), blurRadius: 8)],
+    ),
+  );
 }
 
 /// Grand bouton lecture / pause au centre de l'image (« Revoir » à la fin).
@@ -565,20 +785,20 @@ class _SpeedBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Semantics(
-        button: true,
-        label: 'Vitesse de lecture : ${PlaybackSpeed.label(speed)}',
-        excludeSemantics: true,
-        child: CupertinoButton(
-          padding: const EdgeInsets.symmetric(horizontal: 4),
-          minimumSize: const Size(44, 44),
-          onPressed: onTap,
-          child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-            decoration: BoxDecoration(color: const Color(0x99000000), borderRadius: BorderRadius.circular(999)),
-            child: Text(PlaybackSpeed.label(speed), maxLines: 1, style: AppText.caption1Emphasized.gold.tabular),
-          ),
-        ),
-      );
+    button: true,
+    label: 'Vitesse de lecture : ${PlaybackSpeed.label(speed)}',
+    excludeSemantics: true,
+    child: CupertinoButton(
+      padding: const EdgeInsets.symmetric(horizontal: 4),
+      minimumSize: const Size(44, 44),
+      onPressed: onTap,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+        decoration: BoxDecoration(color: const Color(0x99000000), borderRadius: BorderRadius.circular(999)),
+        child: Text(PlaybackSpeed.label(speed), maxLines: 1, style: AppText.caption1Emphasized.tint(AppColors.gold).tabular),
+      ),
+    ),
+  );
 }
 
 /// Barre de lecture dorée : partie lue, partie chargée, pastille ; touche ou glissement pour se déplacer.
@@ -598,37 +818,38 @@ class _SeekBar extends StatelessWidget {
   final ValueChanged<double> onScrub;
   final ValueChanged<double> onSeek;
 
-  double _fraction(Duration d) =>
-      duration.inMilliseconds == 0 ? 0 : (d.inMilliseconds / duration.inMilliseconds).clamp(0.0, 1.0);
+  double _fraction(Duration d) => duration.inMilliseconds == 0 ? 0 : (d.inMilliseconds / duration.inMilliseconds).clamp(0.0, 1.0);
 
   @override
-  Widget build(BuildContext context) => LayoutBuilder(builder: (context, box) {
-        double at(Offset p) => box.maxWidth == 0 ? 0 : (p.dx / box.maxWidth).clamp(0.0, 1.0);
-        final played = scrub ?? _fraction(position);
-        return Semantics(
-          slider: true,
-          label: 'Position de lecture',
-          value: '${formatClock(duration * played)} sur ${formatClock(duration)}',
-          increasedValue: formatClock(duration * (played + 0.05).clamp(0.0, 1.0)),
-          decreasedValue: formatClock(duration * (played - 0.05).clamp(0.0, 1.0)),
-          onIncrease: () => onSeek((played + 0.05).clamp(0.0, 1.0)),
-          onDecrease: () => onSeek((played - 0.05).clamp(0.0, 1.0)),
-          child: GestureDetector(
-            behavior: HitTestBehavior.opaque,
-            onHorizontalDragStart: (d) => onScrub(at(d.localPosition)),
-            onHorizontalDragUpdate: (d) => onScrub(at(d.localPosition)),
-            onHorizontalDragEnd: (_) => onSeek(scrub ?? played),
-            onTapUp: (d) => onSeek(at(d.localPosition)),
-            child: SizedBox(
-              height: 24,
-              width: double.infinity,
-              child: CustomPaint(
-                painter: _SeekPainter(played: played, buffered: _fraction(buffered), dragging: scrub != null),
-              ),
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, box) {
+      double at(Offset p) => box.maxWidth == 0 ? 0 : (p.dx / box.maxWidth).clamp(0.0, 1.0);
+      final played = scrub ?? _fraction(position);
+      return Semantics(
+        slider: true,
+        label: 'Position de lecture',
+        value: '${formatClock(duration * played)} sur ${formatClock(duration)}',
+        increasedValue: formatClock(duration * (played + 0.05).clamp(0.0, 1.0)),
+        decreasedValue: formatClock(duration * (played - 0.05).clamp(0.0, 1.0)),
+        onIncrease: () => onSeek((played + 0.05).clamp(0.0, 1.0)),
+        onDecrease: () => onSeek((played - 0.05).clamp(0.0, 1.0)),
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onHorizontalDragStart: (d) => onScrub(at(d.localPosition)),
+          onHorizontalDragUpdate: (d) => onScrub(at(d.localPosition)),
+          onHorizontalDragEnd: (_) => onSeek(scrub ?? played),
+          onTapUp: (d) => onSeek(at(d.localPosition)),
+          child: SizedBox(
+            height: 24,
+            width: double.infinity,
+            child: CustomPaint(
+              painter: _SeekPainter(played: played, buffered: _fraction(buffered), dragging: scrub != null),
             ),
           ),
-        );
-      });
+        ),
+      );
+    },
+  );
 }
 
 class _SeekPainter extends CustomPainter {
@@ -661,30 +882,35 @@ class _SeekRipple extends StatelessWidget {
   final int seconds;
 
   @override
-  Widget build(BuildContext context) => LayoutBuilder(builder: (context, box) {
-        final w = box.maxWidth * 0.4;
-        final curve = Radius.elliptical(w * 0.5, box.maxHeight / 2);
-        final left = side < 0;
-        return Align(
-          alignment: left ? Alignment.centerLeft : Alignment.centerRight,
-          child: Container(
-            width: w,
-            height: box.maxHeight,
-            decoration: BoxDecoration(
-              color: const Color(0x26FFFFFF),
-              borderRadius: left
-                  ? BorderRadius.only(topRight: curve, bottomRight: curve)
-                  : BorderRadius.only(topLeft: curve, bottomLeft: curve),
-            ),
-            alignment: Alignment.center,
-            child: Column(mainAxisSize: MainAxisSize.min, children: [
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, box) {
+      final w = box.maxWidth * 0.4;
+      final curve = Radius.elliptical(w * 0.5, box.maxHeight / 2);
+      final left = side < 0;
+      return Align(
+        alignment: left ? Alignment.centerLeft : Alignment.centerRight,
+        child: Container(
+          width: w,
+          height: box.maxHeight,
+          decoration: BoxDecoration(
+            color: const Color(0x26FFFFFF),
+            borderRadius: left
+                ? BorderRadius.only(topRight: curve, bottomRight: curve)
+                : BorderRadius.only(topLeft: curve, bottomLeft: curve),
+          ),
+          alignment: Alignment.center,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
               Icon(left ? CupertinoIcons.backward_fill : CupertinoIcons.forward_fill, size: 22, color: Colors.white),
               const SizedBox(height: 4),
               Text('${left ? '−' : '+'}$seconds s', maxLines: 1, style: AppText.footnoteEmphasized.tabular),
-            ]),
+            ],
           ),
-        );
-      });
+        ),
+      );
+    },
+  );
 }
 
 /// Rangée d'actions sous la vidéo, qui défile horizontalement comme celle de YouTube.
@@ -697,21 +923,19 @@ class _ActionPills extends ConsumerWidget {
     final t = teaching;
     final audioOnly = ref.watch(videoProvider.select((s) => s.audioOnly));
     final sleep = ref.watch(sleepTimerProvider);
+    final like = ref.watch(likesProvider.select((m) => m[t.id]));
+    final liked = like?.liked ?? t.likedByMe;
+    final likes = like?.count ?? t.likeCount;
+    final downloaded = ref.watch(downloadsProvider).containsKey(t.id);
     final pills = <Widget>[
       PlayerActionPill(
-        icon: CupertinoIcons.leaf_arrow_circlepath,
-        label: 'Semer',
-        semanticLabel: 'Ce message m’a touché : semer',
-        primary: true,
-        onPressed: () => context.push('/seed/${t.id}'),
+        icon: liked ? CupertinoIcons.heart_fill : CupertinoIcons.heart,
+        label: likes == null || likes == 0 ? 'J’aime' : formatCount(likes),
+        semanticLabel: liked ? 'Je n’aime plus' : 'J’aime',
+        active: liked,
+        onPressed: () => toggleLike(context, ref, t),
       ),
-      Builder(
-        builder: (pill) => PlayerActionPill(
-          icon: CupertinoIcons.share,
-          label: 'Partager',
-          onPressed: () => shareTeaching(pill, t),
-        ),
-      ),
+      PlayerActionPill(icon: CupertinoIcons.square_arrow_up, label: 'Partager', onPressed: () => shareTeaching(context, ref, t)),
       PlayerActionPill(
         icon: CupertinoIcons.headphones,
         label: 'Audio seul',
@@ -725,11 +949,25 @@ class _ActionPills extends ConsumerWidget {
           ref.read(videoProvider.notifier).setAudioOnly(!audioOnly);
         },
       ),
-      if (t.series != null)
+      if (t.streamUrl != null)
         PlayerActionPill(
-          icon: CupertinoIcons.list_bullet,
-          label: 'File d’attente',
-          onPressed: () => showQueueSheet(context, t, onPick: (next) => _playEpisode(context, ref, next)),
+          icon: downloaded ? CupertinoIcons.checkmark_circle : CupertinoIcons.arrow_down_circle,
+          label: downloaded ? 'Téléchargé' : 'Télécharger',
+          active: downloaded,
+          onPressed: () => downloadTeaching(context, ref, t),
+        ),
+      PlayerActionPill(
+        icon: CupertinoIcons.leaf_arrow_circlepath,
+        label: 'Semer',
+        semanticLabel: 'Ce message m’a touché : semer',
+        primary: true,
+        onPressed: () => context.push('/seed/${t.id}'),
+      ),
+      if ((t.description ?? '').isNotEmpty || t.bibleReferences.isNotEmpty)
+        PlayerActionPill(
+          icon: CupertinoIcons.text_alignleft,
+          label: 'Description',
+          onPressed: () => showDescriptionSheet(context, t),
         ),
       if (sleep.active)
         SleepCountdown(
@@ -754,9 +992,9 @@ class _ActionPills extends ConsumerWidget {
       key: const PageStorageKey('video-actions'),
       scrollDirection: Axis.horizontal,
       padding: const EdgeInsets.symmetric(horizontal: 12),
-      child: Row(children: [
-        for (final p in pills) Padding(padding: const EdgeInsets.symmetric(horizontal: 4), child: p),
-      ]),
+      child: Row(
+        children: [for (final p in pills) Padding(padding: const EdgeInsets.symmetric(horizontal: 4), child: p)],
+      ),
     );
   }
 }
@@ -769,108 +1007,161 @@ class _AudioOnlyPanel extends ConsumerWidget {
     final now = ref.watch(playerProvider);
     final player = ref.read(playerProvider.notifier);
     final options = ref.watch(playbackOptionsProvider);
-    return ColoredBox(
-      color: const Color(0xFF2A1F0C),
-      // Le panneau garde un format 16:9 : son texte reste compact même avec un très grand texte
-      child: MediaQuery.withClampedTextScaling(
-        maxScaleFactor: 1.15,
-        child: Stack(fit: StackFit.expand, children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(20, 40, 20, 8),
-            child: Row(children: [
-              Container(
-                width: 72,
-                height: 72,
-                decoration: BoxDecoration(color: const Color(0xFF8A5A12), borderRadius: BorderRadius.circular(8)),
-                child: const Icon(CupertinoIcons.headphones, color: AppColors.gold, size: 34),
+    return DefaultTextStyle.merge(
+      style: const TextStyle(color: Colors.white),
+      child: ColoredBox(
+        color: const Color(0xFF2A1F0C),
+        // Le panneau garde un format 16:9 : son texte reste compact même avec un très grand texte
+        child: MediaQuery.withClampedTextScaling(
+          maxScaleFactor: 1.15,
+          child: Stack(
+            fit: StackFit.expand,
+            children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(20, 40, 20, 8),
+                child: Row(
+                  children: [
+                    Container(
+                      width: 72,
+                      height: 72,
+                      decoration: BoxDecoration(color: const Color(0xFF8A5A12), borderRadius: BorderRadius.circular(8)),
+                      child: Icon(CupertinoIcons.headphones, color: AppColors.gold, size: 34),
+                    ),
+                    const SizedBox(width: 16),
+                    Expanded(
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text('Audio seul', maxLines: 1, style: AppText.callout.copyWith(fontWeight: FontWeight.w600)),
+                          Text(
+                            'Vidéo coupée pour économiser vos données. L’écoute continue écran verrouillé.',
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: AppText.caption1.tint(const Color(0xFFBDB29D)),
+                          ),
+                          Row(
+                            children: [
+                              _OverlayButton(
+                                icon: skipBackIcon(options.skipBack),
+                                label: 'Reculer de ${options.skipBack} secondes',
+                                size: 22,
+                                onTap: player.skipBackward,
+                              ),
+                              _OverlayButton(
+                                icon: now.playing ? CupertinoIcons.pause_fill : CupertinoIcons.play_fill,
+                                label: now.playing ? 'Pause' : 'Lecture',
+                                size: 26,
+                                onTap: player.toggle,
+                              ),
+                              _OverlayButton(
+                                icon: skipForwardIcon(options.skipForward),
+                                label: 'Avancer de ${options.skipForward} secondes',
+                                size: 22,
+                                onTap: player.skipForward,
+                              ),
+                            ],
+                          ),
+                          ThinProgress(value: now.progress, color: AppColors.gold),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
               ),
-              const SizedBox(width: 16),
-              Expanded(
-                child: Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text('Audio seul', maxLines: 1, style: AppText.callout.copyWith(fontWeight: FontWeight.w600)),
-                  Text('Vidéo coupée pour économiser vos données. L’écoute continue écran verrouillé.',
-                      maxLines: 2, overflow: TextOverflow.ellipsis, style: AppText.caption1.sand),
-                  Row(children: [
-                    _OverlayButton(
-                        icon: skipBackIcon(options.skipBack), label: 'Reculer de ${options.skipBack} secondes', size: 22, onTap: player.skipBackward),
-                    _OverlayButton(
-                        icon: now.playing ? CupertinoIcons.pause_fill : CupertinoIcons.play_fill,
-                        label: now.playing ? 'Pause' : 'Lecture',
-                        size: 26,
-                        onTap: player.toggle),
-                    _OverlayButton(
-                        icon: skipForwardIcon(options.skipForward),
-                        label: 'Avancer de ${options.skipForward} secondes',
-                        size: 22,
-                        onTap: player.skipForward),
-                  ]),
-                  ThinProgress(value: now.progress, color: AppColors.gold),
-                ]),
-              ),
-            ]),
+              const _AreaTopBar(),
+            ],
           ),
-          const _AreaTopBar(),
-        ]),
+        ),
       ),
     );
   }
 }
 
-/// « Épisodes de la série » (comme « À suivre » sur YouTube) : lecture automatique et liste des épisodes.
-class _UpNext extends ConsumerWidget {
-  const _UpNext({required this.current});
+/// « Épisodes de la série » (comme « À suivre » sur YouTube) : en-tête épinglé (lecture
+/// automatique), puis la liste des épisodes — seule partie de la page qui défile.
+class _EpisodePanel extends ConsumerWidget {
+  const _EpisodePanel({required this.current, required this.episodes});
   final Teaching current;
+  final List<Teaching> episodes;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final c = context.colors;
     final summary = current.series!;
-    final s = ref.watch(seriesProvider(summary.id)).value;
-    final episodes = s?.teachings ?? const <Teaching>[];
-    if (episodes.length < 2) return const SizedBox.shrink();
     final autoplay = ref.watch(playbackOptionsProvider.select((o) => o.autoplayNext));
-    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      const SizedBox(height: 20),
-      Row(children: [
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        const Hairline(),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 8, 12, 4),
+          child: Row(
+            children: [
+              Expanded(
+                child: Semantics(
+                  button: true,
+                  child: GestureDetector(
+                    behavior: HitTestBehavior.opaque,
+                    onTap: () {
+                      context.pop();
+                      context.openSeries(summary.id);
+                    },
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'À suivre',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: AppText.headline.copyWith(fontWeight: FontWeight.w700),
+                        ),
+                        Text(
+                          '${summary.title} · ${episodes.length} épisodes',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: AppText.caption1.tint(c.secondaryLabel),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(width: 8),
+              MergeSemantics(
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text('Lecture auto', maxLines: 1, style: AppText.caption1Emphasized.tint(c.secondaryLabel)),
+                    const SizedBox(width: 6),
+                    CupertinoSwitch(
+                      value: autoplay,
+                      activeTrackColor: c.accent,
+                      onChanged: ref.read(playbackOptionsProvider.notifier).setAutoplayNext,
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
         Expanded(
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text('Épisodes de la série', maxLines: 2, overflow: TextOverflow.ellipsis, style: AppText.headline),
-            Text('${summary.title} · ${episodes.length} épisodes',
-                maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.caption1.secondary),
-          ]),
+          child: ListView.builder(
+            key: const PageStorageKey('video-episodes'),
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+            itemCount: episodes.length,
+            itemBuilder: (context, i) {
+              final t = episodes[i];
+              return _EpisodeRow(
+                teaching: t,
+                current: t.id == current.id,
+                onTap: t.id == current.id ? null : () => _playEpisode(context, ref, t),
+              );
+            },
+          ),
         ),
-        const SizedBox(width: 8),
-        MergeSemantics(
-          child: Row(mainAxisSize: MainAxisSize.min, children: [
-            Text('Lecture auto', maxLines: 1, style: AppText.caption1Emphasized.secondary),
-            const SizedBox(width: 6),
-            CupertinoSwitch(
-              value: autoplay,
-              activeTrackColor: AppColors.gold,
-              onChanged: ref.read(playbackOptionsProvider.notifier).setAutoplayNext,
-            ),
-          ]),
-        ),
-      ]),
-      const SizedBox(height: 4),
-      for (final t in episodes)
-        _EpisodeRow(
-          teaching: t,
-          current: t.id == current.id,
-          onTap: t.id == current.id ? null : () => _playEpisode(context, ref, t),
-        ),
-      Align(
-        alignment: Alignment.centerLeft,
-        child: CupertinoButton(
-          padding: EdgeInsets.zero,
-          minimumSize: const Size(44, 44),
-          onPressed: () {
-            context.pop();
-            context.openSeries(summary.id);
-          },
-          child: Text('Voir la série', style: AppText.subheadlineEmphasized.gold),
-        ),
-      ),
-    ]);
+      ],
+    );
   }
 }
 
@@ -883,10 +1174,7 @@ class _EpisodeRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = teaching;
-    final meta = [
-      if (t.episodeNumber != null) 'Épisode ${t.episodeNumber}',
-      t.isVideo ? 'Vidéo' : 'Audio',
-    ].join(' · ');
+    final meta = [if (t.episodeNumber != null) 'Épisode ${t.episodeNumber}', t.isVideo ? 'Vidéo' : 'Audio'].join(' · ');
     return Semantics(
       button: onTap != null,
       selected: current,
@@ -896,51 +1184,75 @@ class _EpisodeRow extends StatelessWidget {
         child: Container(
           constraints: const BoxConstraints(minHeight: 72),
           padding: const EdgeInsets.symmetric(vertical: 6),
-          child: Row(children: [
-            ClipRRect(
-              borderRadius: BorderRadius.circular(6),
-              child: Container(
-                width: 112,
-                height: 63,
-                color: AppColors.coverFor(t.id),
-                child: Stack(fit: StackFit.expand, children: [
-                  WideCover(seed: t.id, imageUrl: t.coverWideUrl, squareUrl: t.coverUrl, radius: 0),
-                  if (current)
-                    const ColoredBox(
-                      color: Color(0x99000000),
-                      child: Icon(CupertinoIcons.play_fill, color: AppColors.gold, size: 22),
-                    ),
-                  if ((t.durationSec ?? 0) > 0)
-                    Align(
-                      alignment: Alignment.bottomRight,
-                      child: Padding(
-                        padding: const EdgeInsets.all(4),
-                        child: DecoratedBox(
-                          decoration: BoxDecoration(color: Colors.black.withValues(alpha: 0.75), borderRadius: BorderRadius.circular(3)),
+          child: Row(
+            children: [
+              ClipRRect(
+                borderRadius: BorderRadius.circular(6),
+                child: Container(
+                  width: 112,
+                  height: 63,
+                  color: AppColors.coverFor(t.id),
+                  child: Stack(
+                    fit: StackFit.expand,
+                    children: [
+                      WideCover(seed: t.id, imageUrl: t.coverWideUrl, squareUrl: t.coverUrl, radius: 0),
+                      if (current)
+                        ColoredBox(
+                          color: Color(0x99000000),
+                          child: Icon(CupertinoIcons.play_fill, color: context.colors.accentText, size: 22),
+                        ),
+                      if ((t.durationSec ?? 0) > 0)
+                        Align(
+                          alignment: Alignment.bottomRight,
                           child: Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 1),
-                            // Vignette de taille fixe : la durée ne suit pas la taille du texte
-                            child: MediaQuery.withNoTextScaling(
-                              child: Text(formatClock(Duration(seconds: t.durationSec!)), style: AppText.caption2Emphasized.tabular),
+                            padding: const EdgeInsets.all(4),
+                            child: DecoratedBox(
+                              decoration: BoxDecoration(
+                                color: Colors.black.withValues(alpha: 0.75),
+                                borderRadius: BorderRadius.circular(3),
+                              ),
+                              child: Padding(
+                                padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 1),
+                                // Vignette de taille fixe : la durée ne suit pas la taille du texte
+                                child: MediaQuery.withNoTextScaling(
+                                  child: Text(
+                                    formatClock(Duration(seconds: t.durationSec!)),
+                                    style: AppText.caption2Emphasized.tabular,
+                                  ),
+                                ),
+                              ),
                             ),
                           ),
                         ),
-                      ),
-                    ),
-                ]),
+                    ],
+                  ),
+                ),
               ),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(t.title,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: current ? AppText.subheadlineEmphasized.gold : AppText.subheadlineEmphasized),
-                Text(current ? 'En cours · $meta' : meta, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.caption1.secondary),
-              ]),
-            ),
-          ]),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      t.title,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: current
+                          ? AppText.subheadlineEmphasized.tint(context.colors.accentText)
+                          : AppText.subheadlineEmphasized,
+                    ),
+                    Text(
+                      current ? 'En cours · $meta' : meta,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppText.caption1.tint(context.colors.secondaryLabel),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -997,11 +1309,11 @@ class _FullscreenVideoState extends State<_FullscreenVideo> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        backgroundColor: Colors.black,
-        body: _OrientationLock(
-          locked: _locked,
-          toggle: _toggleLock,
-          child: VideoControls(controller: widget.controller, fullscreen: true),
-        ),
-      );
+    backgroundColor: Colors.black,
+    body: _OrientationLock(
+      locked: _locked,
+      toggle: _toggleLock,
+      child: VideoControls(controller: widget.controller, fullscreen: true),
+    ),
+  );
 }

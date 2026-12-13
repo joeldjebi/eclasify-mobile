@@ -2,101 +2,140 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-
 import 'package:video_player/video_player.dart';
 
+import '../core/player/playback_close.dart';
 import '../core/player/player_controller.dart';
 import '../core/player/video_controller.dart';
+import 'haptics.dart';
 import 'tokens.dart';
 import 'widgets.dart';
 
-/// Cadre principal : contenu de l'onglet, mini-lecteur flottant, barre d'onglets.
+/// Arrête la lecture (audio ou vidéo) en gardant la position de reprise ; si elle jouait,
+/// bannière « Lecture arrêtée · Annuler » qui la rétablit au même endroit.
+Future<void> stopPlaybackWithUndo(BuildContext context, WidgetRef ref) async {
+  Haptics.light();
+  // Conteneur des fournisseurs : il reste valable après la disparition du mini-lecteur
+  final container = ProviderScope.containerOf(context, listen: false);
+  final overlay = Overlay.maybeOf(context, rootOverlay: true);
+  final undo = await closePlayback(container);
+  if (undo == null || !undo.wasPlaying) return;
+  showBanner(
+    context.mounted ? context : overlay?.context,
+    'Lecture arrêtée',
+    action: 'Annuler',
+    duration: const Duration(seconds: 4),
+    onAction: () => restorePlayback(container, undo),
+  );
+}
+
+/// Cadre principal : contenu de l'onglet, mini-lecteur flottant et barre d'onglets translucides.
 class AppShell extends ConsumerWidget {
   const AppShell({super.key, required this.shell});
   final StatefulNavigationShell shell;
 
   static const tabs = [
     (label: 'Accueil', icon: CupertinoIcons.house, active: CupertinoIcons.house_fill),
-    (label: 'Explorer', icon: CupertinoIcons.search, active: CupertinoIcons.search),
+    (label: 'Explorer', icon: CupertinoIcons.compass, active: CupertinoIcons.compass_fill),
+    (label: 'Tendances', icon: CupertinoIcons.chart_bar, active: CupertinoIcons.chart_bar_fill),
     (label: 'Bibliothèque', icon: CupertinoIcons.collections, active: CupertinoIcons.collections_solid),
-    (label: 'Profil', icon: CupertinoIcons.person, active: CupertinoIcons.person_fill),
   ];
+
+  /// Hauteur de la barre d'onglets (sans la zone de sécurité du bas).
+  static const tabBarHeight = 54.0;
+  static const miniPlayerHeight = 64.0;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final c = context.colors;
     final showingVideo = ref.watch(videoProvider.select((v) => v.showingVideo));
     final hasTrack = showingVideo || ref.watch(playerProvider.select((p) => p.teaching != null));
     final bottomInset = MediaQuery.paddingOf(context).bottom;
     return Scaffold(
-      backgroundColor: AppColors.bg,
+      backgroundColor: c.background,
       body: Stack(children: [
         // Le contenu garde de la place pour la barre d'onglets et le mini-lecteur
         MediaQuery(
           data: MediaQuery.of(context).copyWith(
-            padding: MediaQuery.paddingOf(context).copyWith(bottom: bottomInset + 60 + (hasTrack ? 64 : 0)),
+            padding: MediaQuery.paddingOf(context)
+                .copyWith(bottom: bottomInset + tabBarHeight + (hasTrack ? miniPlayerHeight + 8 : 0)),
           ),
           child: shell,
         ),
-        if (hasTrack)
-          Positioned(
-            left: 8,
-            right: 8,
-            bottom: bottomInset + 64,
-            // Mini-lecteurs de hauteur fixe : taille du texte bornée à 1,3×
-            child: MediaQuery.withClampedTextScaling(
-              maxScaleFactor: 1.3,
-              child: showingVideo ? const MiniVideoPlayer() : const MiniPlayer(),
+        Positioned(
+          left: 8,
+          right: 8,
+          bottom: bottomInset + tabBarHeight + 6,
+          // Apparition et disparition animées (ressort)
+          child: AnimatedSwitcher(
+            duration: const Duration(milliseconds: 320),
+            switchInCurve: Curves.easeOutBack,
+            switchOutCurve: Curves.easeIn,
+            transitionBuilder: (child, anim) => FadeTransition(
+              opacity: anim,
+              child: SlideTransition(position: Tween(begin: const Offset(0, 0.6), end: Offset.zero).animate(anim), child: child),
             ),
+            // Mini-lecteurs de hauteur fixe : taille du texte bornée à 1,3×
+            child: !hasTrack
+                ? const SizedBox.shrink(key: ValueKey('none'))
+                : MediaQuery.withClampedTextScaling(
+                    key: ValueKey(showingVideo ? 'video' : 'audio'),
+                    maxScaleFactor: 1.3,
+                    child: showingVideo ? const MiniVideoPlayer() : const MiniPlayer(),
+                  ),
           ),
+        ),
         Positioned(
           left: 0,
           right: 0,
           bottom: 0,
-          child: Container(
-            padding: EdgeInsets.only(top: 10, bottom: bottomInset > 0 ? bottomInset : 10),
-            decoration: const BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-                colors: [Color(0x99121212), AppColors.bg],
-                stops: [0, 0.4],
-              ),
-            ),
-            child: Row(
-              children: [
-                for (var i = 0; i < tabs.length; i++)
-                  Expanded(
-                    child: Semantics(
-                      button: true,
-                      selected: shell.currentIndex == i,
-                      label: tabs[i].label,
-                      child: GestureDetector(
-                        behavior: HitTestBehavior.opaque,
-                        onTap: () => shell.goBranch(i, initialLocation: i == shell.currentIndex),
-                        child: Column(mainAxisSize: MainAxisSize.min, children: [
-                          Icon(
-                            shell.currentIndex == i ? tabs[i].active : tabs[i].icon,
-                            size: 24,
-                            color: shell.currentIndex == i ? AppColors.text : AppColors.textSecondary,
-                          ),
-                          const SizedBox(height: 4),
-                          // Libellés d'onglets : taille du texte bornée plus bas (barre de hauteur fixe, comme sur iOS)
-                          MediaQuery.withClampedTextScaling(
-                            maxScaleFactor: 1.2,
-                            child: Text(
-                              tabs[i].label,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: AppText.caption2Emphasized.copyWith(
-                                color: shell.currentIndex == i ? AppColors.text : AppColors.textSecondary,
+          child: Glass(
+            child: Padding(
+              padding: EdgeInsets.only(top: 6, bottom: bottomInset > 0 ? bottomInset : 6),
+              child: SizedBox(
+                height: tabBarHeight - 6,
+                child: Row(
+                  children: [
+                    for (var i = 0; i < tabs.length; i++)
+                      Expanded(
+                        child: Semantics(
+                          button: true,
+                          selected: shell.currentIndex == i,
+                          label: tabs[i].label,
+                          excludeSemantics: true,
+                          child: GestureDetector(
+                            behavior: HitTestBehavior.opaque,
+                            onTap: () {
+                              if (shell.currentIndex != i) Haptics.selection();
+                              shell.goBranch(i, initialLocation: i == shell.currentIndex);
+                            },
+                            child: Column(mainAxisSize: MainAxisSize.min, children: [
+                              Icon(
+                                shell.currentIndex == i ? tabs[i].active : tabs[i].icon,
+                                size: 24,
+                                color: shell.currentIndex == i ? c.accentText : c.secondaryLabel,
                               ),
-                            ),
+                              const SizedBox(height: 3),
+                              // Libellés d'onglets : taille du texte bornée (barre de hauteur fixe, comme sur iOS)
+                              MediaQuery.withClampedTextScaling(
+                                maxScaleFactor: 1.0,
+                                child: Text(
+                                  tabs[i].label,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: AppText.caption2Emphasized.copyWith(
+                                    fontSize: 10.5,
+                                    color: shell.currentIndex == i ? c.accentText : c.secondaryLabel,
+                                  ),
+                                ),
+                              ),
+                            ]),
                           ),
-                        ]),
+                        ),
                       ),
-                    ),
-                  ),
-              ],
+                  ],
+                ),
+              ),
             ),
           ),
         ),
@@ -105,55 +144,119 @@ class AppShell extends ConsumerWidget {
   }
 }
 
-/// Mini-lecteur au-dessus des onglets (maquette : fond doré sombre, barre de progression fine).
+/// Enveloppe commune des mini-lecteurs : verre flouté arrondi, toucher = ouvrir, glisser vers le
+/// haut = ouvrir, glisser vers le bas ou sur le côté = fermer la lecture.
+class _MiniFrame extends ConsumerStatefulWidget {
+  const _MiniFrame({required this.onOpen, required this.child});
+  final VoidCallback onOpen;
+  final Widget child;
+  @override
+  ConsumerState<_MiniFrame> createState() => _MiniFrameState();
+}
+
+class _MiniFrameState extends ConsumerState<_MiniFrame> {
+  double _dy = 0;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    return Dismissible(
+      key: const ValueKey('mini-player'),
+      direction: DismissDirection.horizontal,
+      onDismissed: (_) => stopPlaybackWithUndo(context, ref),
+      child: GestureDetector(
+        onTap: widget.onOpen,
+        onVerticalDragUpdate: (d) => setState(() => _dy = (_dy + d.delta.dy).clamp(-30.0, 80.0)),
+        onVerticalDragEnd: (d) {
+          final v = d.primaryVelocity ?? 0;
+          final dy = _dy;
+          setState(() => _dy = 0);
+          if (v < -200 || dy < -24) {
+            widget.onOpen();
+          } else if (v > 300 || dy > 40) {
+            stopPlaybackWithUndo(context, ref);
+          }
+        },
+        child: AnimatedSlide(
+          offset: Offset(0, _dy / AppShell.miniPlayerHeight),
+          duration: Duration(milliseconds: _dy == 0 ? 220 : 0),
+          curve: Curves.easeOutBack,
+          child: Container(
+            height: AppShell.miniPlayerHeight,
+            decoration: ShapeDecoration(
+              shape: AppRadius.shape(AppRadius.lg),
+              shadows: [BoxShadow(color: c.shadow, blurRadius: 22, offset: const Offset(0, 8))],
+            ),
+            child: Glass(shape: AppRadius.shape(AppRadius.lg), child: widget.child),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Bouton « Fermer » d'un mini-lecteur (cible de 44 pt).
+class _CloseButton extends ConsumerWidget {
+  const _CloseButton();
+  @override
+  Widget build(BuildContext context, WidgetRef ref) => CupertinoButton(
+        padding: EdgeInsets.zero,
+        minimumSize: const Size(44, 44),
+        onPressed: () => stopPlaybackWithUndo(context, ref),
+        child: Icon(CupertinoIcons.xmark, color: context.colors.secondaryLabel, size: 20, semanticLabel: 'Fermer la lecture'),
+      );
+}
+
+/// Mini-lecteur audio au-dessus des onglets.
 class MiniPlayer extends ConsumerWidget {
   const MiniPlayer({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final c = context.colors;
     final now = ref.watch(playerProvider);
-    final t = now.teaching!;
-    return GestureDetector(
-      onTap: () => context.push('/player'),
-      onVerticalDragEnd: (d) {
-        if ((d.primaryVelocity ?? 0) < -200) context.push('/player');
-      },
-      child: Container(
-        height: 56,
-        decoration: BoxDecoration(color: AppColors.miniPlayer, borderRadius: BorderRadius.circular(8)),
-        clipBehavior: Clip.antiAlias,
-        child: Stack(children: [
-          Row(children: [
-            const SizedBox(width: 8),
-            Cover(seed: t.org.id, imageUrl: t.coverUrl, size: 40, radius: 4, label: null),
-            const SizedBox(width: 10),
-            Expanded(
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(t.title, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.footnoteEmphasized),
-                  Text(t.preacher.fullName, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.caption1.sand),
-                ],
-              ),
+    final t = now.teaching;
+    if (t == null) return const SizedBox.shrink();
+    return _MiniFrame(
+      onOpen: () => context.push('/player'),
+      child: Stack(children: [
+        Row(children: [
+          const SizedBox(width: 8),
+          Cover(seed: t.id, imageUrl: t.coverUrl, size: 46, radius: AppRadius.sm, label: null),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(t.title, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.footnoteEmphasized.copyWith(fontWeight: FontWeight.w600)),
+                Text('${t.preacher.fullName} · ${t.org.shortName}',
+                    maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.caption1.tint(c.secondaryLabel)),
+              ],
             ),
-            CupertinoButton(
-              padding: const EdgeInsets.symmetric(horizontal: 12),
-              onPressed: () => ref.read(playerProvider.notifier).toggle(),
-              child: now.loading
-                  ? const CupertinoActivityIndicator(color: Colors.white)
-                  : Icon(now.playing ? CupertinoIcons.pause_fill : CupertinoIcons.play_fill,
-                      color: Colors.white, size: 24, semanticLabel: now.playing ? 'Pause' : 'Lecture'),
-            ),
-          ]),
-          Positioned(
-            left: 8,
-            right: 8,
-            bottom: 0,
-            child: ThinProgress(value: now.progress, height: 2, color: Colors.white, track: const Color(0x40FFFFFF)),
           ),
+          CupertinoButton(
+            padding: EdgeInsets.zero,
+            minimumSize: const Size(44, 44),
+            onPressed: () {
+              Haptics.light();
+              ref.read(playerProvider.notifier).toggle();
+            },
+            child: now.loading
+                ? const CupertinoActivityIndicator()
+                : Icon(now.playing ? CupertinoIcons.pause_fill : CupertinoIcons.play_fill,
+                    color: c.label, size: 26, semanticLabel: now.playing ? 'Pause' : 'Lecture'),
+          ),
+          const _CloseButton(),
+          const SizedBox(width: 2),
         ]),
-      ),
+        Positioned(
+          left: 14,
+          right: 14,
+          bottom: 0,
+          child: ThinProgress(value: now.progress, height: 2.5),
+        ),
+      ]),
     );
   }
 }
@@ -164,68 +267,66 @@ class MiniVideoPlayer extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final c = context.colors;
     final session = ref.watch(videoProvider);
-    final c = session.controller!;
-    final t = session.teaching!;
+    final ctrl = session.controller;
+    final t = session.teaching;
+    if (ctrl == null || t == null) return const SizedBox.shrink();
     final video = ref.read(videoProvider.notifier);
-    return GestureDetector(
-      onTap: () => context.push('/video'),
-      onVerticalDragEnd: (d) {
-        if ((d.primaryVelocity ?? 0) < -200) context.push('/video');
-      },
-      child: Container(
-        height: 64,
-        decoration: BoxDecoration(
-          color: AppColors.chip,
-          borderRadius: BorderRadius.circular(10),
-          boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.5), blurRadius: 20, offset: const Offset(0, 6))],
-        ),
-        clipBehavior: Clip.antiAlias,
-        child: ValueListenableBuilder<VideoPlayerValue>(
-          valueListenable: c,
-          builder: (_, v, _) => Stack(children: [
-            Row(children: [
-              SizedBox(
+    return _MiniFrame(
+      onOpen: () => context.push('/video'),
+      child: ValueListenableBuilder<VideoPlayerValue>(
+        valueListenable: ctrl,
+        builder: (_, v, _) => Stack(children: [
+          Row(children: [
+            ClipRSuperellipse(
+              borderRadius: const BorderRadius.horizontal(left: Radius.circular(AppRadius.lg)),
+              child: SizedBox(
                 width: 114,
-                height: 64,
+                height: AppShell.miniPlayerHeight,
                 child: ColoredBox(
                   color: Colors.black,
                   child: v.isInitialized
-                      ? FittedBox(fit: BoxFit.cover, clipBehavior: Clip.hardEdge, child: SizedBox(width: v.size.width, height: v.size.height, child: VideoPlayer(c)))
+                      ? FittedBox(
+                          fit: BoxFit.cover,
+                          clipBehavior: Clip.hardEdge,
+                          child: SizedBox(width: v.size.width, height: v.size.height, child: VideoPlayer(ctrl)))
                       : const CupertinoActivityIndicator(color: Colors.white),
                 ),
               ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text(t.title, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.footnoteEmphasized),
-                  Text(t.preacher.fullName, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.caption1.secondary),
-                ]),
-              ),
-              CupertinoButton(
-                padding: const EdgeInsets.symmetric(horizontal: 8),
-                onPressed: video.toggle,
-                child: Icon(v.isPlaying ? CupertinoIcons.pause_fill : CupertinoIcons.play_fill, color: Colors.white, size: 22,
-                    semanticLabel: v.isPlaying ? 'Pause' : 'Lecture'),
-              ),
-              CupertinoButton(
-                padding: const EdgeInsets.only(right: 10, left: 2),
-                onPressed: video.close,
-                child: const Icon(CupertinoIcons.xmark, color: Colors.white, size: 20, semanticLabel: 'Fermer la vidéo'),
-              ),
-            ]),
-            Positioned(
-              left: 0,
-              bottom: 0,
-              width: 114,
-              child: ThinProgress(
-                value: v.duration.inMilliseconds == 0 ? 0 : v.position.inMilliseconds / v.duration.inMilliseconds,
-                height: 3,
-                track: const Color(0x40FFFFFF),
-              ),
             ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text(t.title, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.footnoteEmphasized.copyWith(fontWeight: FontWeight.w600)),
+                Text('${t.preacher.fullName} · ${t.org.shortName}',
+                    maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.caption1.tint(c.secondaryLabel)),
+              ]),
+            ),
+            CupertinoButton(
+              padding: EdgeInsets.zero,
+              minimumSize: const Size(44, 44),
+              onPressed: () {
+                Haptics.light();
+                video.toggle();
+              },
+              child: Icon(v.isPlaying ? CupertinoIcons.pause_fill : CupertinoIcons.play_fill,
+                  color: c.label, size: 24, semanticLabel: v.isPlaying ? 'Pause' : 'Lecture'),
+            ),
+            const _CloseButton(),
+            const SizedBox(width: 2),
           ]),
-        ),
+          Positioned(
+            left: 0,
+            bottom: 0,
+            width: 114,
+            child: ThinProgress(
+              value: v.duration.inMilliseconds == 0 ? 0 : v.position.inMilliseconds / v.duration.inMilliseconds,
+              height: 2.5,
+              track: const Color(0x40FFFFFF),
+            ),
+          ),
+        ]),
       ),
     );
   }

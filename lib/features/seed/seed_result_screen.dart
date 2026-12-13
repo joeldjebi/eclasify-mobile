@@ -44,7 +44,7 @@ class _SeedResultScreenState extends ConsumerState<SeedResultScreen> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        backgroundColor: AppColors.bg,
+        backgroundColor: context.colors.background,
         body: widget.args.success ? _success(context) : _failure(context),
       );
 
@@ -62,8 +62,8 @@ class _SeedResultScreenState extends ConsumerState<SeedResultScreen> {
     return Stack(children: [
       Container(
         height: 220,
-        decoration: const BoxDecoration(
-          gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [AppColors.miniPlayer, AppColors.bg]),
+        decoration: BoxDecoration(
+          gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [context.colors.secondaryBackground, context.colors.background]),
         ),
       ),
       SafeArea(
@@ -75,11 +75,11 @@ class _SeedResultScreenState extends ConsumerState<SeedResultScreen> {
                 width: 88,
                 height: 88,
                 decoration: BoxDecoration(
-                  color: AppColors.gold,
+                  color: context.colors.accentText,
                   shape: BoxShape.circle,
-                  boxShadow: [BoxShadow(color: AppColors.gold.withValues(alpha: 0.35), blurRadius: 30, offset: const Offset(0, 10))],
+                  boxShadow: [BoxShadow(color: context.colors.accentText.withValues(alpha: 0.35), blurRadius: 30, offset: const Offset(0, 10))],
                 ),
-                child: const Icon(CupertinoIcons.checkmark_alt, color: AppColors.bg, size: 46),
+                child: Icon(CupertinoIcons.checkmark_alt, color: context.colors.onAccent, size: 46),
               ),
             ),
             const SizedBox(height: 24),
@@ -87,24 +87,24 @@ class _SeedResultScreenState extends ConsumerState<SeedResultScreen> {
                 textAlign: TextAlign.center, maxLines: 2, overflow: TextOverflow.ellipsis, style: AppText.title1),
             const SizedBox(height: 8),
             Text('Que Dieu vous bénisse. Un reçu vous a été envoyé par SMS.',
-                textAlign: TextAlign.center, style: AppText.subheadline.secondary.copyWith(height: 1.5)),
+                textAlign: TextAlign.center, style: AppText.subheadline.tint(context.colors.secondaryLabel).copyWith(height: 1.5)),
             const SizedBox(height: 4),
-            Text('(Démonstration : aucun paiement réel.)', textAlign: TextAlign.center, style: AppText.caption1.gold),
+            Text('(Démonstration : aucun paiement réel.)', textAlign: TextAlign.center, style: AppText.caption1.tint(context.colors.accentText)),
             const SizedBox(height: 22),
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-              decoration: BoxDecoration(color: AppColors.surface, borderRadius: BorderRadius.circular(14)),
+              decoration: BoxDecoration(color: context.colors.secondaryBackground, borderRadius: BorderRadius.circular(14)),
               child: Column(children: [
                 for (var i = 0; i < rows.length; i++)
                   Container(
                     padding: const EdgeInsets.symmetric(vertical: 10),
                     decoration: BoxDecoration(
-                      border: i == rows.length - 1 ? null : const Border(bottom: BorderSide(color: Color(0xFF2E2E2E))),
+                      border: i == rows.length - 1 ? null : Border(bottom: BorderSide(color: context.colors.separator)),
                     ),
                     child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
                       SizedBox(
                         width: MediaQuery.textScalerOf(context).scale(100).clamp(100.0, 140.0),
-                        child: Text(rows[i].$1, style: AppText.subheadline.secondary),
+                        child: Text(rows[i].$1, style: AppText.subheadline.tint(context.colors.secondaryLabel)),
                       ),
                       Expanded(
                           child: Text(rows[i].$2,
@@ -137,8 +137,8 @@ class _SeedResultScreenState extends ConsumerState<SeedResultScreen> {
             child: Container(
               width: 88,
               height: 88,
-              decoration: const BoxDecoration(color: Color(0x29FF6B6B), shape: BoxShape.circle),
-              child: const Icon(CupertinoIcons.xmark, color: AppColors.danger, size: 40),
+              decoration: BoxDecoration(color: context.colors.danger.withValues(alpha: 0.16), shape: BoxShape.circle),
+              child: Icon(CupertinoIcons.xmark, color: context.colors.danger, size: 40),
             ),
           ),
           const SizedBox(height: 24),
@@ -151,15 +151,15 @@ class _SeedResultScreenState extends ConsumerState<SeedResultScreen> {
               TextSpan(text: 'Aucun montant n’a été débité.', style: AppText.subheadlineEmphasized),
             ]),
             textAlign: TextAlign.center,
-            style: AppText.subheadline.secondary.copyWith(height: 1.5),
+            style: AppText.subheadline.tint(context.colors.secondaryLabel).copyWith(height: 1.5),
           ),
           const SizedBox(height: 24),
           Container(
             padding: const EdgeInsets.all(16),
-            decoration: BoxDecoration(color: AppColors.surface, borderRadius: BorderRadius.circular(14)),
+            decoration: BoxDecoration(color: context.colors.secondaryBackground, borderRadius: BorderRadius.circular(14)),
             child: Text(
               'Vérifiez votre solde et que votre téléphone est allumé, puis réessayez. Vous pouvez aussi choisir un autre moyen de paiement.',
-              style: AppText.subheadline.secondary.copyWith(height: 1.5),
+              style: AppText.subheadline.tint(context.colors.secondaryLabel).copyWith(height: 1.5),
             ),
           ),
           const Spacer(),

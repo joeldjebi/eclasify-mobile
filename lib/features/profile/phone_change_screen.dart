@@ -62,9 +62,9 @@ class _PhoneChangeScreenState extends ConsumerState<PhoneChangeScreen> {
       children: [
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-          decoration: BoxDecoration(color: AppColors.surface, borderRadius: BorderRadius.circular(12)),
+          decoration: BoxDecoration(color: context.colors.secondaryBackground, borderRadius: BorderRadius.circular(12)),
           child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-            Text('Numéro actuel', style: AppText.footnote.secondary),
+            Text('Numéro actuel', style: AppText.footnote.tint(context.colors.secondaryLabel)),
             const SizedBox(width: 12),
             Flexible(
               child: Text(me?.phone ?? 'Aucun',
@@ -74,19 +74,19 @@ class _PhoneChangeScreenState extends ConsumerState<PhoneChangeScreen> {
         ),
         const SizedBox(height: 22),
         if (_sentTo == null) ...[
-          Text('Nouveau numéro', style: AppText.footnoteEmphasized.secondary),
+          Text('Nouveau numéro', style: AppText.footnoteEmphasized.tint(context.colors.secondaryLabel)),
           const SizedBox(height: 10),
           PhoneField(country: _country, onCountry: (c) => setState(() => _country = c), controller: _phone),
           const SizedBox(height: 10),
           Text('Un code va être envoyé par SMS à ce nouveau numéro pour vérifier qu’il vous appartient.',
-              style: AppText.footnote.muted.copyWith(height: 1.45)),
+              style: AppText.footnote.tint(context.colors.tertiaryLabel).copyWith(height: 1.45)),
         ] else ...[
           Text.rich(
             TextSpan(children: [
               const TextSpan(text: 'Code envoyé au '),
               TextSpan(text: _sentTo, style: AppText.subheadlineEmphasized.tabular),
             ]),
-            style: AppText.subheadline.secondary,
+            style: AppText.subheadline.tint(context.colors.secondaryLabel),
           ),
           const SizedBox(height: 14),
           CodeInput(
@@ -112,12 +112,12 @@ class _PhoneChangeScreenState extends ConsumerState<PhoneChangeScreen> {
               child: CupertinoButton(
                 padding: EdgeInsets.zero,
                 onPressed: () => context.push('/login-help', extra: _sentTo),
-                child: Text('Code non reçu ?', textAlign: TextAlign.end, style: AppText.subheadlineEmphasized.gold),
+                child: Text('Code non reçu ?', textAlign: TextAlign.end, style: AppText.subheadlineEmphasized.tint(context.colors.accentText)),
               ),
             ),
           ]),
         ],
-        if (_error != null) ...[const SizedBox(height: 10), Text(_error!, style: AppText.footnote.danger)],
+        if (_error != null) ...[const SizedBox(height: 10), Text(_error!, style: AppText.footnote.tint(context.colors.danger))],
       ],
     );
   }

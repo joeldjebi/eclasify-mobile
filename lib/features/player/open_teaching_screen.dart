@@ -43,7 +43,7 @@ class _OpenTeachingScreenState extends ConsumerState<OpenTeachingScreen> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        backgroundColor: AppColors.bg,
+        backgroundColor: context.colors.background,
         body: SafeArea(
           child: _error == null
               ? const LoadingView()
@@ -52,7 +52,7 @@ class _OpenTeachingScreenState extends ConsumerState<OpenTeachingScreen> {
                     alignment: Alignment.centerLeft,
                     child: CupertinoButton(
                       onPressed: () => context.go('/home'),
-                      child: const Icon(CupertinoIcons.xmark, color: Colors.white, semanticLabel: 'Fermer'),
+                      child: Icon(CupertinoIcons.xmark, color: context.colors.label, semanticLabel: 'Fermer'),
                     ),
                   ),
                   Expanded(child: ErrorView(error: 'Ce message n’est plus disponible.')),

@@ -48,8 +48,8 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     final auth = ref.read(authProvider.notifier);
     return Scaffold(
       body: Container(
-        decoration: const BoxDecoration(
-          gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFF3A2C12), AppColors.bg], stops: [0, 0.45]),
+        decoration: BoxDecoration(
+          gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [context.colors.accentSoft, context.colors.background], stops: [0, 0.45]),
         ),
         child: SafeArea(
           child: ListView(
@@ -60,7 +60,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                 child: CupertinoButton(
                   padding: EdgeInsets.zero,
                   onPressed: () => context.pop(),
-                  child: Text('Plus tard', style: AppText.bodyEmphasized.sand),
+                  child: Text('Plus tard', style: AppText.bodyEmphasized.tint(context.colors.secondaryLabel)),
                 ),
               ),
               const SizedBox(height: 40),
@@ -69,21 +69,21 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                 child: Container(
                   width: 64,
                   height: 64,
-                  decoration: BoxDecoration(color: AppColors.gold, borderRadius: BorderRadius.circular(16)),
-                  child: const Icon(CupertinoIcons.book_fill, color: AppColors.bg, size: 32),
+                  decoration: BoxDecoration(color: context.colors.accent, borderRadius: BorderRadius.circular(16)),
+                  child: Icon(CupertinoIcons.book_fill, color: context.colors.onAccent, size: 32),
                 ),
               ),
               const SizedBox(height: 28),
               const Text('Écoutez la Parole, où que vous soyez.', maxLines: 2, overflow: TextOverflow.ellipsis, style: AppText.largeTitle),
               const SizedBox(height: 12),
               Text('Connectez-vous pour suivre vos églises, télécharger les enseignements et semer.',
-                  style: AppText.subheadline.secondary.copyWith(height: 1.5)),
+                  style: AppText.subheadline.tint(context.colors.secondaryLabel).copyWith(height: 1.5)),
               const SizedBox(height: 36),
               if (_sentTo == null) ...[
-                Text('Numéro de téléphone', style: AppText.footnoteEmphasized.secondary),
+                Text('Numéro de téléphone', style: AppText.footnoteEmphasized.tint(context.colors.secondaryLabel)),
                 const SizedBox(height: 10),
                 PhoneField(country: _country, onCountry: (c) => setState(() => _country = c), controller: _phone),
-                if (_error != null) ...[const SizedBox(height: 10), Text(_error!, style: AppText.footnote.danger)],
+                if (_error != null) ...[const SizedBox(height: 10), Text(_error!, style: AppText.footnote.tint(context.colors.danger))],
                 const SizedBox(height: 20),
                 GoldButton(
                   label: 'Recevoir un code',
@@ -105,7 +105,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                     const TextSpan(text: 'Code envoyé par SMS au '),
                     TextSpan(text: _sentTo, style: AppText.subheadlineEmphasized.tabular),
                   ]),
-                  style: AppText.subheadline.secondary,
+                  style: AppText.subheadline.tint(context.colors.secondaryLabel),
                 ),
                 const SizedBox(height: 14),
                 CodeInput(
@@ -115,7 +115,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                   }),
                 ),
                 if (_busy) const Padding(padding: EdgeInsets.only(top: 16), child: CupertinoActivityIndicator()),
-                if (_error != null) ...[const SizedBox(height: 10), Text(_error!, style: AppText.footnote.danger)],
+                if (_error != null) ...[const SizedBox(height: 10), Text(_error!, style: AppText.footnote.tint(context.colors.danger))],
                 const SizedBox(height: 8),
                 Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
                   Flexible(
@@ -133,7 +133,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                     child: CupertinoButton(
                       padding: EdgeInsets.zero,
                       onPressed: () => context.push('/login-help', extra: _sentTo),
-                      child: Text('Code non reçu ?', textAlign: TextAlign.end, style: AppText.subheadlineEmphasized.gold),
+                      child: Text('Code non reçu ?', textAlign: TextAlign.end, style: AppText.subheadlineEmphasized.tint(context.colors.accentText)),
                     ),
                   ),
                 ]),
@@ -142,7 +142,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
               Text(
                 'En continuant, vous acceptez les conditions d’utilisation et la politique de confidentialité d’Eclesify.',
                 textAlign: TextAlign.center,
-                style: AppText.caption1.muted.copyWith(height: 1.5),
+                style: AppText.caption1.tint(context.colors.tertiaryLabel).copyWith(height: 1.5),
               ),
             ],
           ),

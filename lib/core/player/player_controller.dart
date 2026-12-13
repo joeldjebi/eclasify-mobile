@@ -6,6 +6,9 @@ import 'package:just_audio/just_audio.dart';
 import 'package:just_audio_background/just_audio_background.dart';
 
 import '../api/catalog.dart';
+import '../api/engagement.dart';
+import '../auth/auth_controller.dart';
+import '../storage/local_store.dart';
 import '../api/models.dart';
 import 'downloads.dart';
 import 'playback_options.dart';
@@ -102,6 +105,7 @@ class PlayerController extends Notifier<NowPlaying> with WidgetsBindingObserver 
       }),
       _player.positionStream.listen((p) {
         state = state.copyWith(position: p);
+        _maybeQualify(p);
         if (_player.playing && p > Duration.zero) _saveProgress();
       }),
       _player.durationStream.listen((d) => state = state.copyWith(duration: d ?? Duration.zero)),
@@ -257,6 +261,21 @@ class PlayerController extends Notifier<NowPlaying> with WidgetsBindingObserver 
   }
 
   // ── Statistiques d'écoute ──
+
+  /// Enseignement déjà signalé comme écoute qualifiée pendant cette lecture.
+  String? _qualifiedId;
+
+  /// Fidèle sans compte : l'écoute qualifiée est signalée dès le seuil franchi (25 % / 10 min).
+  /// Les fidèles connectés sont comptés par le serveur via la synchronisation de la position.
+  void _maybeQualify(Duration p) {
+    final t = state.teaching;
+    if (t == null || _qualifiedId == t.id || !_player.playing) return;
+    final duration = (_player.duration ?? state.duration).inSeconds;
+    if (p.inSeconds < qualifyingThresholdSec(duration > 0 ? duration : t.durationSec)) return;
+    _qualifiedId = t.id;
+    if (ref.read(meProvider) != null) return;
+    ref.read(engagementProvider).qualifyListen(t.id, p.inSeconds, ref.read(deviceIdProvider));
+  }
   void _accumulate() {
     if (_listenStart != null) {
       _listenedSeconds += DateTime.now().difference(_listenStart!).inSeconds;
@@ -268,10 +287,12 @@ class PlayerController extends Notifier<NowPlaying> with WidgetsBindingObserver 
     _accumulate();
     final id = state.teaching?.id;
     final seconds = _listenedSeconds;
+    final position = state.position.inSeconds;
     _listenedSeconds = 0;
     if (id == null || seconds < 5) return;
     try {
-      await ref.read(catalogProvider).recordListen(id, seconds);
+      // Position atteinte + identifiant anonyme de l'appareil : écoute qualifiée (classements)
+      await ref.read(catalogProvider).recordListen(id, seconds, positionSec: position, deviceId: ref.read(deviceIdProvider));
     } catch (_) {
       // Statistique non bloquante : perdue si le réseau manque
     }

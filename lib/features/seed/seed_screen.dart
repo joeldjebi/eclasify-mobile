@@ -3,9 +3,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../core/api/catalog.dart';
 import '../../core/api/models.dart';
+import '../../core/api/payments.dart';
 import '../../core/player/player_controller.dart';
 import '../../ui/tokens.dart';
 import '../../ui/widgets.dart';
@@ -52,7 +54,7 @@ class _SeedScreenState extends ConsumerState<SeedScreen> {
     final teaching = ref.watch(_teachingProvider(widget.teachingId));
     final countries = ref.watch(countriesProvider);
     return Scaffold(
-      backgroundColor: AppColors.surface,
+      backgroundColor: context.colors.secondaryBackground,
       body: SafeArea(
         child: teaching.when(
           loading: () => const LoadingView(),
@@ -87,7 +89,7 @@ class _SeedScreenState extends ConsumerState<SeedScreen> {
       padding: const EdgeInsets.fromLTRB(20, 10, 20, 20),
       children: [
         Center(
-          child: Container(width: 40, height: 4, decoration: BoxDecoration(color: const Color(0xFF4A4A4A), borderRadius: BorderRadius.circular(99))),
+          child: Container(width: 40, height: 4, decoration: BoxDecoration(color: context.colors.opaqueSeparator, borderRadius: BorderRadius.circular(99))),
         ),
         const SizedBox(height: 16),
         Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -95,9 +97,9 @@ class _SeedScreenState extends ConsumerState<SeedScreen> {
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               const Text('Semer pour ce message', maxLines: 2, overflow: TextOverflow.ellipsis, style: AppText.title2),
               const SizedBox(height: 4),
-              Text(t.title, maxLines: 2, overflow: TextOverflow.ellipsis, style: AppText.footnote.secondary.copyWith(height: 1.4)),
+              Text(t.title, maxLines: 2, overflow: TextOverflow.ellipsis, style: AppText.footnote.tint(context.colors.secondaryLabel).copyWith(height: 1.4)),
               Text('${t.org.name} · ${t.branchName}',
-                  maxLines: 2, overflow: TextOverflow.ellipsis, style: AppText.footnote.secondary.copyWith(height: 1.4)),
+                  maxLines: 2, overflow: TextOverflow.ellipsis, style: AppText.footnote.tint(context.colors.secondaryLabel).copyWith(height: 1.4)),
             ]),
           ),
           RoundIconButton(
@@ -105,7 +107,7 @@ class _SeedScreenState extends ConsumerState<SeedScreen> {
             label: 'Fermer',
             size: 32,
             iconSize: 16,
-            background: const Color(0xFF2E2E2E),
+            background: context.colors.fill,
             onPressed: () => context.pop(),
           ),
         ]),
@@ -135,7 +137,7 @@ class _SeedScreenState extends ConsumerState<SeedScreen> {
                     fit: BoxFit.scaleDown,
                     child: Text(formatAmount(a, c.currencySymbol),
                         maxLines: 1,
-                        style: (customValue == null && _amount == a ? AppText.calloutEmphasized.onGold : AppText.calloutEmphasized).tabular),
+                        style: (customValue == null && _amount == a ? AppText.calloutEmphasized.tint(context.colors.onAccent) : AppText.calloutEmphasized).tabular),
                   ),
                 ),
               ),
@@ -150,15 +152,15 @@ class _SeedScreenState extends ConsumerState<SeedScreen> {
           onChanged: (_) => setState(() {}),
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
           style: AppText.subheadline.tabular,
-          placeholderStyle: AppText.subheadline.muted,
-          suffix: Padding(padding: const EdgeInsets.only(right: 14), child: Text(c.currencySymbol, style: AppText.footnote.secondary)),
-          decoration: BoxDecoration(color: AppColors.chip, borderRadius: BorderRadius.circular(12)),
+          placeholderStyle: AppText.subheadline.tint(context.colors.tertiaryLabel),
+          suffix: Padding(padding: const EdgeInsets.only(right: 14), child: Text(c.currencySymbol, style: AppText.footnote.tint(context.colors.secondaryLabel))),
+          decoration: BoxDecoration(color: context.colors.fill, borderRadius: BorderRadius.circular(12)),
         ),
         if (customValue != null && (customValue < c.minAmount || customValue > c.maxAmount))
           Padding(
             padding: const EdgeInsets.only(top: 6),
             child: Text('Entre ${formatAmount(c.minAmount, c.currencySymbol)} et ${formatAmount(c.maxAmount, c.currencySymbol)}.',
-                style: AppText.caption1.danger.tabular),
+                style: AppText.caption1.tint(context.colors.danger).tabular),
           ),
         const SizedBox(height: 16),
         const _Label('Moyen de paiement'),
@@ -191,8 +193,8 @@ class _SeedScreenState extends ConsumerState<SeedScreen> {
           maxLength: 200,
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
           style: AppText.subheadline,
-          placeholderStyle: AppText.subheadline.muted,
-          decoration: BoxDecoration(color: AppColors.chip, borderRadius: BorderRadius.circular(12)),
+          placeholderStyle: AppText.subheadline.tint(context.colors.tertiaryLabel),
+          decoration: BoxDecoration(color: context.colors.fill, borderRadius: BorderRadius.circular(12)),
         ),
         const SizedBox(height: 20),
         GoldButton(
@@ -203,6 +205,18 @@ class _SeedScreenState extends ConsumerState<SeedScreen> {
                   if (!await requireLogin(context, ref, reason: 'semer')) return;
                   if (!context.mounted) return;
                   final method = c.paymentMethods.firstWhere((m) => m.code == _method);
+                  // Page de paiement fournie par l'API : ouverte dans Safari (obligatoire sur iOS)
+                  final checkout = await ref.read(paymentGatewayProvider).checkoutUrl(SeedRequest(
+                        teachingId: t.id,
+                        amount: total,
+                        methodCode: method.code,
+                        message: _message.text.trim().isEmpty ? null : _message.text.trim(),
+                      ));
+                  if (checkout != null) {
+                    await launchUrl(checkout, mode: LaunchMode.inAppBrowserView);
+                    return;
+                  }
+                  if (!context.mounted) return;
                   context.pushReplacement('/seed-pending',
                       extra: SeedArgs(
                         teaching: t,
@@ -217,7 +231,7 @@ class _SeedScreenState extends ConsumerState<SeedScreen> {
         Text(
           'Paiement sécurisé par FineoPay. Un reçu vous est envoyé.\nVotre semence va à : ${t.org.name} · ${t.branchName}.',
           textAlign: TextAlign.center,
-          style: AppText.caption1.secondary.copyWith(height: 1.5),
+          style: AppText.caption1.tint(context.colors.secondaryLabel).copyWith(height: 1.5),
         ),
       ],
     );
@@ -230,7 +244,7 @@ class _Label extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Padding(
         padding: const EdgeInsets.only(bottom: 8),
-        child: Text(text, style: AppText.footnoteEmphasized.secondary),
+        child: Text(text, style: AppText.footnoteEmphasized.tint(context.colors.secondaryLabel)),
       );
 }
 
@@ -248,9 +262,9 @@ class _Choice extends StatelessWidget {
           duration: const Duration(milliseconds: 150),
           alignment: filled ? Alignment.center : Alignment.centerLeft,
           decoration: BoxDecoration(
-            color: filled && selected ? AppColors.gold : AppColors.chip,
+            color: filled && selected ? context.colors.accent : context.colors.fill,
             borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: selected ? AppColors.gold : AppColors.chip, width: 2),
+            border: Border.all(color: selected ? context.colors.accentText : context.colors.fill, width: 2),
           ),
           child: child,
         ),

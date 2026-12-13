@@ -1,148 +1,501 @@
 import 'package:flutter/cupertino.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/api/engagement_state.dart';
 import '../../core/api/models.dart';
+import '../../core/storage/local_store.dart';
 import '../../router.dart';
 import '../../ui/tokens.dart';
 import '../../ui/widgets.dart';
 import 'history_widgets.dart';
+import 'teaching_actions.dart';
 
-/// Lance l'enseignement et ouvre le lecteur adapté (vidéo ou audio).
-void playAndOpen(BuildContext context, WidgetRef ref, Teaching t) => context.openTeaching(ref, t);
+export 'teaching_actions.dart' show playAndOpen;
 
-/// Carte d'enseignement en rangée horizontale (couverture + titre + église).
-class TeachingCard extends ConsumerWidget {
-  const TeachingCard({super.key, required this.teaching, this.size = 140});
-  final Teaching teaching;
+// Cartes et lignes de prédication. Anatomie commune : pochette (carrée pour l'audio, 16:9 pour
+// la vidéo) avec durée et type, titre (2 lignes max), visage et nom du pasteur, sigle de
+// l'église + badge vérifié, compteur de J'aime.
+
+/// Photo ronde d'un pasteur (initiales sans photo).
+class PreacherAvatar extends StatelessWidget {
+  const PreacherAvatar({super.key, required this.person, this.size = 20});
+  final Person person;
   final double size;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) => GestureDetector(
-        onTap: () => playAndOpen(context, ref, teaching),
-        child: SizedBox(
-          width: size,
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Stack(children: [
-              Cover(seed: teaching.id, imageUrl: teaching.coverUrl, label: teaching.series?.title ?? teaching.title, size: size),
-              if (teaching.isVideo) const Positioned(top: 8, left: 8, child: VideoBadge()),
-              // Avancement d'écoute (fine barre dorée en bas de la pochette)
-              Positioned(left: 6, right: 6, bottom: 6, child: TeachingProgressBar(teachingId: teaching.id)),
-            ]),
-            const SizedBox(height: 8),
-            Text(teaching.title, maxLines: 1, overflow: TextOverflow.ellipsis,
-                style: AppText.subheadlineEmphasized),
-            const SizedBox(height: 2),
-            OrgName(teaching.org.name, acronym: teaching.org.acronym, style: AppText.caption1.secondary),
-          ]),
-        ),
+  Widget build(BuildContext context) => Avatar(
+        seed: person.id.isEmpty ? person.fullName : person.id,
+        name: person.fullName,
+        imageUrl: person.avatarUrl,
+        size: size,
+        semanticPrefix: 'Photo de ',
       );
 }
 
-/// Ministère en cercle (« artiste »).
+/// « SIGLE ✓ » : église (sigle ou nom court) et badge vérifié.
+class ChurchTag extends StatelessWidget {
+  const ChurchTag({super.key, required this.org, this.style, this.badgeSize = 12});
+  final OrgSummary org;
+  final TextStyle? style;
+  final double badgeSize;
+
+  @override
+  Widget build(BuildContext context) => Row(mainAxisSize: MainAxisSize.min, children: [
+        Flexible(
+          child: Text(org.shortName,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: style ?? AppText.caption1.tint(context.colors.secondaryLabel)),
+        ),
+        if (org.verified) ...[const SizedBox(width: 3), VerifiedBadge(size: badgeSize)],
+      ]);
+}
+
+/// « Pasteur · SIGLE ✓ » sur une ligne (le nom du pasteur se tronque en premier).
+class PreacherChurchLine extends StatelessWidget {
+  const PreacherChurchLine({super.key, required this.teaching, this.avatar = 0, this.style});
+  final Teaching teaching;
+
+  /// Taille de la photo du pasteur en tête de ligne (0 = sans photo).
+  final double avatar;
+  final TextStyle? style;
+
+  @override
+  Widget build(BuildContext context) {
+    final s = style ?? AppText.footnote.tint(context.colors.secondaryLabel);
+    return Row(children: [
+      if (avatar > 0) ...[PreacherAvatar(person: teaching.preacher, size: avatar), const SizedBox(width: 6)],
+      Flexible(child: Text(teaching.preacher.fullName, maxLines: 1, overflow: TextOverflow.ellipsis, style: s)),
+      Text(' · ', style: s),
+      Flexible(child: ChurchTag(org: teaching.org, style: s, badgeSize: (s.fontSize ?? 13) - 1)),
+    ]);
+  }
+}
+
+/// Métadonnées : « 1,2 k écoutes · il y a 3 j » (écoutes connues) ou « il y a 3 j · 4 min ».
+String teachingMeta(Teaching t) {
+  final parts = <String>[
+    if (t.listenCount != null && t.listenCount! > 0) '${formatCount(t.listenCount!)} écoute${t.listenCount! > 1 ? 's' : ''}',
+    formatAgo(t.publishedAt),
+    if (t.listenCount == null) formatDuration(t.durationSec),
+  ];
+  return parts.where((p) => p.isNotEmpty).join(' · ');
+}
+
+/// Cœur + nombre de J'aime (lecture seule, sur les cartes).
+class LikeCount extends ConsumerWidget {
+  const LikeCount({super.key, required this.teaching, this.style});
+  final Teaching teaching;
+  final TextStyle? style;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final state = ref.watch(likesProvider.select((m) => m[teaching.id]));
+    final liked = state?.liked ?? teaching.likedByMe;
+    final count = state?.count ?? teaching.likeCount;
+    if (!liked && (count == null || count == 0)) return const SizedBox.shrink();
+    final c = context.colors;
+    final s = style ?? AppText.caption1.tint(c.tertiaryLabel);
+    return Row(mainAxisSize: MainAxisSize.min, children: [
+      Icon(liked ? CupertinoIcons.heart_fill : CupertinoIcons.heart,
+          size: (s.fontSize ?? 12) + 1, color: liked ? c.accentText : s.color, semanticLabel: liked ? 'Aimé' : 'J’aime'),
+      if (count != null && count > 0) ...[const SizedBox(width: 3), Text(formatCount(count), style: s.tabular)],
+    ]);
+  }
+}
+
+/// Pochette d'une prédication : 16:9 pour la vidéo, carrée pour l'audio ; durée et progression.
+class TeachingThumb extends StatelessWidget {
+  const TeachingThumb({super.key, required this.teaching, required this.width, this.wide, this.radius = AppRadius.sm, this.badge = true});
+  final Teaching teaching;
+  final double width;
+
+  /// Format 16:9 forcé (true) ou carré (false) ; par défaut selon le type de média.
+  final bool? wide;
+  final double radius;
+  final bool badge;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = teaching;
+    final isWide = wide ?? t.isVideo;
+    final cover = isWide
+        ? WideCover(seed: t.id, imageUrl: t.coverWideUrl, squareUrl: t.coverUrl, label: t.series?.title ?? t.title, width: width, radius: radius, fontSize: 12)
+        : Cover(seed: t.id, imageUrl: t.coverUrl, label: t.series?.title ?? t.title, size: width, radius: radius, fontSize: 13);
+    return SizedBox(
+      width: width,
+      child: Stack(children: [
+        cover,
+        if (badge) Positioned(right: 5, bottom: 5, child: DurationBadge(seconds: t.durationSec, isVideo: t.isVideo)),
+        // Avancement d'écoute (fine barre dorée en bas de la pochette)
+        Positioned(left: 0, right: 0, bottom: 0, child: TeachingProgressBar(teachingId: t.id, flat: true)),
+      ]),
+    );
+  }
+}
+
+/// Petite carte d'étagère (≈ 140 px : deux cartes et demie visibles).
+class TeachingCard extends ConsumerWidget {
+  const TeachingCard({super.key, required this.teaching, this.width = 140, this.showPreacher = true});
+  final Teaching teaching;
+  final double width;
+  final bool showPreacher;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final t = teaching;
+    final c = context.colors;
+    final card = Pressable(
+      onTap: () => playAndOpen(context, ref, t),
+      child: SizedBox(
+        width: width,
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+          TeachingThumb(teaching: t, width: width),
+          const SizedBox(height: 7),
+          Text(t.title, maxLines: 2, overflow: TextOverflow.ellipsis, style: AppText.footnoteEmphasized.copyWith(fontSize: 14, height: 1.25)),
+          const SizedBox(height: 4),
+          if (showPreacher)
+            Row(children: [
+              PreacherAvatar(person: t.preacher, size: 18),
+              const SizedBox(width: 5),
+              Expanded(
+                child: Text(t.preacher.fullName,
+                    maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.caption1.tint(c.secondaryLabel)),
+              ),
+            ]),
+          const SizedBox(height: 2),
+          Row(children: [
+            Flexible(child: ChurchTag(org: t.org, style: AppText.caption1.tint(c.tertiaryLabel), badgeSize: 11)),
+            const SizedBox(width: 6),
+            LikeCount(teaching: t),
+          ]),
+        ]),
+      ),
+    );
+    return Semantics(
+      button: true,
+      label: '${t.title}, ${t.preacher.fullName}, ${t.org.shortName}${t.isVideo ? ', vidéo' : ''}',
+      hint: 'Appui long pour plus d’actions',
+      child: TeachingContextMenu(teaching: t, child: card),
+    );
+  }
+}
+
+/// Carte « À la une » : une seule, large, en 16:9, avec le visage du pasteur.
+class FeaturedCard extends ConsumerWidget {
+  const FeaturedCard({super.key, required this.teaching, this.label = 'À LA UNE'});
+  final Teaching teaching;
+  final String label;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final t = teaching;
+    final c = context.colors;
+    return Pressable(
+      scale: 0.98,
+      onTap: () => playAndOpen(context, ref, t),
+      onLongPress: () => showTeachingActions(context, ref, t),
+      child: Container(
+        decoration: ShapeDecoration(
+          color: c.secondaryBackground,
+          shape: AppRadius.shape(AppRadius.lg),
+          shadows: [BoxShadow(color: c.shadow, blurRadius: 18, offset: const Offset(0, 6))],
+        ),
+        child: ClipRSuperellipse(
+          borderRadius: BorderRadius.circular(AppRadius.lg),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Stack(children: [
+              WideCover(seed: t.id, imageUrl: t.coverWideUrl, squareUrl: t.coverUrl, label: t.title, radius: 0, fontSize: 20),
+              Positioned(right: 10, bottom: 10, child: DurationBadge(seconds: t.durationSec, isVideo: t.isVideo)),
+              Positioned(
+                left: 12,
+                top: 12,
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                  decoration: ShapeDecoration(color: c.accent, shape: AppRadius.shape(6)),
+                  child: MediaQuery.withClampedTextScaling(
+                    maxScaleFactor: 1.2,
+                    child: Text(label, style: AppText.caption2.copyWith(fontWeight: FontWeight.w700, letterSpacing: 0.5, color: c.onAccent)),
+                  ),
+                ),
+              ),
+            ]),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(14, 12, 10, 14),
+              child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                PreacherAvatar(person: t.preacher, size: 36),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Text(t.title, maxLines: 2, overflow: TextOverflow.ellipsis, style: AppText.headline),
+                    const SizedBox(height: 2),
+                    PreacherChurchLine(teaching: t),
+                    const SizedBox(height: 1),
+                    Row(children: [
+                      Flexible(
+                        child: Text(teachingMeta(t),
+                            maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.caption1.tint(c.tertiaryLabel).tabular),
+                      ),
+                      const SizedBox(width: 8),
+                      LikeCount(teaching: t),
+                    ]),
+                  ]),
+                ),
+                MoreButton(teaching: t),
+              ]),
+            ),
+          ]),
+        ),
+      ),
+    );
+  }
+}
+
+/// Bouton « … » d'une ligne : feuille d'actions.
+class MoreButton extends ConsumerWidget {
+  const MoreButton({super.key, required this.teaching});
+  final Teaching teaching;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) => CupertinoButton(
+        padding: EdgeInsets.zero,
+        minimumSize: const Size(36, 36),
+        onPressed: () => showTeachingActions(context, ref, teaching),
+        child: Icon(CupertinoIcons.ellipsis, size: 20, color: context.colors.tertiaryLabel, semanticLabel: 'Plus d’actions'),
+      );
+}
+
+/// Rangée horizontale défilante. Hauteur naturelle (la plus haute carte) : elle suit la taille
+/// du texte du téléphone sans débordement.
+class Shelf extends StatelessWidget {
+  const Shelf({super.key, required this.children, this.spacing = 12});
+  final List<Widget> children;
+  final double spacing;
+
+  @override
+  Widget build(BuildContext context) => SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        padding: const EdgeInsets.symmetric(horizontal: 16),
+        child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          for (var i = 0; i < children.length; i++) ...[if (i > 0) SizedBox(width: spacing), children[i]],
+        ]),
+      );
+}
+
+/// Ligne compacte (façon YouTube) : pochette 96 px, titre sur 2 lignes, « Pasteur · SIGLE ✓ »,
+/// « 1,2 k écoutes · il y a 3 j », bouton « … ».
+class TeachingRow extends ConsumerWidget {
+  const TeachingRow({
+    super.key,
+    required this.teaching,
+    this.leading,
+    this.subtitle,
+    this.trailing,
+    this.highlight = false,
+    this.thumbWidth = 96,
+    this.wide = true,
+    this.padding = const EdgeInsets.symmetric(horizontal: 16, vertical: 7),
+  });
+  final Teaching teaching;
+
+  /// Élément avant la pochette (numéro d'épisode, rang).
+  final Widget? leading;
+
+  /// Ligne de métadonnées libre (par défaut : écoutes, date, durée).
+  final String? subtitle;
+  final Widget? trailing;
+  final bool highlight;
+  final double thumbWidth;
+
+  /// Pochette 16:9 (par défaut) ou carrée.
+  final bool wide;
+  final EdgeInsets padding;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final t = teaching;
+    final c = context.colors;
+    return Semantics(
+      button: true,
+      label: '${t.title}, ${t.preacher.fullName}, ${t.org.shortName}',
+      child: Pressable(
+        scale: 0.985,
+        onTap: () => playAndOpen(context, ref, t),
+        onLongPress: () => showTeachingActions(context, ref, t),
+        child: Padding(
+          padding: padding,
+          child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            if (leading != null) ...[leading!, const SizedBox(width: 10)],
+            TeachingThumb(teaching: t, width: wide ? thumbWidth : thumbWidth * 0.66, wide: wide, radius: AppRadius.xs),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text(t.title,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: AppText.subheadlineEmphasized.copyWith(color: highlight ? c.accentText : c.label, height: 1.25)),
+                const SizedBox(height: 2),
+                PreacherChurchLine(teaching: t, style: AppText.footnote.tint(c.secondaryLabel)),
+                Row(children: [
+                  Flexible(
+                    child: Text(subtitle ?? teachingMeta(t),
+                        maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.caption1.tint(c.tertiaryLabel).tabular),
+                  ),
+                  const SizedBox(width: 6),
+                  LikeCount(teaching: t),
+                ]),
+              ]),
+            ),
+            trailing ?? MoreButton(teaching: t),
+          ]),
+        ),
+      ),
+    );
+  }
+}
+
+/// Ligne de classement : grand chiffre (1, 2, 3 en or), puis la ligne compacte.
+class RankRow extends StatelessWidget {
+  const RankRow({super.key, required this.teaching, required this.rank, this.metric});
+  final Teaching teaching;
+  final int rank;
+
+  /// Mesure du classement (« 120 auditeurs », « 45 J'aime »…).
+  final String? metric;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    return TeachingRow(
+      teaching: teaching,
+      subtitle: metric,
+      leading: SizedBox(
+        width: 30,
+        child: MediaQuery.withClampedTextScaling(
+          maxScaleFactor: 1.2,
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: Alignment.topCenter,
+            child: Text('$rank', style: AppText.rank.tint(rank <= 3 ? c.accentText : c.tertiaryLabel).tabular),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Grande carte de tendance (rang en très grand, comme les « Top » des stores).
+class RankCard extends ConsumerWidget {
+  const RankCard({super.key, required this.teaching, required this.rank, this.width = 140});
+  final Teaching teaching;
+  final int rank;
+  final double width;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final c = context.colors;
+    return SizedBox(
+      width: width + 22,
+      child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        SizedBox(
+          width: 22,
+          child: MediaQuery.withClampedTextScaling(
+            maxScaleFactor: 1.0,
+            child: Text('$rank',
+                style: AppText.rank.copyWith(fontSize: 30, color: rank <= 3 ? c.accentText : c.tertiaryLabel).tabular),
+          ),
+        ),
+        TeachingCard(teaching: teaching, width: width),
+      ]),
+    );
+  }
+}
+
+/// Ministère en cercle, avec badge vérifié.
 class OrgCircle extends StatelessWidget {
-  const OrgCircle({super.key, required this.org, this.size = 104});
+  const OrgCircle({super.key, required this.org, this.size = 72});
   final OrgSummary org;
   final double size;
 
   @override
-  Widget build(BuildContext context) => GestureDetector(
+  Widget build(BuildContext context) => Pressable(
         onTap: () => context.openOrg(org.slug),
         child: SizedBox(
-          width: size,
+          width: size + 16,
           child: Column(children: [
             OrgAvatar(seed: org.id, name: org.name, acronym: org.acronym, imageUrl: org.logoUrl, size: size),
-            const SizedBox(height: 8),
-            OrgName(org.name, acronym: org.acronym, textAlign: TextAlign.center, style: AppText.footnoteEmphasized),
+            const SizedBox(height: 6),
+            ChurchTag(org: org, style: AppText.caption1Emphasized),
           ]),
         ),
       );
 }
 
-/// Rangée horizontale défilante.
-class Shelf extends StatelessWidget {
-  const Shelf({super.key, required this.children, required this.height, this.spacing = 14, this.textHeight = 0});
-  final List<Widget> children;
-  final double height;
-  final double spacing;
-
-  /// Part de [height] occupée par du texte : elle grandit avec la taille de texte du téléphone.
-  final double textHeight;
+/// Pasteur en cercle (« Pasteurs à découvrir ») : photo, nom, église.
+class PreacherCircle extends ConsumerWidget {
+  const PreacherCircle({super.key, required this.preacher, this.size = 72});
+  final Preacher preacher;
+  final double size;
 
   @override
-  Widget build(BuildContext context) => SizedBox(
-        height: height + (MediaQuery.textScalerOf(context).scale(textHeight) - textHeight).clamp(0.0, double.infinity),
-        child: ListView.separated(
-          scrollDirection: Axis.horizontal,
-          padding: const EdgeInsets.symmetric(horizontal: 16),
-          itemCount: children.length,
-          separatorBuilder: (_, _) => SizedBox(width: spacing),
-          itemBuilder: (_, i) => children[i],
-        ),
-      );
-}
-
-/// Ligne d'enseignement (liste verticale).
-class TeachingRow extends ConsumerWidget {
-  const TeachingRow(
-      {super.key, required this.teaching, this.leading, this.subtitle, this.subtitlePrefix, this.trailing, this.highlight = false});
-  final Teaching teaching;
-  final Widget? leading;
-
-  /// Sous-titre libre ; par défaut « [subtitlePrefix]ministère · durée » (sigle si le nom ne tient pas).
-  final String? subtitle;
-  final String? subtitlePrefix;
-  final Widget? trailing;
-  final bool highlight;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) => GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        onTap: () => playAndOpen(context, ref, teaching),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 8),
-          child: Row(children: [
-            ?leading,
-            if (leading != null) const SizedBox(width: 12),
-            Expanded(
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(teaching.title, maxLines: 1, overflow: TextOverflow.ellipsis,
-                    style: highlight ? AppText.subheadlineEmphasized.gold : AppText.subheadlineEmphasized),
-                const SizedBox(height: 3),
-                if (subtitle != null)
-                  Text(subtitle!, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.footnote.secondary.tabular)
-                else
-                  OrgName(
-                    teaching.org.name,
-                    acronym: teaching.org.acronym,
-                    prefix: subtitlePrefix ?? (teaching.isVideo ? 'Vidéo · ' : ''),
-                    suffix: ' · ${formatDuration(teaching.durationSec)}',
-                    style: AppText.footnote.secondary.tabular,
+  Widget build(BuildContext context, WidgetRef ref) {
+    final c = context.colors;
+    final following = ref.watch(followedPreachersProvider).any((p) => p.id == preacher.id);
+    return Semantics(
+      button: true,
+      label: '${preacher.name}${preacher.church == null ? '' : ', ${preacher.church!.shortName}'}',
+      excludeSemantics: true,
+      child: Pressable(
+        onTap: () => context.openPreacher(preacher.id),
+        child: SizedBox(
+          width: size + 18,
+          child: Column(children: [
+            Stack(clipBehavior: Clip.none, children: [
+              PreacherAvatar(person: preacher.asPerson, size: size),
+              if (following)
+                Positioned(
+                  right: 0,
+                  bottom: 0,
+                  child: Container(
+                    padding: const EdgeInsets.all(2),
+                    decoration: BoxDecoration(color: c.background, shape: BoxShape.circle),
+                    child: Icon(CupertinoIcons.checkmark_circle_fill, size: 18, color: c.accentText),
                   ),
-              ]),
-            ),
-            trailing ?? const Icon(CupertinoIcons.ellipsis, color: AppColors.textSecondary, size: 20),
+                ),
+            ]),
+            const SizedBox(height: 6),
+            Text(preacher.name, maxLines: 2, textAlign: TextAlign.center, overflow: TextOverflow.ellipsis, style: AppText.caption1Emphasized),
+            if (preacher.church != null)
+              ChurchTag(org: preacher.church!, style: AppText.caption2.tint(c.secondaryLabel), badgeSize: 10),
           ]),
         ),
-      );
+      ),
+    );
+  }
 }
 
-/// Pastille « Vidéo » posée sur une couverture.
-class VideoBadge extends StatelessWidget {
-  const VideoBadge({super.key});
+/// Petite carte de série (« Séries & podcasts »).
+class SeriesCard extends StatelessWidget {
+  const SeriesCard({super.key, required this.series, this.subtitle, this.width = 140});
+  final SeriesSummary series;
+  final String? subtitle;
+  final double width;
+
   @override
-  // Pastille posée sur une couverture de taille fixe : elle grandit peu avec la taille du texte.
-  Widget build(BuildContext context) => MediaQuery.withClampedTextScaling(
-        maxScaleFactor: 1.2,
-        child: Container(
-          constraints: const BoxConstraints(minHeight: 22),
-          padding: const EdgeInsets.symmetric(horizontal: 8),
-          decoration: BoxDecoration(color: Colors.black.withValues(alpha: 0.6), borderRadius: BorderRadius.circular(999)),
-          child: Row(mainAxisSize: MainAxisSize.min, children: [
-            const Icon(CupertinoIcons.videocam_fill, size: 12, color: AppColors.gold),
-            const SizedBox(width: 4),
-            Text('Vidéo', style: AppText.caption2Emphasized.gold),
-          ]),
-        ),
-      );
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    return Pressable(
+      onTap: () => context.openSeries(series.id),
+      child: SizedBox(
+        width: width,
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Cover(seed: series.id, imageUrl: series.coverUrl, label: series.title, size: width, fontSize: 15),
+          const SizedBox(height: 7),
+          Text(series.title, maxLines: 2, overflow: TextOverflow.ellipsis, style: AppText.footnoteEmphasized.copyWith(fontSize: 14, height: 1.25)),
+          Text(subtitle ?? (series.isPodcast ? 'Podcast' : 'Série'),
+              maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.caption1.tint(c.secondaryLabel)),
+        ]),
+      ),
+    );
+  }
 }

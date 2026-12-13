@@ -45,7 +45,7 @@ class MinistryRow extends StatelessWidget {
                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
                       // Nom complet s'il tient, sinon le sigle du ministère
                       OrgName(org.name, acronym: org.acronym, style: AppText.subheadlineEmphasized),
-                      Text(subtitle, maxLines: 1, overflow: TextOverflow.ellipsis, style: subtitleStyle ?? AppText.caption1.secondary),
+                      Text(subtitle, maxLines: 1, overflow: TextOverflow.ellipsis, style: subtitleStyle ?? AppText.caption1.tint(context.colors.secondaryLabel)),
                     ]),
                   ),
                 ]),
@@ -82,7 +82,7 @@ class _ExpandableDescriptionState extends State<ExpandableDescription> {
           child: Container(
             width: double.infinity,
             padding: const EdgeInsets.all(12),
-            decoration: BoxDecoration(color: AppColors.surface, borderRadius: BorderRadius.circular(12)),
+            decoration: BoxDecoration(color: context.colors.secondaryBackground, borderRadius: BorderRadius.circular(12)),
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               if (widget.header != null) ...[
                 Text(widget.header!, style: AppText.footnoteEmphasized),
@@ -91,9 +91,9 @@ class _ExpandableDescriptionState extends State<ExpandableDescription> {
               Text(widget.text,
                   maxLines: _open ? null : 3,
                   overflow: _open ? null : TextOverflow.ellipsis,
-                  style: AppText.footnote.secondary.copyWith(height: 1.45)),
+                  style: AppText.footnote.tint(context.colors.secondaryLabel).copyWith(height: 1.45)),
               const SizedBox(height: 4),
-              Text(_open ? 'Moins' : 'Plus', style: AppText.footnoteEmphasized.gold),
+              Text(_open ? 'Moins' : 'Plus', style: AppText.footnoteEmphasized.tint(context.colors.accentText)),
             ]),
           ),
         ),

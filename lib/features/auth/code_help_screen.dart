@@ -33,14 +33,14 @@ class _CodeHelpScreenState extends State<CodeHelpScreen> {
       bottom: Container(
         width: double.infinity,
         padding: const EdgeInsets.all(14),
-        decoration: BoxDecoration(color: AppColors.surface, borderRadius: BorderRadius.circular(14)),
+        decoration: BoxDecoration(color: context.colors.secondaryBackground, borderRadius: BorderRadius.circular(14)),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text('Vous n’avez plus accès à ce numéro ?', style: AppText.subheadline.secondary),
+          Text('Vous n’avez plus accès à ce numéro ?', style: AppText.subheadline.tint(context.colors.secondaryLabel)),
           CupertinoButton(
             padding: const EdgeInsets.only(top: 6),
             minimumSize: const Size(0, 0),
             onPressed: () => context.push('/recover'),
-            child: Text('J’ai changé de numéro', style: AppText.subheadlineEmphasized.gold),
+            child: Text('J’ai changé de numéro', style: AppText.subheadlineEmphasized.tint(context.colors.accentText)),
           ),
         ]),
       ),
@@ -60,24 +60,24 @@ class _CodeHelpScreenState extends State<CodeHelpScreen> {
                 constraints: const BoxConstraints(minHeight: 72),
                 padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
                 decoration: BoxDecoration(
-                  color: AppColors.surface,
+                  color: context.colors.secondaryBackground,
                   borderRadius: BorderRadius.circular(14),
-                  border: Border.all(color: _picked == o.id ? AppColors.gold : Colors.transparent, width: 2),
+                  border: Border.all(color: _picked == o.id ? context.colors.accentText : Colors.transparent, width: 2),
                 ),
                 child: Row(children: [
                   Container(
                     width: 40,
                     height: 40,
                     alignment: Alignment.center,
-                    decoration: BoxDecoration(color: AppColors.goldSoft, borderRadius: BorderRadius.circular(12)),
-                    child: Text(o.tag, style: AppText.caption1Emphasized.gold.tabular),
+                    decoration: BoxDecoration(color: context.colors.accentSoft, borderRadius: BorderRadius.circular(12)),
+                    child: Text(o.tag, style: AppText.caption1Emphasized.tint(context.colors.accentText).tabular),
                   ),
                   const SizedBox(width: 14),
                   Expanded(
                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                       Text(o.title, maxLines: 2, overflow: TextOverflow.ellipsis, style: AppText.subheadlineEmphasized),
                       const SizedBox(height: 3),
-                      Text(o.desc, style: AppText.footnote.secondary.copyWith(height: 1.4)),
+                      Text(o.desc, style: AppText.footnote.tint(context.colors.secondaryLabel).copyWith(height: 1.4)),
                     ]),
                   ),
                 ]),
@@ -88,9 +88,9 @@ class _CodeHelpScreenState extends State<CodeHelpScreen> {
           Padding(
             padding: const EdgeInsets.only(top: 4),
             child: Row(children: [
-              const Icon(CupertinoIcons.info_circle, size: 18, color: AppColors.gold),
+              Icon(CupertinoIcons.info_circle, size: 18, color: context.colors.accentText),
               const SizedBox(width: 8),
-              Expanded(child: Text(picked.done, style: AppText.subheadlineEmphasized.gold)),
+              Expanded(child: Text(picked.done, style: AppText.subheadlineEmphasized.tint(context.colors.accentText))),
             ]),
           ),
       ],

@@ -35,7 +35,7 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
     final orgs = ref.watch(organizationsProvider(null));
     final n = _selected.length;
     return Scaffold(
-      backgroundColor: AppColors.bg,
+      backgroundColor: context.colors.background,
       body: SafeArea(
         child: Stack(children: [
           ListView(
@@ -46,20 +46,20 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
                 child: CupertinoButton(
                   padding: EdgeInsets.zero,
                   onPressed: () => _finish(follow: false),
-                  child: Text('Passer', style: AppText.bodyEmphasized.secondary),
+                  child: Text('Passer', style: AppText.bodyEmphasized.tint(context.colors.secondaryLabel)),
                 ),
               ),
               const Text('Quelles églises voulez-vous suivre ?', maxLines: 2, overflow: TextOverflow.ellipsis, style: AppText.largeTitle),
               const SizedBox(height: 8),
               Text('Vous recevrez leurs nouveaux messages sur votre accueil. Vous pourrez changer à tout moment.',
-                  style: AppText.subheadline.secondary.copyWith(height: 1.5)),
+                  style: AppText.subheadline.tint(context.colors.secondaryLabel).copyWith(height: 1.5)),
               const SizedBox(height: 16),
               CupertinoSearchTextField(
                 placeholder: 'Rechercher une église',
-                backgroundColor: Colors.white,
-                style: AppText.bodyEmphasized.copyWith(color: AppColors.bg),
-                itemColor: AppColors.bg,
-                placeholderStyle: AppText.body.copyWith(color: const Color(0xFF6E6E73)),
+                backgroundColor: context.colors.fill,
+                style: AppText.bodyEmphasized.copyWith(color: context.colors.label),
+                itemColor: context.colors.secondaryLabel,
+                placeholderStyle: AppText.body.copyWith(color: context.colors.secondaryLabel),
                 onChanged: (v) => setState(() => _search = v.trim().toLowerCase()),
               ),
               const SizedBox(height: 20),
@@ -68,7 +68,7 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
                 error: (e, _) => ErrorView(error: e, onRetry: () => ref.invalidate(organizationsProvider)),
                 data: (page) {
                   final list = page.items.where((o) => _search.isEmpty || o.name.toLowerCase().contains(_search)).toList();
-                  if (list.isEmpty) return Text('Aucune église trouvée.', style: AppText.footnote.secondary);
+                  if (list.isEmpty) return Text('Aucune église trouvée.', style: AppText.footnote.tint(context.colors.secondaryLabel));
                   // Le nom (2 lignes ≈ 34 px sur ~148 px de case) grandit avec la taille de texte du téléphone.
                   final nameGrowth = (MediaQuery.textScalerOf(context).scale(34) - 34).clamp(0.0, double.infinity);
                   return GridView.count(
@@ -92,7 +92,7 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
                                 Container(
                                   decoration: BoxDecoration(
                                     shape: BoxShape.circle,
-                                    border: Border.all(color: _selected.containsKey(o.id) ? AppColors.gold : Colors.transparent, width: 3),
+                                    border: Border.all(color: _selected.containsKey(o.id) ? context.colors.accentText : Colors.transparent, width: 3),
                                   ),
                                   child: OrgAvatar(seed: o.id, name: o.name, acronym: o.acronym, imageUrl: o.logoUrl, size: 92),
                                 ),
@@ -104,11 +104,11 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
                                       width: 28,
                                       height: 28,
                                       decoration: BoxDecoration(
-                                        color: AppColors.gold,
+                                        color: context.colors.accentText,
                                         shape: BoxShape.circle,
-                                        border: Border.all(color: AppColors.bg, width: 3),
+                                        border: Border.all(color: context.colors.background, width: 3),
                                       ),
-                                      child: const Icon(CupertinoIcons.checkmark, size: 13, color: AppColors.bg),
+                                      child: Icon(CupertinoIcons.checkmark, size: 13, color: context.colors.onAccent),
                                     ),
                                   ),
                               ]),
@@ -130,8 +130,8 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
             bottom: 0,
             child: Container(
               padding: const EdgeInsets.fromLTRB(20, 24, 20, 16),
-              decoration: const BoxDecoration(
-                gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0x00121212), AppColors.bg], stops: [0, 0.3]),
+              decoration: BoxDecoration(
+                gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [context.colors.background.withValues(alpha: 0), context.colors.background], stops: [0, 0.3]),
               ),
               child: GoldButton(
                 label: n == 0 ? 'Choisissez au moins une église' : 'Suivre $n église${n > 1 ? 's' : ''} et continuer',

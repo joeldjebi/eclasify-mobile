@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:share_plus/share_plus.dart';
 
 import '../../core/api/catalog.dart';
 import '../../core/api/models.dart';
@@ -14,12 +13,10 @@ import '../../core/player/sleep_timer.dart';
 import '../../core/player/video_controller.dart';
 import '../../ui/tokens.dart';
 import '../../ui/widgets.dart';
-import '../common/sheets.dart';
+import '../common/teaching_actions.dart';
 
 // Feuilles d'options du lecteur (audio et vidéo), dans le style des feuilles iOS.
 
-const _sheetColor = Color(0xFF1C1C1E);
-const _rowDivider = Color(0xFF2C2C2E);
 
 /// Cadre d'une feuille iOS sombre (coins arrondis, poignée, titre centré, bouton OK).
 class _SheetFrame extends StatelessWidget {
@@ -37,7 +34,7 @@ class _SheetFrame extends StatelessWidget {
       child: Container(
         constraints: BoxConstraints(maxHeight: maxHeight),
         margin: const EdgeInsets.symmetric(horizontal: 8),
-        decoration: BoxDecoration(color: _sheetColor, borderRadius: BorderRadius.circular(14)),
+        decoration: ShapeDecoration(color: context.colors.secondaryBackground, shape: AppRadius.shape(14)),
         child: Material(
           type: MaterialType.transparency,
           child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
@@ -48,14 +45,14 @@ class _SheetFrame extends StatelessWidget {
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                     Text(title, maxLines: 2, overflow: TextOverflow.ellipsis, style: AppText.headline),
                     if (subtitle != null)
-                      Text(subtitle!, maxLines: 2, overflow: TextOverflow.ellipsis, style: AppText.footnote.secondary),
+                      Text(subtitle!, maxLines: 2, overflow: TextOverflow.ellipsis, style: AppText.footnote.tint(context.colors.secondaryLabel)),
                   ]),
                 ),
                 CupertinoButton(
                   padding: const EdgeInsets.symmetric(horizontal: 8),
                   minimumSize: const Size(44, 44),
                   onPressed: () => Navigator.of(context).pop(),
-                  child: Text('OK', style: AppText.headline.gold),
+                  child: Text('OK', style: AppText.headline.tint(context.colors.accentText)),
                 ),
               ]),
             ),
@@ -90,7 +87,7 @@ class _SpeedSheet extends ConsumerWidget {
       subtitle: 'Mémorisée pour l’audio et la vidéo',
       child: Column(children: [
         Text(PlaybackSpeed.label(speed),
-            semanticsLabel: 'Vitesse ${PlaybackSpeed.label(speed)}', style: AppText.largeTitle.gold.tabular),
+            semanticsLabel: 'Vitesse ${PlaybackSpeed.label(speed)}', style: AppText.largeTitle.tint(context.colors.accentText).tabular),
         const SizedBox(height: 8),
         Row(children: [
           _StepButton(
@@ -104,7 +101,7 @@ class _SpeedSheet extends ConsumerWidget {
               min: PlaybackSpeed.min,
               max: PlaybackSpeed.max,
               divisions: 30,
-              activeColor: AppColors.gold,
+              activeColor: context.colors.accentText,
               onChanged: options.setSpeed,
             ),
           ),
@@ -139,7 +136,7 @@ class _StepButton extends StatelessWidget {
         padding: EdgeInsets.zero,
         minimumSize: const Size(44, 44),
         onPressed: onPressed,
-        child: Icon(icon, size: 24, color: onPressed == null ? AppColors.outline : AppColors.text, semanticLabel: label),
+        child: Icon(icon, size: 24, color: onPressed == null ? context.colors.opaqueSeparator : context.colors.label, semanticLabel: label),
       );
 }
 
@@ -177,15 +174,15 @@ class _SkipRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Row(children: [
-          Icon(icon, size: 22, color: AppColors.gold),
+          Icon(icon, size: 22, color: context.colors.accentText),
           const SizedBox(width: 8),
           Expanded(child: Text(label, style: AppText.subheadline)),
         ]),
         const SizedBox(height: 8),
         CupertinoSlidingSegmentedControl<int>(
           groupValue: value,
-          backgroundColor: AppColors.chip,
-          thumbColor: AppColors.gold,
+          backgroundColor: context.colors.fill,
+          thumbColor: context.colors.accentText,
           onValueChanged: (v) {
             if (v != null) onChanged(v);
           },
@@ -193,7 +190,7 @@ class _SkipRow extends StatelessWidget {
             for (final s in skipChoices)
               s: Padding(
                 padding: const EdgeInsets.symmetric(vertical: 6),
-                child: Text('$s s', style: (s == value ? AppText.footnoteEmphasized.onGold : AppText.footnoteEmphasized).tabular),
+                child: Text('$s s', style: (s == value ? AppText.footnoteEmphasized.tint(context.colors.onAccent) : AppText.footnoteEmphasized).tabular),
               ),
           },
         ),
@@ -230,20 +227,20 @@ Future<void> showSleepSheet(BuildContext context, WidgetRef ref) {
               Navigator.pop(sheet);
             },
             child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-              Flexible(child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.body.gold)),
-              if (selected) ...[const SizedBox(width: 8), const Icon(CupertinoIcons.checkmark_alt, size: 18, color: AppColors.gold)],
+              Flexible(child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.body.tint(context.colors.accentText))),
+              if (selected) ...[const SizedBox(width: 8), Icon(CupertinoIcons.checkmark_alt, size: 18, color: context.colors.accentText)],
             ]),
           );
       return CupertinoActionSheet(
-        title: Text('Minuteur de sommeil', style: AppText.footnoteEmphasized.secondary),
+        title: Text('Minuteur de sommeil', style: AppText.footnoteEmphasized.tint(context.colors.secondaryLabel)),
         message: s.active
             ? SleepCountdown(builder: (left) => Text(
                   s.endOfEpisode
                       ? 'Arrêt à la fin de l’épisode${left == null ? '' : ', dans ${formatClock(left)}'}'
                       : 'Arrêt dans ${formatClock(left ?? Duration.zero)}',
-                  style: AppText.footnote.secondary.tabular,
+                  style: AppText.footnote.tint(context.colors.secondaryLabel).tabular,
                 ))
-            : Text('La lecture se mettra en pause toute seule.', style: AppText.footnote.secondary),
+            : Text('La lecture se mettra en pause toute seule.', style: AppText.footnote.tint(context.colors.secondaryLabel)),
         actions: [
           for (final m in [5, 10, 15, 30, 45, 60]) choice('$m minutes', () => timer.setDuration(Duration(minutes: m))),
           choice('Fin de l’épisode', timer.setEndOfEpisode, selected: s.endOfEpisode),
@@ -254,12 +251,12 @@ Future<void> showSleepSheet(BuildContext context, WidgetRef ref) {
                 timer.cancel();
                 Navigator.pop(sheet);
               },
-              child: Text('Désactiver le minuteur', style: AppText.body.danger),
+              child: Text('Désactiver le minuteur', style: AppText.body.tint(context.colors.danger)),
             ),
         ],
         cancelButton: CupertinoActionSheetAction(
           onPressed: () => Navigator.pop(sheet),
-          child: Text('Annuler', style: AppText.headline.gold),
+          child: Text('Annuler', style: AppText.headline.tint(context.colors.accentText)),
         ),
       );
     }),
@@ -342,12 +339,12 @@ class _QueueSheet extends ConsumerWidget {
         if (seriesId == null)
           Padding(
             padding: const EdgeInsets.symmetric(vertical: 12),
-            child: Text('Ce message ne fait pas partie d’une série : rien à enchaîner.', style: AppText.footnote.secondary),
+            child: Text('Ce message ne fait pas partie d’une série : rien à enchaîner.', style: AppText.footnote.tint(context.colors.secondaryLabel)),
           )
         else
           series!.when(
             loading: () => const LoadingView(),
-            error: (_, _) => Text('Épisodes indisponibles. Vérifiez votre connexion.', style: AppText.footnote.secondary),
+            error: (_, _) => Text('Épisodes indisponibles. Vérifiez votre connexion.', style: AppText.footnote.tint(context.colors.secondaryLabel)),
             data: (s) => Column(children: [
               for (final t in s.teachings)
                 _QueueRow(
@@ -379,20 +376,20 @@ class _SwitchRow extends StatelessWidget {
   Widget build(BuildContext context) => MergeSemantics(
         child: Container(
           constraints: const BoxConstraints(minHeight: 56),
-          decoration: const BoxDecoration(border: Border(bottom: BorderSide(color: _rowDivider, width: 0.5))),
+          decoration: BoxDecoration(border: Border(bottom: BorderSide(color: context.colors.separator, width: 0.5))),
           child: Row(children: [
-            Icon(icon, size: 22, color: AppColors.gold),
+            Icon(icon, size: 22, color: context.colors.accentText),
             const SizedBox(width: 12),
             Expanded(
               child: Padding(
                 padding: const EdgeInsets.symmetric(vertical: 8),
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Text(label, style: AppText.subheadline),
-                  Text(detail, style: AppText.caption1.secondary),
+                  Text(detail, style: AppText.caption1.tint(context.colors.secondaryLabel)),
                 ]),
               ),
             ),
-            CupertinoSwitch(value: value, activeTrackColor: AppColors.gold, onChanged: onChanged),
+            CupertinoSwitch(value: value, activeTrackColor: context.colors.accentText, onChanged: onChanged),
           ]),
         ),
       );
@@ -425,8 +422,8 @@ class _QueueRow extends StatelessWidget {
             SizedBox(
               width: 28,
               child: current
-                  ? const Icon(CupertinoIcons.speaker_2_fill, size: 18, color: AppColors.gold, semanticLabel: 'En cours')
-                  : Text(t.episodeNumber?.toString() ?? '•', textAlign: TextAlign.center, style: AppText.footnote.secondary.tabular),
+                  ? Icon(CupertinoIcons.speaker_2_fill, size: 18, color: context.colors.accentText, semanticLabel: 'En cours')
+                  : Text(t.episodeNumber?.toString() ?? '•', textAlign: TextAlign.center, style: AppText.footnote.tint(context.colors.secondaryLabel).tabular),
             ),
             const SizedBox(width: 8),
             Expanded(
@@ -434,8 +431,8 @@ class _QueueRow extends StatelessWidget {
                 Text(t.title,
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
-                    style: current ? AppText.subheadlineEmphasized.gold : AppText.subheadlineEmphasized),
-                if (meta.isNotEmpty) Text(meta, style: AppText.caption1.secondary.tabular),
+                    style: current ? AppText.subheadlineEmphasized.tint(context.colors.accentText) : AppText.subheadlineEmphasized),
+                if (meta.isNotEmpty) Text(meta, style: AppText.caption1.tint(context.colors.secondaryLabel).tabular),
               ]),
             ),
           ]),
@@ -468,7 +465,7 @@ class PlayerShortcut extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = active ? AppColors.gold : AppColors.textSecondary;
+    final color = active ? context.colors.accentText : context.colors.secondaryLabel;
     return Semantics(
       button: true,
       selected: active,
@@ -486,7 +483,7 @@ class PlayerShortcut extends StatelessWidget {
               height: 26,
               child: Center(
                 child: IconTheme.merge(
-                  data: IconThemeData(color: active ? AppColors.gold : AppColors.text, size: 22),
+                  data: IconThemeData(color: active ? context.colors.accentText : context.colors.label, size: 22),
                   child: FittedBox(fit: BoxFit.scaleDown, child: child),
                 ),
               ),
@@ -521,8 +518,8 @@ class PlayerActionPill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final background = primary ? AppColors.gold : (active ? AppColors.goldSoft : AppColors.chip);
-    final foreground = primary ? AppColors.bg : (active ? AppColors.gold : AppColors.text);
+    final background = primary ? context.colors.accent : (active ? context.colors.accentSoft : context.colors.fill);
+    final foreground = primary ? context.colors.onAccent : (active ? context.colors.accentText : context.colors.label);
     return Semantics(
       button: true,
       selected: active,
@@ -652,9 +649,9 @@ class _SettingRow extends StatelessWidget {
           onTap: onTap,
           child: Container(
             constraints: const BoxConstraints(minHeight: 52),
-            decoration: const BoxDecoration(border: Border(bottom: BorderSide(color: _rowDivider, width: 0.5))),
+            decoration: BoxDecoration(border: Border(bottom: BorderSide(color: context.colors.separator, width: 0.5))),
             child: Row(children: [
-              Icon(icon, size: 22, color: destructive ? AppColors.danger : AppColors.gold),
+              Icon(icon, size: 22, color: destructive ? context.colors.danger : context.colors.accentText),
               const SizedBox(width: 12),
               Expanded(
                 child: Padding(
@@ -662,34 +659,22 @@ class _SettingRow extends StatelessWidget {
                   child: Text(label,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
-                      style: destructive ? AppText.subheadline.danger : AppText.subheadline),
+                      style: destructive ? AppText.subheadline.tint(context.colors.danger) : AppText.subheadline),
                 ),
               ),
               if (value != null) ...[
                 const SizedBox(width: 8),
                 Flexible(
                   child: Text(value!,
-                      maxLines: 1, overflow: TextOverflow.ellipsis, textAlign: TextAlign.end, style: AppText.subheadline.secondary.tabular),
+                      maxLines: 1, overflow: TextOverflow.ellipsis, textAlign: TextAlign.end, style: AppText.subheadline.tint(context.colors.secondaryLabel).tabular),
                 ),
                 const SizedBox(width: 4),
-                const Icon(CupertinoIcons.chevron_right, size: 16, color: AppColors.textMuted),
+                Icon(CupertinoIcons.chevron_right, size: 16, color: context.colors.tertiaryLabel),
               ],
             ]),
           ),
         ),
       );
-}
-
-// ── Partage ──
-
-/// Partage natif d'un lien vers le message (`eclesify://app/t/<id>`).
-Future<void> shareTeaching(BuildContext context, Teaching t) async {
-  final box = context.findRenderObject() as RenderBox?;
-  await SharePlus.instance.share(ShareParams(
-    text: shareTextFor(t),
-    subject: t.title,
-    sharePositionOrigin: box == null ? null : box.localToGlobal(Offset.zero) & box.size,
-  ));
 }
 
 // ── Qualité vidéo ──
@@ -699,24 +684,24 @@ Future<void> showQualitySheet(BuildContext context) => showCupertinoModalPopup<v
       context: context,
       useRootNavigator: true,
       builder: (sheet) => CupertinoActionSheet(
-        title: Text('Qualité de la vidéo', style: AppText.footnoteEmphasized.secondary),
+        title: Text('Qualité de la vidéo', style: AppText.footnoteEmphasized.tint(context.colors.secondaryLabel)),
         message: Text(
           'Les prédications sont diffusées en 480p, une qualité adaptée aux données mobiles. Aucune autre qualité n’est proposée pour l’instant.',
-          style: AppText.footnote.secondary,
+          style: AppText.footnote.tint(context.colors.secondaryLabel),
         ),
         actions: [
           CupertinoActionSheetAction(
             onPressed: () => Navigator.pop(sheet),
             child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-              Text('480p', style: AppText.body.gold.tabular),
+              Text('480p', style: AppText.body.tint(context.colors.accentText).tabular),
               const SizedBox(width: 8),
-              const Icon(CupertinoIcons.checkmark_alt, size: 18, color: AppColors.gold),
+              Icon(CupertinoIcons.checkmark_alt, size: 18, color: context.colors.accentText),
             ]),
           ),
         ],
         cancelButton: CupertinoActionSheetAction(
           onPressed: () => Navigator.pop(sheet),
-          child: Text('OK', style: AppText.headline.gold),
+          child: Text('OK', style: AppText.headline.tint(context.colors.accentText)),
         ),
       ),
     );
@@ -734,12 +719,12 @@ class OptionAction extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = destructive ? AppColors.danger : AppColors.text;
+    final color = destructive ? context.colors.danger : context.colors.label;
     return CupertinoActionSheetAction(
       isDestructiveAction: destructive,
       onPressed: onPressed,
       child: Row(children: [
-        Icon(icon, size: 22, color: destructive ? AppColors.danger : AppColors.gold),
+        Icon(icon, size: 22, color: destructive ? context.colors.danger : context.colors.accentText),
         const SizedBox(width: 14),
         Expanded(
           child: Text(label, maxLines: 2, overflow: TextOverflow.ellipsis, style: AppText.body.copyWith(color: color)),
@@ -747,7 +732,7 @@ class OptionAction extends StatelessWidget {
         if (value != null) ...[
           const SizedBox(width: 8),
           Flexible(
-            child: Text(value!, maxLines: 1, overflow: TextOverflow.ellipsis, textAlign: TextAlign.end, style: AppText.subheadline.secondary.tabular),
+            child: Text(value!, maxLines: 1, overflow: TextOverflow.ellipsis, textAlign: TextAlign.end, style: AppText.subheadline.tint(context.colors.secondaryLabel).tabular),
           ),
         ],
       ]),
@@ -795,17 +780,17 @@ Future<void> showPlayerOptions(
               name: t.org.name,
               acronym: t.org.acronym,
               prefix: '${t.preacher.fullName} · ',
-              style: AppText.footnote.secondary,
+              style: AppText.footnote.tint(context.colors.secondaryLabel),
               maxWidth: MediaQuery.sizeOf(context).width - 64),
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
-          style: AppText.footnote.secondary,
+          style: AppText.footnote.tint(context.colors.secondaryLabel),
         ),
         actions: [
           OptionAction(
             icon: CupertinoIcons.share,
             label: 'Partager',
-            onPressed: () => then(() => shareTeaching(context, t)),
+            onPressed: () => then(() => shareTeaching(context, ref, t)),
           ),
           if (!isVideo)
             OptionAction(
@@ -843,23 +828,11 @@ Future<void> showPlayerOptions(
         ],
         cancelButton: CupertinoActionSheetAction(
           onPressed: () => Navigator.pop(sheet),
-          child: Text('Annuler', style: AppText.headline.gold),
+          child: Text('Annuler', style: AppText.headline.tint(context.colors.accentText)),
         ),
       );
     }),
   );
-}
-
-/// Télécharge un message pour l'écouter hors ligne (compte requis).
-Future<void> downloadTeaching(BuildContext context, WidgetRef ref, Teaching t) async {
-  if (!await requireLogin(context, ref, reason: 'télécharger ce message')) return;
-  if (context.mounted) showToast(context, 'Téléchargement en cours…');
-  try {
-    await ref.read(downloadsProvider.notifier).download(t);
-    if (context.mounted) showToast(context, 'Disponible hors ligne.');
-  } catch (_) {
-    if (context.mounted) showToast(context, 'Téléchargement impossible. Réessayez.');
-  }
 }
 
 Future<void> _removeDownload(BuildContext context, WidgetRef ref, Teaching t) async {

@@ -15,7 +15,7 @@ class BackScaffold extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        backgroundColor: AppColors.bg,
+        backgroundColor: context.colors.background,
         body: SafeArea(
           child: Column(children: [
             Expanded(
@@ -29,7 +29,7 @@ class BackScaffold extends StatelessWidget {
                         padding: EdgeInsets.zero,
                         minimumSize: const Size(44, 44),
                         onPressed: () => context.pop(),
-                        child: const Icon(CupertinoIcons.chevron_back, color: Colors.white, size: 24, semanticLabel: 'Retour'),
+                        child: Icon(CupertinoIcons.chevron_back, color: context.colors.accentText, size: 26, semanticLabel: 'Retour'),
                       ),
                     ),
                     const Spacer(),
@@ -39,7 +39,7 @@ class BackScaffold extends StatelessWidget {
                   Text(title, maxLines: 2, overflow: TextOverflow.ellipsis, style: AppText.largeTitle.copyWith(height: 1.15)),
                   if (lead != null) ...[
                     const SizedBox(height: 8),
-                    Text(lead!, style: AppText.subheadline.secondary.copyWith(height: 1.5)),
+                    Text(lead!, style: AppText.subheadline.tint(context.colors.secondaryLabel).copyWith(height: 1.5)),
                   ],
                   const SizedBox(height: 22),
                   ...children,

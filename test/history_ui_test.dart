@@ -1,3 +1,4 @@
+import 'package:flutter/cupertino.dart';
 import 'dart:convert';
 
 import 'package:eclesify/core/auth/auth_controller.dart';
@@ -78,7 +79,7 @@ void main() {
 
   testWidgets('Bibliothèque : « Récents » du plus récent au plus ancien, avec avancement', (tester) async {
     final c = await pump(tester, const Scaffold(body: LibraryScreen()));
-    expect(find.text('Effacer l’historique'), findsOneWidget);
+    expect(find.text('Effacer'), findsOneWidget);
     expect(find.text('Terminé'), findsOneWidget);
     expect(find.text('Il reste 56 min'), findsOneWidget);
     expect(find.text('Reprendre à 12:34'), findsOneWidget);
@@ -93,10 +94,11 @@ void main() {
     expect(c.read(playbackHistoryProvider).map((x) => x.id), isNot(contains('t-1')));
 
     // Effacer tout, après confirmation
-    await tester.tap(find.text('Effacer l’historique'));
+    await tester.tap(find.text('Effacer'));
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
-    await tester.tap(find.text('Effacer'));
+    // Confirmation (dialogue iOS) : le bouton destructif « Effacer »
+    await tester.tap(find.descendant(of: find.byType(CupertinoAlertDialog), matching: find.text('Effacer')));
     await tester.pumpAndSettle();
     expect(c.read(playbackHistoryProvider), isEmpty);
     await expectNoOverflow(tester);

@@ -76,7 +76,18 @@ class Country {
 }
 
 class OrgSummary {
-  OrgSummary({required this.id, required this.name, required this.slug, this.acronym, this.description, this.logoUrl, this.countryName});
+  OrgSummary({
+    required this.id,
+    required this.name,
+    required this.slug,
+    this.acronym,
+    this.description,
+    this.logoUrl,
+    this.countryName,
+    this.followerCount,
+    this.followedByMe,
+    this.verified = true,
+  });
   final String id;
   final String name;
   final String slug;
@@ -89,15 +100,30 @@ class OrgSummary {
   final String? logoUrl;
   final String? countryName;
 
+  /// Nombre d'abonnés (null si l'API ne le fournit pas encore).
+  final int? followerCount;
+
+  /// Le fidèle connecté suit ce ministère (null sans connexion ou si l'API ne le dit pas).
+  final bool? followedByMe;
+
+  /// Seuls les ministères vérifiés apparaissent dans le catalogue public.
+  final bool verified;
+
   factory OrgSummary.fromJson(Map<String, dynamic> j) => OrgSummary(
         id: j['id'] as String,
         name: j['name'] as String,
-        slug: j['slug'] as String,
+        slug: (j['slug'] as String?) ?? '',
         acronym: j['acronym'] as String?,
         description: j['description'] as String?,
         logoUrl: j['logoUrl'] as String?,
         countryName: (j['country'] as Map<String, dynamic>?)?['name'] as String?,
+        followerCount: (j['followerCount'] as num?)?.toInt(),
+        followedByMe: j['followedByMe'] as bool?,
+        verified: (j['verified'] as bool?) ?? true,
       );
+
+  /// Sigle s'il existe, sinon le nom.
+  String get shortName => (acronym != null && acronym!.isNotEmpty) ? acronym! : name;
 
   Map<String, dynamic> toJson() => {'id': id, 'name': name, 'slug': slug, 'acronym': acronym, 'logoUrl': logoUrl};
   factory OrgSummary.fromStored(Map<String, dynamic> j) => OrgSummary(
@@ -148,10 +174,13 @@ class SeriesSummary {
 }
 
 class OrgDetail {
-  OrgDetail({required this.org, required this.branches, required this.series, this.currencyCode});
+  OrgDetail({required this.org, required this.branches, required this.series, this.preachers = const [], this.currencyCode});
   final OrgSummary org;
   final List<BranchSummary> branches;
   final List<SeriesSummary> series;
+
+  /// « Nos pasteurs » : prédicateurs ayant publié dans ce ministère (vide si l'API ne le fournit pas).
+  final List<Person> preachers;
   final String? currencyCode;
 
   factory OrgDetail.fromJson(Map<String, dynamic> j) => OrgDetail(
@@ -159,22 +188,60 @@ class OrgDetail {
         currencyCode: (j['country'] as Map<String, dynamic>?)?['currencyCode'] as String?,
         branches: (j['branches'] as List).map((b) => BranchSummary.fromJson(b as Map<String, dynamic>)).toList(),
         series: (j['series'] as List).map((s) => SeriesSummary.fromJson(s as Map<String, dynamic>)).toList(),
+        preachers: ((j['preachers'] as List?) ?? const []).map((p) => Person.fromJson(p as Map<String, dynamic>)).toList(),
       );
 }
 
+/// Prédicateur tel qu'il apparaît sur une carte d'enseignement : nom, titre, photo.
 class Person {
-  Person({required this.id, this.firstName, this.lastName});
+  Person({required this.id, this.firstName, this.lastName, this.name, this.title, this.avatarUrl});
   final String id;
   final String? firstName;
   final String? lastName;
 
+  /// Nom affiché fourni par l'API (sinon prénom + nom).
+  final String? name;
+
+  /// Titre public, ex : « Pasteur principal ».
+  final String? title;
+
+  /// Photo (lien signé temporaire), null = initiales.
+  final String? avatarUrl;
+
   String get fullName {
+    if (name != null && name!.trim().isNotEmpty) return name!.trim();
     final n = [firstName, lastName].whereType<String>().where((s) => s.isNotEmpty).join(' ');
     return n.isEmpty ? 'Prédicateur' : n;
   }
 
-  factory Person.fromJson(Map<String, dynamic> j) =>
-      Person(id: j['id'] as String, firstName: j['firstName'] as String?, lastName: j['lastName'] as String?);
+  factory Person.fromJson(Map<String, dynamic> j) => Person(
+        id: j['id'] as String,
+        firstName: j['firstName'] as String?,
+        lastName: j['lastName'] as String?,
+        name: j['name'] as String?,
+        title: j['title'] as String?,
+        avatarUrl: j['avatarUrl'] as String?,
+      );
+}
+
+/// Thème de besoin (Foi, Prière, Famille…) : nom, clé d'icône, nombre de messages.
+class ThemeInfo {
+  ThemeInfo({required this.slug, required this.name, this.iconKey, this.count});
+  final String slug;
+  final String name;
+
+  /// Nom d'icône interprété par l'app (ex : « flame », « hands », « family »).
+  final String? iconKey;
+
+  /// Nombre d'enseignements publiés (null si inconnu).
+  final int? count;
+
+  factory ThemeInfo.fromJson(Map<String, dynamic> j) => ThemeInfo(
+        slug: j['slug'] as String,
+        name: j['name'] as String,
+        iconKey: (j['iconKey'] ?? j['icon']) as String?,
+        count: ((j['count'] ?? j['teachingCount']) as num?)?.toInt(),
+      );
 }
 
 class Teaching {
@@ -197,6 +264,12 @@ class Teaching {
     this.streamUrl,
     this.mediaKind = 'AUDIO',
     this.videoUrl,
+    this.themes = const [],
+    this.likeCount,
+    this.likedByMe = false,
+    this.listenCount,
+    this.shareCount,
+    this.rank,
   });
 
   final String id;
@@ -228,10 +301,54 @@ class Teaching {
   /// Lien de la vidéo (détail d'une prédication vidéo)
   final String? videoUrl;
 
+  /// Thèmes (0 à 3).
+  final List<ThemeInfo> themes;
+
+  /// Nombre de « J'aime » (null si l'API ne le fournit pas encore).
+  final int? likeCount;
+  final bool likedByMe;
+
+  /// Auditeurs (classements) ou écoutes, si l'API les fournit.
+  final int? listenCount;
+  final int? shareCount;
+
+  /// Rang dans un classement (1, 2, 3…).
+  final int? rank;
+
   bool get isVideo => mediaKind == 'VIDEO';
+
+  /// Même enseignement avec un rang et des mesures de classement.
+  Teaching ranked(int rank, {int? listens, int? likes, int? shares}) => Teaching(
+        id: id,
+        title: title,
+        description: description,
+        bibleReferences: bibleReferences,
+        episodeNumber: episodeNumber,
+        publishedAt: publishedAt,
+        preacher: preacher,
+        series: series,
+        branchId: branchId,
+        branchName: branchName,
+        org: org,
+        durationSec: durationSec,
+        coverUrl: coverUrl,
+        coverWideUrl: coverWideUrl,
+        coverSource: coverSource,
+        streamUrl: streamUrl,
+        mediaKind: mediaKind,
+        videoUrl: videoUrl,
+        themes: themes,
+        likeCount: likes ?? likeCount,
+        likedByMe: likedByMe,
+        listenCount: listens ?? listenCount,
+        shareCount: shares ?? shareCount,
+        rank: rank,
+      );
 
   factory Teaching.fromJson(Map<String, dynamic> j) {
     final branch = j['branch'] as Map<String, dynamic>;
+    final metrics = j['metrics'] as Map<String, dynamic>?;
+    int? count(Object? v) => (v as num?)?.toInt();
     return Teaching(
       id: j['id'] as String,
       title: j['title'] as String,
@@ -251,6 +368,12 @@ class Teaching {
       streamUrl: j['streamUrl'] as String?,
       mediaKind: (j['mediaKind'] as String?) ?? 'AUDIO',
       videoUrl: j['videoUrl'] as String?,
+      themes: ((j['themes'] as List?) ?? const []).map((t) => ThemeInfo.fromJson(t as Map<String, dynamic>)).toList(),
+      likeCount: count(j['likeCount'] ?? metrics?['likes']),
+      likedByMe: (j['likedByMe'] as bool?) ?? false,
+      listenCount: count(j['listenCount'] ?? metrics?['listeners'] ?? metrics?['listens']),
+      shareCount: count(j['shareCount'] ?? metrics?['openedShares'] ?? metrics?['shares']),
+      rank: count(j['rank']),
     );
   }
 }
@@ -324,4 +447,90 @@ class Me {
         countryIso2: (j['country'] as Map<String, dynamic>?)?['iso2'] as String?,
         avatarUrl: j['avatarUrl'] as String?,
       );
+}
+
+/// Pasteur (page « chaîne ») : photo, nom, titre, églises, abonnés.
+class Preacher {
+  Preacher({
+    required this.id,
+    required this.name,
+    this.title,
+    this.avatarUrl,
+    this.bio,
+    this.churches = const [],
+    this.followerCount,
+    this.teachingCount,
+    this.followedByMe,
+  });
+  final String id;
+  final String name;
+  final String? title;
+  final String? avatarUrl;
+  final String? bio;
+
+  /// Églises où il prêche (logo, sigle, badge vérifié).
+  final List<OrgSummary> churches;
+  final int? followerCount;
+  final int? teachingCount;
+  final bool? followedByMe;
+
+  /// Église principale (la première).
+  OrgSummary? get church => churches.firstOrNull;
+
+  Person get asPerson => Person(id: id, name: name, title: title, avatarUrl: avatarUrl);
+
+  factory Preacher.fromJson(Map<String, dynamic> j) {
+    final person = Person.fromJson(j);
+    final churches = (j['churches'] ?? j['organizations']) as List?;
+    return Preacher(
+      id: person.id,
+      name: person.fullName,
+      title: person.title,
+      avatarUrl: person.avatarUrl,
+      bio: j['bio'] as String?,
+      churches: (churches ?? const []).map((o) => OrgSummary.fromJson(o as Map<String, dynamic>)).toList(),
+      followerCount: (j['followerCount'] as num?)?.toInt(),
+      teachingCount: (j['teachingCount'] as num?)?.toInt(),
+      followedByMe: j['followedByMe'] as bool?,
+    );
+  }
+
+  /// Pasteur déduit d'enseignements (quand l'API des pasteurs n'est pas encore disponible).
+  factory Preacher.fromTeachings(List<Teaching> list) {
+    final p = list.first.preacher;
+    final churches = <String, OrgSummary>{for (final t in list) t.org.id: t.org};
+    return Preacher(
+      id: p.id,
+      name: p.fullName,
+      title: p.title,
+      avatarUrl: p.avatarUrl,
+      churches: churches.values.toList(),
+      teachingCount: list.length,
+    );
+  }
+}
+
+/// Page d'un pasteur : profil, messages et séries.
+class PreacherDetail {
+  PreacherDetail({required this.preacher, required this.teachings, required this.series});
+  final Preacher preacher;
+  final List<Teaching> teachings;
+  final List<SeriesSummary> series;
+
+  factory PreacherDetail.fromJson(Map<String, dynamic> j) {
+    final profile = (j['preacher'] as Map<String, dynamic>?) ?? j;
+    final teachings = (j['teachings'] is Map ? (j['teachings'] as Map)['items'] : j['teachings']) as List?;
+    return PreacherDetail(
+      preacher: Preacher.fromJson(profile),
+      teachings: (teachings ?? const []).map((t) => Teaching.fromJson(t as Map<String, dynamic>)).toList(),
+      series: ((j['series'] as List?) ?? const []).map((s) => SeriesSummary.fromJson(s as Map<String, dynamic>)).toList(),
+    );
+  }
+}
+
+/// Lien de partage suivi (code court) renvoyé par l'API.
+class ShareLink {
+  ShareLink({required this.url, this.code});
+  final String url;
+  final String? code;
 }

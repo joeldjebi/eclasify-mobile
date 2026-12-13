@@ -1,0 +1,301 @@
+import 'package:eclesify/core/api/api_client.dart';
+import 'package:eclesify/core/api/catalog.dart';
+import 'package:eclesify/core/api/engagement.dart';
+import 'package:eclesify/core/api/engagement_state.dart';
+import 'package:eclesify/core/api/models.dart';
+import 'package:eclesify/core/auth/auth_controller.dart';
+import 'package:eclesify/core/player/downloads.dart';
+import 'package:eclesify/core/storage/local_store.dart';
+import 'package:eclesify/core/storage/playback_history.dart';
+import 'package:eclesify/features/explore/explore_screen.dart';
+import 'package:eclesify/features/home/home_screen.dart';
+import 'package:eclesify/features/library/library_screen.dart';
+import 'package:eclesify/features/org/org_screen.dart';
+import 'package:eclesify/features/preacher/preacher_screen.dart';
+import 'package:eclesify/features/profile/profile_screen.dart';
+import 'package:eclesify/features/rankings/rankings_screen.dart';
+import 'package:eclesify/ui/theme.dart';
+import 'package:eclesify/ui/tokens.dart';
+import 'package:eclesify/ui/widgets.dart';
+import 'package:flutter/cupertino.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:intl/date_symbol_data_local.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+// Écrans de la refonte (Accueil, Classements, Pasteur, Église, Explorer, Bibliothèque, Profil) :
+// rendu sans débordement en clair et en sombre, texte 1× et 1,6×, sur un téléphone de 375 px ;
+// thème clair / sombre et bannière du haut.
+
+const _longTitle = 'La grâce qui transforme : vivre la foi au quotidien au milieu des épreuves et de la persévérance';
+final _org = OrgSummary(
+    id: 'org-1', name: 'Ministère International de la Parole de Vie et de la Restauration', slug: 'vie', acronym: 'MIPVR', followerCount: 12800);
+final _preacher = Person(id: 'p-1', name: 'Jean-Baptiste Kouassi-N’Guessan', title: 'Pasteur principal');
+
+Teaching _t(String id, {String kind = 'AUDIO', int likes = 0, int? dur = 2580, int? rank}) => Teaching(
+      id: id,
+      title: '$_longTitle $id',
+      bibleReferences: const [],
+      publishedAt: DateTime.now().subtract(const Duration(days: 3)),
+      preacher: _preacher,
+      series: SeriesSummary(id: 's-1', title: 'Les fondements de la foi chrétienne', type: 'SERIES'),
+      branchId: 'b-1',
+      branchName: 'Cocody',
+      org: _org,
+      durationSec: dur,
+      mediaKind: kind,
+      likeCount: likes,
+      listenCount: 1234,
+      rank: rank,
+    );
+
+final _teachings = [
+  for (var i = 1; i <= 8; i++) _t('t-$i', kind: i.isEven ? 'VIDEO' : 'AUDIO', likes: i * 10, dur: i == 3 ? 420 : 2580, rank: i),
+];
+final _preachers = [
+  Preacher(id: 'p-1', name: _preacher.fullName, title: 'Pasteur principal', churches: [_org], followerCount: 12800, teachingCount: 146),
+  Preacher(id: 'p-2', name: 'Grâce Bamba', churches: [_org], followerCount: 950, teachingCount: 12),
+];
+
+/// Engagement sans réseau (les routes répondent « indisponible »).
+class _OfflineEngagement extends EngagementRepository {
+  _OfflineEngagement() : super(ApiClient(TokenStore()), CatalogRepository(ApiClient(TokenStore())));
+  @override
+  Future<int?> setLiked(String teachingId, bool liked) async => null;
+  @override
+  Future<void> setFollowOrganization(String orgId, bool follow) async {}
+  @override
+  Future<void> setFollowPreacher(String preacherId, bool follow) async {}
+}
+
+Future<ProviderContainer> _pump(WidgetTester tester, Widget home,
+    {double scale = AppTextScale.max, Brightness brightness = Brightness.dark, void Function(ProviderContainer)? setup}) async {
+  tester.view.physicalSize = const Size(375 * 3, 812 * 3);
+  tester.view.devicePixelRatio = 3;
+  addTearDown(tester.view.reset);
+  SharedPreferences.setMockInitialValues({});
+  final prefs = await SharedPreferences.getInstance();
+  final ranking = RankingResult(_teachings);
+  final container = ProviderContainer(overrides: [
+    prefsProvider.overrideWithValue(prefs),
+    meProvider.overrideWithValue(null),
+    homePoolProvider.overrideWith((ref) async => _teachings),
+    rankingProvider.overrideWith((ref, q) async => ranking),
+    preachersProvider.overrideWith((ref) async => _preachers),
+    // Pas de réseau dans les tests : J'aime et abonnements restent locaux
+    engagementProvider.overrideWith((ref) => _OfflineEngagement()),
+    themesProvider.overrideWith((ref) async => defaultThemes),
+    organizationsProvider.overrideWith((ref, q) async => Paginated(items: [_org], total: 1)),
+    orgTeachingsProvider.overrideWith((ref, id) async => _teachings),
+    organizationProvider.overrideWith((ref, slug) async => OrgDetail(
+          org: _org,
+          branches: [BranchSummary(id: 'b-1', name: 'Cocody', city: 'Abidjan'), BranchSummary(id: 'b-2', name: 'Yopougon', parentId: 'b-1')],
+          series: [SeriesSummary(id: 's-1', title: 'Les fondements de la foi chrétienne', type: 'SERIES')],
+          preachers: [_preacher],
+        )),
+    preacherProvider.overrideWith((ref, id) async => PreacherDetail(
+          preacher: _preachers.first,
+          teachings: _teachings,
+          series: [SeriesSummary(id: 's-1', title: 'Les fondements de la foi chrétienne', type: 'SERIES')],
+        )),
+  ]);
+  addTearDown(container.dispose);
+  setup?.call(container);
+  await tester.pumpWidget(UncontrolledProviderScope(
+    container: container,
+    child: MaterialApp(
+      theme: buildTheme(brightness),
+      builder: (context, child) => MediaQuery(
+        data: MediaQuery.of(context).copyWith(textScaler: TextScaler.linear(scale)),
+        child: child!,
+      ),
+      home: home,
+    ),
+  ));
+  await tester.pump();
+  await tester.pump(const Duration(milliseconds: 50));
+  return container;
+}
+
+Future<void> _done(WidgetTester tester) async {
+  expect(tester.takeException(), isNull);
+  await tester.pumpWidget(const SizedBox.shrink());
+  await tester.pump(const Duration(seconds: 5));
+}
+
+void main() {
+  setUpAll(() => initializeDateFormatting('fr_FR'));
+
+  final screens = <String, Widget>{
+    'Accueil': const HomeScreen(),
+    'Classements': const RankingsScreen(),
+    'Pasteur': const PreacherScreen(id: 'p-1'),
+    'Église': const OrgScreen(slug: 'vie'),
+    'Explorer': const ExploreScreen(),
+    'Bibliothèque': const LibraryScreen(),
+    'Profil': const ProfileScreen(),
+  };
+
+  for (final MapEntry(key: name, value: screen) in screens.entries) {
+    for (final brightness in Brightness.values) {
+      for (final scale in [1.0, AppTextScale.max]) {
+        testWidgets('$name : sans débordement (${brightness.name}, $scale×)', (tester) async {
+          await _pump(tester, screen, scale: scale, brightness: brightness);
+          // Fait défiler toute la page pour construire chaque section
+          final scrollable = find.byType(Scrollable).first;
+          for (var i = 0; i < 6; i++) {
+            await tester.drag(scrollable, const Offset(0, -500), warnIfMissed: false);
+            await tester.pump(const Duration(milliseconds: 100));
+          }
+          await _done(tester);
+        });
+      }
+    }
+  }
+
+  testWidgets('Accueil : sections dans l’ordre, cartes d’étagère, chiffres de classement', (tester) async {
+    await _pump(tester, const HomeScreen(), scale: 1);
+    expect(find.text('Accueil'), findsWidgets);
+    expect(find.text('Tout'), findsOneWidget);
+    expect(find.text('Audio'), findsOneWidget);
+    expect(find.text('Vidéo'), findsOneWidget);
+    expect(find.textContaining('À LA UNE'), findsOneWidget);
+    expect(find.text('Tendances cette semaine'), findsOneWidget);
+    await tester.drag(find.byType(Scrollable).first, const Offset(0, -500));
+    await tester.pump();
+    expect(find.text('Pasteurs à découvrir'), findsOneWidget);
+    await tester.drag(find.byType(Scrollable).first, const Offset(0, 500));
+    await tester.pumpAndSettle(const Duration(milliseconds: 100));
+    // Rang « 2 » en grand (le 1 est à la une)
+    expect(find.text('2'), findsWidgets);
+    // Filtre Vidéo : les messages audio disparaissent des étagères
+    await tester.tap(find.text('Vidéo'));
+    await tester.pump();
+    expect(find.text('$_longTitle t-3'), findsNothing);
+    await _done(tester);
+  });
+
+  testWidgets('Classements : segments et filtres 7 j / 30 j', (tester) async {
+    final c = await _pump(tester, const RankingsScreen(), scale: 1);
+    expect(find.text('Tendances'), findsOneWidget);
+    expect(find.text('Plus aimés'), findsOneWidget);
+    expect(find.text('7 j'), findsOneWidget);
+    expect(find.text('1'), findsWidgets);
+    await tester.tap(find.text('Plus aimés'));
+    await tester.pump();
+    expect(c.read(rankingTypeProvider), RankingType.mostLiked);
+    await _done(tester);
+  });
+
+  testWidgets('Pasteur : en-tête façon chaîne, onglets, abonnés', (tester) async {
+    await _pump(tester, const PreacherScreen(id: 'p-1'), scale: 1);
+    expect(find.text(_preacher.fullName), findsWidgets);
+    expect(find.text('Pasteur principal'), findsOneWidget);
+    expect(find.textContaining('12,8 k abonnés'), findsOneWidget);
+    expect(find.text('Suivre'), findsOneWidget);
+    expect(find.text('Messages'), findsOneWidget);
+    expect(find.text('Séries'), findsOneWidget);
+    expect(find.text('À propos'), findsOneWidget);
+    await _done(tester);
+  });
+
+  testWidgets('Bibliothèque : Favoris et Téléchargés (taille)', (tester) async {
+    final c = await _pump(tester, const LibraryScreen(), scale: 1, setup: (c) {
+      c.read(prefsProvider).setString('eclesify.downloads',
+          '{"t-1":{"id":"t-1","path":"/x","title":"Message hors ligne","orgName":"MIPVR","preacher":"Grâce","durationSec":1200,"sizeBytes":18874368}}');
+    });
+    await c.read(likesProvider.notifier).toggle(_teachings.first);
+    c.read(libraryTabProvider.notifier).set('favorites');
+    await tester.pump();
+    expect(find.text('$_longTitle t-1'), findsOneWidget);
+    c.read(libraryTabProvider.notifier).set('downloads');
+    await tester.pump();
+    expect(c.read(downloadsProvider), hasLength(1));
+    expect(find.textContaining('18 Mo'), findsWidgets);
+    await _done(tester);
+  });
+
+  testWidgets('Profil : apparence Automatique / Clair / Sombre, mémorisée', (tester) async {
+    final c = await _pump(tester, const ProfileScreen(), scale: 1);
+    expect(c.read(themeModeProvider), ThemeMode.system);
+    await tester.tap(find.text('Clair'));
+    await tester.pump();
+    expect(c.read(themeModeProvider), ThemeMode.light);
+    expect(c.read(prefsProvider).getString('eclesify.appearance'), 'light');
+    expect(find.text('Wi-Fi uniquement'), findsOneWidget);
+    await _done(tester);
+  });
+
+  testWidgets('thème clair et sombre : couleurs sémantiques résolues', (tester) async {
+    late AppPalette light;
+    late AppPalette dark;
+    await _pump(tester, Builder(builder: (context) {
+      light = context.colors;
+      return const SizedBox();
+    }), brightness: Brightness.light);
+    expect(light.background, const Color(0xFFFBF7EE));
+    expect(light.accentText, const Color(0xFF8A5D00));
+    await _pump(tester, Builder(builder: (context) {
+      dark = context.colors;
+      return const SizedBox();
+    }));
+    await tester.pumpAndSettle();
+    expect(dark.background, const Color(0xFF16130E));
+    expect(dark.accentText, AppColors.gold);
+    await _done(tester);
+  });
+
+  testWidgets('bannière en haut : apparaît sous la barre d’état, action, disparition', (tester) async {
+    var undone = false;
+    await _pump(tester, Builder(builder: (context) {
+      return Scaffold(
+        body: Center(
+          child: CupertinoButton(
+            child: const Text('Montrer'),
+            onPressed: () => showBanner(context, 'Lecture arrêtée', action: 'Annuler', onAction: () => undone = true),
+          ),
+        ),
+      );
+    }));
+    await tester.tap(find.text('Montrer'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(find.text('Lecture arrêtée'), findsOneWidget);
+    final top = tester.getRect(find.text('Lecture arrêtée')).top;
+    expect(top, inInclusiveRange(0, 120));
+    await tester.tap(find.text('Annuler'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(undone, isTrue);
+    expect(find.text('Lecture arrêtée'), findsNothing);
+    // Disparition automatique (~3 s)
+    showToast(tester.element(find.text('Montrer')), 'Lien copié.', kind: BannerKind.success);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(find.text('Lien copié.'), findsOneWidget);
+    await tester.pump(const Duration(seconds: 4));
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(find.text('Lien copié.'), findsNothing);
+    await _done(tester);
+  });
+
+  test('formats : compteurs et dates à la française', () {
+    expect(formatCount(950), '950');
+    expect(formatCount(1234), '1,2 k');
+    expect(formatCount(12800), '12,8 k');
+    expect(formatCount(2500000), '2,5 M');
+    final now = DateTime(2026, 12, 13, 12);
+    expect(formatAgo(now.subtract(const Duration(days: 3)), now: now), 'il y a 3 j');
+    expect(formatAgo(now.subtract(const Duration(hours: 5)), now: now), 'il y a 5 h');
+    expect(formatBytes(18874368), '18 Mo');
+    expect(qualifyingThresholdSec(120), 30);
+    expect(qualifyingThresholdSec(2400), 600);
+    expect(qualifyingThresholdSec(1200), 300);
+  });
+
+  test('historique : entrée minimale pour les favoris', () {
+    final e = HistoryEntry.fromTeaching(_teachings.first, at: DateTime(2026));
+    expect(HistoryEntry.fromJson(e.toJson()).title, e.title);
+  });
+}

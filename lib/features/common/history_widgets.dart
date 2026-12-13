@@ -6,7 +6,7 @@ import '../../core/player/playback_sync.dart';
 import '../../core/storage/playback_history.dart';
 import '../../ui/tokens.dart';
 import '../../ui/widgets.dart';
-import 'teaching_tiles.dart';
+import 'teaching_actions.dart';
 
 /// Relance un enseignement de l'historique (le lecteur reprend à la position mémorisée).
 void openHistoryEntry(BuildContext context, WidgetRef ref, HistoryEntry e) => playAndOpen(context, ref, e.toTeaching());
@@ -37,15 +37,24 @@ Future<void> confirmClearHistory(BuildContext context, WidgetRef ref) async {
 }
 
 /// Fine barre dorée d'avancement d'un enseignement (rien s'il n'a jamais été écouté ou s'il est terminé).
+/// [flat] : posée à plat en bas d'une pochette (sans coins arrondis, sur une piste sombre).
 class TeachingProgressBar extends ConsumerWidget {
-  const TeachingProgressBar({super.key, required this.teachingId, this.width});
+  const TeachingProgressBar({super.key, required this.teachingId, this.width, this.flat = false});
   final String teachingId;
   final double? width;
+  final bool flat;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final e = ref.watch(historyEntryProvider(teachingId));
     if (e == null || e.completed || e.progress <= 0) return const SizedBox.shrink();
+    if (flat) {
+      return SizedBox(
+        width: width,
+        height: 3,
+        child: LinearProgressIndicator(value: e.progress, color: context.colors.accent, backgroundColor: const Color(0x66000000)),
+      );
+    }
     return SizedBox(width: width, child: ThinProgress(value: e.progress));
   }
 }
@@ -58,72 +67,91 @@ class HistoryStatus extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final c = context.colors;
     final label = entry.statusLabel;
     if (label.isEmpty) return const SizedBox.shrink();
-    final s = style ?? AppText.caption1.secondary.tabular;
+    final s = style ?? AppText.caption1.tint(c.secondaryLabel).tabular;
     return Row(mainAxisSize: MainAxisSize.min, children: [
       if (entry.completed) ...[
-        const Icon(CupertinoIcons.checkmark_circle_fill, size: 13, color: AppColors.gold),
+        Icon(CupertinoIcons.checkmark_circle_fill, size: 13, color: c.accentText),
         const SizedBox(width: 4),
       ],
-      Flexible(child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: entry.completed ? s.gold : s)),
+      Flexible(child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: entry.completed ? s.tint(c.accentText) : s)),
     ]);
   }
 }
 
-/// Ligne de « Récents » : pochette, titre, ministère, état d'avancement ; glisser pour retirer.
+/// Ligne de « Récents » / « Favoris » : pochette, titre, pasteur et église, état d'avancement ;
+/// glisser pour retirer (si [onRemove]).
 class HistoryRow extends ConsumerWidget {
-  const HistoryRow({super.key, required this.entry});
+  const HistoryRow({super.key, required this.entry, this.onRemove, this.removeLabel = 'Retirer'});
   final HistoryEntry entry;
+
+  /// Action du glissement vers la gauche ; par défaut : retirer de l'historique.
+  final VoidCallback? onRemove;
+  final String removeLabel;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final c = context.colors;
     final e = entry;
-    final subtitle = [if (e.isVideo) 'Vidéo', e.orgName].where((s) => s.isNotEmpty).join(' · ');
+    final subtitle = [e.preacher ?? '', (e.orgAcronym?.isNotEmpty ?? false) ? e.orgAcronym! : e.orgName]
+        .where((s) => s.isNotEmpty)
+        .join(' · ');
     return Dismissible(
       key: ValueKey('history-${e.id}'),
       direction: DismissDirection.endToStart,
       background: Container(
         alignment: Alignment.centerRight,
         padding: const EdgeInsets.only(right: 20),
-        color: AppColors.danger.withValues(alpha: 0.85),
-        child: const Icon(CupertinoIcons.delete, color: Colors.white, semanticLabel: 'Retirer'),
+        color: c.danger,
+        child: Text(removeLabel, style: AppText.subheadlineEmphasized.tint(AppColors.onMedia)),
       ),
       onDismissed: (_) {
-        removeFromHistory(ref, e.id);
-        showToast(context, 'Retiré de l’historique.');
+        if (onRemove != null) {
+          onRemove!();
+        } else {
+          removeFromHistory(ref, e.id);
+          showToast(context, 'Retiré de l’historique.');
+        }
       },
       child: Semantics(
         button: true,
         label: '${e.title}, ${e.statusLabel}',
         hint: 'Glisser vers la gauche pour retirer',
         excludeSemantics: true,
-        child: GestureDetector(
-          behavior: HitTestBehavior.opaque,
+        child: Pressable(
+          scale: 0.985,
           onTap: () => openHistoryEntry(context, ref, e),
           child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: 6),
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
             child: Row(children: [
               SizedBox(
-                width: 54,
-                child: Column(mainAxisSize: MainAxisSize.min, children: [
-                  Cover(seed: e.id, imageUrl: e.coverUrl, size: 54, radius: 4, label: null),
-                  if (!e.completed && e.progress > 0) ...[
-                    const SizedBox(height: 3),
-                    ThinProgress(value: e.progress, height: 2),
-                  ],
+                width: 56,
+                child: Stack(children: [
+                  Cover(seed: e.id, imageUrl: e.coverUrl, size: 56, radius: AppRadius.xs, label: null),
+                  if (!e.completed && e.progress > 0)
+                    Positioned(
+                      left: 0,
+                      right: 0,
+                      bottom: 0,
+                      child: LinearProgressIndicator(value: e.progress, minHeight: 3, color: c.accent, backgroundColor: const Color(0x66000000)),
+                    ),
                 ]),
               ),
               const SizedBox(width: 12),
               Expanded(
                 child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text(e.title, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.subheadlineEmphasized),
+                  Text(e.title, maxLines: 2, overflow: TextOverflow.ellipsis, style: AppText.subheadlineEmphasized.copyWith(height: 1.25)),
                   const SizedBox(height: 2),
-                  Text(subtitle, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.footnote.secondary),
-                  const SizedBox(height: 2),
+                  Text(subtitle, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.footnote.tint(c.secondaryLabel)),
                   HistoryStatus(entry: e),
                 ]),
               ),
+              if (e.isVideo) ...[
+                const SizedBox(width: 8),
+                Icon(CupertinoIcons.play_rectangle, size: 18, color: c.tertiaryLabel, semanticLabel: 'Vidéo'),
+              ],
             ]),
           ),
         ),
@@ -132,44 +160,53 @@ class HistoryRow extends ConsumerWidget {
   }
 }
 
-/// Carte de « Reprendre la lecture » : pochette, barre d'avancement, titre, temps restant.
+/// Petite carte de « Reprendre la lecture » : pochette, barre d'avancement dorée, titre, temps restant.
 class ResumeCard extends ConsumerWidget {
-  const ResumeCard({super.key, required this.entry, this.size = 128});
+  const ResumeCard({super.key, required this.entry, this.width = 120});
   final HistoryEntry entry;
-  final double size;
+  final double width;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final c = context.colors;
     final e = entry;
+    final wide = e.isVideo;
     return Semantics(
       button: true,
       label: 'Reprendre ${e.title}, ${e.statusLabel}',
       excludeSemantics: true,
-      child: GestureDetector(
+      child: Pressable(
         onTap: () => openHistoryEntry(context, ref, e),
         child: SizedBox(
-          width: size,
+          width: width,
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Stack(children: [
-              Cover(seed: e.id, imageUrl: e.coverUrl, label: e.seriesTitle ?? e.title, size: size),
-              if (e.isVideo) const Positioned(top: 8, left: 8, child: VideoBadge()),
-              Positioned(
-                right: 8,
-                bottom: 8,
-                child: Container(
-                  width: 32,
-                  height: 32,
-                  decoration: const BoxDecoration(color: AppColors.gold, shape: BoxShape.circle),
-                  child: const Icon(CupertinoIcons.play_fill, color: AppColors.bg, size: 16),
+            ClipRSuperellipse(
+              borderRadius: BorderRadius.circular(AppRadius.sm),
+              child: Stack(children: [
+                wide
+                    ? WideCover(seed: e.id, imageUrl: e.coverWideUrl, squareUrl: e.coverUrl, label: e.seriesTitle ?? e.title, width: width, radius: 0, fontSize: 12)
+                    : Cover(seed: e.id, imageUrl: e.coverUrl, label: e.seriesTitle ?? e.title, size: width, radius: 0, fontSize: 13),
+                Positioned(
+                  right: 6,
+                  bottom: 9,
+                  child: Container(
+                    width: 28,
+                    height: 28,
+                    decoration: BoxDecoration(color: c.accent, shape: BoxShape.circle),
+                    child: Icon(CupertinoIcons.play_fill, color: c.onAccent, size: 13),
+                  ),
                 ),
-              ),
-            ]),
-            const SizedBox(height: 4),
-            ThinProgress(value: e.progress),
+                Positioned(
+                  left: 0,
+                  right: 0,
+                  bottom: 0,
+                  child: LinearProgressIndicator(value: e.progress, minHeight: 3, color: c.accent, backgroundColor: const Color(0x66000000)),
+                ),
+              ]),
+            ),
             const SizedBox(height: 6),
-            Text(e.title, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.subheadlineEmphasized),
-            const SizedBox(height: 2),
-            Text(e.statusLabel, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.caption1.secondary.tabular),
+            Text(e.title, maxLines: 2, overflow: TextOverflow.ellipsis, style: AppText.footnoteEmphasized.copyWith(height: 1.25)),
+            Text(e.statusLabel, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.caption1.tint(c.secondaryLabel).tabular),
           ]),
         ),
       ),
@@ -187,14 +224,18 @@ class ResumeShelf extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final items = ref.watch(continueListeningProvider);
     if (items.isEmpty) return const SizedBox.shrink();
-    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      const Padding(padding: EdgeInsets.symmetric(horizontal: 16), child: SectionTitle('Reprendre la lecture')),
-      Shelf(
-        height: 196,
-        textHeight: 40,
-        children: [for (final e in items.take(max)) ResumeCard(entry: e)],
-      ),
-      const SizedBox(height: 18),
-    ]);
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 22),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        const Padding(padding: EdgeInsets.symmetric(horizontal: 16), child: SectionTitle('Reprendre la lecture', compact: true)),
+        SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          padding: const EdgeInsets.symmetric(horizontal: 16),
+          child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            for (final e in items.take(max)) ...[ResumeCard(entry: e), const SizedBox(width: 12)],
+          ]),
+        ),
+      ]),
+    );
   }
 }

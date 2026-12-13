@@ -22,7 +22,7 @@ class _DeleteAccountScreenState extends State<DeleteAccountScreen> {
         bottom: Column(children: [
           GoldButton(
             label: 'Supprimer mon compte',
-            color: AppColors.danger,
+            color: context.colors.danger,
             onPressed: !_checked
                 ? null
                 : () => showCupertinoDialog<void>(
@@ -35,14 +35,14 @@ class _DeleteAccountScreenState extends State<DeleteAccountScreen> {
                     ),
           ),
           const SizedBox(height: 8),
-          Text('Un code de confirmation vous sera envoyé par SMS.', style: AppText.caption1.muted),
+          Text('Un code de confirmation vous sera envoyé par SMS.', style: AppText.caption1.tint(context.colors.tertiaryLabel)),
         ]),
         children: [
           Container(
             padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
-            decoration: BoxDecoration(color: AppColors.surface, borderRadius: BorderRadius.circular(14)),
+            decoration: BoxDecoration(color: context.colors.secondaryBackground, borderRadius: BorderRadius.circular(14)),
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text('SERA SUPPRIMÉ', style: AppText.footnoteEmphasized.danger),
+              Text('SERA SUPPRIMÉ', style: AppText.footnoteEmphasized.tint(context.colors.danger)),
               const SizedBox(height: 6),
               for (final item in const [
                 'Votre profil et votre numéro',
@@ -53,16 +53,16 @@ class _DeleteAccountScreenState extends State<DeleteAccountScreen> {
                 ConstrainedBox(
                   constraints: const BoxConstraints(minHeight: 30),
                   child: Row(children: [
-                    Container(width: 6, height: 6, decoration: const BoxDecoration(color: AppColors.danger, shape: BoxShape.circle)),
+                    Container(width: 6, height: 6, decoration: BoxDecoration(color: context.colors.danger, shape: BoxShape.circle)),
                     const SizedBox(width: 10),
                     Expanded(child: Text(item, style: AppText.subheadline)),
                   ]),
                 ),
               const SizedBox(height: 12),
-              Text('SERA CONSERVÉ', style: AppText.footnoteEmphasized.secondary),
+              Text('SERA CONSERVÉ', style: AppText.footnoteEmphasized.tint(context.colors.secondaryLabel)),
               const SizedBox(height: 6),
               Text('Les reçus de vos semences, sans votre nom ni votre numéro, pour la comptabilité des églises.',
-                  style: AppText.subheadline.secondary.copyWith(height: 1.5)),
+                  style: AppText.subheadline.tint(context.colors.secondaryLabel).copyWith(height: 1.5)),
             ]),
           ),
           const SizedBox(height: 18),
@@ -70,7 +70,7 @@ class _DeleteAccountScreenState extends State<DeleteAccountScreen> {
             onTap: () => setState(() => _checked = !_checked),
             child: Row(children: [
               Icon(_checked ? CupertinoIcons.checkmark_square_fill : CupertinoIcons.square,
-                  color: _checked ? AppColors.danger : AppColors.outline, size: 26),
+                  color: _checked ? context.colors.danger : context.colors.opaqueSeparator, size: 26),
               const SizedBox(width: 12),
               const Expanded(child: Text('Je comprends que la suppression est définitive.', style: AppText.subheadline)),
             ]),

@@ -4,17 +4,26 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/api/catalog.dart';
+import '../../core/api/engagement_state.dart';
 import '../../core/api/models.dart';
+import '../../core/player/downloads.dart';
 import '../../core/player/playback_options.dart';
 import '../../core/player/player_controller.dart';
 import '../../core/player/sleep_timer.dart';
+import '../../core/storage/local_store.dart';
 import '../../router.dart';
+import '../../ui/haptics.dart';
+import '../../ui/shell.dart' show stopPlaybackWithUndo;
 import '../../ui/tokens.dart';
 import '../../ui/widgets.dart';
+import '../common/sheets.dart';
+import '../common/teaching_actions.dart';
+import '../common/teaching_tiles.dart' show PreacherAvatar, ChurchTag;
 import 'playback_sheets.dart';
-import 'player_parts.dart';
 
-/// Lecteur audio plein écran (maquette « Lecteur »).
+/// Lecteur audio plein écran, sans défilement : la pochette se dimensionne selon la hauteur
+/// disponible pour que les commandes, les options et « Semer » restent toujours visibles.
+/// Chevron : réduire (glisser vers le bas aussi) ; croix : arrêter et fermer.
 class PlayerScreen extends ConsumerStatefulWidget {
   const PlayerScreen({super.key});
   @override
@@ -26,363 +35,263 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final c = context.colors;
     final now = ref.watch(playerProvider);
     final player = ref.read(playerProvider.notifier);
     final options = ref.watch(playbackOptionsProvider);
     final t = now.teaching;
     if (t == null) {
-      return const Scaffold(backgroundColor: AppColors.bg, body: LoadingView());
+      return Scaffold(backgroundColor: c.background, body: const LoadingView());
     }
     final sleep = ref.watch(sleepTimerProvider);
-    final episodes = t.series == null
-        ? null
-        : ref.watch(seriesProvider(t.series!.id)).value?.teachings;
-    final previous = episodes == null
-        ? null
-        : neighborInSeries(episodes, t.id, -1);
+    final episodes = t.series == null ? null : ref.watch(seriesProvider(t.series!.id)).value?.teachings;
+    final previous = episodes == null ? null : neighborInSeries(episodes, t.id, -1);
     final next = episodes == null ? null : neighborInSeries(episodes, t.id, 1);
-    final color = AppColors.coverFor(t.org.id);
-    final size = MediaQuery.sizeOf(context);
-    // Couverture carrée : bornée par la largeur et, en paysage, par la hauteur de l'écran
-    final coverSize = [
-      size.width - 48,
-      360.0,
-      size.height * (size.height > size.width ? 0.36 : 0.45),
-    ].reduce((a, b) => a < b ? a : b).clamp(120.0, 360.0);
     final progress = _dragging ?? now.progress;
     final shown = now.duration * progress;
-    final clockStyle = AppText.caption1.tabular.copyWith(
-      color: const Color(0xFFD0C4AD),
-    );
+    final clockStyle = AppText.caption1.tint(c.secondaryLabel).tabular;
+    final tint = AppColors.coverFor(t.id);
+    final scale = MediaQuery.textScalerOf(context);
+
+    final topBar = Row(children: [
+      CupertinoButton(
+        padding: EdgeInsets.zero,
+        minimumSize: const Size(44, 44),
+        onPressed: () => context.pop(),
+        child: Icon(CupertinoIcons.chevron_down, color: c.label, size: 26, semanticLabel: 'Réduire le lecteur'),
+      ),
+      Expanded(
+        child: MediaQuery.withClampedTextScaling(
+          maxScaleFactor: 1.2,
+          child: Column(children: [
+            Text(t.series == null ? 'EN LECTURE' : (t.series!.isPodcast ? 'PODCAST' : 'SÉRIE'),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                textAlign: TextAlign.center,
+                style: AppText.caption2.copyWith(letterSpacing: 0.6, fontWeight: FontWeight.w600, color: c.secondaryLabel)),
+            Text(t.series?.title ?? t.org.shortName,
+                maxLines: 1, overflow: TextOverflow.ellipsis, textAlign: TextAlign.center, style: AppText.footnoteEmphasized),
+          ]),
+        ),
+      ),
+      CupertinoButton(
+        padding: EdgeInsets.zero,
+        minimumSize: const Size(44, 44),
+        onPressed: () => stopPlaybackWithUndo(context, ref),
+        child: Icon(CupertinoIcons.xmark, color: c.label, size: 22, semanticLabel: 'Fermer la lecture'),
+      ),
+    ]);
+
+    Widget content(double cover) => Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          topBar,
+          const SizedBox(height: 12),
+          Center(
+            child: DecoratedBox(
+              decoration: ShapeDecoration(
+                shape: AppRadius.shape(AppRadius.md),
+                shadows: [BoxShadow(color: c.shadow, blurRadius: 36, offset: const Offset(0, 14))],
+              ),
+              child: Cover(seed: t.id, imageUrl: t.coverUrl, label: t.series?.title ?? t.title, size: cover, radius: AppRadius.md, fontSize: 24),
+            ),
+          ),
+          const SizedBox(height: 16),
+          Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Expanded(child: Text(t.title, maxLines: 2, overflow: TextOverflow.ellipsis, style: AppText.title3.copyWith(fontWeight: FontWeight.w700))),
+            _LikeButton(teaching: t),
+          ]),
+          const SizedBox(height: 6),
+          _PreacherRow(teaching: t),
+          const SizedBox(height: 4),
+          SliderTheme(
+            data: SliderTheme.of(context).copyWith(
+              trackHeight: 4,
+              activeTrackColor: c.accent,
+              inactiveTrackColor: c.fill,
+              thumbColor: c.label,
+              overlayShape: SliderComponentShape.noOverlay,
+              thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 7),
+            ),
+            child: SizedBox(
+              height: 30,
+              child: Slider(
+                value: progress,
+                semanticFormatterCallback: (v) => formatClock(now.duration * v),
+                onChanged: (v) => setState(() => _dragging = v),
+                onChangeEnd: (v) {
+                  player.seekTo(v);
+                  setState(() => _dragging = null);
+                },
+              ),
+            ),
+          ),
+          Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+            Text(formatClock(shown), style: clockStyle),
+            Text('-${formatClock(now.duration - shown)}', style: clockStyle),
+          ]),
+          // Commandes principales : précédent, recul, lecture, avance, suivant
+          Row(
+            mainAxisAlignment: episodes == null ? MainAxisAlignment.spaceEvenly : MainAxisAlignment.spaceBetween,
+            children: [
+              if (episodes != null)
+                _ControlButton(
+                  icon: CupertinoIcons.backward_end_fill,
+                  label: 'Épisode précédent',
+                  size: 26,
+                  onPressed: previous == null ? null : () => player.play(previous),
+                ),
+              _ControlButton(
+                icon: skipBackIcon(options.skipBack),
+                label: 'Reculer de ${options.skipBack} secondes',
+                onPressed: player.skipBackward,
+                onLongPress: () => showSkipSheet(context),
+              ),
+              Semantics(
+                button: true,
+                label: now.playing ? 'Pause' : 'Lecture',
+                excludeSemantics: true,
+                child: Pressable(
+                  scale: 0.92,
+                  onTap: () {
+                    Haptics.light();
+                    player.toggle();
+                  },
+                  child: Container(
+                    width: 72,
+                    height: 72,
+                    // Commande opaque et contrastée (or plein)
+                    decoration: BoxDecoration(color: c.accent, shape: BoxShape.circle),
+                    child: now.loading
+                        ? CupertinoActivityIndicator(color: c.onAccent)
+                        : Icon(now.playing ? CupertinoIcons.pause_fill : CupertinoIcons.play_fill, color: c.onAccent, size: 32),
+                  ),
+                ),
+              ),
+              _ControlButton(
+                icon: skipForwardIcon(options.skipForward),
+                label: 'Avancer de ${options.skipForward} secondes',
+                onPressed: player.skipForward,
+                onLongPress: () => showSkipSheet(context),
+              ),
+              if (episodes != null)
+                _ControlButton(
+                  icon: CupertinoIcons.forward_end_fill,
+                  label: 'Épisode suivant',
+                  size: 26,
+                  onPressed: next == null ? null : () => player.play(next),
+                ),
+            ],
+          ),
+          const SizedBox(height: 6),
+          // Options sur le lecteur : vitesse, minuteur, boucle, file d'attente, et « … » pour le reste
+          Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Expanded(
+              child: PlayerShortcut(
+                label: 'Vitesse',
+                semanticLabel: 'Vitesse de lecture : ${PlaybackSpeed.label(options.speed)}',
+                active: options.speed != 1.0,
+                onPressed: () => showSpeedSheet(context),
+                child: Text(PlaybackSpeed.label(options.speed),
+                    maxLines: 1,
+                    style: AppText.subheadlineEmphasized.tabular.copyWith(color: options.speed != 1.0 ? c.accentText : c.label)),
+              ),
+            ),
+            Expanded(
+              child: sleep.active
+                  ? SleepCountdown(
+                      builder: (left) => PlayerShortcut(
+                        label: left == null ? 'Fin épisode' : formatClock(left),
+                        semanticLabel: 'Minuteur de sommeil : ${sleepLabel(sleep, left)}',
+                        active: true,
+                        onPressed: () => showSleepSheet(context, ref),
+                        child: const Icon(CupertinoIcons.moon_fill),
+                      ),
+                    )
+                  : PlayerShortcut(
+                      label: 'Minuteur',
+                      semanticLabel: 'Minuteur de sommeil : désactivé',
+                      onPressed: () => showSleepSheet(context, ref),
+                      child: const Icon(CupertinoIcons.moon),
+                    ),
+            ),
+            Expanded(
+              child: PlayerShortcut(
+                label: 'Boucle',
+                semanticLabel: options.repeatOne ? 'Lecture en boucle : activée' : 'Lecture en boucle : désactivée',
+                active: options.repeatOne,
+                onPressed: () => ref.read(playbackOptionsProvider.notifier).setRepeatOne(!options.repeatOne),
+                child: const Icon(CupertinoIcons.repeat_1),
+              ),
+            ),
+            Expanded(
+              child: PlayerShortcut(
+                label: 'À suivre',
+                semanticLabel: 'File d’attente',
+                active: t.series != null && options.autoplayNext,
+                onPressed: () => showQueueSheet(context, t, onPick: player.play),
+                child: const Icon(CupertinoIcons.list_bullet),
+              ),
+            ),
+            Expanded(
+              child: PlayerShortcut(
+                label: 'Plus',
+                semanticLabel: 'Plus d’options',
+                onPressed: () => _showOptions(context, t),
+                child: const Icon(CupertinoIcons.ellipsis),
+              ),
+            ),
+          ]),
+          if (now.error != null)
+            Text(now.error!, maxLines: 2, overflow: TextOverflow.ellipsis, textAlign: TextAlign.center, style: AppText.footnote.tint(c.danger)),
+          const SizedBox(height: 10),
+          Row(children: [
+            _SquareAction(icon: CupertinoIcons.square_arrow_up, label: 'Partager', onPressed: () => shareTeaching(context, ref, t)),
+            const SizedBox(width: 8),
+            _DownloadAction(teaching: t),
+            const SizedBox(width: 10),
+            Expanded(
+              child: GoldButton(
+                label: 'Semer',
+                icon: CupertinoIcons.leaf_arrow_circlepath,
+                height: 48,
+                onPressed: () => context.push('/seed/${t.id}'),
+              ),
+            ),
+          ]),
+        ]);
 
     return Scaffold(
-      body: Container(
+      backgroundColor: c.background,
+      body: DecoratedBox(
+        // Halo de la couleur de la pochette en haut, fondu dans le fond
         decoration: BoxDecoration(
           gradient: LinearGradient(
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
-            colors: [
-              Color.lerp(color, Colors.black, 0.1)!,
-              Color.lerp(color, AppColors.bg, 0.6)!,
-              AppColors.bg,
-            ],
-            stops: const [0, 0.45, 0.85],
+            colors: [Color.lerp(tint, c.background, c.isDark ? 0.45 : 0.78)!, c.background],
+            stops: const [0, 0.6],
           ),
         ),
         child: SafeArea(
-          child: ListView(
-            key: const PageStorageKey('audio-player'),
-            padding: const EdgeInsets.fromLTRB(24, 8, 24, 24),
-            children: [
-              // Barre du haut : réduire, provenance de l'écoute
-              Row(
-                children: [
-                  CupertinoButton(
-                    padding: EdgeInsets.zero,
-                    minimumSize: const Size(44, 44),
-                    onPressed: () => context.pop(),
-                    child: const Icon(
-                      CupertinoIcons.chevron_down,
-                      color: Colors.white,
-                      size: 26,
-                      semanticLabel: 'Réduire le lecteur',
-                    ),
-                  ),
-                  Expanded(
-                    child: Column(
-                      children: [
-                        Text(
-                          t.series == null
-                              ? 'EN LECTURE'
-                              : 'EN LECTURE DEPUIS LA SÉRIE',
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          textAlign: TextAlign.center,
-                          style: AppText.caption2.copyWith(
-                            letterSpacing: 0.4,
-                            color: const Color(0xFFE8D6B0),
-                          ),
-                        ),
-                        Text(
-                          t.series?.title ?? 'Message audio',
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          textAlign: TextAlign.center,
-                          style: AppText.footnoteEmphasized,
-                        ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(width: 44),
-                ],
-              ),
-              const SizedBox(height: 24),
-              Center(
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(8),
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.black.withValues(alpha: 0.45),
-                        blurRadius: 40,
-                        offset: const Offset(0, 16),
-                      ),
-                    ],
-                  ),
-                  child: t.coverUrl != null
-                      ? Cover(
-                          seed: t.org.id,
-                          imageUrl: t.coverUrl,
-                          size: coverSize,
-                          radius: 8,
-                        )
-                      : _TextCover(
-                          title: t.title,
-                          size: coverSize,
-                          color: color,
-                        ),
-                ),
-              ),
-              const SizedBox(height: 24),
-              Text(
-                t.title,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: AppText.title2,
-              ),
-              const SizedBox(height: 8),
-              // Ministère : logo, nom, prédicateur ; une touche ouvre sa page
-              MinistryRow(
-                org: t.org,
-                subtitle: '${t.preacher.fullName} · ${t.branchName}',
-                subtitleStyle: AppText.caption1.sand,
-                onTap: () => _openOrg(t),
-                trailing: const Icon(
-                  CupertinoIcons.chevron_right,
-                  size: 18,
-                  color: Color(0xFFE8D6B0),
-                ),
-              ),
-              const SizedBox(height: 8),
-              SliderTheme(
-                data: SliderTheme.of(context).copyWith(
-                  trackHeight: 4,
-                  activeTrackColor: AppColors.gold,
-                  inactiveTrackColor: Colors.white24,
-                  thumbColor: Colors.white,
-                  overlayShape: SliderComponentShape.noOverlay,
-                  thumbShape: const RoundSliderThumbShape(
-                    enabledThumbRadius: 7,
-                  ),
-                ),
-                child: SizedBox(
-                  height: 32,
-                  child: Slider(
-                    value: progress,
-                    semanticFormatterCallback: (v) =>
-                        formatClock(now.duration * v),
-                    onChanged: (v) => setState(() => _dragging = v),
-                    onChangeEnd: (v) {
-                      player.seekTo(v);
-                      setState(() => _dragging = null);
-                    },
-                  ),
-                ),
-              ),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Text(formatClock(shown), style: clockStyle),
-                  Text(
-                    '-${formatClock(now.duration - shown)}',
-                    style: clockStyle,
-                  ),
-                ],
-              ),
-              const SizedBox(height: 8),
-              // Commandes principales : précédent, recul, lecture, avance, suivant
-              Row(
-                mainAxisAlignment: episodes == null
-                    ? MainAxisAlignment.spaceEvenly
-                    : MainAxisAlignment.spaceBetween,
-                children: [
-                  if (episodes != null)
-                    _ControlButton(
-                      icon: CupertinoIcons.backward_end_fill,
-                      label: 'Épisode précédent',
-                      size: 26,
-                      onPressed: previous == null
-                          ? null
-                          : () => player.play(previous),
-                    ),
-                  _ControlButton(
-                    icon: skipBackIcon(options.skipBack),
-                    label: 'Reculer de ${options.skipBack} secondes',
-                    onPressed: player.skipBackward,
-                    onLongPress: () => showSkipSheet(context),
-                  ),
-                  Semantics(
-                    button: true,
-                    label: now.playing ? 'Pause' : 'Lecture',
-                    child: GestureDetector(
-                      onTap: player.toggle,
-                      child: Container(
-                        width: 72,
-                        height: 72,
-                        decoration: const BoxDecoration(
-                          color: Colors.white,
-                          shape: BoxShape.circle,
-                        ),
-                        child: now.loading
-                            ? const CupertinoActivityIndicator(
-                                color: AppColors.bg,
-                              )
-                            : Icon(
-                                now.playing
-                                    ? CupertinoIcons.pause_fill
-                                    : CupertinoIcons.play_fill,
-                                color: AppColors.bg,
-                                size: 32,
-                              ),
-                      ),
-                    ),
-                  ),
-                  _ControlButton(
-                    icon: skipForwardIcon(options.skipForward),
-                    label: 'Avancer de ${options.skipForward} secondes',
-                    onPressed: player.skipForward,
-                    onLongPress: () => showSkipSheet(context),
-                  ),
-                  if (episodes != null)
-                    _ControlButton(
-                      icon: CupertinoIcons.forward_end_fill,
-                      label: 'Épisode suivant',
-                      size: 26,
-                      onPressed: next == null ? null : () => player.play(next),
-                    ),
-                ],
-              ),
-              const SizedBox(height: 12),
-              // Options sur le lecteur : vitesse, minuteur, boucle, file d'attente, et « … » pour le reste
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Expanded(
-                    child: PlayerShortcut(
-                      label: 'Vitesse',
-                      semanticLabel:
-                          'Vitesse de lecture : ${PlaybackSpeed.label(options.speed)}',
-                      active: options.speed != 1.0,
-                      onPressed: () => showSpeedSheet(context),
-                      child: Text(
-                        PlaybackSpeed.label(options.speed),
-                        maxLines: 1,
-                        style: AppText.subheadlineEmphasized.tabular.copyWith(
-                          color: options.speed != 1.0
-                              ? AppColors.gold
-                              : AppColors.text,
-                        ),
-                      ),
-                    ),
-                  ),
-                  Expanded(
-                    child: sleep.active
-                        ? SleepCountdown(
-                            builder: (left) => PlayerShortcut(
-                              label: left == null
-                                  ? 'Fin épisode'
-                                  : formatClock(left),
-                              semanticLabel:
-                                  'Minuteur de sommeil : ${sleepLabel(sleep, left)}',
-                              active: true,
-                              onPressed: () => showSleepSheet(context, ref),
-                              child: const Icon(CupertinoIcons.moon_fill),
-                            ),
-                          )
-                        : PlayerShortcut(
-                            label: 'Minuteur',
-                            semanticLabel: 'Minuteur de sommeil : désactivé',
-                            onPressed: () => showSleepSheet(context, ref),
-                            child: const Icon(CupertinoIcons.moon),
-                          ),
-                  ),
-                  Expanded(
-                    child: PlayerShortcut(
-                      label: 'Boucle',
-                      semanticLabel: options.repeatOne
-                          ? 'Lecture en boucle : activée'
-                          : 'Lecture en boucle : désactivée',
-                      active: options.repeatOne,
-                      onPressed: () => ref
-                          .read(playbackOptionsProvider.notifier)
-                          .setRepeatOne(!options.repeatOne),
-                      child: const Icon(CupertinoIcons.repeat_1),
-                    ),
-                  ),
-                  Expanded(
-                    child: PlayerShortcut(
-                      label: 'À suivre',
-                      semanticLabel: 'File d’attente',
-                      active: t.series != null && options.autoplayNext,
-                      onPressed: () =>
-                          showQueueSheet(context, t, onPick: player.play),
-                      child: const Icon(CupertinoIcons.list_bullet),
-                    ),
-                  ),
-                  Expanded(
-                    child: PlayerShortcut(
-                      label: 'Plus',
-                      semanticLabel: 'Plus d’options',
-                      onPressed: () => _showOptions(context, t),
-                      child: const Icon(CupertinoIcons.ellipsis),
-                    ),
-                  ),
-                ],
-              ),
-              if (now.error != null) ...[
-                const SizedBox(height: 8),
-                Text(
-                  now.error!,
-                  textAlign: TextAlign.center,
-                  style: AppText.footnote.danger,
-                ),
-              ],
-              const SizedBox(height: 20),
-              GoldButton(
-                label: 'Ce message m’a touché : semer',
-                icon: CupertinoIcons.leaf_arrow_circlepath,
-                height: 52,
-                onPressed: () => context.push('/seed/${t.id}'),
-              ),
-              if (t.bibleReferences.isNotEmpty) ...[
-                const SizedBox(height: 16),
-                Wrap(
-                  spacing: 8,
-                  runSpacing: 8,
-                  children: [
-                    for (final v in t.bibleReferences)
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 12,
-                          vertical: 6,
-                        ),
-                        decoration: BoxDecoration(
-                          color: Colors.white.withValues(alpha: 0.12),
-                          borderRadius: BorderRadius.circular(999),
-                        ),
-                        child: Text(v, style: AppText.footnote.tabular),
-                      ),
-                  ],
-                ),
-              ],
-              if (t.description != null && t.description!.isNotEmpty) ...[
-                const SizedBox(height: 16),
-                Text(
-                  t.description!,
-                  style: AppText.footnote.secondary.copyWith(height: 1.5),
-                ),
-              ],
-            ],
+          child: GestureDetector(
+            // Glisser vers le bas : réduire (la lecture continue dans le mini-lecteur)
+            onVerticalDragEnd: (d) {
+              if ((d.primaryVelocity ?? 0) > 500) Navigator.of(context).maybePop();
+            },
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(20, 4, 20, 12),
+              child: LayoutBuilder(builder: (context, box) {
+                // Hauteur prise par tout ce qui n'est pas la pochette (texte à la taille choisie)
+                final rest = 44 + 12 + 16 + scale.scale(56) + 6 + 46 + 4 + 30 + scale.scale(16) + 72 + 6 +
+                    (52 + scale.clamp(maxScaleFactor: 1.2).scale(14)) + 10 + 48 + (now.error == null ? 0 : scale.scale(36));
+                final cover = (box.maxHeight - rest).clamp(96.0, (box.maxWidth - 8).clamp(96.0, 380.0));
+                // Filet de sécurité : si la place manque encore (très petit écran), tout se réduit un peu
+                return FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: Alignment.topCenter,
+                  child: SizedBox(width: box.maxWidth, child: content(cover)),
+                );
+              }),
+            ),
           ),
         ),
       ),
@@ -395,30 +304,184 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
   }
 
   void _showOptions(BuildContext context, Teaching t) => showPlayerOptions(
-    context,
-    ref,
-    teaching: t,
-    isVideo: false,
-    onOpenOrg: () => _openOrg(t),
-    onOpenSeries: () {
-      context.pop();
-      context.openSeries(t.series!.id);
-    },
-    onStop: () {
-      ref.read(playerProvider.notifier).stop();
-      context.pop();
-    },
-  );
+        context,
+        ref,
+        teaching: t,
+        isVideo: false,
+        onOpenOrg: () => _openOrg(t),
+        onOpenSeries: () {
+          context.pop();
+          context.openSeries(t.series!.id);
+        },
+        onStop: () => stopPlaybackWithUndo(context, ref),
+      );
+}
+
+/// ♥ J'aime avec le nombre (connexion requise pour aimer).
+class _LikeButton extends ConsumerWidget {
+  const _LikeButton({required this.teaching});
+  final Teaching teaching;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final c = context.colors;
+    final s = ref.watch(likesProvider.select((m) => m[teaching.id]));
+    final liked = s?.liked ?? teaching.likedByMe;
+    final count = s?.count ?? teaching.likeCount;
+    return Semantics(
+      button: true,
+      toggled: liked,
+      label: liked ? 'Je n’aime plus' : 'J’aime',
+      value: count == null ? null : '$count',
+      excludeSemantics: true,
+      child: CupertinoButton(
+        padding: const EdgeInsets.only(left: 8),
+        minimumSize: const Size(44, 44),
+        onPressed: () => toggleLike(context, ref, teaching),
+        child: Column(mainAxisSize: MainAxisSize.min, children: [
+          AnimatedSwitcher(
+            duration: const Duration(milliseconds: 250),
+            transitionBuilder: (child, a) => ScaleTransition(scale: CurvedAnimation(parent: a, curve: Curves.easeOutBack), child: child),
+            child: Icon(liked ? CupertinoIcons.heart_fill : CupertinoIcons.heart,
+                key: ValueKey(liked), size: 26, color: liked ? c.accentText : c.label),
+          ),
+          if (count != null && count > 0)
+            MediaQuery.withClampedTextScaling(
+              maxScaleFactor: 1.2,
+              child: Text(formatCount(count), style: AppText.caption2Emphasized.tint(c.secondaryLabel).tabular),
+            ),
+        ]),
+      ),
+    );
+  }
+}
+
+/// Pasteur (photo, nom, église ✓) : une touche ouvre sa page ; Suivre à droite.
+class _PreacherRow extends ConsumerWidget {
+  const _PreacherRow({required this.teaching});
+  final Teaching teaching;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final c = context.colors;
+    final t = teaching;
+    final following = ref.watch(followedPreachersProvider).any((p) => p.id == t.preacher.id);
+    return Row(children: [
+      Expanded(
+        child: Semantics(
+          button: true,
+          label: '${t.preacher.fullName}, ${t.org.shortName}',
+          excludeSemantics: true,
+          child: GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTap: () {
+              context.pop();
+              t.preacher.id.isEmpty ? context.openOrg(t.org.slug) : context.openPreacher(t.preacher.id);
+            },
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: 44),
+              child: Row(children: [
+                PreacherAvatar(person: t.preacher, size: 32),
+                const SizedBox(width: 8),
+                Flexible(
+                  child: Text(t.preacher.fullName, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.subheadlineEmphasized.copyWith(fontWeight: FontWeight.w600)),
+                ),
+                Text(' · ', style: AppText.subheadline.tint(c.secondaryLabel)),
+                Flexible(child: ChurchTag(org: t.org, style: AppText.subheadline.tint(c.secondaryLabel), badgeSize: 13)),
+              ]),
+            ),
+          ),
+        ),
+      ),
+      if (t.preacher.id.isNotEmpty) ...[
+        const SizedBox(width: 8),
+        FollowButton(
+          compact: true,
+          following: following,
+          onPressed: () async {
+            if (!following && !await requireLogin(context, ref, reason: 'suivre ${t.preacher.fullName}')) return;
+            togglePreacherFollow(ref, t.preacher);
+          },
+        ),
+      ],
+    ]);
+  }
+}
+
+/// Petit bouton carré à coins continus (Partager, Télécharger) à côté de « Semer ».
+class _SquareAction extends StatelessWidget {
+  const _SquareAction({required this.icon, required this.label, required this.onPressed, this.caption, this.active = false});
+  final IconData icon;
+  final String label;
+  final String? caption;
+  final VoidCallback onPressed;
+  final bool active;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    return Semantics(
+      button: true,
+      label: label,
+      excludeSemantics: true,
+      child: CupertinoButton(
+        padding: EdgeInsets.zero,
+        minimumSize: const Size(48, 48),
+        onPressed: onPressed,
+        child: Container(
+          constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+          padding: const EdgeInsets.symmetric(horizontal: 10),
+          decoration: ShapeDecoration(color: active ? c.accentSoft : c.fill, shape: AppRadius.shape(AppRadius.md)),
+          child: Row(mainAxisSize: MainAxisSize.min, children: [
+            Icon(icon, size: 20, color: active ? c.accentText : c.label),
+            if (caption != null) ...[
+              const SizedBox(width: 5),
+              MediaQuery.withClampedTextScaling(
+                maxScaleFactor: 1.2,
+                child: Text(caption!, maxLines: 1, style: AppText.caption1Emphasized.tint(active ? c.accentText : c.label).tabular),
+              ),
+            ],
+          ]),
+        ),
+      ),
+    );
+  }
+}
+
+/// Télécharger : affiche la taille (« 18 Mo ») avant ; coche une fois disponible hors ligne.
+class _DownloadAction extends ConsumerStatefulWidget {
+  const _DownloadAction({required this.teaching});
+  final Teaching teaching;
+  @override
+  ConsumerState<_DownloadAction> createState() => _DownloadActionState();
+}
+
+class _DownloadActionState extends ConsumerState<_DownloadAction> {
+  int? _size;
+
+  @override
+  void initState() {
+    super.initState();
+    // Estimation immédiate d'après la durée (≈ 64 kbit/s), sans requête réseau
+    final d = widget.teaching.durationSec;
+    _size = d == null || d <= 0 ? null : d * 8000;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final downloaded = ref.watch(downloadsProvider).containsKey(widget.teaching.id);
+    return _SquareAction(
+      icon: downloaded ? CupertinoIcons.checkmark_circle_fill : CupertinoIcons.arrow_down_circle,
+      label: downloaded ? 'Disponible hors ligne' : 'Télécharger${_size == null ? '' : ', ${formatBytes(_size!)}'}',
+      caption: downloaded ? null : (_size == null ? null : formatBytes(_size!)),
+      active: downloaded,
+      onPressed: () => downloadTeaching(context, ref, widget.teaching),
+    );
+  }
 }
 
 class _ControlButton extends StatelessWidget {
-  const _ControlButton({
-    required this.icon,
-    required this.label,
-    required this.onPressed,
-    this.onLongPress,
-    this.size = 34,
-  });
+  const _ControlButton({required this.icon, required this.label, required this.onPressed, this.onLongPress, this.size = 34});
   final IconData icon;
   final String label;
   final VoidCallback? onPressed;
@@ -426,61 +489,21 @@ class _ControlButton extends StatelessWidget {
   final double size;
 
   @override
-  Widget build(BuildContext context) => GestureDetector(
-    onLongPress: onLongPress,
-    child: CupertinoButton(
-      padding: EdgeInsets.zero,
-      minimumSize: const Size(48, 48),
-      onPressed: onPressed,
-      child: Icon(
-        icon,
-        size: size,
-        color: onPressed == null ? Colors.white30 : Colors.white,
-        semanticLabel: label,
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    return GestureDetector(
+      onLongPress: onLongPress,
+      child: CupertinoButton(
+        padding: EdgeInsets.zero,
+        minimumSize: const Size(48, 48),
+        onPressed: onPressed == null
+            ? null
+            : () {
+                Haptics.selection();
+                onPressed!();
+              },
+        child: Icon(icon, size: size, color: onPressed == null ? c.tertiaryLabel : c.label, semanticLabel: label),
       ),
-    ),
-  );
-}
-
-/// Couverture texte (maquette) quand le message n'a pas d'image.
-class _TextCover extends StatelessWidget {
-  const _TextCover({
-    required this.title,
-    required this.size,
-    required this.color,
-  });
-  final String title;
-  final double size;
-  final Color color;
-
-  @override
-  Widget build(BuildContext context) => Container(
-    width: size,
-    height: size * 0.965,
-    padding: const EdgeInsets.all(24),
-    decoration: BoxDecoration(
-      color: color,
-      borderRadius: BorderRadius.circular(8),
-    ),
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-      children: [
-        const Icon(CupertinoIcons.book, color: AppColors.gold, size: 40),
-        // Visuel de couverture : sa taille suit la couverture, pas le réglage de taille du texte
-        MediaQuery.withNoTextScaling(
-          child: Text(
-            title,
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
-            style: AppText.largeTitle.copyWith(
-              fontSize: 30,
-              height: 1.1,
-              letterSpacing: -0.7,
-            ),
-          ),
-        ),
-      ],
-    ),
-  );
+    );
+  }
 }

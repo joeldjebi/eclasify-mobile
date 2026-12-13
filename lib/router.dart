@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import 'core/api/catalog.dart';
+import 'core/api/engagement.dart';
 import 'core/api/models.dart';
 import 'core/player/player_controller.dart';
 import 'core/player/video_controller.dart';
@@ -13,6 +14,9 @@ import 'features/auth/login_screen.dart';
 import 'features/auth/recover_screen.dart';
 import 'features/explore/explore_screen.dart';
 import 'features/explore/search_screen.dart';
+import 'features/explore/theme_screen.dart';
+import 'features/preacher/preacher_screen.dart';
+import 'features/rankings/rankings_screen.dart';
 import 'features/home/home_screen.dart';
 import 'features/library/library_screen.dart';
 import 'features/onboarding/welcome_screen.dart';
@@ -30,11 +34,12 @@ import 'features/seed/seed_pending_screen.dart';
 import 'features/seed/seed_result_screen.dart';
 import 'features/seed/seed_screen.dart';
 import 'features/series/series_screen.dart';
+import 'ui/banner.dart';
 import 'ui/shell.dart';
 
-final _rootKey = GlobalKey<NavigatorState>();
+final _rootKey = rootNavigatorKey;
 
-const _tabRoots = ['home', 'explore', 'library', 'profile'];
+const _tabRoots = ['home', 'explore', 'trends', 'library'];
 
 /// Navigation vers les pages partagées (ministère, série) en restant dans l'onglet courant.
 extension AppNav on BuildContext {
@@ -57,12 +62,29 @@ extension AppNav on BuildContext {
     }
   }
   void openSeries(String id) => push('$_tabRoot/series/$id');
+
+  /// Page « chaîne » d'un pasteur.
+  void openPreacher(String id) => push('$_tabRoot/preacher/$id');
+
+  /// Messages d'un thème de besoin.
+  void openTheme(String slug) => push('$_tabRoot/theme/$slug');
+
+  /// Classements (onglet Tendances), avec un classement présélectionné.
+  void openRankings(WidgetRef ref, [RankingType type = RankingType.trending]) {
+    ref.read(rankingTypeProvider.notifier).set(type);
+    go('/trends');
+  }
+
+  /// Profil (depuis l'avatar de l'accueil).
+  void openProfile() => go('/home/profile');
 }
 
 /// Pages ministère et série, disponibles dans chaque onglet (la barre d'onglets reste visible).
 List<RouteBase> _sharedRoutes() => [
       GoRoute(path: 'org/:slug', builder: (_, s) => OrgScreen(slug: s.pathParameters['slug']!)),
       GoRoute(path: 'series/:id', builder: (_, s) => SeriesScreen(id: s.pathParameters['id']!)),
+      GoRoute(path: 'preacher/:id', builder: (_, s) => PreacherScreen(id: s.pathParameters['id']!)),
+      GoRoute(path: 'theme/:slug', builder: (_, s) => ThemeScreen(slug: s.pathParameters['slug']!)),
     ];
 
 /// Écran plein, glissé depuis le bas (lecteur, semence…).
@@ -79,6 +101,9 @@ final routerProvider = Provider<GoRouter>((ref) {
     redirect: (context, state) {
       final onboarded = ref.read(onboardedProvider);
       if (!onboarded && state.uri.path == '/home') return '/welcome';
+      // Anciennes adresses du profil (onglet supprimé : il s'ouvre depuis l'accueil)
+      if (state.uri.path == '/profile') return '/home/profile';
+      if (state.uri.path == '/profile/seeds') return '/home/profile/seeds';
       return null;
     },
     routes: [
@@ -86,22 +111,26 @@ final routerProvider = Provider<GoRouter>((ref) {
         builder: (_, _, shell) => AppShell(shell: shell),
         branches: [
           StatefulShellBranch(routes: [
-            GoRoute(path: '/home', builder: (_, _) => const HomeScreen(), routes: _sharedRoutes()),
+            GoRoute(path: '/home', builder: (_, _) => const HomeScreen(), routes: [
+              // Profil : ouvert depuis l'avatar de l'accueil
+              GoRoute(path: 'profile', builder: (_, _) => const ProfileScreen(), routes: [
+                GoRoute(path: 'seeds', builder: (_, _) => const MySeedsScreen()),
+              ]),
+              ..._sharedRoutes(),
+            ]),
           ]),
           StatefulShellBranch(routes: [
             GoRoute(path: '/explore', builder: (_, _) => const ExploreScreen(), routes: [
               GoRoute(path: 'search', builder: (_, _) => const SearchScreen()),
+              GoRoute(path: 'format/:kind', builder: (_, s) => FormatScreen(format: CatalogFormat.parse(s.pathParameters['kind']!))),
               ..._sharedRoutes(),
             ]),
+          ]),
+          StatefulShellBranch(routes: [
+            GoRoute(path: '/trends', builder: (_, _) => const RankingsScreen(), routes: _sharedRoutes()),
           ]),
           StatefulShellBranch(routes: [
             GoRoute(path: '/library', builder: (_, _) => const LibraryScreen(), routes: _sharedRoutes()),
-          ]),
-          StatefulShellBranch(routes: [
-            GoRoute(path: '/profile', builder: (_, _) => const ProfileScreen(), routes: [
-              GoRoute(path: 'seeds', builder: (_, _) => const MySeedsScreen()),
-              ..._sharedRoutes(),
-            ]),
           ]),
         ],
       ),
@@ -116,6 +145,17 @@ final routerProvider = Provider<GoRouter>((ref) {
             return '/home';
           },
         ),
+      // Lien de partage ouvert dans l'app : l'ouverture est comptée, puis le message s'ouvre
+      GoRoute(
+        path: '/s/:code',
+        redirect: (_, s) async {
+          try {
+            final id = await ref.read(engagementProvider).resolveShare(s.pathParameters['code']!, deviceId: ref.read(deviceIdProvider));
+            if (id != null) return '/t/$id';
+          } catch (_) {}
+          return '/home';
+        },
+      ),
       GoRoute(path: '/t/:id', parentNavigatorKey: _rootKey, builder: (_, s) => OpenTeachingScreen(id: s.pathParameters['id']!)),
       GoRoute(
         path: '/video',

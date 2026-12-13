@@ -14,7 +14,7 @@ Future<T?> showAppSheet<T>(BuildContext context, Widget child) => showModalBotto
       context: context,
       useRootNavigator: true,
       isScrollControlled: true,
-      backgroundColor: AppColors.surface,
+      backgroundColor: context.colors.secondaryBackground,
       barrierColor: Colors.black.withValues(alpha: 0.6),
       shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
       builder: (_) => SafeArea(
@@ -26,7 +26,7 @@ Future<T?> showAppSheet<T>(BuildContext context, Widget child) => showModalBotto
               child: Container(
                 width: 40,
                 height: 4,
-                decoration: BoxDecoration(color: const Color(0xFF4A4A4A), borderRadius: BorderRadius.circular(99)),
+                decoration: BoxDecoration(color: context.colors.opaqueSeparator, borderRadius: BorderRadius.circular(99)),
               ),
             ),
             const SizedBox(height: 16),
@@ -47,8 +47,8 @@ Future<bool> requireLogin(BuildContext context, WidgetRef ref, {required String 
         Container(
           width: 56,
           height: 56,
-          decoration: BoxDecoration(color: AppColors.goldSoft, borderRadius: BorderRadius.circular(16)),
-          child: const Icon(CupertinoIcons.heart, color: AppColors.gold, size: 28),
+          decoration: BoxDecoration(color: context.colors.accentSoft, borderRadius: BorderRadius.circular(16)),
+          child: Icon(CupertinoIcons.heart, color: context.colors.accentText, size: 28),
         ),
         const SizedBox(height: 16),
         Text('Connectez-vous pour $reason',
@@ -56,20 +56,20 @@ Future<bool> requireLogin(BuildContext context, WidgetRef ref, {required String 
         const SizedBox(height: 8),
         Text(
           'Avec un compte, vous recevez les nouveaux messages de vos églises, vous téléchargez pour écouter hors ligne et vous pouvez semer.',
-          style: AppText.subheadline.secondary.copyWith(height: 1.5),
+          style: AppText.subheadline.tint(context.colors.secondaryLabel).copyWith(height: 1.5),
         ),
         const SizedBox(height: 16),
         Row(children: [
-          const Icon(CupertinoIcons.device_phone_portrait, size: 16, color: AppColors.sand),
+          Icon(CupertinoIcons.device_phone_portrait, size: 16, color: context.colors.secondaryLabel),
           const SizedBox(width: 8),
-          Expanded(child: Text('Juste votre numéro : pas de mot de passe à retenir.', style: AppText.footnote.sand)),
+          Expanded(child: Text('Juste votre numéro : pas de mot de passe à retenir.', style: AppText.footnote.tint(context.colors.secondaryLabel))),
         ]),
         const SizedBox(height: 20),
         GoldButton(label: 'Continuer avec mon numéro', onPressed: () => Navigator.of(sheet).pop(true)),
         Center(
           child: CupertinoButton(
             onPressed: () => Navigator.of(sheet).pop(false),
-            child: Text('Plus tard', style: AppText.subheadlineEmphasized.secondary),
+            child: Text('Plus tard', style: AppText.subheadlineEmphasized.tint(context.colors.secondaryLabel)),
           ),
         ),
       ]),
@@ -108,14 +108,14 @@ Future<void> showChurchChoice(BuildContext context, WidgetRef ref, OrgDetail det
             label: 'Fermer',
             size: 32,
             iconSize: 16,
-            background: const Color(0xFF2E2E2E),
+            background: context.colors.fill,
             onPressed: () => Navigator.of(sheet).pop(),
           ),
         ]),
         const SizedBox(height: 6),
         Text(
           '${detail.org.name} compte ${detail.branches.length} églises. Choisissez celle que vous fréquentez : ses messages et annonces passeront en premier.',
-          style: AppText.subheadline.secondary.copyWith(height: 1.5),
+          style: AppText.subheadline.tint(context.colors.secondaryLabel).copyWith(height: 1.5),
         ),
         const SizedBox(height: 14),
         ConstrainedBox(
@@ -130,9 +130,9 @@ Future<void> showChurchChoice(BuildContext context, WidgetRef ref, OrgDetail det
                     constraints: const BoxConstraints(minHeight: 58),
                     padding: EdgeInsets.fromLTRB(14.0 + depth * 20, 10, 14, 10),
                     decoration: BoxDecoration(
-                      color: const Color(0xFF262626),
+                      color: context.colors.tertiaryBackground,
                       borderRadius: BorderRadius.circular(12),
-                      border: Border.all(color: picked == b.id ? AppColors.gold : Colors.transparent, width: 2),
+                      border: Border.all(color: picked == b.id ? context.colors.accentText : Colors.transparent, width: 2),
                     ),
                     child: Row(children: [
                       Expanded(
@@ -141,13 +141,13 @@ Future<void> showChurchChoice(BuildContext context, WidgetRef ref, OrgDetail det
                           if (b.city != null || b.parentId != null)
                             Text(
                               b.parentId == null ? b.city ?? '' : 'Rattachée à ${detail.branches.firstWhere((x) => x.id == b.parentId).name}',
-                              style: AppText.caption1.secondary,
+                              style: AppText.caption1.tint(context.colors.secondaryLabel),
                             ),
                         ]),
                       ),
                       Icon(
                         picked == b.id ? CupertinoIcons.checkmark_circle_fill : CupertinoIcons.circle,
-                        color: picked == b.id ? AppColors.gold : AppColors.outline,
+                        color: picked == b.id ? context.colors.accentText : context.colors.opaqueSeparator,
                         size: 24,
                       ),
                     ]),
