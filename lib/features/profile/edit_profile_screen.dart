@@ -7,6 +7,7 @@ import '../../core/api/api_client.dart';
 import '../../core/auth/auth_controller.dart';
 import '../../ui/tokens.dart';
 import '../../ui/widgets.dart';
+import 'avatar.dart';
 
 class EditProfileScreen extends ConsumerStatefulWidget {
   const EditProfileScreen({super.key});
@@ -50,6 +51,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
   @override
   Widget build(BuildContext context) {
     final me = ref.watch(meProvider);
+    final uploading = ref.watch(avatarUploadProvider) != null;
     return Scaffold(
       backgroundColor: AppColors.bg,
       body: SafeArea(
@@ -58,36 +60,49 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
           children: [
             ConstrainedBox(
               constraints: const BoxConstraints(minHeight: 52),
+              // Grande taille de texte : les boutons se partagent la largeur, le titre cède en premier.
               child: Row(children: [
-                CupertinoButton(
-                  padding: const EdgeInsets.symmetric(horizontal: 8),
-                  onPressed: () => context.pop(),
-                  child: Text('Annuler', style: AppText.body.sand),
+                Flexible(
+                  flex: 2,
+                  child: CupertinoButton(
+                    padding: const EdgeInsets.symmetric(horizontal: 8),
+                    onPressed: () => context.pop(),
+                    child: Text('Annuler', maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.body.sand),
+                  ),
                 ),
                 const Expanded(
+                    flex: 3,
                     child: Text('Modifier le profil',
                         textAlign: TextAlign.center, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.headline)),
-                CupertinoButton(
-                  padding: const EdgeInsets.symmetric(horizontal: 8),
-                  onPressed: _saving ? null : _save,
-                  child: _saving
-                      ? const CupertinoActivityIndicator()
-                      : Text('Enregistrer', style: AppText.headline.gold),
+                Flexible(
+                  flex: 2,
+                  child: CupertinoButton(
+                    padding: const EdgeInsets.symmetric(horizontal: 8),
+                    onPressed: _saving ? null : _save,
+                    child: _saving
+                        ? const CupertinoActivityIndicator()
+                        : Text('Enregistrer', maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.headline.gold),
+                  ),
                 ),
               ]),
             ),
             const SizedBox(height: 16),
+            const Center(child: MyAvatar(size: 112, editable: true)),
             Center(
-              child: Container(
-                width: 112,
-                height: 112,
-                alignment: Alignment.center,
-                decoration: const BoxDecoration(color: AppColors.gold, shape: BoxShape.circle),
-                child: Text((me?.firstName ?? 'E').characters.first.toUpperCase(),
-                    textScaler: TextScaler.noScaling, style: AppText.largeTitle.copyWith(fontSize: 46, letterSpacing: -1).onGold),
+              child: CupertinoButton(
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                minimumSize: const Size(0, 44),
+                onPressed: uploading ? null : () => showAvatarActions(context, ref),
+                child: Text(
+                  uploading ? 'Envoi de la photo…' : (me?.avatarUrl == null ? 'Ajouter une photo' : 'Modifier la photo'),
+                  textAlign: TextAlign.center,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppText.subheadlineEmphasized.gold,
+                ),
               ),
             ),
-            const SizedBox(height: 22),
+            const SizedBox(height: 10),
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 8),
               child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [

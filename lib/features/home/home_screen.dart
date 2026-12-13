@@ -10,6 +10,7 @@ import '../../core/storage/local_store.dart';
 import '../../ui/tokens.dart';
 import '../../ui/widgets.dart';
 import '../common/teaching_tiles.dart';
+import '../profile/avatar.dart';
 
 String greeting() => DateTime.now().hour < 18 ? 'Bonjour' : 'Bonsoir';
 
@@ -58,6 +59,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       RefreshIndicator(
         color: AppColors.gold,
         onRefresh: () async {
+          // Nouvel ordre aléatoire des ministères et séries
+          ref.read(catalogSeedProvider.notifier).reshuffle();
           ref.invalidate(orgTeachingsProvider);
           ref.invalidate(organizationsProvider);
           await ref.read(followedFeedProvider.future);
@@ -72,12 +75,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                   onTap: () => context.go('/profile'),
                   child: Semantics(
                     label: 'Mon profil',
-                    child: CircleAvatar(
-                      radius: 17,
-                      backgroundColor: AppColors.gold,
-                      child: Text((me?.firstName ?? 'E').characters.first.toUpperCase(),
-                          textScaler: TextScaler.noScaling, style: AppText.subheadlineEmphasized.onGold),
-                    ),
+                    child: const MyAvatar(size: 34),
                   ),
                 ),
                 const SizedBox(width: 10),

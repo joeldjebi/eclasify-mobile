@@ -45,6 +45,23 @@ class AuthController extends AsyncNotifier<Me?> {
     state = AsyncData(Me.fromJson(data));
   }
 
+  /// Envoie une nouvelle photo de profil (recadrée en carré par le serveur).
+  Future<void> setAvatar(String filePath, {required String contentType, void Function(double)? onProgress}) async {
+    final data = await _api.upload<Map<String, dynamic>>(
+      '/auth/me/avatar',
+      filePath,
+      contentType: contentType,
+      onProgress: onProgress,
+    );
+    state = AsyncData(Me.fromJson(data));
+  }
+
+  /// Retire la photo de profil (retour aux initiales).
+  Future<void> removeAvatar() async {
+    final data = await _api.delete<Map<String, dynamic>>('/auth/me/avatar');
+    state = AsyncData(Me.fromJson(data));
+  }
+
   Future<String> requestPhoneChange(String country, String phone) async {
     final res = await _api.post<Map<String, dynamic>>('/auth/me/phone/request', {'country': country, 'phone': phone});
     return res['phone'] as String;

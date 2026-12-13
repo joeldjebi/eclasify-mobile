@@ -26,74 +26,83 @@ class ExploreScreen extends ConsumerWidget {
     final orgs = ref.watch(organizationsProvider(null));
     // Nom du thème (2 lignes ≈ 44 px sur 92) : la case grandit avec la taille de texte du téléphone.
     final themeGrowth = (MediaQuery.textScalerOf(context).scale(44) - 44).clamp(0.0, double.infinity);
-    return ListView(
-      padding: EdgeInsets.fromLTRB(16, MediaQuery.paddingOf(context).top + 16, 16, MediaQuery.paddingOf(context).bottom + 16),
-      children: [
-        const Text('Explorer', maxLines: 2, overflow: TextOverflow.ellipsis, style: AppText.largeTitle),
-        const SizedBox(height: 16),
-        GestureDetector(
-          onTap: () => context.push('/explore/search'),
-          child: Container(
-            height: 48,
-            padding: const EdgeInsets.symmetric(horizontal: 14),
-            decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(8)),
-            child: Row(children: [
-              const Icon(CupertinoIcons.search, color: AppColors.bg, size: 22),
-              const SizedBox(width: 10),
-              Expanded(
-                child: Text('Église, prédicateur, enseignement…',
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: AppText.subheadlineEmphasized.copyWith(color: const Color(0xFF535353))),
-              ),
-            ]),
+    return RefreshIndicator(
+      color: AppColors.gold,
+      // Tirer pour actualiser : nouvel ordre aléatoire des ministères
+      onRefresh: () async {
+        ref.read(catalogSeedProvider.notifier).reshuffle();
+        await ref.read(organizationsProvider(null).future);
+      },
+      child: ListView(
+        physics: const AlwaysScrollableScrollPhysics(),
+        padding: EdgeInsets.fromLTRB(16, MediaQuery.paddingOf(context).top + 16, 16, MediaQuery.paddingOf(context).bottom + 16),
+        children: [
+          const Text('Explorer', maxLines: 2, overflow: TextOverflow.ellipsis, style: AppText.largeTitle),
+          const SizedBox(height: 16),
+          GestureDetector(
+            onTap: () => context.push('/explore/search'),
+            child: Container(
+              height: 48,
+              padding: const EdgeInsets.symmetric(horizontal: 14),
+              decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(8)),
+              child: Row(children: [
+                const Icon(CupertinoIcons.search, color: AppColors.bg, size: 22),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Text('Église, prédicateur, enseignement…',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppText.subheadlineEmphasized.copyWith(color: const Color(0xFF535353))),
+                ),
+              ]),
+            ),
           ),
-        ),
-        const SizedBox(height: 18),
-        const SectionTitle('Ministères vérifiés', compact: true),
-        orgs.when(
-          loading: () => const LoadingView(),
-          error: (e, _) => ErrorView(error: e, onRetry: () => ref.invalidate(organizationsProvider)),
-          data: (page) => Column(children: [for (final o in page.items) OrgListTile(org: o)]),
-        ),
-        const SizedBox(height: 18),
-        const SectionTitle('Parcourir par thème', compact: true),
-        GridView.count(
-          padding: EdgeInsets.zero,
-          crossAxisCount: 2,
-          shrinkWrap: true,
-          physics: const NeverScrollableScrollPhysics(),
-          mainAxisSpacing: 10,
-          crossAxisSpacing: 10,
-          childAspectRatio: 171 / (92 + themeGrowth),
-          children: [
-            for (final t in themes)
-              GestureDetector(
-                onTap: () => context.push('/explore/search', extra: t.label),
-                child: Container(
-                  decoration: BoxDecoration(color: t.color, borderRadius: BorderRadius.circular(8)),
-                  clipBehavior: Clip.antiAlias,
-                  padding: const EdgeInsets.all(12),
-                  child: Stack(children: [
-                    Text(t.label, maxLines: 2, overflow: TextOverflow.ellipsis, style: AppText.headline),
-                    Positioned(
-                      right: -22,
-                      bottom: -20,
-                      child: Transform.rotate(
-                        angle: 0.42,
-                        child: Container(
-                          width: 62,
-                          height: 62,
-                          decoration: BoxDecoration(color: Colors.black.withValues(alpha: 0.22), borderRadius: BorderRadius.circular(6)),
+          const SizedBox(height: 18),
+          const SectionTitle('Ministères vérifiés', compact: true),
+          orgs.when(
+            loading: () => const LoadingView(),
+            error: (e, _) => ErrorView(error: e, onRetry: () => ref.invalidate(organizationsProvider)),
+            data: (page) => Column(children: [for (final o in page.items) OrgListTile(org: o)]),
+          ),
+          const SizedBox(height: 18),
+          const SectionTitle('Parcourir par thème', compact: true),
+          GridView.count(
+            padding: EdgeInsets.zero,
+            crossAxisCount: 2,
+            shrinkWrap: true,
+            physics: const NeverScrollableScrollPhysics(),
+            mainAxisSpacing: 10,
+            crossAxisSpacing: 10,
+            childAspectRatio: 171 / (92 + themeGrowth),
+            children: [
+              for (final t in themes)
+                GestureDetector(
+                  onTap: () => context.push('/explore/search', extra: t.label),
+                  child: Container(
+                    decoration: BoxDecoration(color: t.color, borderRadius: BorderRadius.circular(8)),
+                    clipBehavior: Clip.antiAlias,
+                    padding: const EdgeInsets.all(12),
+                    child: Stack(children: [
+                      Text(t.label, maxLines: 2, overflow: TextOverflow.ellipsis, style: AppText.headline),
+                      Positioned(
+                        right: -22,
+                        bottom: -20,
+                        child: Transform.rotate(
+                          angle: 0.42,
+                          child: Container(
+                            width: 62,
+                            height: 62,
+                            decoration: BoxDecoration(color: Colors.black.withValues(alpha: 0.22), borderRadius: BorderRadius.circular(6)),
+                          ),
                         ),
                       ),
-                    ),
-                  ]),
+                    ]),
+                  ),
                 ),
-              ),
-          ],
-        ),
-      ],
+            ],
+          ),
+        ],
+      ),
     );
   }
 }
@@ -115,12 +124,12 @@ class OrgListTile extends ConsumerWidget {
             behavior: HitTestBehavior.opaque,
             onTap: () => context.openOrg(org.slug),
             child: Row(children: [
-              OrgAvatar(seed: org.id, name: org.name, imageUrl: org.logoUrl),
+              OrgAvatar(seed: org.id, name: org.name, acronym: org.acronym, imageUrl: org.logoUrl),
               const SizedBox(width: 12),
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Row(children: [
-                    Flexible(child: Text(org.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.subheadlineEmphasized)),
+                    Flexible(child: OrgName(org.name, acronym: org.acronym, style: AppText.subheadlineEmphasized)),
                     const SizedBox(width: 5),
                     const VerifiedBadge(),
                   ]),
@@ -131,6 +140,8 @@ class OrgListTile extends ConsumerWidget {
             ]),
           ),
         ),
+        // Espace net entre le nom et le bouton (le nom passe au sigle ou se tronque avant)
+        const SizedBox(width: 12),
         FollowButton(
           following: following,
           onPressed: () async {

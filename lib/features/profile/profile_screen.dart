@@ -8,6 +8,7 @@ import '../../core/storage/local_store.dart';
 import '../../router.dart';
 import '../../ui/tokens.dart';
 import '../../ui/widgets.dart';
+import 'avatar.dart';
 
 class ProfileScreen extends ConsumerWidget {
   const ProfileScreen({super.key});
@@ -31,20 +32,12 @@ class ProfileScreen extends ConsumerWidget {
           ),
           alignment: Alignment.bottomLeft,
           child: Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
-            Container(
-              width: 96,
-              height: 96,
-              alignment: Alignment.center,
+            DecoratedBox(
               decoration: BoxDecoration(
-                color: AppColors.gold,
                 shape: BoxShape.circle,
                 boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.4), blurRadius: 24, offset: const Offset(0, 8))],
               ),
-              child: Text(
-                (me?.firstName ?? me?.displayName ?? 'E').characters.first.toUpperCase(),
-                textScaler: TextScaler.noScaling,
-                style: AppText.largeTitle.copyWith(fontSize: 40, letterSpacing: -1).onGold,
-              ),
+              child: const MyAvatar(size: 96, editable: true),
             ),
             const SizedBox(width: 16),
             Expanded(
@@ -91,12 +84,12 @@ class ProfileScreen extends ConsumerWidget {
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(color: AppColors.surface, borderRadius: BorderRadius.circular(10)),
                   child: Row(children: [
-                    OrgAvatar(seed: firstFollow.id, name: firstFollow.name, imageUrl: firstFollow.logoUrl),
+                    OrgAvatar(seed: firstFollow.id, name: firstFollow.name, acronym: firstFollow.acronym, imageUrl: firstFollow.logoUrl),
                     const SizedBox(width: 12),
                     Expanded(
                       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                         Text('Mon église', style: AppText.caption1.secondary),
-                        Text(firstFollow.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.subheadlineEmphasized),
+                        OrgName(firstFollow.name, acronym: firstFollow.acronym, style: AppText.subheadlineEmphasized),
                       ]),
                     ),
                     const Icon(CupertinoIcons.chevron_right, size: 18, color: AppColors.textSecondary),

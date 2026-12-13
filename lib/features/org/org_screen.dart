@@ -51,22 +51,44 @@ class OrgScreen extends ConsumerWidget {
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   RoundIconButton(icon: CupertinoIcons.chevron_back, label: 'Retour', onPressed: () => context.pop()),
                   const Spacer(),
-                  Row(children: [
-                    const VerifiedBadge(size: 16),
-                    const SizedBox(width: 6),
-                    Flexible(
-                      child: Text('Ministère vérifié',
-                          maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.footnoteEmphasized.copyWith(color: const Color(0xFFF4DFB4))),
+                  // Logo (ou sigle / initiales) à gauche du nom : la hauteur de l'en-tête ne change pas.
+                  Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
+                    DecoratedBox(
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        border: Border.all(color: Colors.white.withValues(alpha: 0.85), width: 2),
+                        boxShadow: const [BoxShadow(color: Color(0x55000000), blurRadius: 12, offset: Offset(0, 4))],
+                      ),
+                      child: OrgAvatar(seed: org.id, name: org.name, acronym: org.acronym, imageUrl: org.logoUrl, size: 76),
+                    ),
+                    const SizedBox(width: 14),
+                    Expanded(
+                      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                        Row(children: [
+                          const VerifiedBadge(size: 16),
+                          const SizedBox(width: 6),
+                          Flexible(
+                            child: Text('Ministère vérifié',
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: AppText.footnoteEmphasized.copyWith(color: const Color(0xFFF4DFB4))),
+                          ),
+                        ]),
+                        const SizedBox(height: 6),
+                        Text(org.name, maxLines: 2, overflow: TextOverflow.ellipsis, style: AppText.largeTitle),
+                        const SizedBox(height: 6),
+                        Text(
+                            [
+                              if (org.acronym != null && org.acronym!.isNotEmpty) org.acronym!,
+                              if (org.countryName != null) org.countryName!,
+                              '${d.branches.length} ${d.branches.length > 1 ? 'églises' : 'église'}',
+                            ].join(' · '),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: AppText.footnote.sand.tabular),
+                      ]),
                     ),
                   ]),
-                  const SizedBox(height: 6),
-                  Text(org.name,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: AppText.largeTitle),
-                  const SizedBox(height: 6),
-                  Text('${org.countryName ?? ''} · ${d.branches.length} ${d.branches.length > 1 ? 'églises' : 'église'}',
-                      maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.footnote.sand.tabular),
                 ]),
               ),
               Padding(

@@ -70,18 +70,20 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('file d’attente sans série : interrupteurs seulement', (tester) async {
+  testWidgets('file d’attente sans série : lecture automatique seulement', (tester) async {
     final ref = await _pumpHost(tester);
     showQueueSheet(_ctx(tester), _teaching, onPick: (_) {});
     await tester.pumpAndSettle();
     expect(find.textContaining('ne fait pas partie d’une série'), findsOneWidget);
-    await tester.tap(find.byType(CupertinoSwitch).last);
+    // La boucle est sur le lecteur : pas de doublon dans la file d'attente
+    expect(find.byType(CupertinoSwitch), findsOneWidget);
+    await tester.tap(find.byType(CupertinoSwitch));
     await tester.pumpAndSettle();
-    expect(ref.read(playbackOptionsProvider).repeatOne, isTrue);
+    expect(ref.read(playbackOptionsProvider).autoplayNext, isFalse);
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('feuille « Plus d’options » complète à 1,6×', (tester) async {
+  testWidgets('feuille « Plus d’options » : seulement ce qui n’est pas sur le lecteur, à 1,6×', (tester) async {
     final ref = await _pumpHost(tester);
     showPlayerOptions(
       _ctx(tester),
@@ -91,20 +93,50 @@ void main() {
       onOpenOrg: () {},
       onOpenSeries: () {},
       onStop: () {},
-      onPick: (_) {},
     );
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 500));
-    for (final label in ['Vitesse de lecture', 'Durée des sauts', 'Minuteur de sommeil', 'Répéter l’épisode', 'Télécharger', 'Partager', 'Arrêter la lecture']) {
+    await tester.pumpAndSettle();
+    for (final label in ['Partager', 'Télécharger', 'Voir le ministère', 'Durée des sauts', 'Arrêter la lecture']) {
       expect(find.text(label), findsOneWidget, reason: label);
     }
-    await tester.tap(find.text('Répéter l’épisode'));
-    await tester.pump();
-    expect(ref.read(playbackOptionsProvider).repeatOne, isTrue);
+    // Vitesse, minuteur, boucle : déjà sur le lecteur
+    for (final label in ['Vitesse de lecture', 'Minuteur de sommeil', 'Répéter l’épisode']) {
+      expect(find.text(label), findsNothing, reason: label);
+    }
     expect(tester.takeException(), isNull);
-    // Ferme la feuille (le décompte du minuteur s'arrête avec elle)
     await tester.tap(find.text('Annuler'));
     await tester.pumpAndSettle();
+  });
+
+  testWidgets('réglages (roue dentée) de la vidéo à 1,6× : valeurs, interrupteurs, sous-feuille', (tester) async {
+    final ref = await _pumpHost(tester);
+    var closed = false;
+    showPlaybackSettings(_ctx(tester), isVideo: true, onClose: () => closed = true);
+    await tester.pumpAndSettle();
+    for (final label in ['Qualité', 'Vitesse de lecture', 'Durée des sauts', 'Minuteur de sommeil', 'Lecture en boucle', 'Lecture automatique', 'Fermer la vidéo']) {
+      expect(find.text(label), findsOneWidget, reason: label);
+    }
+    expect(find.text('480p'), findsOneWidget);
+    expect(find.text('Normale'), findsOneWidget);
+    expect(find.text('Désactivé'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+    // Boucle : premier interrupteur ; lecture automatique : second
+    await tester.tap(find.byType(CupertinoSwitch).first);
+    await tester.pump();
+    expect(ref.read(playbackOptionsProvider).repeatOne, isTrue);
+    // Une ligne ouvre sa feuille détaillée à la place des réglages
+    await tester.tap(find.text('Vitesse de lecture'));
+    await tester.pumpAndSettle();
+    expect(find.text('Lecture en boucle'), findsNothing);
+    expect(find.text('Mémorisée pour l’audio et la vidéo'), findsOneWidget);
+    await tester.tap(find.text('OK'));
+    await tester.pumpAndSettle();
+    showPlaybackSettings(_ctx(tester), isVideo: true, onClose: () => closed = true);
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Fermer la vidéo'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Fermer la vidéo'));
+    await tester.pumpAndSettle();
+    expect(closed, isTrue);
   });
 
   testWidgets('qualité vidéo : seule 480p est proposée', (tester) async {

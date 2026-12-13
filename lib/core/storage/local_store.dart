@@ -26,6 +26,26 @@ class FollowsNotifier extends Notifier<List<OrgSummary>> {
     _save();
   }
 
+  /// Met à jour nom, sigle et logo des églises suivies à partir de données fraîches du catalogue
+  /// (le lien du logo est temporaire : celui gardé sur le téléphone finit par expirer).
+  void refreshFrom(Iterable<OrgSummary> fresh) {
+    final byId = {for (final o in fresh) o.id: o};
+    var changed = false;
+    final next = <OrgSummary>[];
+    for (final o in state) {
+      final f = byId[o.id];
+      if (f != null && (f.logoUrl != o.logoUrl || f.name != o.name || f.acronym != o.acronym || f.slug != o.slug)) {
+        changed = true;
+        next.add(OrgSummary(id: o.id, name: f.name, slug: f.slug, acronym: f.acronym, logoUrl: f.logoUrl));
+      } else {
+        next.add(o);
+      }
+    }
+    if (!changed) return;
+    state = next;
+    _save();
+  }
+
   void setAll(List<OrgSummary> orgs) {
     state = orgs;
     _save();

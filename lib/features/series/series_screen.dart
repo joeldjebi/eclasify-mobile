@@ -61,9 +61,9 @@ class SeriesScreen extends ConsumerWidget {
                 GestureDetector(
                   onTap: () => context.openOrg(s.org.slug),
                   child: Row(children: [
-                    OrgAvatar(seed: s.org.id, name: s.org.name, imageUrl: s.org.logoUrl, size: 24),
+                    OrgAvatar(seed: s.org.id, name: s.org.name, acronym: s.org.acronym, imageUrl: s.org.logoUrl, size: 24),
                     const SizedBox(width: 8),
-                    Flexible(child: Text(s.org.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.subheadlineEmphasized)),
+                    Flexible(child: OrgName(s.org.name, acronym: s.org.acronym, style: AppText.subheadlineEmphasized)),
                   ]),
                 ),
                 const SizedBox(height: 6),

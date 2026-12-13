@@ -5,7 +5,6 @@ import 'package:go_router/go_router.dart';
 
 import '../../core/api/catalog.dart';
 import '../../core/api/models.dart';
-import '../../core/auth/auth_controller.dart';
 import '../../core/player/downloads.dart';
 import '../../core/player/player_controller.dart';
 import '../../core/storage/local_store.dart';
@@ -13,6 +12,7 @@ import '../../router.dart';
 import '../../ui/tokens.dart';
 import '../../ui/widgets.dart';
 import '../common/teaching_tiles.dart';
+import '../profile/avatar.dart';
 
 class LibraryScreen extends ConsumerStatefulWidget {
   const LibraryScreen({super.key});
@@ -25,7 +25,6 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final me = ref.watch(meProvider);
     final downloads = ref.watch(downloadsProvider);
     final series = ref.watch(followedSeriesProvider);
     final follows = ref.watch(followsProvider);
@@ -51,8 +50,9 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
           [
             for (final o in follows)
               _Row(
-                cover: OrgAvatar(seed: o.id, name: o.name, imageUrl: o.logoUrl, size: 54),
+                cover: OrgAvatar(seed: o.id, name: o.name, acronym: o.acronym, imageUrl: o.logoUrl, size: 54),
                 title: o.name,
+                titleAcronym: o.acronym,
                 subtitle: 'Ministère',
                 onTap: () => context.openOrg(o.slug),
               ),
@@ -118,12 +118,7 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
         Row(children: [
           GestureDetector(
             onTap: () => context.go('/profile'),
-            child: CircleAvatar(
-              radius: 17,
-              backgroundColor: AppColors.gold,
-              child: Text((me?.firstName ?? 'E').characters.first.toUpperCase(),
-                  textScaler: TextScaler.noScaling, style: AppText.subheadlineEmphasized.onGold),
-            ),
+            child: Semantics(label: 'Mon profil', child: const MyAvatar(size: 34)),
           ),
           const SizedBox(width: 10),
           const Expanded(child: Text('Bibliothèque', maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.title1)),
@@ -189,9 +184,20 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
 }
 
 class _Row extends StatelessWidget {
-  const _Row({required this.cover, required this.title, required this.subtitle, required this.onTap, this.offline = false, this.progress, this.onLongPress});
+  const _Row(
+      {required this.cover,
+      required this.title,
+      this.titleAcronym,
+      required this.subtitle,
+      required this.onTap,
+      this.offline = false,
+      this.progress,
+      this.onLongPress});
   final Widget cover;
   final String title;
+
+  /// Sigle d'un ministère : remplace le titre s'il ne tient pas.
+  final String? titleAcronym;
   final String subtitle;
   final VoidCallback onTap;
   final VoidCallback? onLongPress;
@@ -210,7 +216,10 @@ class _Row extends StatelessWidget {
             const SizedBox(width: 12),
             Expanded(
               child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(title, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.subheadlineEmphasized),
+                if (titleAcronym != null)
+                  OrgName(title, acronym: titleAcronym, style: AppText.subheadlineEmphasized)
+                else
+                  Text(title, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.subheadlineEmphasized),
                 const SizedBox(height: 3),
                 Row(children: [
                   if (offline) ...[

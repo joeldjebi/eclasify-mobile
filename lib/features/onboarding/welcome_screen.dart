@@ -94,7 +94,7 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
                                     shape: BoxShape.circle,
                                     border: Border.all(color: _selected.containsKey(o.id) ? AppColors.gold : Colors.transparent, width: 3),
                                   ),
-                                  child: OrgAvatar(seed: o.id, name: o.name, imageUrl: o.logoUrl, size: 92),
+                                  child: OrgAvatar(seed: o.id, name: o.name, acronym: o.acronym, imageUrl: o.logoUrl, size: 92),
                                 ),
                                 if (_selected.containsKey(o.id))
                                   Positioned(

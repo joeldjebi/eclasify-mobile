@@ -130,7 +130,11 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                 const SizedBox(height: 12),
                 Text(best.title, maxLines: 2, overflow: TextOverflow.ellipsis, style: AppText.title2),
                 const SizedBox(height: 4),
-                Text('Enseignement · ${best.org.name} · ${formatDuration(best.durationSec)}', style: AppText.footnote.secondary.tabular),
+                OrgName(best.org.name,
+                    acronym: best.org.acronym,
+                    prefix: 'Enseignement · ',
+                    suffix: ' · ${formatDuration(best.durationSec)}',
+                    style: AppText.footnote.secondary.tabular),
               ]),
             ),
           ),
@@ -145,7 +149,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
       children.addAll(teachList.skip(_tab == 'Tous' ? 1 : 0).map((t) => TeachingRow(
             teaching: t,
             leading: Cover(seed: t.id, imageUrl: t.coverUrl, size: 48, radius: 4, label: null),
-            subtitle: 'Enseignement · ${t.org.name} · ${formatDuration(t.durationSec)}',
+            subtitlePrefix: 'Enseignement · ',
             trailing: const SizedBox.shrink(),
           )));
     }
@@ -158,7 +162,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Text(t.preacher.fullName, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.subheadlineEmphasized),
-                  Text('Prédicateur · ${t.org.name}', maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.footnote.secondary),
+                  OrgName(t.org.name, acronym: t.org.acronym, prefix: 'Prédicateur · ', style: AppText.footnote.secondary),
                 ]),
               ),
             ]),

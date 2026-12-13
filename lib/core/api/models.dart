@@ -1,5 +1,13 @@
 // Modèles des réponses de l'API Eclesify (catalogue public et compte).
 
+/// Clé de cache stable d'une image servie par lien signé : le lien sans ses paramètres
+/// (signature, expiration), qui désigne toujours le même fichier.
+String? imageCacheKey(String? url) {
+  if (url == null) return null;
+  final i = url.indexOf('?');
+  return i < 0 ? url : url.substring(0, i);
+}
+
 class PaymentMethodInfo {
   PaymentMethodInfo({required this.code, required this.name, required this.type});
   final String code;
@@ -52,11 +60,16 @@ class Country {
 }
 
 class OrgSummary {
-  OrgSummary({required this.id, required this.name, required this.slug, this.description, this.logoUrl, this.countryName});
+  OrgSummary({required this.id, required this.name, required this.slug, this.acronym, this.description, this.logoUrl, this.countryName});
   final String id;
   final String name;
   final String slug;
+
+  /// Sigle (ex : « MPV »), affiché quand le nom ne tient pas.
+  final String? acronym;
   final String? description;
+
+  /// Lien temporaire (signé) vers le logo : il expire, ne pas s'en servir comme identifiant.
   final String? logoUrl;
   final String? countryName;
 
@@ -64,14 +77,20 @@ class OrgSummary {
         id: j['id'] as String,
         name: j['name'] as String,
         slug: j['slug'] as String,
+        acronym: j['acronym'] as String?,
         description: j['description'] as String?,
         logoUrl: j['logoUrl'] as String?,
         countryName: (j['country'] as Map<String, dynamic>?)?['name'] as String?,
       );
 
-  Map<String, dynamic> toJson() => {'id': id, 'name': name, 'slug': slug, 'logoUrl': logoUrl};
-  factory OrgSummary.fromStored(Map<String, dynamic> j) =>
-      OrgSummary(id: j['id'] as String, name: j['name'] as String, slug: j['slug'] as String, logoUrl: j['logoUrl'] as String?);
+  Map<String, dynamic> toJson() => {'id': id, 'name': name, 'slug': slug, 'acronym': acronym, 'logoUrl': logoUrl};
+  factory OrgSummary.fromStored(Map<String, dynamic> j) => OrgSummary(
+        id: j['id'] as String,
+        name: j['name'] as String,
+        slug: j['slug'] as String,
+        acronym: j['acronym'] as String?,
+        logoUrl: j['logoUrl'] as String?,
+      );
 }
 
 class BranchSummary {
@@ -224,13 +243,26 @@ class Paginated<T> {
 }
 
 class Me {
-  Me({required this.id, this.phone, this.email, this.firstName, this.lastName, this.countryIso2});
+  Me({required this.id, this.phone, this.email, this.firstName, this.lastName, this.countryIso2, this.avatarUrl});
   final String id;
   final String? phone;
   final String? email;
   final String? firstName;
   final String? lastName;
   final String? countryIso2;
+
+  /// Photo de profil : lien signé temporaire (ne pas le stocker), null = initiales.
+  final String? avatarUrl;
+
+  /// Initiales du fidèle (« Awa Koné » → « AK »), « E » sans nom.
+  String get initials {
+    final letters = [firstName, lastName]
+        .map((s) => s?.trim() ?? '')
+        .where((s) => s.isNotEmpty)
+        .map((s) => String.fromCharCode(s.runes.first).toUpperCase())
+        .join();
+    return letters.isEmpty ? 'E' : letters;
+  }
 
   String get displayName {
     final n = [firstName, lastName].whereType<String>().where((s) => s.isNotEmpty).join(' ');
@@ -244,5 +276,6 @@ class Me {
         firstName: j['firstName'] as String?,
         lastName: j['lastName'] as String?,
         countryIso2: (j['country'] as Map<String, dynamic>?)?['iso2'] as String?,
+        avatarUrl: j['avatarUrl'] as String?,
       );
 }

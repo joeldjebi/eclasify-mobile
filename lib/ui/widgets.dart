@@ -2,6 +2,7 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 
+import '../core/api/models.dart' show imageCacheKey;
 import 'tokens.dart';
 
 /// « 2580 s » → « 43 min », « 4100 s » → « 1 h 08 min ».
@@ -55,6 +56,7 @@ class Cover extends StatelessWidget {
           ? fallback
           : CachedNetworkImage(
               imageUrl: imageUrl!,
+              cacheKey: imageCacheKey(imageUrl),
               width: size,
               height: size,
               fit: BoxFit.cover,
@@ -65,30 +67,104 @@ class Cover extends StatelessWidget {
   }
 }
 
-/// Avatar rond d'un ministère (initiales sur couleur, ou logo).
+/// Avatar rond d'un ministère : son logo, sinon son sigle (ou ses initiales) sur couleur.
 class OrgAvatar extends StatelessWidget {
-  const OrgAvatar({super.key, required this.seed, required this.name, this.imageUrl, this.size = 48});
+  const OrgAvatar({super.key, required this.seed, required this.name, this.acronym, this.imageUrl, this.size = 48});
   final String seed;
   final String name;
+  final String? acronym;
   final String? imageUrl;
   final double size;
 
   @override
   Widget build(BuildContext context) {
+    final label = (acronym != null && acronym!.isNotEmpty) ? acronym! : initialsOf(name);
     final initials = Container(
       width: size,
       height: size,
       alignment: Alignment.center,
+      padding: EdgeInsets.all(size * 0.12),
       decoration: BoxDecoration(color: AppColors.coverFor(seed), shape: BoxShape.circle),
-      // Initiales proportionnelles à l'avatar : elles ne suivent pas la taille de texte du téléphone.
-      child: Text(initialsOf(name),
-          textScaler: TextScaler.noScaling, style: AppText.headline.copyWith(fontSize: size * 0.3, color: Colors.white)),
+      // Texte proportionnel à l'avatar : il ne suit pas la taille de texte du téléphone ; un sigle long est réduit.
+      child: FittedBox(
+        fit: BoxFit.scaleDown,
+        child: Text(label,
+            maxLines: 1,
+            textScaler: TextScaler.noScaling,
+            style: AppText.headline.copyWith(fontSize: size * 0.3, color: Colors.white)),
+      ),
     );
-    if (imageUrl == null) return initials;
-    return ClipOval(
-      child: CachedNetworkImage(imageUrl: imageUrl!, width: size, height: size, fit: BoxFit.cover, errorWidget: (_, _, _) => initials),
+    final url = imageUrl;
+    if (url == null || url.isEmpty) return Semantics(label: name, excludeSemantics: true, child: initials);
+    return Semantics(
+      label: 'Logo de $name',
+      image: true,
+      excludeSemantics: true,
+      child: ClipOval(
+        child: CachedNetworkImage(
+          imageUrl: url,
+          // Lien signé : il change à chaque appel, mais l'image en cache reste valable.
+          cacheKey: imageCacheKey(url),
+          width: size,
+          height: size,
+          fit: BoxFit.cover,
+          fadeInDuration: const Duration(milliseconds: 150),
+          placeholder: (_, _) => initials,
+          errorWidget: (_, _, _) => initials,
+        ),
+      ),
     );
   }
+}
+
+/// Nom d'un ministère sur une ligne : le nom complet s'il tient dans la largeur disponible,
+/// sinon le sigle ; sans sigle, le nom tronqué avec « … ». [prefix] et [suffix] sont mesurés avec
+/// (ex : « Vidéo · » et « · 43 min »). Tient compte de la taille de texte du téléphone.
+class OrgName extends StatelessWidget {
+  const OrgName(this.name, {super.key, this.acronym, this.style, this.prefix = '', this.suffix = '', this.textAlign});
+  final String name;
+  final String? acronym;
+  final TextStyle? style;
+  final String prefix;
+  final String suffix;
+  final TextAlign? textAlign;
+
+  /// Le texte à afficher pour une largeur donnée.
+  static String label(
+    BuildContext context, {
+    required String name,
+    String? acronym,
+    TextStyle? style,
+    String prefix = '',
+    String suffix = '',
+    required double maxWidth,
+  }) {
+    final full = '$prefix$name$suffix';
+    if (acronym == null || acronym.isEmpty || !maxWidth.isFinite) return full;
+    final painter = TextPainter(
+      text: TextSpan(text: full, style: DefaultTextStyle.of(context).style.merge(style)),
+      maxLines: 1,
+      textDirection: Directionality.of(context),
+      textScaler: MediaQuery.textScalerOf(context),
+    )..layout();
+    final fits = painter.width <= maxWidth;
+    painter.dispose();
+    return fits ? full : '$prefix$acronym$suffix';
+  }
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+        builder: (context, constraints) => Text(
+          label(context,
+              name: name, acronym: acronym, style: style, prefix: prefix, suffix: suffix, maxWidth: constraints.maxWidth),
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          softWrap: false,
+          textAlign: textAlign,
+          style: style,
+          semanticsLabel: '$prefix$name$suffix',
+        ),
+      );
 }
 
 /// Pastille « vérifié » (cercle or + coche).

@@ -128,4 +128,26 @@ class ApiClient {
   Future<T> post<T>(String path, [Object? body]) => _call<T>(() => _dio.post<dynamic>(path, data: body));
 
   Future<T> patch<T>(String path, [Object? body]) => _call<T>(() => _dio.patch<dynamic>(path, data: body));
+
+  Future<T> delete<T>(String path) => _call<T>(() => _dio.delete<dynamic>(path));
+
+  /// Envoi d'un fichier (multipart, champ `file`) ; [onProgress] reçoit la part envoyée, de 0 à 1.
+  Future<T> upload<T>(String path, String filePath,
+          {required String contentType, void Function(double progress)? onProgress}) =>
+      _call<T>(() async => _dio.post<dynamic>(
+            path,
+            data: FormData.fromMap({
+              'file': await MultipartFile.fromFile(
+                filePath,
+                filename: filePath.split('/').last,
+                contentType: DioMediaType.parse(contentType),
+              ),
+            }),
+            options: Options(sendTimeout: const Duration(minutes: 2)),
+            onSendProgress: onProgress == null
+                ? null
+                : (sent, total) {
+                    if (total > 0) onProgress(sent / total);
+                  },
+          ));
 }

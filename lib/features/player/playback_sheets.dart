@@ -312,7 +312,7 @@ class _SleepCountdownState extends ConsumerState<SleepCountdown> {
 
 // ── File d'attente ──
 
-/// Lecture automatique et épisodes de la série en cours.
+/// Lecture automatique et épisodes de la série en cours (la boucle est déjà sur le lecteur).
 Future<void> showQueueSheet(BuildContext context, Teaching current, {required void Function(Teaching) onPick}) =>
     _showFrame(context, _QueueSheet(current: current, onPick: onPick));
 
@@ -337,13 +337,6 @@ class _QueueSheet extends ConsumerWidget {
           detail: 'Enchaîne l’épisode suivant de la série',
           value: o.autoplayNext,
           onChanged: n.setAutoplayNext,
-        ),
-        _SwitchRow(
-          icon: CupertinoIcons.repeat_1,
-          label: 'Répéter l’épisode',
-          detail: 'Reprend le message au début à la fin',
-          value: o.repeatOne,
-          onChanged: n.setRepeatOne,
         ),
         const SizedBox(height: 8),
         if (seriesId == null)
@@ -452,27 +445,237 @@ class _QueueRow extends StatelessWidget {
   }
 }
 
-/// Petit bouton de la rangée des réglages rapides (fond or pâle quand l'option est active).
-class PlayerToolButton extends StatelessWidget {
-  const PlayerToolButton({super.key, required this.label, required this.onPressed, required this.child, this.active = false});
+/// Raccourci du lecteur audio : icône (ou valeur) au-dessus d'un petit libellé, comme sous
+/// les commandes de YouTube Music. Doré quand l'option est active ; 44 pt de zone de touche au moins.
+class PlayerShortcut extends StatelessWidget {
+  const PlayerShortcut({
+    super.key,
+    required this.label,
+    required this.semanticLabel,
+    required this.onPressed,
+    required this.child,
+    this.active = false,
+  });
+
+  /// Libellé court affiché sous l'icône (« Vitesse », « 12:30 »…).
   final String label;
+
+  /// Libellé lu par VoiceOver (plus complet que le libellé affiché).
+  final String semanticLabel;
   final VoidCallback onPressed;
   final Widget child;
   final bool active;
 
   @override
+  Widget build(BuildContext context) {
+    final color = active ? AppColors.gold : AppColors.textSecondary;
+    return Semantics(
+      button: true,
+      selected: active,
+      label: semanticLabel,
+      excludeSemantics: true,
+      child: CupertinoButton(
+        padding: const EdgeInsets.symmetric(vertical: 4),
+        minimumSize: const Size(44, 52),
+        onPressed: onPressed,
+        // Rangée de hauteur fixe : la taille du texte y est bornée à 1,2×
+        child: MediaQuery.withClampedTextScaling(
+          maxScaleFactor: 1.2,
+          child: Column(mainAxisSize: MainAxisSize.min, children: [
+            SizedBox(
+              height: 26,
+              child: Center(
+                child: IconTheme.merge(
+                  data: IconThemeData(color: active ? AppColors.gold : AppColors.text, size: 22),
+                  child: FittedBox(fit: BoxFit.scaleDown, child: child),
+                ),
+              ),
+            ),
+            const SizedBox(height: 3),
+            Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.caption2Emphasized.tabular.copyWith(color: color)),
+          ]),
+        ),
+      ),
+    );
+  }
+}
+
+/// Pilule d'action sous la vidéo (Semer, Partager, Audio seul…), comme la rangée d'actions de YouTube.
+/// [primary] : pilule pleine dorée ; [active] : option en cours (fond or pâle, texte or).
+class PlayerActionPill extends StatelessWidget {
+  const PlayerActionPill({
+    super.key,
+    required this.icon,
+    required this.label,
+    required this.onPressed,
+    this.primary = false,
+    this.active = false,
+    this.semanticLabel,
+  });
+  final IconData icon;
+  final String label;
+  final VoidCallback onPressed;
+  final bool primary;
+  final bool active;
+  final String? semanticLabel;
+
+  @override
+  Widget build(BuildContext context) {
+    final background = primary ? AppColors.gold : (active ? AppColors.goldSoft : AppColors.chip);
+    final foreground = primary ? AppColors.bg : (active ? AppColors.gold : AppColors.text);
+    return Semantics(
+      button: true,
+      selected: active,
+      label: semanticLabel ?? label,
+      excludeSemantics: true,
+      child: CupertinoButton(
+        padding: EdgeInsets.zero,
+        minimumSize: const Size(44, 44),
+        onPressed: onPressed,
+        child: Container(
+          constraints: const BoxConstraints(minHeight: 36),
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+          decoration: BoxDecoration(color: background, borderRadius: BorderRadius.circular(999)),
+          child: Row(mainAxisSize: MainAxisSize.min, children: [
+            Icon(icon, size: 18, color: foreground),
+            const SizedBox(width: 6),
+            Text(label, maxLines: 1, style: AppText.footnoteEmphasized.tabular.copyWith(color: foreground)),
+          ]),
+        ),
+      ),
+    );
+  }
+}
+
+// ── Réglages (roue dentée) ──
+
+/// Réglages de lecture, comme la roue dentée de YouTube : une ligne par réglage avec sa valeur ;
+/// une touche ouvre la feuille détaillée, les interrupteurs agissent sur place.
+/// [isVideo] ajoute la qualité ; [onClose] ajoute « Fermer la vidéo ».
+Future<void> showPlaybackSettings(BuildContext context, {required bool isVideo, VoidCallback? onClose}) =>
+    showCupertinoModalPopup<void>(
+      context: context,
+      useRootNavigator: true,
+      builder: (sheet) => _SettingsSheet(
+        isVideo: isVideo,
+        onClose: onClose,
+        open: (show) {
+          Navigator.pop(sheet);
+          show(context);
+        },
+      ),
+    );
+
+class _SettingsSheet extends ConsumerWidget {
+  const _SettingsSheet({required this.isVideo, required this.open, this.onClose});
+  final bool isVideo;
+  final VoidCallback? onClose;
+
+  /// Ferme les réglages puis ouvre une feuille détaillée depuis l'écran du lecteur.
+  final void Function(void Function(BuildContext) show) open;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final o = ref.watch(playbackOptionsProvider);
+    final n = ref.read(playbackOptionsProvider.notifier);
+    final sleep = ref.watch(sleepTimerProvider);
+    return _SheetFrame(
+      title: 'Réglages de lecture',
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        if (isVideo)
+          _SettingRow(icon: CupertinoIcons.slider_horizontal_3, label: 'Qualité', value: '480p', onTap: () => open(showQualitySheet)),
+        _SettingRow(
+          icon: CupertinoIcons.speedometer,
+          label: 'Vitesse de lecture',
+          value: o.speed == 1.0 ? 'Normale' : PlaybackSpeed.label(o.speed),
+          onTap: () => open(showSpeedSheet),
+        ),
+        _SettingRow(
+          icon: skipForwardIcon(o.skipForward),
+          label: 'Durée des sauts',
+          value: '${o.skipBack} s / ${o.skipForward} s',
+          onTap: () => open(showSkipSheet),
+        ),
+        SleepCountdown(
+          builder: (left) => _SettingRow(
+            icon: sleep.active ? CupertinoIcons.moon_fill : CupertinoIcons.moon,
+            label: 'Minuteur de sommeil',
+            value: sleepLabel(sleep, left),
+            onTap: () => open((c) => showSleepSheet(c, ref)),
+          ),
+        ),
+        _SwitchRow(
+          icon: CupertinoIcons.repeat_1,
+          label: 'Lecture en boucle',
+          detail: 'Reprend le message au début à la fin',
+          value: o.repeatOne,
+          onChanged: n.setRepeatOne,
+        ),
+        _SwitchRow(
+          icon: CupertinoIcons.forward_end_alt,
+          label: 'Lecture automatique',
+          detail: 'Enchaîne l’épisode suivant de la série',
+          value: o.autoplayNext,
+          onChanged: n.setAutoplayNext,
+        ),
+        if (onClose != null)
+          _SettingRow(
+            icon: CupertinoIcons.xmark_circle,
+            label: isVideo ? 'Fermer la vidéo' : 'Arrêter la lecture',
+            destructive: true,
+            onTap: () {
+              Navigator.pop(context);
+              onClose!();
+            },
+          ),
+      ]),
+    );
+  }
+}
+
+/// Ligne de réglage : icône, intitulé, valeur actuelle et chevron.
+class _SettingRow extends StatelessWidget {
+  const _SettingRow({required this.icon, required this.label, required this.onTap, this.value, this.destructive = false});
+  final IconData icon;
+  final String label;
+  final String? value;
+  final VoidCallback onTap;
+  final bool destructive;
+
+  @override
   Widget build(BuildContext context) => Semantics(
         button: true,
-        label: label,
+        label: value == null ? label : '$label : $value',
         excludeSemantics: true,
-        child: CupertinoButton(
-          padding: const EdgeInsets.symmetric(horizontal: 10),
-          minimumSize: const Size(44, 40),
-          borderRadius: BorderRadius.circular(999),
-          color: active ? AppColors.goldSoft : null,
-          onPressed: onPressed,
-          // Les libellés de cette rangée restent compacts même avec un très grand texte
-          child: MediaQuery.withClampedTextScaling(maxScaleFactor: 1.2, child: child),
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: onTap,
+          child: Container(
+            constraints: const BoxConstraints(minHeight: 52),
+            decoration: const BoxDecoration(border: Border(bottom: BorderSide(color: _rowDivider, width: 0.5))),
+            child: Row(children: [
+              Icon(icon, size: 22, color: destructive ? AppColors.danger : AppColors.gold),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 8),
+                  child: Text(label,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: destructive ? AppText.subheadline.danger : AppText.subheadline),
+                ),
+              ),
+              if (value != null) ...[
+                const SizedBox(width: 8),
+                Flexible(
+                  child: Text(value!,
+                      maxLines: 1, overflow: TextOverflow.ellipsis, textAlign: TextAlign.end, style: AppText.subheadline.secondary.tabular),
+                ),
+                const SizedBox(width: 4),
+                const Icon(CupertinoIcons.chevron_right, size: 16, color: AppColors.textMuted),
+              ],
+            ]),
+          ),
         ),
       );
 }
@@ -559,8 +762,9 @@ String sleepLabel(SleepTimerState s, Duration? left) {
   return 'Désactivé';
 }
 
-/// Feuille « Plus d'options » commune aux deux lecteurs.
-/// [isVideo] masque le téléchargement (seul l'audio se télécharge) et ajoute la qualité.
+/// Feuille « Plus d'options » (bouton « … » du lecteur audio) : ce qui n'a pas sa place sur le
+/// lecteur lui-même. Vitesse, minuteur, boucle et file d'attente sont déjà à l'écran : pas de doublon.
+/// [isVideo] masque le téléchargement (seul l'audio se télécharge).
 Future<void> showPlayerOptions(
   BuildContext context,
   WidgetRef ref, {
@@ -569,7 +773,6 @@ Future<void> showPlayerOptions(
   required VoidCallback onOpenOrg,
   required VoidCallback onOpenSeries,
   required VoidCallback onStop,
-  required void Function(Teaching) onPick,
 }) {
   final t = teaching;
   return showCupertinoModalPopup<void>(
@@ -577,8 +780,6 @@ Future<void> showPlayerOptions(
     useRootNavigator: true,
     builder: (sheet) => Consumer(builder: (_, ref, _) {
       final o = ref.watch(playbackOptionsProvider);
-      final n = ref.read(playbackOptionsProvider.notifier);
-      final sleep = ref.watch(sleepTimerProvider);
       final downloaded = ref.watch(downloadsProvider).containsKey(t.id);
       void then(void Function() action) {
         Navigator.pop(sheet);
@@ -587,71 +788,52 @@ Future<void> showPlayerOptions(
 
       return CupertinoActionSheet(
         title: Text(t.title, maxLines: 2, overflow: TextOverflow.ellipsis, style: AppText.footnoteEmphasized),
-        message: Text('${t.preacher.fullName} · ${t.org.name}',
-            maxLines: 2, overflow: TextOverflow.ellipsis, style: AppText.footnote.secondary),
+        // Nom complet du ministère s'il tient sur la ligne, sinon son sigle (la feuille mesure ses
+        // enfants : pas de LayoutBuilder ici, la largeur est estimée d'après l'écran)
+        message: Text(
+          OrgName.label(context,
+              name: t.org.name,
+              acronym: t.org.acronym,
+              prefix: '${t.preacher.fullName} · ',
+              style: AppText.footnote.secondary,
+              maxWidth: MediaQuery.sizeOf(context).width - 64),
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: AppText.footnote.secondary,
+        ),
         actions: [
-          OptionAction(
-            icon: CupertinoIcons.speedometer,
-            label: 'Vitesse de lecture',
-            value: PlaybackSpeed.label(o.speed),
-            onPressed: () => then(() => showSpeedSheet(context)),
-          ),
-          OptionAction(
-            icon: skipForwardIcon(o.skipForward),
-            label: 'Durée des sauts',
-            value: '−${o.skipBack} s / +${o.skipForward} s',
-            onPressed: () => then(() => showSkipSheet(context)),
-          ),
-          SleepCountdown(
-            builder: (left) => OptionAction(
-              icon: sleep.active ? CupertinoIcons.moon_fill : CupertinoIcons.moon,
-              label: 'Minuteur de sommeil',
-              value: sleepLabel(sleep, left),
-              onPressed: () => then(() => showSleepSheet(context, ref)),
-            ),
-          ),
-          OptionAction(
-            icon: CupertinoIcons.repeat_1,
-            label: 'Répéter l’épisode',
-            value: o.repeatOne ? 'Activé' : 'Désactivé',
-            onPressed: () => n.setRepeatOne(!o.repeatOne),
-          ),
-          if (t.series != null)
-            OptionAction(
-              icon: CupertinoIcons.list_bullet,
-              label: 'File d’attente',
-              value: o.autoplayNext ? 'Lecture auto' : 'Manuelle',
-              onPressed: () => then(() => showQueueSheet(context, t, onPick: onPick)),
-            ),
-          if (isVideo)
-            OptionAction(
-              icon: CupertinoIcons.film,
-              label: 'Qualité',
-              value: '480p',
-              onPressed: () => then(() => showQualitySheet(context)),
-            ),
-          if (!isVideo)
-            OptionAction(
-              icon: downloaded ? CupertinoIcons.trash : CupertinoIcons.arrow_down_circle,
-              label: downloaded ? 'Retirer du téléphone' : 'Télécharger',
-              onPressed: () => then(() => downloaded ? _removeDownload(context, ref, t) : downloadTeaching(context, ref, t)),
-            ),
           OptionAction(
             icon: CupertinoIcons.share,
             label: 'Partager',
             onPressed: () => then(() => shareTeaching(context, t)),
           ),
+          if (!isVideo)
+            OptionAction(
+              icon: downloaded ? CupertinoIcons.trash : CupertinoIcons.arrow_down_circle,
+              label: downloaded ? 'Retirer du téléphone' : 'Télécharger',
+              value: downloaded ? 'Hors ligne' : null,
+              onPressed: () => then(() => downloaded ? _removeDownload(context, ref, t) : downloadTeaching(context, ref, t)),
+            ),
           OptionAction(
             icon: CupertinoIcons.building_2_fill,
-            label: 'Voir ${t.org.name}',
+            label: 'Voir le ministère',
+            // Colonne de valeur étroite : le sigle s'il existe
+            value: (t.org.acronym ?? '').isNotEmpty ? t.org.acronym : t.org.name,
             onPressed: () => then(onOpenOrg),
           ),
           if (t.series != null)
             OptionAction(
               icon: CupertinoIcons.square_stack,
-              label: 'Voir la série « ${t.series!.title} »',
+              label: 'Voir la série',
+              value: t.series!.title,
               onPressed: () => then(onOpenSeries),
             ),
+          OptionAction(
+            icon: skipForwardIcon(o.skipForward),
+            label: 'Durée des sauts',
+            value: '${o.skipBack} s / ${o.skipForward} s',
+            onPressed: () => then(() => showSkipSheet(context)),
+          ),
           OptionAction(
             icon: CupertinoIcons.stop_circle,
             label: isVideo ? 'Fermer la vidéo' : 'Arrêter la lecture',

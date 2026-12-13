@@ -1,4 +1,8 @@
+import 'dart:math';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../storage/local_store.dart';
 
 import 'api_client.dart';
 import 'models.dart';
@@ -13,22 +17,28 @@ class CatalogRepository {
     return data.map((c) => Country.fromJson(c as Map<String, dynamic>)).toList();
   }
 
-  Future<Paginated<OrgSummary>> organizations({String? search, int limit = 30}) async {
-    final data = await api.get<Map<String, dynamic>>('/catalog/organizations', query: {'search': search, 'limit': limit});
+  /// [seed] : ordre aléatoire stable d'une page à l'autre (sans graine : ordre alphabétique).
+  Future<Paginated<OrgSummary>> organizations({String? search, String? seed, int limit = 30}) async {
+    final data = await api.get<Map<String, dynamic>>('/catalog/organizations',
+        query: {'search': search, 'seed': seed, 'limit': limit});
     return Paginated(
       items: (data['items'] as List).map((o) => OrgSummary.fromJson(o as Map<String, dynamic>)).toList(),
       total: data['total'] as int,
     );
   }
 
-  Future<OrgDetail> organization(String slug) async =>
-      OrgDetail.fromJson(await api.get<Map<String, dynamic>>('/catalog/organizations/$slug'));
+  /// [seed] : séries du ministère en ordre aléatoire stable.
+  Future<OrgDetail> organization(String slug, {String? seed}) async =>
+      OrgDetail.fromJson(await api.get<Map<String, dynamic>>('/catalog/organizations/$slug', query: {'seed': seed}));
 
-  Future<Paginated<Teaching>> teachings({String? organizationId, String? seriesId, String? search, int limit = 20}) async {
+  /// [seed] : ordre aléatoire stable (sans graine : les plus récents d'abord).
+  Future<Paginated<Teaching>> teachings(
+      {String? organizationId, String? seriesId, String? search, String? seed, int limit = 20}) async {
     final data = await api.get<Map<String, dynamic>>('/catalog/teachings', query: {
       'organizationId': organizationId,
       'seriesId': seriesId,
       'search': search,
+      'seed': seed,
       'limit': limit,
     });
     return Paginated(
@@ -52,13 +62,37 @@ final catalogProvider = Provider((ref) => CatalogRepository(ref.read(apiProvider
 
 final countriesProvider = FutureProvider((ref) => ref.read(catalogProvider).countries());
 
-final organizationsProvider = FutureProvider.family<Paginated<OrgSummary>, String?>(
-  (ref, search) => ref.read(catalogProvider).organizations(search: search),
-);
+/// Graine de l'ordre aléatoire des listes publiques (ministères, séries, enseignements sans recherche) :
+/// tirée au lancement de l'app et à chaque « tirer pour actualiser ». La même graine garde le même
+/// ordre d'une page à l'autre.
+class CatalogSeedNotifier extends Notifier<String> {
+  static final _random = Random();
 
-final organizationProvider = FutureProvider.family<OrgDetail, String>(
-  (ref, slug) => ref.read(catalogProvider).organization(slug),
-);
+  static String _next() => List.generate(12, (_) => _random.nextInt(36).toRadixString(36)).join();
+
+  @override
+  String build() => _next();
+
+  /// Nouvel ordre aléatoire (les listes qui en dépendent se rechargent).
+  void reshuffle() => state = _next();
+}
+
+final catalogSeedProvider = NotifierProvider<CatalogSeedNotifier, String>(CatalogSeedNotifier.new);
+
+/// Ministères vérifiés : ordre aléatoire sans recherche, alphabétique avec une recherche.
+final organizationsProvider = FutureProvider.family<Paginated<OrgSummary>, String?>((ref, search) async {
+  final browsing = search == null || search.isEmpty;
+  final seed = browsing ? ref.watch(catalogSeedProvider) : null;
+  final page = await ref.read(catalogProvider).organizations(search: search, seed: seed);
+  ref.read(followsProvider.notifier).refreshFrom(page.items);
+  return page;
+});
+
+final organizationProvider = FutureProvider.family<OrgDetail, String>((ref, slug) async {
+  final detail = await ref.read(catalogProvider).organization(slug, seed: ref.watch(catalogSeedProvider));
+  ref.read(followsProvider.notifier).refreshFrom([detail.org]);
+  return detail;
+});
 
 final recentTeachingsProvider = FutureProvider(
   (ref) async => (await ref.read(catalogProvider).teachings(limit: 10)).items,
@@ -72,6 +106,8 @@ final seriesProvider = FutureProvider.family<SeriesDetail, String>(
   (ref, id) => ref.read(catalogProvider).series(id),
 );
 
-final searchTeachingsProvider = FutureProvider.family<List<Teaching>, String>(
-  (ref, q) async => (await ref.read(catalogProvider).teachings(search: q, limit: 20)).items,
-);
+/// Recherche d'enseignements ; sans texte saisi, une sélection en ordre aléatoire.
+final searchTeachingsProvider = FutureProvider.family<List<Teaching>, String>((ref, q) async {
+  final seed = q.isEmpty ? ref.watch(catalogSeedProvider) : null;
+  return (await ref.read(catalogProvider).teachings(search: q, seed: seed, limit: 20)).items;
+});

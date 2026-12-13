@@ -13,6 +13,10 @@
 		<key>NSAllowsLocalNetworking</key>
 		<true/>
 	</dict>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>Eclesify accède à vos photos pour que vous puissiez choisir votre photo de profil.</string>
+	<key>NSCameraUsageDescription</key>
+	<string>Eclesify utilise l’appareil photo pour prendre votre photo de profil.</string>
 	<key>FlutterDeepLinkingEnabled</key>
 	<true/>
 	<key>CFBundleURLTypes</key>
