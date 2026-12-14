@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:video_player/video_player.dart';
@@ -45,6 +47,13 @@ class VideoController extends Notifier<VideoSession> with WidgetsBindingObserver
   /// La vidéo jouait au dernier signal du contrôleur (pour repérer les pauses).
   bool _wasPlaying = false;
 
+  /// Numéro de l'ouverture en cours : une vidéo encore en chargement quand la lecture est fermée
+  /// (ou qu'une autre est ouverte) s'abandonne au lieu de repartir ou d'afficher une erreur.
+  int _generation = 0;
+
+  /// Délai maximal accordé au lecteur natif pour se libérer.
+  static const disposeTimeout = Duration(seconds: 3);
+
   PlaybackOptions get _options => ref.read(playbackOptionsProvider);
 
   @override
@@ -72,10 +81,18 @@ class VideoController extends Notifier<VideoSession> with WidgetsBindingObserver
       if (state.audioOnly) await setAudioOnly(false);
       return;
     }
-    await close();
+    // Fermeture de la séance précédente, puis séance affichée tout de suite (affiche et
+    // chargement) : le lecteur plein écran ne voit jamais une séance vide pendant l'ouverture
+    final closing = close();
+    final generation = _generation;
+    state = VideoSession(teaching: teaching);
+    bool stale() => generation != _generation;
+    await closing;
     await _audio.stop();
+    if (stale()) return;
     try {
       final full = teaching.videoUrl != null ? teaching : await ref.read(catalogProvider).teaching(teaching.id);
+      if (stale()) return;
       // Lien vidéo d'origine : la lecture en arrière-plan passe par la piste audio (relais)
       final controller = VideoPlayerController.networkUrl(
         Uri.parse(full.videoUrl!),
@@ -86,6 +103,8 @@ class VideoController extends Notifier<VideoSession> with WidgetsBindingObserver
       _controller = controller;
       state = VideoSession(teaching: full, controller: controller);
       await controller.initialize();
+      // Fermée pendant le chargement : le contrôleur a déjà été libéré par close()
+      if (stale()) return;
       await controller.setPlaybackSpeed(_options.speed);
       controller.addListener(() => _onTick(controller));
       _applyLooping();
@@ -96,10 +115,12 @@ class VideoController extends Notifier<VideoSession> with WidgetsBindingObserver
         ref.read(resumeNoticeProvider.notifier).show(start);
       }
       _progress.begin(full, start, controller.value.duration);
+      if (stale()) return;
       await controller.play();
-      if (state.controller != controller) return; // une autre vidéo a été ouverte entre-temps
+      if (stale() || state.controller != controller) return; // fermée ou autre vidéo ouverte entre-temps
       state = VideoSession(teaching: full, controller: controller);
     } catch (_) {
+      if (stale()) return;
       state = VideoSession(teaching: teaching, error: FriendlyMessages.playback);
     }
   }
@@ -261,9 +282,16 @@ class VideoController extends Notifier<VideoSession> with WidgetsBindingObserver
         _progress.save(t, c.value.position, c.value.duration, force: true);
       }
     }
+    _generation++;
     state = const VideoSession();
     _controller = null;
-    await c?.dispose();
+    if (c == null) return;
+    try {
+      // Lecteur natif lent à se libérer : la fermeture n'attend pas indéfiniment
+      await c.dispose().timeout(disposeTimeout);
+    } catch (e) {
+      debugPrint('[Vidéo] libération : $e');
+    }
   }
 
   @override

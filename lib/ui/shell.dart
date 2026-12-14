@@ -13,16 +13,26 @@ import 'widgets.dart';
 
 /// Arrête la lecture (audio ou vidéo) en gardant la position de reprise ; si elle jouait,
 /// bannière « Lecture arrêtée · Annuler » qui la rétablit au même endroit.
-Future<void> stopPlaybackWithUndo(BuildContext context, WidgetRef ref) async {
+///
+/// Rien n'est attendu : les lecteurs sont vidés tout de suite (mini-lecteurs masqués), l'arrêt
+/// des lecteurs natifs se termine en arrière-plan. Pour le lecteur plein écran, voir [closePlayer]
+/// (features/player/leave_player.dart), qui quitte d'abord l'écran.
+void stopPlaybackWithUndo(BuildContext context, WidgetRef ref) {
   Haptics.light();
   // Conteneur des fournisseurs : il reste valable après la disparition du mini-lecteur
   final container = ProviderScope.containerOf(context, listen: false);
-  final overlay = Overlay.maybeOf(context, rootOverlay: true);
-  final undo = await closePlayback(container);
+  stopPlaybackIn(container, overlay: Overlay.maybeOf(context, rootOverlay: true));
+}
+
+/// Arrêt avec « Annuler », à partir du conteneur des fournisseurs (le widget d'origine peut
+/// déjà avoir disparu, par exemple le lecteur plein écran qu'on vient de quitter).
+void stopPlaybackIn(ProviderContainer container, {OverlayState? overlay}) {
+  final undo = closePlayback(container);
   if (undo == null || !undo.wasPlaying) return;
   showBanner(
-    context.mounted ? context : overlay?.context,
+    null,
     'Lecture arrêtée',
+    overlay: overlay,
     action: 'Annuler',
     duration: const Duration(seconds: 4),
     onAction: () => restorePlayback(container, undo),

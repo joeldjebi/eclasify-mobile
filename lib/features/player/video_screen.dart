@@ -22,7 +22,6 @@ import 'leave_player.dart';
 import 'playback_sheets.dart';
 import '../../core/api/engagement_state.dart';
 import '../../core/player/downloads.dart';
-import '../../ui/shell.dart' show stopPlaybackWithUndo;
 import '../common/teaching_actions.dart';
 import '../common/teaching_tiles.dart' show PreacherAvatar, ChurchTag;
 import '../comments/comments_sheet.dart';
@@ -40,22 +39,16 @@ class VideoScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    // Séance terminée ailleurs (épisode suivant en audio, fermeture) : on referme l'écran
-    ref.listen(videoProvider.select((v) => v.active), (was, active) {
-      final current = ModalRoute.of(context)?.isCurrent ?? false;
-      if (was == true && !active && current) {
-        // Lecteur seul dans la pile (ouvert depuis un lien) : retour à l'accueil plutôt qu'un écran vide
-        if (Navigator.of(context).canPop()) {
-          Navigator.of(context).pop();
-        } else {
-          GoRouter.maybeOf(context)?.go('/home');
-        }
-      }
-    });
     final c = context.colors;
     final session = ref.watch(videoProvider);
     final t = session.teaching;
-    if (t == null) return Scaffold(backgroundColor: c.background, body: const LoadingView());
+    if (t == null) {
+      // Séance terminée ailleurs (épisode suivant en audio, fermeture depuis le mini-lecteur,
+      // lien direct vers /video) : on referme l'écran (page précédente, ou l'accueil quand le
+      // lecteur était seul dans la pile) au lieu d'un chargement sans fin
+      leaveEmptyPlayer(context);
+      return Scaffold(backgroundColor: c.background);
+    }
     final episodes = t.series == null ? null : ref.watch(seriesProvider(t.series!.id)).value?.teachings;
     final hasEpisodes = episodes != null && episodes.length > 1;
     final landscape = MediaQuery.orientationOf(context) == Orientation.landscape;
@@ -538,7 +531,7 @@ class _VideoControlsState extends ConsumerState<VideoControls> {
                       () => showPlaybackSettings(
                         context,
                         isVideo: true,
-                        onClose: fullscreen ? null : () => stopPlaybackWithUndo(context, ref),
+                        onClose: fullscreen ? null : () => closePlayer(context, ref),
                       ),
                     ),
                   ),
@@ -736,7 +729,7 @@ class _CloseOverlayButton extends ConsumerWidget {
   const _CloseOverlayButton();
   @override
   Widget build(BuildContext context, WidgetRef ref) =>
-      _OverlayButton(icon: CupertinoIcons.xmark, label: 'Fermer la lecture', onTap: () => stopPlaybackWithUndo(context, ref));
+      _OverlayButton(icon: CupertinoIcons.xmark, label: 'Fermer la lecture', onTap: () => closePlayer(context, ref));
 }
 
 /// Bouton icône posé sur l'image (44 pt de zone de touche au moins), ombré pour rester lisible.

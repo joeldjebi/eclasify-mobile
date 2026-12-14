@@ -13,7 +13,6 @@ import '../../core/player/sleep_timer.dart';
 import '../../core/storage/local_store.dart';
 import '../../router.dart';
 import '../../ui/haptics.dart';
-import '../../ui/shell.dart' show stopPlaybackWithUndo;
 import '../../ui/tokens.dart';
 import '../../ui/widgets.dart';
 import '../common/sheets.dart';
@@ -43,7 +42,10 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
     final options = ref.watch(playbackOptionsProvider);
     final t = now.teaching;
     if (t == null) {
-      return Scaffold(backgroundColor: c.background, body: const LoadingView());
+      // Plus rien à lire (lecture fermée, lien direct vers /player) : on quitte l'écran
+      // au lieu d'un chargement sans fin
+      leaveEmptyPlayer(context);
+      return Scaffold(backgroundColor: c.background);
     }
     final sleep = ref.watch(sleepTimerProvider);
     final episodes = t.series == null ? null : ref.watch(seriesProvider(t.series!.id)).value?.teachings;
@@ -78,7 +80,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
       CupertinoButton(
         padding: EdgeInsets.zero,
         minimumSize: const Size(44, 44),
-        onPressed: () => stopPlaybackWithUndo(context, ref),
+        onPressed: () => closePlayer(context, ref),
         child: Icon(CupertinoIcons.xmark, color: c.label, size: 22, semanticLabel: 'Fermer la lecture'),
       ),
     ]);
@@ -311,7 +313,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
         isVideo: false,
         onOpenOrg: () => _openOrg(t),
         onOpenSeries: () => leavePlayerTo(context, () => context.openSeries(t.series!.id), '/explore/series/${t.series!.id}'),
-        onStop: () => stopPlaybackWithUndo(context, ref),
+        onStop: () => closePlayer(context, ref),
       );
 }
 

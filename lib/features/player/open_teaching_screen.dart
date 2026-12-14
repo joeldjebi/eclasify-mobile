@@ -47,7 +47,7 @@ class _OpenTeachingScreenState extends ConsumerState<OpenTeachingScreen> {
         if (root != null && root.mounted) await showCommentsSheet(root, t);
       }
     } catch (e) {
-      setState(() => _error = e);
+      if (mounted) setState(() => _error = e);
     }
   }
 

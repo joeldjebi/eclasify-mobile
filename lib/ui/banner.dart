@@ -25,8 +25,11 @@ void showBanner(
   String? action,
   VoidCallback? onAction,
   Duration duration = const Duration(seconds: 3),
+  OverlayState? overlay,
 }) {
-  final overlay = (context != null && context.mounted ? Overlay.maybeOf(context, rootOverlay: true) : null) ??
+  // [overlay] : couche racine capturée à l'avance (le widget d'origine a pu disparaître depuis)
+  overlay = (overlay != null && overlay.mounted ? overlay : null) ??
+      (context != null && context.mounted ? Overlay.maybeOf(context, rootOverlay: true) : null) ??
       rootNavigatorKey.currentState?.overlay;
   if (overlay == null) return;
   _BannerHost.current?.remove();

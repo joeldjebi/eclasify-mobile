@@ -77,6 +77,15 @@ class PlayerController extends Notifier<NowPlaying> with WidgetsBindingObserver 
   /// Épisode dont la fin a déjà été traitée (le flux d'état peut répéter « terminé »).
   String? _endedId;
 
+  /// Numéro de la demande en cours (lancement ou arrêt) : un lancement encore en chargement
+  /// quand la lecture est fermée (ou qu'un autre épisode est lancé) s'abandonne au lieu de
+  /// relancer le son ou de réafficher le lecteur.
+  int _generation = 0;
+
+  /// Délai maximal accordé au lecteur natif pour s'arrêter (séance de l'écran verrouillé) :
+  /// au-delà, la fermeture n'attend plus (l'interface, elle, est déjà fermée).
+  static const stopTimeout = Duration(seconds: 3);
+
   PlaybackOptions get _options => ref.read(playbackOptionsProvider);
 
   @override
@@ -151,9 +160,13 @@ class PlayerController extends Notifier<NowPlaying> with WidgetsBindingObserver 
     // Changement d'épisode : la position du précédent est enregistrée
     _saveProgress(force: true);
     _sourceId = null;
-    await _reportListen();
+    // Statistique d'écoute du précédent envoyée en arrière-plan : le lecteur affiche tout de suite
+    // le nouvel épisode (jamais d'écran vide en attendant le réseau)
+    unawaited(_reportListen());
     _endedId = null;
+    final generation = ++_generation;
     state = NowPlaying(teaching: teaching, loading: true, speed: _options.speed);
+    bool stale() => generation != _generation;
     try {
       final local = ref.read(downloadsProvider)[teaching.id];
       if (local == null && teaching.streamUrl == null && teaching.isVideo && teaching.videoUrl != null) {
@@ -162,6 +175,7 @@ class PlayerController extends Notifier<NowPlaying> with WidgetsBindingObserver 
       final full = local != null || teaching.streamUrl != null
           ? teaching
           : await ref.read(catalogProvider).teaching(teaching.id);
+      if (stale()) return;
       final tag = MediaItem(
         id: full.id,
         title: full.title,
@@ -178,11 +192,15 @@ class PlayerController extends Notifier<NowPlaying> with WidgetsBindingObserver 
       _progress.begin(full, start, Duration(seconds: full.durationSec ?? 0));
       if (at == null && start > Duration.zero) ref.read(resumeNoticeProvider.notifier).show(start);
       await _player.setAudioSource(source, initialPosition: start);
+      // Lecture fermée (ou autre épisode lancé) pendant le chargement : on ne relance rien
+      if (stale()) return;
       _sourceId = full.id;
       await _player.setSpeed(_options.speed);
+      if (stale()) return;
       _applyLoopMode();
       unawaited(_player.play());
     } catch (e) {
+      if (stale()) return;
       debugPrint('[Lecture] $e');
       state = state.copyWith(loading: false, error: troubleKind(e) == TroubleKind.offline ? FriendlyMessages.offline : FriendlyMessages.playback);
     }
@@ -232,12 +250,23 @@ class PlayerController extends Notifier<NowPlaying> with WidgetsBindingObserver 
     }
   }
 
+  /// Arrête la lecture : position enregistrée (reprise), lecteur vidé tout de suite (mini-lecteur
+  /// et lecteur plein écran disparaissent sans attendre), puis arrêt du lecteur natif et fin de la
+  /// séance de l'écran verrouillé, bornés dans le temps ; la statistique d'écoute part en arrière-plan.
   Future<void> stop() async {
     _saveProgress(force: true);
     _sourceId = null;
-    await _player.stop();
-    await _reportListen();
+    _endedId = null;
+    _generation++;
+    final report = _reportListen();
     state = NowPlaying(speed: _options.speed);
+    unawaited(report);
+    try {
+      await _player.stop().timeout(stopTimeout);
+    } catch (e) {
+      // Lecteur natif lent ou déjà libéré : l'interface est déjà fermée, rien à attendre
+      debugPrint('[Lecture] arrêt : $e');
+    }
   }
 
   // ── Reprise de l'écoute ──

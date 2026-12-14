@@ -174,7 +174,8 @@ void main() {
       expect(auth.calls, ['requestDeletion']);
       expect(find.text('Confirmez la suppression'), findsOneWidget);
       expect(find.textContaining('+2250700000000'), findsOneWidget);
-      expect(find.text('Renvoyer le code dans 1:00'), findsOneWidget);
+      // Compte à rebours sur l'horloge réelle : 1:00, ou 0:59 si la machine de test est lente
+      expect(find.textContaining(RegExp(r'^Renvoyer le code dans (1:00|0:59)$')), findsOneWidget);
 
       await _typeCode(tester, '2604');
       await tester.tap(find.widgetWithText(CupertinoButton, 'Supprimer dans 30 jours'));
