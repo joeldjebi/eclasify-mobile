@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/auth/auth_controller.dart';
+import '../../core/lives/live_alerts.dart';
 import '../../core/player/downloads.dart';
 import '../../core/storage/local_store.dart';
 import '../../router.dart';
@@ -121,15 +122,28 @@ class ProfileScreen extends ConsumerWidget {
           ),
         ),
         SliverSection(
-          child: InsetGroup(header: 'Notifications', children: [
-            InsetRow(
-              icon: CupertinoIcons.bell_fill,
-              iconColor: AppColors.pink,
-              title: 'Nouvelles publications',
-              subtitle: 'Quand vos églises et pasteurs publient',
-              trailing: toggle('notifications'),
-            ),
-          ]),
+          child: InsetGroup(
+            header: 'Notifications',
+            footer: 'Rappel 10 min avant les directs prévus. Sur iPhone, l’annonce « en direct » arrive quand Eclesify est ouverte ou vient d’être quittée.',
+            children: [
+              InsetRow(
+                icon: CupertinoIcons.bell_fill,
+                iconColor: AppColors.pink,
+                title: 'Directs et nouveautés',
+                subtitle: 'Quand vos églises passent en direct',
+                trailing: CupertinoSwitch(
+                  key: const ValueKey('notifications-switch'),
+                  value: settings['notifications'] ?? false,
+                  activeTrackColor: c.accent,
+                  onChanged: (on) {
+                    ref.read(settingsProvider.notifier).toggle('notifications');
+                    // Activé à la main : bon moment pour demander l'autorisation du téléphone
+                    if (on) ref.read(liveAlertsProvider).requestPermission(explicit: true);
+                  },
+                ),
+              ),
+            ],
+          ),
         ),
         SliverSection(
           child: InsetGroup(children: [

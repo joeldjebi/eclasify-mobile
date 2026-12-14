@@ -18,6 +18,7 @@ import 'features/explore/theme_screen.dart';
 import 'features/preacher/preacher_screen.dart';
 import 'features/rankings/rankings_screen.dart';
 import 'features/home/home_screen.dart';
+import 'features/live/live_screen.dart';
 import 'features/library/library_screen.dart';
 import 'features/onboarding/welcome_screen.dart';
 import 'features/org/org_screen.dart';
@@ -175,6 +176,12 @@ final routerProvider = Provider<GoRouter>((ref) {
           return '/home';
         },
       ),
+      // Direct d'une église (aussi ouvert par une notification : eclesify://app/live/<id>)
+      GoRoute(
+        path: '/live/:id',
+        parentNavigatorKey: _rootKey,
+        pageBuilder: (_, s) => _sheetPage(s, LiveScreen(id: s.pathParameters['id']!)),
+      ),
       GoRoute(path: '/t/:id', parentNavigatorKey: _rootKey, builder: (_, s) => OpenTeachingScreen(id: s.pathParameters['id']!)),
       GoRoute(
         path: '/video',
@@ -189,7 +196,8 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/seed/:teachingId',
         parentNavigatorKey: _rootKey,
-        pageBuilder: (_, s) => _sheetPage(s, SeedScreen(teachingId: s.pathParameters['teachingId']!)),
+        pageBuilder: (_, s) => _sheetPage(
+            s, SeedScreen(teachingId: s.pathParameters['teachingId']!, target: s.extra is Teaching ? s.extra as Teaching : null)),
       ),
       GoRoute(path: '/seed-pending', parentNavigatorKey: _rootKey, builder: (_, s) => SeedPendingScreen(args: s.extra as SeedArgs)),
       GoRoute(

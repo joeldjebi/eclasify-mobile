@@ -21,6 +21,7 @@ import '../common/history_widgets.dart';
 import '../common/see_all.dart';
 import '../common/teaching_tiles.dart';
 import '../explore/theme_icons.dart';
+import '../live/live_widgets.dart';
 import '../profile/avatar.dart';
 import 'verse_of_the_day.dart';
 import '../common/page_skeletons.dart';
@@ -238,6 +239,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             SliverTopInset(top),
             LogoSliverRefreshControl(onRefresh: _refresh),
             SliverToBoxAdapter(child: header),
+            // Directs en cours (rangée « En direct ») et à venir, tout en haut du fil
+            const SliverToBoxAdapter(child: HomeLiveSections()),
             SliverToBoxAdapter(child: chips),
             if (themeSlug != null) ..._themeResults(context, ref, themeSlug) else ..._feed(context, ref, media),
             SliverToBoxAdapter(child: SizedBox(height: MediaQuery.paddingOf(context).bottom + 20)),

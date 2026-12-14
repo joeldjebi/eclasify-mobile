@@ -7,6 +7,9 @@ import 'package:just_audio_background/just_audio_background.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'core/api/engagement_state.dart';
+import 'core/lives/live_alerts.dart';
+import 'core/lives/live_models.dart';
+import 'core/lives/live_sync.dart';
 import 'core/player/playback_sync.dart';
 import 'core/player/progress_tracker.dart';
 import 'core/storage/account_scope.dart';
@@ -29,22 +32,61 @@ Future<void> main() async {
   await session.configure(const AudioSessionConfiguration.speech());
 
   await initializeDateFormatting('fr_FR');
+  // Rappels des directs : fuseau de la Côte d'Ivoire par défaut
+  initLiveTimeZones();
   final prefs = await SharedPreferences.getInstance();
 
   runApp(ProviderScope(
-    overrides: [prefsProvider.overrideWithValue(prefs)],
+    overrides: [
+      prefsProvider.overrideWithValue(prefs),
+      // Direct d'une église suivie qui commence pendant qu'on utilise l'app : bannière « Regarder »
+      liveInAppNoticeProvider.overrideWith((ref) => (LivePublic live) => showBanner(
+            null,
+            '${live.org.name} est en direct : ${live.title}',
+            action: 'Regarder',
+            onAction: () => ref.read(routerProvider).push('/live/${live.id}'),
+            duration: const Duration(seconds: 6),
+          )),
+    ],
     child: const EclesifyApp(),
   ));
 }
 
-class EclesifyApp extends ConsumerWidget {
+class EclesifyApp extends ConsumerStatefulWidget {
   const EclesifyApp({super.key});
 
+  @override
+  ConsumerState<EclesifyApp> createState() => _EclesifyAppState();
+}
+
+class _EclesifyAppState extends ConsumerState<EclesifyApp> {
   static final _light = buildTheme(Brightness.light);
   static final _dark = buildTheme(Brightness.dark);
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  void initState() {
+    super.initState();
+    _initLiveNotifications();
+  }
+
+  /// Notifications des directs : une notification touchée ouvre l'écran du direct, y compris
+  /// quand elle a lancé l'app.
+  Future<void> _initLiveNotifications() async {
+    final backend = ref.read(liveNotificationsBackendProvider);
+    void open(String location) => ref.read(routerProvider).push(location);
+    try {
+      await backend.init(open);
+      final launch = await backend.launchLocation();
+      if (launch != null && mounted) WidgetsBinding.instance.addPostFrameCallback((_) => open(launch));
+    } catch (_) {
+      // Notifications indisponibles sur ce téléphone : l'app fonctionne sans
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    // Directs en temps réel (connexion au premier plan, rattrapage au retour)
+    ref.watch(liveSyncProvider);
     // Synchronisation de l'historique d'écoute avec le compte (active pendant toute la vie de l'app)
     ref.watch(playbackSyncProvider);
     // Abonnements et J'aime : fusion téléphone ↔ compte à la connexion

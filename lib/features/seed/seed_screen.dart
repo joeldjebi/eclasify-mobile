@@ -30,8 +30,11 @@ final _teachingProvider = FutureProvider.family<Teaching, String>((ref, id) asyn
 });
 
 class SeedScreen extends ConsumerStatefulWidget {
-  const SeedScreen({super.key, required this.teachingId});
+  const SeedScreen({super.key, required this.teachingId, this.target});
   final String teachingId;
+
+  /// Cible déjà connue (direct d'une église : voir liveSeedTarget), sans chargement.
+  final Teaching? target;
   @override
   ConsumerState<SeedScreen> createState() => _SeedScreenState();
 }
@@ -51,7 +54,8 @@ class _SeedScreenState extends ConsumerState<SeedScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final teaching = ref.watch(_teachingProvider(widget.teachingId));
+    final preset = widget.target;
+    final teaching = preset != null ? AsyncValue.data(preset) : ref.watch(_teachingProvider(widget.teachingId));
     final countries = ref.watch(countriesProvider);
     return Scaffold(
       backgroundColor: context.colors.secondaryBackground,
@@ -95,7 +99,7 @@ class _SeedScreenState extends ConsumerState<SeedScreen> {
         Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              const Text('Semer pour ce message', maxLines: 2, overflow: TextOverflow.ellipsis, style: AppText.title2),
+              Text(t.id.startsWith('live-') ? 'Semer pendant ce direct' : 'Semer pour ce message', maxLines: 2, overflow: TextOverflow.ellipsis, style: AppText.title2),
               const SizedBox(height: 4),
               Text(t.title, maxLines: 2, overflow: TextOverflow.ellipsis, style: AppText.footnote.tint(context.colors.secondaryLabel).copyWith(height: 1.4)),
               Text('${t.org.name} · ${t.branchName}',

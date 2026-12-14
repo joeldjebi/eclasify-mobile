@@ -6,6 +6,7 @@ import '../../core/api/catalog.dart';
 import '../../core/api/engagement.dart';
 import '../../core/api/engagement_state.dart';
 import '../../core/api/models.dart';
+import '../../core/lives/lives_state.dart';
 import '../../core/storage/local_store.dart';
 import '../../router.dart';
 import '../../ui/page.dart';
@@ -13,6 +14,7 @@ import '../../ui/tokens.dart';
 import '../../ui/widgets.dart';
 import '../common/sheets.dart';
 import '../common/see_all.dart';
+import '../live/live_widgets.dart';
 import '../home/home_screen.dart' show preacherShelf;
 import 'theme_icons.dart';
 import '../common/page_skeletons.dart';
@@ -188,7 +190,11 @@ class OrgListTile extends ConsumerWidget {
             scale: 0.98,
             onTap: () => context.openOrg(org.slug),
             child: Row(children: [
-              OrgAvatar(seed: org.id, name: org.name, acronym: org.acronym, imageUrl: org.logoUrl),
+              LiveAvatarRing(
+                live: orgIsLive(ref, org.id, catalogFlag: org.isLive),
+                size: 48,
+                child: OrgAvatar(seed: org.id, name: org.name, acronym: org.acronym, imageUrl: org.logoUrl),
+              ),
               const SizedBox(width: 12),
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [

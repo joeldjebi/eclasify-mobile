@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../core/api/catalog.dart';
 import '../../core/api/models.dart';
+import '../../core/lives/live_alerts.dart';
 import '../../core/storage/local_store.dart';
 import '../../ui/brand.dart';
 import '../../ui/tokens.dart';
@@ -22,7 +23,11 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
   String _search = '';
 
   void _finish({required bool follow}) {
-    if (follow) ref.read(followsProvider.notifier).setAll(_selected.values.toList());
+    if (follow) {
+      ref.read(followsProvider.notifier).setAll(_selected.values.toList());
+      // Églises suivies : leurs directs seront annoncés (demande d'autorisation, une seule fois)
+      if (_selected.isNotEmpty) ref.read(liveAlertsProvider).requestPermission();
+    }
     ref.read(onboardedProvider.notifier).done();
     if (context.canPop()) {
       context.pop();

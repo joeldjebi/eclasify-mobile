@@ -87,6 +87,7 @@ class OrgSummary {
     this.followerCount,
     this.followedByMe,
     this.verified = true,
+    this.isLive = false,
   });
   final String id;
   final String name;
@@ -109,6 +110,9 @@ class OrgSummary {
   /// Seuls les ministères vérifiés apparaissent dans le catalogue public.
   final bool verified;
 
+  /// L'église est en direct (catalogue, `isLive`) : affiché tant que le temps réel n'a pas répondu.
+  final bool isLive;
+
   factory OrgSummary.fromJson(Map<String, dynamic> j) => OrgSummary(
         id: j['id'] as String,
         name: j['name'] as String,
@@ -120,6 +124,7 @@ class OrgSummary {
         followerCount: (j['followerCount'] as num?)?.toInt(),
         followedByMe: j['followedByMe'] as bool?,
         verified: (j['verified'] as bool?) ?? true,
+        isLive: (j['isLive'] as bool?) ?? false,
       );
 
   /// Sigle s'il existe, sinon le nom.

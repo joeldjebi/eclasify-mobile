@@ -4,12 +4,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/api/catalog.dart';
 import '../../core/api/engagement_state.dart';
 import '../../core/api/models.dart';
+import '../../core/lives/lives_state.dart';
 import '../../core/storage/local_store.dart';
 import '../../router.dart';
 import '../../ui/page.dart';
 import '../../ui/tokens.dart';
 import '../../ui/widgets.dart';
 import '../common/sheets.dart';
+import '../live/live_widgets.dart';
 import '../common/teaching_tiles.dart';
 import '../preacher/preacher_screen.dart' show channelStats;
 import '../common/page_skeletons.dart';
@@ -114,6 +116,10 @@ class _OrgHeader extends ConsumerWidget {
     final c = context.colors;
     final org = detail.org;
     final following = ref.watch(followsProvider).any((o) => o.id == org.id);
+    // Direct en cours (temps réel) ; avant sa réponse, l'indication du catalogue
+    final live = ref.watch(orgLiveProvider(org.id));
+    final isLive = orgIsLive(ref, org.id, catalogFlag: org.isLive);
+    final upcoming = ref.watch(livesProvider.select((s) => s.upcoming.where((l) => l.org.id == org.id).take(2).toList()));
     final localId = ref.watch(localChurchProvider)[org.id];
     final local = detail.branches.where((b) => b.id == localId).firstOrNull;
     final base = org.followerCount;
@@ -122,9 +128,16 @@ class _OrgHeader extends ConsumerWidget {
       padding: const EdgeInsets.fromLTRB(16, 4, 16, 14),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(children: [
-          DecoratedBox(
-            decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: c.separator)),
-            child: OrgAvatar(seed: org.id, name: org.name, acronym: org.acronym, imageUrl: org.logoUrl, size: 84),
+          GestureDetector(
+            onTap: live == null ? null : () => openLive(context, live.id),
+            child: LiveAvatarRing(
+              live: isLive,
+              size: 84,
+              child: DecoratedBox(
+                decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: c.separator)),
+                child: OrgAvatar(seed: org.id, name: org.name, acronym: org.acronym, imageUrl: org.logoUrl, size: 84),
+              ),
+            ),
           ),
           const SizedBox(width: 14),
           Expanded(
@@ -159,6 +172,39 @@ class _OrgHeader extends ConsumerWidget {
         if (org.description != null && org.description!.isNotEmpty) ...[
           const SizedBox(height: 8),
           Text(org.description!, maxLines: 3, overflow: TextOverflow.ellipsis, style: AppText.footnote.tint(c.secondaryLabel).copyWith(height: 1.45)),
+        ],
+        if (live != null) ...[
+          const SizedBox(height: 12),
+          OrgLiveBanner(live: live),
+        ],
+        if (upcoming.isNotEmpty) ...[
+          const SizedBox(height: 8),
+          Container(
+            decoration: ShapeDecoration(color: c.secondaryBackground, shape: AppRadius.shape(AppRadius.md)),
+            padding: const EdgeInsets.symmetric(vertical: 4),
+            child: Column(children: [
+              for (final l in upcoming)
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(12, 0, 0, 0),
+                  child: Row(children: [
+                    Icon(CupertinoIcons.dot_radiowaves_left_right, size: 18, color: c.secondaryLabel),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: GestureDetector(
+                        behavior: HitTestBehavior.opaque,
+                        onTap: () => openLive(context, l.id),
+                        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                          Text('Direct · ${formatLiveDate(l.scheduledAt)}',
+                              maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.caption1.tint(c.secondaryLabel).tabular),
+                          Text(l.title, maxLines: 2, overflow: TextOverflow.ellipsis, style: AppText.footnoteEmphasized),
+                        ]),
+                      ),
+                    ),
+                    RemindButton(live: l, iconOnly: true),
+                  ]),
+                ),
+            ]),
+          ),
         ],
         const SizedBox(height: 12),
         Row(children: [

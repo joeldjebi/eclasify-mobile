@@ -247,6 +247,9 @@ abstract final class AppColors {
   /// Piste discrète (fine barre au bas d'une vidéo, commandes masquées).
   static const mediaTrackFaint = Color(0x33FFFFFF);
 
+  /// Rouge « LIVE » des directs (badge et anneau), texte blanc ; identique en clair et en sombre.
+  static const live = Color(0xFFE5262B);
+
   /// Marques des opérateurs Mobile Money (couleurs officielles, uniquement pour leur pastille).
   static const orangeMoney = Color(0xFFFF7900);
   static const mtnMomo = Color(0xFFFFCC00);
