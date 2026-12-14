@@ -150,27 +150,45 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     final header = Padding(
       padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        // Avatar · salutation · recherche
+        // Symbole · salutation · recherche · avatar (maquette « Blanc épuré »)
         Row(children: [
-          _ProfileButton(size: 36),
+          const BrandLogo.symbol(height: 26),
           const SizedBox(width: 10),
           Expanded(
             child: Semantics(
               header: true,
-              child: Text(hello,
-                  key: const ValueKey('home-greeting'),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: AppText.title1.copyWith(fontWeight: FontWeight.w800, letterSpacing: -0.5)),
+              label: hello,
+              excludeSemantics: true,
+              child: Column(
+                key: const ValueKey('home-greeting'),
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  if (me?.firstName != null) ...[
+                    Text('${greeting()},', maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.footnote.tint(c.secondaryLabel)),
+                    Text(me!.firstName!,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: AppText.title2.copyWith(fontWeight: FontWeight.w800, letterSpacing: -0.4, height: 1.15)),
+                  ] else
+                    Text(greeting(),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: AppText.title1.copyWith(fontWeight: FontWeight.w800, letterSpacing: -0.5)),
+                ],
+              ),
             ),
           ),
-          const SizedBox(width: 10),
+          const SizedBox(width: 8),
           RoundIconButton(
             icon: CupertinoIcons.search,
             label: 'Rechercher',
             size: 40,
+            iconSize: 21,
             onPressed: () => context.go('/explore/search'),
           ),
+          const SizedBox(width: 4),
+          _ProfileButton(size: 38),
         ]),
         const SizedBox(height: 12),
         // Verset du jour, dans une carte fine
@@ -183,7 +201,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
             decoration: ShapeDecoration(
               color: c.secondaryBackground,
-              shape: AppRadius.shape(AppRadius.md, side: BorderSide(color: c.separator)),
+              shape: AppRadius.shape(AppRadius.md),
             ),
             child: Row(children: [
               Icon(CupertinoIcons.book, size: 18, color: c.accentText),

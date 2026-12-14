@@ -114,13 +114,13 @@ class _SeedResultScreenState extends ConsumerState<SeedResultScreen> {
               ]),
             ),
             const Spacer(),
-            DarkButton(
+            SecondaryButton(
               label: 'Partager le reçu',
               icon: CupertinoIcons.share,
               onPressed: () => showToast(context, 'Le partage du reçu arrive avec les paiements réels.'),
             ),
             const SizedBox(height: 10),
-            GoldButton(label: 'Reprendre l’écoute', onPressed: () => context.pop()),
+            PrimaryButton(label: 'Reprendre l’écoute', onPressed: () => context.pop()),
           ],
         ),
       ),
@@ -163,9 +163,9 @@ class _SeedResultScreenState extends ConsumerState<SeedResultScreen> {
             ),
           ),
           const Spacer(),
-          DarkButton(label: 'Choisir un autre moyen', onPressed: () => context.pushReplacement('/seed/${a.teaching.id}')),
+          SecondaryButton(label: 'Choisir un autre moyen', onPressed: () => context.pushReplacement('/seed/${a.teaching.id}')),
           const SizedBox(height: 10),
-          GoldButton(label: 'Réessayer', onPressed: () => context.pushReplacement('/seed-pending', extra: a)),
+          PrimaryButton(label: 'Réessayer', onPressed: () => context.pushReplacement('/seed-pending', extra: a)),
         ],
       ),
     );

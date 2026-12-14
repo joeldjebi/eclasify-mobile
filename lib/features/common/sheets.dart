@@ -15,7 +15,7 @@ Future<T?> showAppSheet<T>(BuildContext context, Widget child) => showModalBotto
       useRootNavigator: true,
       isScrollControlled: true,
       backgroundColor: context.colors.secondaryBackground,
-      barrierColor: Colors.black.withValues(alpha: 0.6),
+      barrierColor: AppColors.barrierStrong,
       shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
       builder: (_) => SafeArea(
         top: false,
@@ -65,7 +65,7 @@ Future<bool> requireLogin(BuildContext context, WidgetRef ref, {required String 
           Expanded(child: Text('Juste votre numéro : pas de mot de passe à retenir.', style: AppText.footnote.tint(context.colors.secondaryLabel))),
         ]),
         const SizedBox(height: 20),
-        GoldButton(label: 'Continuer avec mon numéro', onPressed: () => Navigator.of(sheet).pop(true)),
+        PrimaryButton(label: 'Continuer avec mon numéro', onPressed: () => Navigator.of(sheet).pop(true)),
         Center(
           child: CupertinoButton(
             onPressed: () => Navigator.of(sheet).pop(false),
@@ -157,7 +157,7 @@ Future<void> showChurchChoice(BuildContext context, WidgetRef ref, OrgDetail det
           ]),
         ),
         const SizedBox(height: 12),
-        GoldButton(
+        PrimaryButton(
           label: 'Enregistrer',
           onPressed: picked == null
               ? null

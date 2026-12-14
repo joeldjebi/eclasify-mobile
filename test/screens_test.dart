@@ -167,7 +167,7 @@ void main() {
 
   for (final brightness in Brightness.values) {
     for (final scale in [1.0, AppTextScale.max]) {
-      testWidgets('Accueil : en-tête de la maquette (avatar · salutation · recherche, verset, puces) (${brightness.name}, $scale×)', (tester) async {
+      testWidgets('Accueil : en-tête de la maquette (symbole · salutation · recherche · avatar, verset, puces) (${brightness.name}, $scale×)', (tester) async {
         await _pump(tester, const HomeScreen(), scale: scale, brightness: brightness);
         // Pas de grand titre « Accueil » : la salutation est le titre de la page
         expect(find.text('Accueil'), findsNothing);
@@ -176,12 +176,12 @@ void main() {
         final search = tester.getRect(find.bySemanticsLabel('Rechercher').first);
         final verse = tester.getRect(find.byKey(const ValueKey('home-verse')));
         final chip = tester.getRect(find.text('Tout'));
-        // Une seule ligne en haut de l'écran : avatar à gauche, salutation, recherche à droite
+        // Une seule ligne en haut de l'écran : symbole, salutation, recherche puis avatar à droite
         expect(greeting.top, lessThan(40));
         expect((avatar.center.dy - greeting.center.dy).abs(), lessThan(4));
         expect((search.center.dy - greeting.center.dy).abs(), lessThan(4));
-        expect(avatar.right, lessThanOrEqualTo(greeting.left));
         expect(search.left, greaterThanOrEqualTo(greeting.right));
+        expect(avatar.left, greaterThanOrEqualTo(search.right));
         // Verset dans sa carte, puis les puces
         expect(verse.top, greaterThan(greeting.bottom));
         expect(chip.top, greaterThan(verse.bottom));
@@ -353,15 +353,16 @@ void main() {
       light = context.colors;
       return const SizedBox();
     }), brightness: Brightness.light);
-    expect(light.background, const Color(0xFFFBF7EE));
-    expect(light.accentText, const Color(0xFF8A5D00));
+    expect(light.background, const Color(0xFFFFFFFF));
+    expect(light.accent, const Color(0xFF2563EB));
+    expect(light.accentText, const Color(0xFF1D4ED8));
     await _pump(tester, Builder(builder: (context) {
       dark = context.colors;
       return const SizedBox();
     }));
     await tester.pumpAndSettle();
-    expect(dark.background, const Color(0xFF16130E));
-    expect(dark.accentText, AppColors.gold);
+    expect(dark.background, const Color(0xFF0F1115));
+    expect(dark.accent, const Color(0xFF8AB4FF));
     await _done(tester);
   });
 

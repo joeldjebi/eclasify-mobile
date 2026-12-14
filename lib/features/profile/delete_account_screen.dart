@@ -144,7 +144,7 @@ class _DeleteAccountScreenState extends ConsumerState<DeleteAccountScreen> {
         title: 'Supprimer mon compte',
         lead: 'Cette action est définitive. Vous pourrez toujours écouter sans compte.',
         bottom: Column(children: [
-          GoldButton(
+          PrimaryButton(
             label: 'Supprimer mon compte',
             color: context.colors.danger,
             loading: _busy,
@@ -248,7 +248,7 @@ class _DeleteAccountScreenState extends ConsumerState<DeleteAccountScreen> {
           ? 'Saisissez le code envoyé par SMS au ${sent?.phone ?? 'numéro de votre compte'}.'
           : 'Saisissez le mot de passe de votre compte.',
       bottom: Column(children: [
-        GoldButton(
+        PrimaryButton(
           label: 'Supprimer dans $days jours',
           color: context.colors.danger,
           loading: _busy,
@@ -356,7 +356,7 @@ class _DeleteAccountScreenState extends ConsumerState<DeleteAccountScreen> {
             ),
             Padding(
               padding: const EdgeInsets.fromLTRB(24, 0, 24, 16),
-              child: GoldButton(label: 'Terminer', onPressed: () => context.go('/welcome')),
+              child: PrimaryButton(label: 'Terminer', onPressed: () => context.go('/welcome')),
             ),
           ]),
         ),

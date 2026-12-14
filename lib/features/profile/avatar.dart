@@ -211,7 +211,7 @@ class MyAvatar extends ConsumerWidget {
         Container(
           width: size,
           height: size,
-          decoration: BoxDecoration(color: Colors.black.withValues(alpha: 0.45), shape: BoxShape.circle),
+          decoration: BoxDecoration(color: AppColors.barrier, shape: BoxShape.circle),
         ),
         SizedBox(
           width: size * 0.42,
@@ -220,7 +220,7 @@ class MyAvatar extends ConsumerWidget {
             value: upload.progress > 0 && upload.progress < 1 ? upload.progress : null,
             strokeWidth: 3,
             color: context.colors.accentText,
-            backgroundColor: Colors.white24,
+            backgroundColor: AppColors.mediaTrack,
             semanticsLabel: 'Envoi de la photo',
           ),
         ),

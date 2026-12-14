@@ -10,9 +10,9 @@ import 'tokens.dart';
 /// Navigateur racine de l'app (les bannières s'affichent dans sa couche).
 final rootNavigatorKey = GlobalKey<NavigatorState>();
 
-/// Nature d'un message : succès (coche verte), information, ou [notice] quand une action
+/// Nature d'un message : succès (coche bleue), information, ou [notice] quand une action
 /// n'a pas abouti. Règle d'Eclesify : jamais de rouge ni de croix, un ton doux et rassurant
-/// (étincelles ambrées) avec, si utile, une action « Réessayer ».
+/// (étincelles bleues, fond neutre) avec, si utile, une action « Réessayer ».
 enum BannerKind { success, info, notice }
 
 /// Bannière en haut de l'écran, à la manière des notifications iOS : arrondie, translucide et
@@ -107,7 +107,7 @@ class _TopBannerState extends State<_TopBanner> with SingleTickerProviderStateMi
   Widget build(BuildContext context) {
     final c = context.colors;
     final (icon, tint) = switch (widget.kind) {
-      BannerKind.success => (CupertinoIcons.checkmark_circle_fill, const Color(0xFF34A853)),
+      BannerKind.success => (CupertinoIcons.checkmark_circle_fill, c.accent),
       BannerKind.notice => (CupertinoIcons.sparkles, c.accentText),
       BannerKind.info => (CupertinoIcons.info_circle_fill, c.accentText),
     };
@@ -143,7 +143,7 @@ class _TopBannerState extends State<_TopBanner> with SingleTickerProviderStateMi
                   filter: ImageFilter.blur(sigmaX: 28, sigmaY: 28),
                   child: DecoratedBox(
                     decoration: ShapeDecoration(
-                      color: Color.alphaBlend(tint.withValues(alpha: 0.10), c.chrome),
+                      color: Color.alphaBlend(c.accent.withValues(alpha: 0.06), c.chrome),
                       shape: AppRadius.shape(20, side: BorderSide(color: c.separator, width: 0.5)),
                       shadows: [BoxShadow(color: c.shadow, blurRadius: 24, offset: const Offset(0, 8))],
                     ),

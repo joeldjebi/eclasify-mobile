@@ -81,17 +81,17 @@ class ExploreScreen extends ConsumerWidget {
                 InsetRow(icon: CupertinoIcons.headphones, title: 'Audio', onTap: () => context.push('/explore/format/audio')),
                 InsetRow(
                     icon: CupertinoIcons.play_rectangle_fill,
-                    iconColor: const Color(0xFF8C3F24),
+                    iconColor: AppColors.pink,
                     title: 'Vidéo',
                     onTap: () => context.push('/explore/format/video')),
                 InsetRow(
                     icon: CupertinoIcons.square_stack_fill,
-                    iconColor: const Color(0xFF1F2F55),
+                    iconColor: AppColors.indigo,
                     title: 'Séries & podcasts',
                     onTap: () => context.push('/explore/format/series')),
                 InsetRow(
                     icon: CupertinoIcons.timer,
-                    iconColor: const Color(0xFF4C5A24),
+                    iconColor: AppColors.teal,
                     title: 'Courts (< 10 min)',
                     onTap: () => context.push('/explore/format/short')),
               ],

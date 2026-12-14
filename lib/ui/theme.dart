@@ -7,19 +7,19 @@ import '../core/storage/local_store.dart';
 import 'tokens.dart';
 
 /// Thème de style Apple, clair ou sombre : police système (SF Pro sur iPhone), transitions iOS
-/// (avec retour par glissement) sur toutes les plateformes, accent or, couleurs sémantiques.
+/// (avec retour par glissement) sur toutes les plateformes, action bleue, couleurs sémantiques.
 ThemeData buildTheme([Brightness brightness = Brightness.dark]) {
   final c = brightness == Brightness.dark ? AppPalette.dark : AppPalette.light;
   final scheme = ColorScheme(
     brightness: brightness,
-    primary: c.accentText,
+    primary: c.accent,
     onPrimary: c.onAccent,
     secondary: c.accent,
     onSecondary: c.onAccent,
     surface: c.background,
     onSurface: c.label,
     error: c.danger,
-    onError: Colors.white,
+    onError: c.background,
   );
   final base = ThemeData(
     brightness: brightness,
@@ -61,7 +61,7 @@ ThemeData buildTheme([Brightness brightness = Brightness.dark]) {
       selectionColor: c.accentSoft,
     ),
     snackBarTheme: SnackBarThemeData(
-      backgroundColor: c.isDark ? const Color(0xFF3A3732) : const Color(0xFF2B2824),
+      backgroundColor: c.inverseBackground,
       behavior: SnackBarBehavior.floating,
       shape: AppRadius.shape(AppRadius.md),
     ),

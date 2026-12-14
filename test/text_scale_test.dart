@@ -108,11 +108,11 @@ void main() {
         body: Padding(
           padding: const EdgeInsets.all(16),
           child: Column(children: [
-            GoldButton(label: 'Suivre 3 églises et continuer vers l’accueil', onPressed: () {}),
+            PrimaryButton(label: 'Suivre 3 églises et continuer vers l’accueil', onPressed: () {}),
             const SizedBox(height: 8),
-            GoldButton(label: 'Semer 25 000 FCFA', icon: Icons.favorite, onPressed: () {}),
+            PrimaryButton(label: 'Semer 25 000 FCFA', icon: Icons.favorite, onPressed: () {}),
             const SizedBox(height: 8),
-            DarkButton(label: 'Je n’ai rien reçu : renvoyer la demande', icon: Icons.refresh, onPressed: () {}),
+            SecondaryButton(label: 'Je n’ai rien reçu : renvoyer la demande', icon: Icons.refresh, onPressed: () {}),
             const SizedBox(height: 8),
             // Même disposition que l'en-tête d'une série : suivre, télécharger, écouter
             Row(children: [

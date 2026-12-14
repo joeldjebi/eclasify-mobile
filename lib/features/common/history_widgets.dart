@@ -36,7 +36,7 @@ Future<void> confirmClearHistory(BuildContext context, WidgetRef ref) async {
   if (context.mounted) showToast(context, 'Historique effacé.');
 }
 
-/// Fine barre dorée d'avancement d'un enseignement (rien s'il n'a jamais été écouté ou s'il est terminé).
+/// Fine barre bleue d'avancement d'un enseignement (rien s'il n'a jamais été écouté ou s'il est terminé).
 /// [flat] : posée à plat en bas d'une pochette (sans coins arrondis, sur une piste sombre).
 class TeachingProgressBar extends ConsumerWidget {
   const TeachingProgressBar({super.key, required this.teachingId, this.width, this.flat = false});
@@ -52,7 +52,7 @@ class TeachingProgressBar extends ConsumerWidget {
       return SizedBox(
         width: width,
         height: 3,
-        child: LinearProgressIndicator(value: e.progress, color: context.colors.accent, backgroundColor: const Color(0x66000000)),
+        child: LinearProgressIndicator(value: e.progress, color: context.colors.accent, backgroundColor: AppColors.mediaScrimLight),
       );
     }
     return SizedBox(width: width, child: ThinProgress(value: e.progress));
@@ -135,7 +135,7 @@ class HistoryRow extends ConsumerWidget {
                       left: 0,
                       right: 0,
                       bottom: 0,
-                      child: LinearProgressIndicator(value: e.progress, minHeight: 3, color: c.accent, backgroundColor: const Color(0x66000000)),
+                      child: LinearProgressIndicator(value: e.progress, minHeight: 3, color: c.accent, backgroundColor: AppColors.mediaScrimLight),
                     ),
                 ]),
               ),
@@ -161,7 +161,7 @@ class HistoryRow extends ConsumerWidget {
 }
 
 /// Carte de « Reprendre la lecture » (maquette) : carte horizontale de 248 px, pochette carrée de
-/// 64 px, titre, « Pasteur · Église », temps restant en or, barre d'avancement en bas.
+/// 64 px, titre, « Pasteur · Église », temps restant en bleu, barre d'avancement en bas.
 /// Toutes les cartes de la rangée ont exactement la même taille (audio comme vidéo).
 class ResumeCard extends ConsumerWidget {
   const ResumeCard({super.key, required this.entry, this.width = 248});
@@ -217,7 +217,7 @@ class ResumeCard extends ConsumerWidget {
                 left: cover,
                 right: 0,
                 bottom: 0,
-                child: LinearProgressIndicator(value: e.progress, minHeight: 3, color: c.accent, backgroundColor: c.separator),
+                child: LinearProgressIndicator(value: e.progress, minHeight: 3, color: c.accent, backgroundColor: c.track),
               ),
             ]),
           ),

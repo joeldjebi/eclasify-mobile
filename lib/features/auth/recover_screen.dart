@@ -260,8 +260,8 @@ class _RecoverScreenState extends ConsumerState<RecoverScreen> {
       };
 
   Widget? _bottom(BuildContext context) => switch (_step) {
-        _Step.email => GoldButton(label: 'Recevoir un code par e-mail', loading: _busy, onPressed: _sendEmail),
-        _Step.phone => GoldButton(label: 'Recevoir un code SMS', loading: _busy, onPressed: _sendSms),
+        _Step.email => PrimaryButton(label: 'Recevoir un code par e-mail', loading: _busy, onPressed: _sendEmail),
+        _Step.phone => PrimaryButton(label: 'Recevoir un code SMS', loading: _busy, onPressed: _sendSms),
         _ => null,
       };
 }

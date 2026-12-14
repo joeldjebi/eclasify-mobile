@@ -25,7 +25,7 @@ Future<void> showCommentsSheet(BuildContext context, Teaching teaching) {
     isScrollControlled: true,
     useSafeArea: true,
     backgroundColor: Colors.transparent,
-    barrierColor: Colors.black.withValues(alpha: 0.45),
+    barrierColor: AppColors.barrier,
     builder: (_) => DraggableScrollableSheet(
       expand: false,
       initialChildSize: 0.72,

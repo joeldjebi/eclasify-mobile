@@ -1,5 +1,7 @@
 import 'package:flutter/cupertino.dart';
 
+import '../../ui/tokens.dart';
+
 /// Icône (style SF Symbols) d'un thème selon sa clé d'icône fournie par l'API.
 IconData themeIcon(String? key) => switch (key) {
       'faith' => CupertinoIcons.flame,
@@ -19,13 +21,6 @@ IconData themeIcon(String? key) => switch (key) {
 
 /// Teinte d'une tuile de thème (stable par clé).
 Color themeTint(String slug) {
-  const tints = [
-    Color(0xFF1E4A52),
-    Color(0xFF8C3F24),
-    Color(0xFF4C5A24),
-    Color(0xFF4E2843),
-    Color(0xFF1F2F55),
-    Color(0xFF7A5410),
-  ];
+  const tints = AppColors.themeTints;
   return tints[slug.codeUnits.fold<int>(0, (a, b) => a + b) % tints.length];
 }

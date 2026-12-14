@@ -164,7 +164,6 @@ class _OrgHeader extends ConsumerWidget {
         Row(children: [
           Expanded(
             child: FollowButton(
-              gold: true,
               following: following,
               onPressed: () async {
                 if (!following && !await requireLogin(context, ref, reason: 'suivre ${org.name}')) return;

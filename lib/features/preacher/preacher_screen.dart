@@ -146,7 +146,6 @@ class _Header extends ConsumerWidget {
         Row(children: [
           Expanded(
             child: FollowButton(
-              gold: true,
               following: followingLocal,
               onPressed: () async {
                 if (!followingLocal && !await requireLogin(context, ref, reason: 'suivre ${p.name}')) return;
@@ -160,13 +159,13 @@ class _Header extends ConsumerWidget {
               child: CupertinoButton(
                 padding: const EdgeInsets.symmetric(horizontal: 12),
                 minimumSize: const Size(0, 44),
-                color: c.fill,
+                color: c.accent,
                 borderRadius: BorderRadius.circular(999),
                 onPressed: () => context.push('/seed/${latest.id}'),
                 child: Row(mainAxisSize: MainAxisSize.min, children: [
-                  Icon(CupertinoIcons.leaf_arrow_circlepath, size: 17, color: c.label),
+                  Icon(CupertinoIcons.leaf_arrow_circlepath, size: 17, color: c.onAccent),
                   const SizedBox(width: 6),
-                  Flexible(child: Text('Semer', maxLines: 1, style: AppText.subheadline.copyWith(fontWeight: FontWeight.w700, color: c.label))),
+                  Flexible(child: Text('Semer', maxLines: 1, style: AppText.subheadline.copyWith(fontWeight: FontWeight.w700, color: c.onAccent))),
                 ]),
               ),
             ),

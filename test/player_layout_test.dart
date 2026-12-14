@@ -171,7 +171,7 @@ void _onScreen(WidgetTester tester, Finder f, {String? reason}) {
 }
 
 /// « Semer » est visible sans défiler : hors de la rangée de pilules qui défile horizontalement,
-/// doré, avec une zone de touche de 44 pt.
+/// bleu, avec une zone de touche de 44 pt.
 void _semerPinned(WidgetTester tester) {
   final seed = find.byKey(const ValueKey('seed-button'));
   expect(seed, findsOneWidget);
@@ -253,7 +253,7 @@ void main() {
       await _done(tester);
     });
 
-    testWidgets('boucle et vitesse actives : état doré sur le lecteur', (tester) async {
+    testWidgets('boucle et vitesse actives : état bleu sur le lecteur', (tester) async {
       final container = await _pump(tester, const PlayerScreen(), episodes: episodes, now: playing(_teaching('solo', series: false)));
       // Message hors série : pas de précédent / suivant
       expect(find.byIcon(CupertinoIcons.backward_end_fill, skipOffstage: false), findsNothing);

@@ -138,7 +138,7 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
               decoration: BoxDecoration(
                 gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [context.colors.background.withValues(alpha: 0), context.colors.background], stops: [0, 0.3]),
               ),
-              child: GoldButton(
+              child: PrimaryButton(
                 label: n == 0 ? 'Choisissez au moins une église' : 'Suivre $n église${n > 1 ? 's' : ''} et continuer',
                 onPressed: n == 0 ? null : () => _finish(follow: true),
               ),

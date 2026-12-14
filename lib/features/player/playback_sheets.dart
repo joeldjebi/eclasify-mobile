@@ -390,7 +390,7 @@ class _SwitchRow extends StatelessWidget {
                 ]),
               ),
             ),
-            CupertinoSwitch(value: value, activeTrackColor: context.colors.accentText, onChanged: onChanged),
+            CupertinoSwitch(value: value, activeTrackColor: context.colors.accent, onChanged: onChanged),
           ]),
         ),
       );
@@ -444,7 +444,7 @@ class _QueueRow extends StatelessWidget {
 }
 
 /// Raccourci du lecteur audio : icône (ou valeur) au-dessus d'un petit libellé, comme sous
-/// les commandes de YouTube Music. Doré quand l'option est active ; 44 pt de zone de touche au moins.
+/// les commandes de YouTube Music. Bleu quand l’option est active ; 44 pt de zone de touche au moins.
 class PlayerShortcut extends StatelessWidget {
   const PlayerShortcut({
     super.key,
@@ -499,7 +499,7 @@ class PlayerShortcut extends StatelessWidget {
 }
 
 /// Pilule d'action sous la vidéo (Semer, Partager, Audio seul…), comme la rangée d'actions de YouTube.
-/// [primary] : pilule pleine dorée ; [active] : option en cours (fond or pâle, texte or).
+/// [primary] : pilule pleine bleue ; [active] : option en cours (fond bleu pâle, texte bleu).
 class PlayerActionPill extends StatelessWidget {
   const PlayerActionPill({
     super.key,
@@ -545,7 +545,7 @@ class PlayerActionPill extends StatelessWidget {
   }
 }
 
-/// « Semer » compact et doré (lecteur vidéo, à côté de « Suivre ») : toujours visible.
+/// « Semer » compact, bleu d'action (lecteur vidéo, à côté de « Suivre ») : toujours visible.
 /// [iconOnly] : pastille ronde sans libellé (colonne étroite, en paysage).
 class SeedPill extends StatelessWidget {
   const SeedPill({super.key, required this.onPressed, this.iconOnly = false});

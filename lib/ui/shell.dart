@@ -113,7 +113,7 @@ class AppShell extends ConsumerWidget {
                               Icon(
                                 shell.currentIndex == i ? tabs[i].active : tabs[i].icon,
                                 size: 24,
-                                color: shell.currentIndex == i ? c.accentText : c.secondaryLabel,
+                                color: shell.currentIndex == i ? c.label : c.secondaryLabel,
                               ),
                               const SizedBox(height: 3),
                               // Libellés d'onglets : taille du texte bornée (barre de hauteur fixe, comme sur iOS)
@@ -125,7 +125,8 @@ class AppShell extends ConsumerWidget {
                                   overflow: TextOverflow.ellipsis,
                                   style: AppText.caption2Emphasized.copyWith(
                                     fontSize: 10.5,
-                                    color: shell.currentIndex == i ? c.accentText : c.secondaryLabel,
+                                    fontWeight: shell.currentIndex == i ? FontWeight.w700 : FontWeight.w500,
+                                    color: shell.currentIndex == i ? c.label : c.secondaryLabel,
                                   ),
                                 ),
                               ),
@@ -285,13 +286,13 @@ class MiniVideoPlayer extends ConsumerWidget {
                 width: 114,
                 height: AppShell.miniPlayerHeight,
                 child: ColoredBox(
-                  color: Colors.black,
+                  color: AppColors.videoBackground,
                   child: v.isInitialized
                       ? FittedBox(
                           fit: BoxFit.cover,
                           clipBehavior: Clip.hardEdge,
                           child: SizedBox(width: v.size.width, height: v.size.height, child: VideoPlayer(ctrl)))
-                      : const CupertinoActivityIndicator(color: Colors.white),
+                      : const CupertinoActivityIndicator(color: AppColors.onMedia),
                 ),
               ),
             ),
@@ -323,7 +324,7 @@ class MiniVideoPlayer extends ConsumerWidget {
             child: ThinProgress(
               value: v.duration.inMilliseconds == 0 ? 0 : v.position.inMilliseconds / v.duration.inMilliseconds,
               height: 2.5,
-              track: const Color(0x40FFFFFF),
+              track: AppColors.mediaTrack,
             ),
           ),
         ]),

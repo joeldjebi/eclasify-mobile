@@ -334,7 +334,7 @@ class _PlayerArea extends ConsumerWidget {
     }
     final maxHeight = MediaQuery.sizeOf(context).height * 0.6;
     return ColoredBox(
-      color: Colors.black,
+      color: AppColors.videoBackground,
       child: Center(
         child: ConstrainedBox(
           constraints: BoxConstraints(maxWidth: maxHeight * 16 / 9),
@@ -481,10 +481,10 @@ class _VideoControlsState extends ConsumerState<VideoControls> {
     final lock = _OrientationLock.of(context);
 
     return ColoredBox(
-      color: Colors.black,
+      color: AppColors.videoBackground,
       // Commandes posées sur l'image : texte blanc, taille bornée à 1,3× pour tenir dans le cadre 16:9
       child: DefaultTextStyle.merge(
-        style: const TextStyle(color: Colors.white),
+        style: const TextStyle(color: AppColors.onMedia),
         child: MediaQuery.withClampedTextScaling(
           maxScaleFactor: 1.3,
           child: ValueListenableBuilder<VideoPlayerValue>(
@@ -513,7 +513,7 @@ class _VideoControlsState extends ConsumerState<VideoControls> {
                     _OverlayButton(
                       icon: lock.locked ? CupertinoIcons.lock_rotation : CupertinoIcons.lock_rotation_open,
                       label: lock.locked ? 'Déverrouiller l’orientation' : 'Verrouiller l’orientation',
-                      color: lock.locked ? AppColors.gold : Colors.white,
+                      color: lock.locked ? AppColors.mediaAccent : AppColors.onMedia,
                       onTap: () => _act(lock.toggle),
                     ),
                   _OverlayButton(
@@ -589,7 +589,7 @@ class _VideoControlsState extends ConsumerState<VideoControls> {
                             TextSpan(text: formatClock(shown), style: AppText.caption1Emphasized.tabular),
                             TextSpan(
                               text: ' / ${formatClock(duration)}',
-                              style: AppText.caption1.tabular.copyWith(color: const Color(0xFFCFCFCF)),
+                              style: AppText.caption1.tabular.copyWith(color: AppColors.onMediaSecondary),
                             ),
                           ],
                         ),
@@ -665,7 +665,7 @@ class _VideoControlsState extends ConsumerState<VideoControls> {
                                 gradient: LinearGradient(
                                   begin: Alignment.topCenter,
                                   end: Alignment.bottomCenter,
-                                  colors: [Color(0x99000000), Color(0x4D000000), Color(0x4D000000), Color(0xB3000000)],
+                                  colors: AppColors.mediaGradient,
                                   stops: [0, 0.3, 0.65, 1],
                                 ),
                               ),
@@ -702,7 +702,7 @@ class _VideoControlsState extends ConsumerState<VideoControls> {
                         child: ThinProgress(
                           value: duration.inMilliseconds == 0 ? 0 : (v.position.inMilliseconds / duration.inMilliseconds).clamp(0.0, 1.0),
                           height: 2,
-                          track: const Color(0x33FFFFFF),
+                          track: AppColors.mediaTrackFaint,
                         ),
                       ),
                     ),
@@ -726,7 +726,7 @@ class _CloseOverlayButton extends ConsumerWidget {
 
 /// Bouton icône posé sur l'image (44 pt de zone de touche au moins), ombré pour rester lisible.
 class _OverlayButton extends StatelessWidget {
-  const _OverlayButton({required this.icon, required this.label, required this.onTap, this.size = 24, this.color = Colors.white});
+  const _OverlayButton({required this.icon, required this.label, required this.onTap, this.size = 24, this.color = AppColors.onMedia});
   final IconData icon;
   final String label;
   final VoidCallback? onTap;
@@ -741,9 +741,9 @@ class _OverlayButton extends StatelessWidget {
     child: Icon(
       icon,
       size: size,
-      color: onTap == null ? Colors.white30 : color,
+      color: onTap == null ? AppColors.onMedia.withValues(alpha: 0.3) : color,
       semanticLabel: label,
-      shadows: const [Shadow(color: Color(0x80000000), blurRadius: 8)],
+      shadows: const [Shadow(color: AppColors.mediaIconShadow, blurRadius: 8)],
     ),
   );
 }
@@ -772,10 +772,10 @@ class _PlayButton extends StatelessWidget {
         child: Container(
           width: size,
           height: size,
-          decoration: const BoxDecoration(color: Color(0x66000000), shape: BoxShape.circle),
+          decoration: const BoxDecoration(color: AppColors.mediaScrimLight, shape: BoxShape.circle),
           child: waiting
-              ? const CupertinoActivityIndicator(color: Colors.white, radius: 14)
-              : Icon(icon, size: size * 0.55, color: Colors.white),
+              ? const CupertinoActivityIndicator(color: AppColors.onMedia, radius: 14)
+              : Icon(icon, size: size * 0.55, color: AppColors.onMedia),
         ),
       ),
     );
@@ -799,14 +799,14 @@ class _SpeedBadge extends StatelessWidget {
       onPressed: onTap,
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-        decoration: BoxDecoration(color: const Color(0x99000000), borderRadius: BorderRadius.circular(999)),
-        child: Text(PlaybackSpeed.label(speed), maxLines: 1, style: AppText.caption1Emphasized.tint(AppColors.gold).tabular),
+        decoration: BoxDecoration(color: AppColors.mediaScrim, borderRadius: BorderRadius.circular(999)),
+        child: Text(PlaybackSpeed.label(speed), maxLines: 1, style: AppText.caption1Emphasized.tint(AppColors.mediaAccent).tabular),
       ),
     ),
   );
 }
 
-/// Barre de lecture dorée : partie lue, partie chargée, pastille ; touche ou glissement pour se déplacer.
+/// Barre de lecture bleue : partie lue, partie chargée, pastille ; touche ou glissement pour se déplacer.
 class _SeekBar extends StatelessWidget {
   const _SeekBar({
     required this.position,
@@ -870,10 +870,10 @@ class _SeekPainter extends CustomPainter {
     final radius = Radius.circular(h / 2);
     RRect bar(double to) => RRect.fromLTRBR(0, y - h / 2, size.width * to, y + h / 2, radius);
     canvas
-      ..drawRRect(bar(1), Paint()..color = const Color(0x40FFFFFF))
-      ..drawRRect(bar(buffered), Paint()..color = const Color(0x73FFFFFF))
-      ..drawRRect(bar(played), Paint()..color = AppColors.gold)
-      ..drawCircle(Offset(size.width * played, y), dragging ? 9 : 6.5, Paint()..color = AppColors.gold);
+      ..drawRRect(bar(1), Paint()..color = AppColors.mediaTrack)
+      ..drawRRect(bar(buffered), Paint()..color = AppColors.mediaBuffer)
+      ..drawRRect(bar(played), Paint()..color = AppColors.mediaAccent)
+      ..drawCircle(Offset(size.width * played, y), dragging ? 9 : 6.5, Paint()..color = AppColors.mediaAccent);
   }
 
   @override
@@ -898,7 +898,7 @@ class _SeekRipple extends StatelessWidget {
           width: w,
           height: box.maxHeight,
           decoration: BoxDecoration(
-            color: const Color(0x26FFFFFF),
+            color: AppColors.mediaRipple,
             borderRadius: left
                 ? BorderRadius.only(topRight: curve, bottomRight: curve)
                 : BorderRadius.only(topLeft: curve, bottomLeft: curve),
@@ -907,7 +907,7 @@ class _SeekRipple extends StatelessWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(left ? CupertinoIcons.backward_fill : CupertinoIcons.forward_fill, size: 22, color: Colors.white),
+              Icon(left ? CupertinoIcons.backward_fill : CupertinoIcons.forward_fill, size: 22, color: AppColors.onMedia),
               const SizedBox(height: 4),
               Text('${left ? '−' : '+'}$seconds s', maxLines: 1, style: AppText.footnoteEmphasized.tabular),
             ],
@@ -1003,9 +1003,9 @@ class _AudioOnlyPanel extends ConsumerWidget {
     final player = ref.read(playerProvider.notifier);
     final options = ref.watch(playbackOptionsProvider);
     return DefaultTextStyle.merge(
-      style: const TextStyle(color: Colors.white),
+      style: const TextStyle(color: AppColors.onMedia),
       child: ColoredBox(
-        color: const Color(0xFF2A1F0C),
+        color: AppPalette.dark.secondaryBackground,
         // Le panneau garde un format 16:9 : son texte reste compact même avec un très grand texte
         child: MediaQuery.withClampedTextScaling(
           maxScaleFactor: 1.15,
@@ -1019,8 +1019,8 @@ class _AudioOnlyPanel extends ConsumerWidget {
                     Container(
                       width: 72,
                       height: 72,
-                      decoration: BoxDecoration(color: const Color(0xFF8A5A12), borderRadius: BorderRadius.circular(8)),
-                      child: Icon(CupertinoIcons.headphones, color: AppColors.gold, size: 34),
+                      decoration: BoxDecoration(color: AppPalette.dark.accentSoft, borderRadius: BorderRadius.circular(8)),
+                      child: Icon(CupertinoIcons.headphones, color: AppPalette.dark.accent, size: 34),
                     ),
                     const SizedBox(width: 16),
                     Expanded(
@@ -1033,7 +1033,7 @@ class _AudioOnlyPanel extends ConsumerWidget {
                             'Vidéo coupée pour économiser vos données. L’écoute continue écran verrouillé.',
                             maxLines: 2,
                             overflow: TextOverflow.ellipsis,
-                            style: AppText.caption1.tint(const Color(0xFFBDB29D)),
+                            style: AppText.caption1.tint(AppColors.onMediaSecondary),
                           ),
                           Row(
                             children: [
@@ -1057,7 +1057,7 @@ class _AudioOnlyPanel extends ConsumerWidget {
                               ),
                             ],
                           ),
-                          ThinProgress(value: now.progress, color: AppColors.gold),
+                          ThinProgress(value: now.progress, color: AppColors.mediaAccent, track: AppColors.mediaTrack),
                         ],
                       ),
                     ),
@@ -1193,7 +1193,7 @@ class _EpisodeRow extends StatelessWidget {
                       WideCover(seed: t.id, imageUrl: t.coverWideUrl, squareUrl: t.coverUrl, radius: 0),
                       if (current)
                         ColoredBox(
-                          color: Color(0x99000000),
+                          color: AppColors.mediaScrim,
                           child: Icon(CupertinoIcons.play_fill, color: context.colors.accentText, size: 22),
                         ),
                       if ((t.durationSec ?? 0) > 0)
@@ -1203,7 +1203,7 @@ class _EpisodeRow extends StatelessWidget {
                             padding: const EdgeInsets.all(4),
                             child: DecoratedBox(
                               decoration: BoxDecoration(
-                                color: Colors.black.withValues(alpha: 0.75),
+                                color: AppColors.mediaScrim,
                                 borderRadius: BorderRadius.circular(3),
                               ),
                               child: Padding(
@@ -1299,7 +1299,7 @@ class _FullscreenVideoState extends State<_FullscreenVideo> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    backgroundColor: Colors.black,
+    backgroundColor: AppColors.videoBackground,
     body: _OrientationLock(
       locked: _locked,
       toggle: _toggleLock,

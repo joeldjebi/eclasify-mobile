@@ -51,7 +51,6 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
     final progress = _dragging ?? now.progress;
     final shown = now.duration * progress;
     final clockStyle = AppText.caption1.tint(c.secondaryLabel).tabular;
-    final tint = AppColors.coverFor(t.id);
     final scale = MediaQuery.textScalerOf(context);
 
     final topBar = Row(children: [
@@ -109,8 +108,8 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
             data: SliderTheme.of(context).copyWith(
               trackHeight: 4,
               activeTrackColor: c.accent,
-              inactiveTrackColor: c.fill,
-              thumbColor: c.label,
+              inactiveTrackColor: c.track,
+              thumbColor: c.accent,
               overlayShape: SliderComponentShape.noOverlay,
               thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 7),
             ),
@@ -161,7 +160,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
                   child: Container(
                     width: 72,
                     height: 72,
-                    // Commande opaque et contrastée (or plein)
+                    // Commande opaque et contrastée (bleu d'action plein)
                     decoration: BoxDecoration(color: c.accent, shape: BoxShape.circle),
                     child: now.loading
                         ? CupertinoActivityIndicator(color: c.onAccent)
@@ -252,7 +251,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
             _DownloadAction(teaching: t),
             const SizedBox(width: 10),
             Expanded(
-              child: GoldButton(
+              child: PrimaryButton(
                 label: 'Semer',
                 icon: CupertinoIcons.leaf_arrow_circlepath,
                 height: 48,
@@ -265,12 +264,12 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
     return Scaffold(
       backgroundColor: c.background,
       body: DecoratedBox(
-        // Halo de la couleur de la pochette en haut, fondu dans le fond
+        // Léger voile gris en haut, fondu dans le fond (maquette « Blanc épuré »)
         decoration: BoxDecoration(
           gradient: LinearGradient(
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
-            colors: [Color.lerp(tint, c.background, c.isDark ? 0.45 : 0.78)!, c.background],
+            colors: [c.secondaryBackground, c.background],
             stops: const [0, 0.6],
           ),
         ),

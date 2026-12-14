@@ -79,7 +79,7 @@ class SeriesScreen extends ConsumerWidget {
               const SizedBox(height: 14),
               Row(children: [
                 Expanded(
-                  child: GoldButton(
+                  child: PrimaryButton(
                     height: 44,
                     icon: CupertinoIcons.play_fill,
                     label: resume != null ? 'Reprendre' : 'Lire',

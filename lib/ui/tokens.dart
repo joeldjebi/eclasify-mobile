@@ -2,11 +2,15 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart' show Theme, ThemeExtension;
 
 /// Couleurs sémantiques de l'app, résolues selon le mode clair ou sombre (comme les couleurs
-/// système d'iOS : systemBackground, label, separator…). Aucune couleur « sombre » ne doit être
-/// écrite en dur dans un écran : on passe toujours par `context.colors`.
+/// système d'iOS : systemBackground, label, separator…). Aucune couleur ne doit être écrite en
+/// dur dans un écran : on passe toujours par `context.colors` (ou [AppColors] pour les teintes
+/// fixes posées sur une image).
 ///
-/// Clair : fond ivoire chaud (proche de systemGroupedBackground), cellules blanc cassé.
-/// Sombre : anthracite chaud (jamais noir pur), cellules un cran plus claires.
+/// Direction « A — Blanc épuré » : blanc pur, gris froids, un bleu franc pour les actions ; ce
+/// sont les pochettes qui apportent la couleur (esprit YouTube / Apple). L'or n'est plus une
+/// couleur d'interface (il reste seulement dans l'icône de l'app).
+/// Clair : fond blanc, surfaces #F2F4F7, filets #E4E7EC, texte #0E1116, action #2563EB.
+/// Sombre : fond #0F1115, surfaces #1B1F26, filets #2A2F38, texte #F3F5F8, action #8AB4FF.
 @immutable
 class AppPalette extends ThemeExtension<AppPalette> {
   const AppPalette({
@@ -14,17 +18,22 @@ class AppPalette extends ThemeExtension<AppPalette> {
     required this.background,
     required this.secondaryBackground,
     required this.tertiaryBackground,
+    required this.sheetBackground,
     required this.label,
     required this.secondaryLabel,
     required this.tertiaryLabel,
     required this.separator,
     required this.opaqueSeparator,
     required this.fill,
-    required this.secondaryFill,
+    required this.track,
     required this.accent,
     required this.accentText,
     required this.onAccent,
     required this.accentSoft,
+    required this.selectedFill,
+    required this.onSelectedFill,
+    required this.segmentThumb,
+    required this.inverseBackground,
     required this.danger,
     required this.chrome,
     required this.shadow,
@@ -32,14 +41,17 @@ class AppPalette extends ThemeExtension<AppPalette> {
 
   final Brightness brightness;
 
-  /// Fond des écrans (ivoire chaud / anthracite chaud).
+  /// Fond des écrans (blanc pur / presque noir froid).
   final Color background;
 
-  /// Fond des cellules, cartes et feuilles posées sur [background].
+  /// Surface posée sur [background] : cartes, groupes de cellules, verset du jour, puces.
   final Color secondaryBackground;
 
-  /// Fond d'un élément posé sur une cellule (champ, puce non sélectionnée dans une feuille).
+  /// Élément posé sur une surface ou dans une feuille (champ, puce non sélectionnée d'une feuille).
   final Color tertiaryBackground;
+
+  /// Fond des feuilles et fenêtres modales (blanc en clair, surface en sombre).
+  final Color sheetBackground;
 
   /// Texte principal.
   final Color label;
@@ -53,26 +65,38 @@ class AppPalette extends ThemeExtension<AppPalette> {
   /// Filet fin (hairline) entre les lignes d'une liste.
   final Color separator;
 
-  /// Filet opaque (bordures de contrôles).
+  /// Filet opaque (bordures de contrôles, poignées de feuilles).
   final Color opaqueSeparator;
 
-  /// Remplissage des contrôles (puces, boutons secondaires, champ de recherche).
+  /// Remplissage des contrôles (boutons secondaires, champ de recherche, boutons ronds).
   final Color fill;
 
-  /// Remplissage plus léger (pistes de progression, fonds d'icônes).
-  final Color secondaryFill;
+  /// Piste d'une barre de progression ou d'un curseur.
+  final Color track;
 
-  /// Or de la marque, pour les surfaces pleines (bouton, puce sélectionnée, barre de progression).
+  /// Bleu d'action, pour les surfaces pleines (bouton principal, Semer, barre de progression).
   final Color accent;
 
-  /// Or lisible pour le texte et les icônes (plus foncé en mode clair pour le contraste).
+  /// Bleu lisible pour le texte et les icônes (liens, « Tout voir », coche « vérifié »).
   final Color accentText;
 
-  /// Texte posé sur [accent].
+  /// Texte et icônes posés sur [accent].
   final Color onAccent;
 
-  /// Or très léger (fond d'icône, pastille).
+  /// Bleu très léger (fond d'icône, pastille, sélection de texte).
   final Color accentSoft;
+
+  /// Puce sélectionnée : noir en clair, blanc en sombre (comme YouTube).
+  final Color selectedFill;
+
+  /// Texte posé sur [selectedFill].
+  final Color onSelectedFill;
+
+  /// Curseur du contrôle segmenté.
+  final Color segmentThumb;
+
+  /// Fond inversé (messages éphémères « snackbar »).
+  final Color inverseBackground;
 
   final Color danger;
 
@@ -83,46 +107,56 @@ class AppPalette extends ThemeExtension<AppPalette> {
 
   bool get isDark => brightness == Brightness.dark;
 
-  // Valeurs de la maquette (design system Eclesify)
+  // Valeurs de la maquette (direction A — Blanc épuré)
   static const light = AppPalette(
     brightness: Brightness.light,
-    background: Color(0xFFFBF7EE),
-    secondaryBackground: Color(0xFFFFFFFF),
-    tertiaryBackground: Color(0xFFF0E8D7),
-    label: Color(0xFF1D1912),
-    secondaryLabel: Color(0xFF574E3F),
-    tertiaryLabel: Color(0xFF6B6250),
-    separator: Color(0xFFE4DAC6),
-    opaqueSeparator: Color(0xFFE4DAC6),
-    fill: Color(0xFFF0E8D7),
-    secondaryFill: Color(0x99F0E8D7),
-    accent: AppColors.gold,
-    accentText: Color(0xFF8A5D00),
-    onAccent: Color(0xFF1F1606),
-    accentSoft: Color(0x33F2B544),
-    danger: Color(0xFFC8442B),
-    chrome: Color(0xD9FFFDF8),
-    shadow: Color(0x383C280A),
+    background: Color(0xFFFFFFFF),
+    secondaryBackground: Color(0xFFF2F4F7),
+    tertiaryBackground: Color(0xFFE4E7EC),
+    sheetBackground: Color(0xFFFFFFFF),
+    label: Color(0xFF0E1116),
+    secondaryLabel: Color(0xFF596170),
+    tertiaryLabel: Color(0xFF667085),
+    separator: Color(0xFFE4E7EC),
+    opaqueSeparator: Color(0xFFD0D5DD),
+    fill: Color(0xFFF2F4F7),
+    track: Color(0xFFD0D5DD),
+    accent: Color(0xFF2563EB),
+    accentText: Color(0xFF1D4ED8),
+    onAccent: Color(0xFFFFFFFF),
+    accentSoft: Color(0xFFEEF3FF),
+    selectedFill: Color(0xFF0E1116),
+    onSelectedFill: Color(0xFFFFFFFF),
+    segmentThumb: Color(0xFFFFFFFF),
+    inverseBackground: Color(0xFF1B1F26),
+    danger: Color(0xFFB42318),
+    chrome: Color(0xD9FFFFFF),
+    shadow: Color(0x24101828),
   );
 
   static const dark = AppPalette(
     brightness: Brightness.dark,
-    background: Color(0xFF16130E),
-    secondaryBackground: Color(0xFF211D16),
-    tertiaryBackground: Color(0xFF2D281F),
-    label: Color(0xFFF6F0E4),
-    secondaryLabel: Color(0xFFBDB29D),
-    tertiaryLabel: Color(0xFF978C77),
-    separator: Color(0xFF3A3428),
-    opaqueSeparator: Color(0xFF3A3428),
-    fill: Color(0xFF2D281F),
-    secondaryFill: Color(0x992D281F),
-    accent: AppColors.gold,
-    accentText: AppColors.gold,
-    onAccent: Color(0xFF1F1606),
-    accentSoft: Color(0xFF3A2E12),
-    danger: Color(0xFFE0614A),
-    chrome: Color(0xD91B1812),
+    background: Color(0xFF0F1115),
+    secondaryBackground: Color(0xFF1B1F26),
+    tertiaryBackground: Color(0xFF272C35),
+    sheetBackground: Color(0xFF1B1F26),
+    label: Color(0xFFF3F5F8),
+    secondaryLabel: Color(0xFFA6ADBA),
+    tertiaryLabel: Color(0xFF8A93A3),
+    separator: Color(0xFF2A2F38),
+    opaqueSeparator: Color(0xFF3A404B),
+    fill: Color(0xFF272C35),
+    track: Color(0xFF3A404B),
+    accent: Color(0xFF8AB4FF),
+    accentText: Color(0xFF8AB4FF),
+    onAccent: Color(0xFF0F1115),
+    accentSoft: Color(0xFF1B2540),
+    selectedFill: Color(0xFFF3F5F8),
+    onSelectedFill: Color(0xFF0F1115),
+    segmentThumb: Color(0xFF3A404B),
+    inverseBackground: Color(0xFF2A2F38),
+    danger: Color(0xFFF97066),
+    chrome: Color(0xD90F1115),
     shadow: Color(0x80000000),
   );
 
@@ -138,17 +172,22 @@ class AppPalette extends ThemeExtension<AppPalette> {
       background: l(background, other.background),
       secondaryBackground: l(secondaryBackground, other.secondaryBackground),
       tertiaryBackground: l(tertiaryBackground, other.tertiaryBackground),
+      sheetBackground: l(sheetBackground, other.sheetBackground),
       label: l(label, other.label),
       secondaryLabel: l(secondaryLabel, other.secondaryLabel),
       tertiaryLabel: l(tertiaryLabel, other.tertiaryLabel),
       separator: l(separator, other.separator),
       opaqueSeparator: l(opaqueSeparator, other.opaqueSeparator),
       fill: l(fill, other.fill),
-      secondaryFill: l(secondaryFill, other.secondaryFill),
+      track: l(track, other.track),
       accent: l(accent, other.accent),
       accentText: l(accentText, other.accentText),
       onAccent: l(onAccent, other.onAccent),
       accentSoft: l(accentSoft, other.accentSoft),
+      selectedFill: l(selectedFill, other.selectedFill),
+      onSelectedFill: l(onSelectedFill, other.onSelectedFill),
+      segmentThumb: l(segmentThumb, other.segmentThumb),
+      inverseBackground: l(inverseBackground, other.inverseBackground),
       danger: l(danger, other.danger),
       chrome: l(chrome, other.chrome),
       shadow: l(shadow, other.shadow),
@@ -165,38 +204,105 @@ extension AppColorsContext on BuildContext {
   }
 }
 
-/// Couleurs fixes, indépendantes du mode : la marque et les teintes des couvertures générées.
+/// Couleurs fixes, indépendantes du mode : teintes posées sur une image, couvertures générées,
+/// pastilles d'icônes des réglages.
 abstract final class AppColors {
-  /// Or de la marque (#F2B544).
-  static const gold = Color(0xFFF2B544);
-
   /// Texte et icônes posés sur une image (badges de durée, pastilles vidéo).
   static const onMedia = Color(0xFFFFFFFF);
+
+  /// Texte secondaire posé sur une image ou sur le fond noir des lecteurs vidéo.
+  static const onMediaSecondary = Color(0xFFCFD4DC);
 
   /// Voile sombre sous un badge posé sur une image.
   static const mediaScrim = Color(0x99000000);
 
-  /// Teintes des couvertures générées (fond + disque plus clair), choisies par identifiant.
+  /// Voile derrière une feuille modale (commentaires, choix).
+  static const barrier = Color(0x73000000);
+
+  /// Voile plus dense (feuilles qui demandent toute l'attention).
+  static const barrierStrong = Color(0x99000000);
+
+  /// Voile léger (bouton rond posé sur une vidéo).
+  static const mediaScrimLight = Color(0x66000000);
+
+  /// Fond des lecteurs vidéo (noir pur, comme YouTube).
+  static const videoBackground = Color(0xFF000000);
+
+  /// Bleu d'action posé sur une vidéo (barre de lecture, vitesse, verrou) : le bleu du mode sombre.
+  static const mediaAccent = Color(0xFF8AB4FF);
+
+  /// Voile en dégradé sous les commandes d'une vidéo (haut → bas).
+  static const mediaGradient = [Color(0x99000000), Color(0x4D000000), Color(0x4D000000), Color(0xB3000000)];
+
+  /// Ombre portée d'une icône blanche posée sur une vidéo.
+  static const mediaIconShadow = Color(0x80000000);
+
+  /// Vague de la double-touche (avancer / reculer).
+  static const mediaRipple = Color(0x26FFFFFF);
+
+  /// Piste et tampon de la barre de lecture vidéo (blanc translucide).
+  static const mediaTrack = Color(0x40FFFFFF);
+  static const mediaBuffer = Color(0x73FFFFFF);
+
+  /// Piste discrète (fine barre au bas d'une vidéo, commandes masquées).
+  static const mediaTrackFaint = Color(0x33FFFFFF);
+
+  /// Marques des opérateurs Mobile Money (couleurs officielles, uniquement pour leur pastille).
+  static const orangeMoney = Color(0xFFFF7900);
+  static const mtnMomo = Color(0xFFFFCC00);
+  static const moovMoney = Color(0xFF0066B3);
+  static const wave = Color(0xFF1DC8F2);
+  static const otherOperator = Color(0xFF8E8E93);
+
+  // Pastilles d'icônes (réglages, thèmes) : teintes franches et froides, texte blanc lisible.
+  static const blue = Color(0xFF2563EB);
+  static const indigo = Color(0xFF444CE7);
+  static const violet = Color(0xFF7A5AF8);
+  static const teal = Color(0xFF0E9384);
+  static const green = Color(0xFF079455);
+  static const sky = Color(0xFF0086C9);
+  static const pink = Color(0xFFDD2590);
+  static const slate = Color(0xFF475467);
+
+  /// Teintes des couvertures générées : dégradé discret (haut → bas), choisi par identifiant.
   static const covers = [
-    Color(0xFF1E4A52), // sarcelle
-    Color(0xFF8C3F24), // terre
-    Color(0xFF4C5A24), // olive
-    Color(0xFF4E2843), // prune
-    Color(0xFF1F2F55), // nuit
-    Color(0xFF7A5410), // ocre
+    Color(0xFF2563EB), // bleu
+    Color(0xFF0E9384), // sarcelle
+    Color(0xFF7A5AF8), // violet
+    Color(0xFF444CE7), // indigo
+    Color(0xFF0086C9), // ciel
+    Color(0xFF475467), // ardoise
+    Color(0xFF079455), // vert
+    Color(0xFFDD2590), // rose
   ];
-  static const coverDiscs = [
-    Color(0xFF2F6B74),
-    Color(0xFFB5603A),
-    Color(0xFF6E7D35),
-    Color(0xFF74405F),
-    Color(0xFF34497A),
-    Color(0xFFB07A1E),
+  static const coverEnds = [
+    Color(0xFF1E3A8A),
+    Color(0xFF125D56),
+    Color(0xFF4A1FB8),
+    Color(0xFF2D3282),
+    Color(0xFF065986),
+    Color(0xFF1D2939),
+    Color(0xFF074D31),
+    Color(0xFF9E165F),
   ];
 
+  /// Teintes des pastilles de thèmes (Explorer).
+  static const themeTints = [blue, teal, violet, indigo, sky, slate, green, pink];
+
   static int _coverIndex(String id) => id.codeUnits.fold<int>(0, (a, b) => a + b) % covers.length;
-  static Color coverDiscFor(String id) => coverDiscs[_coverIndex(id)];
+
+  /// Couleur principale (haut du dégradé) d'une couverture générée.
   static Color coverFor(String id) => covers[_coverIndex(id)];
+
+  /// Couleur du bas du dégradé d'une couverture générée.
+  static Color coverEndFor(String id) => coverEnds[_coverIndex(id)];
+
+  /// Dégradé discret d'une couverture générée (diagonale, du clair vers le foncé).
+  static LinearGradient coverGradientFor(String id) => LinearGradient(
+        begin: Alignment.topLeft,
+        end: Alignment.bottomRight,
+        colors: [coverFor(id), coverEndFor(id)],
+      );
 }
 
 /// Rayons des coins continus (superellipse, comme les icônes et cartes iOS).
@@ -279,13 +385,8 @@ abstract final class AppText {
   static final caption1Emphasized = caption1.copyWith(fontWeight: FontWeight.w500);
   static final caption2Emphasized = caption2.copyWith(fontWeight: FontWeight.w500);
 
-  /// Titre imprimé sur une pochette générée : serif système (New York sur iPhone).
-  static const coverTitle = TextStyle(
-      fontFamily: '.New York',
-      fontFamilyFallback: ['Georgia', 'Noto Serif', 'serif'],
-      fontWeight: FontWeight.w700,
-      height: 1.12,
-      letterSpacing: -0.2);
+  /// Titre imprimé sur une pochette générée : police système, grasse et serrée (style moderne).
+  static const coverTitle = TextStyle(fontWeight: FontWeight.w700, height: 1.15, letterSpacing: -0.3);
 
   /// Chiffre de classement (« 1 », « 2 », « 3 ») : grand, gras, serré.
   static const rank =

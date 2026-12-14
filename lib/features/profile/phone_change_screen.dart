@@ -53,7 +53,7 @@ class _PhoneChangeScreenState extends ConsumerState<PhoneChangeScreen> {
       title: 'Changer de numéro',
       lead: 'Vos églises suivies, vos téléchargements et vos semences restent sur votre compte.',
       bottom: _sentTo == null
-          ? GoldButton(
+          ? PrimaryButton(
               label: 'Recevoir un code',
               loading: _busy,
               onPressed: () => _run(() async {

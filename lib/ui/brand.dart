@@ -5,10 +5,11 @@ import 'tokens.dart';
 
 /// Logo Eclesify « La Parole qui résonne » (charte : brand/README.md).
 ///
-/// Variante choisie selon le mode de l'app : livre anthracite + or profond sur fond clair,
-/// livre ivoire + or sur fond sombre. Jamais d'ombre, de contour ni de déformation.
+/// Dans l'interface (direction « Blanc épuré »), le logo est monochrome : noir sur fond clair,
+/// blanc sur fond sombre. La version couleur (page or) reste réservée à l'icône de l'app.
+/// Jamais d'ombre, de contour ni de déformation.
 enum BrandLogoKind {
-  /// Symbole seul (≥ 24 px ; en dessous, la version « petite taille » est prise d'office).
+  /// Symbole seul.
   symbol(92 / 70.27),
 
   /// Symbole au-dessus du logotype (≥ 64 px de large).
@@ -47,12 +48,11 @@ class BrandLogo extends StatelessWidget {
   double get height => _height ?? _width! / kind.aspectRatio;
 
   String _asset(bool dark) {
-    final bg = dark ? 'fond-sombre' : 'fond-clair';
+    final v = dark ? 'blanc' : 'noir';
     return switch (kind) {
-      BrandLogoKind.symbol when height < 24 => 'assets/brand/eclesify-symbole-petit-$bg.svg',
-      BrandLogoKind.symbol => 'assets/brand/eclesify-symbole-couleur-$bg.svg',
-      BrandLogoKind.vertical => 'assets/brand/eclesify-vertical-$bg.svg',
-      BrandLogoKind.horizontal => 'assets/brand/eclesify-horizontal-$bg.svg',
+      BrandLogoKind.symbol => 'assets/brand/eclesify-symbole-$v.svg',
+      BrandLogoKind.vertical => 'assets/brand/eclesify-vertical-$v.svg',
+      BrandLogoKind.horizontal => 'assets/brand/eclesify-horizontal-$v.svg',
     };
   }
 

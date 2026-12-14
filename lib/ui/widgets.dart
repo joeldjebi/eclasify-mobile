@@ -66,8 +66,8 @@ String formatBytes(int bytes) {
 
 // ── Pochettes et avatars ──
 
-/// Pochette générée (en attendant les visuels des églises) : fond coloré, disque plus clair,
-/// titre en serif (New York sur iPhone) imprimé en bas à gauche.
+/// Pochette générée (en attendant les visuels des églises) : aplat coloré en léger dégradé tiré
+/// de l'identifiant, grand disque translucide, titre en police système imprimé en bas à gauche.
 class GeneratedCover extends StatelessWidget {
   const GeneratedCover({super.key, required this.seed, this.label, this.fontSize = 16, this.width, this.height});
   final String seed;
@@ -80,8 +80,8 @@ class GeneratedCover extends StatelessWidget {
   Widget build(BuildContext context) => SizedBox(
         width: width,
         height: height,
-        child: ColoredBox(
-          color: AppColors.coverFor(seed),
+        child: DecoratedBox(
+          decoration: BoxDecoration(gradient: AppColors.coverGradientFor(seed)),
           child: LayoutBuilder(builder: (context, box) {
             final side = box.maxHeight.isFinite ? box.maxHeight : (box.maxWidth.isFinite ? box.maxWidth : 100.0);
             final disc = side * 0.8;
@@ -89,7 +89,7 @@ class GeneratedCover extends StatelessWidget {
               Positioned(
                 right: -disc * 0.28,
                 bottom: -disc * 0.36,
-                child: Container(width: disc, height: disc, decoration: BoxDecoration(color: AppColors.coverDiscFor(seed), shape: BoxShape.circle)),
+                child: Container(width: disc, height: disc, decoration: BoxDecoration(color: AppColors.onMedia.withValues(alpha: 0.10), shape: BoxShape.circle)),
               ),
               if (label != null)
                 Positioned(
@@ -168,7 +168,6 @@ class WideCover extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = AppColors.coverFor(seed);
     final generated = GeneratedCover(seed: seed, label: label, fontSize: fontSize);
     Widget image(String url, {BoxFit fit = BoxFit.cover}) => CachedNetworkImage(
           imageUrl: url,
@@ -182,8 +181,8 @@ class WideCover extends StatelessWidget {
     if (imageUrl != null) {
       content = image(imageUrl!);
     } else if (squareUrl != null) {
-      content = ColoredBox(
-        color: color,
+      content = DecoratedBox(
+        decoration: BoxDecoration(gradient: AppColors.coverGradientFor(seed)),
         child: LayoutBuilder(builder: (context, box) {
           final side = box.maxHeight * 0.7;
           return Center(
@@ -329,13 +328,13 @@ class OrgName extends StatelessWidget {
       );
 }
 
-/// Pastille « vérifié » (sceau or + coche).
+/// Pastille « vérifié » (sceau bleu + coche).
 class VerifiedBadge extends StatelessWidget {
   const VerifiedBadge({super.key, this.size = 15});
   final double size;
   @override
   Widget build(BuildContext context) =>
-      Icon(CupertinoIcons.checkmark_seal_fill, size: size, color: context.colors.accentText, semanticLabel: 'Vérifié');
+      Icon(CupertinoIcons.checkmark_seal_fill, size: size, color: context.colors.accent, semanticLabel: 'Vérifié');
 }
 
 /// Badge posé sur une pochette : durée et type (♪ audio, ▶ vidéo), façon YouTube.
@@ -417,9 +416,9 @@ class _PressableState extends State<Pressable> {
       );
 }
 
-/// Bouton principal plein, or, en pilule (54 px au minimum : grandit avec la taille du texte).
-class GoldButton extends StatelessWidget {
-  const GoldButton(
+/// Bouton principal plein, bleu d'action, en pilule (54 px au minimum : grandit avec la taille du texte).
+class PrimaryButton extends StatelessWidget {
+  const PrimaryButton(
       {super.key, required this.label, this.onPressed, this.icon, this.loading = false, this.height = 54, this.color});
   final String label;
   final VoidCallback? onPressed;
@@ -468,8 +467,8 @@ class GoldButton extends StatelessWidget {
 }
 
 /// Bouton secondaire (remplissage gris du thème), en pilule.
-class DarkButton extends StatelessWidget {
-  const DarkButton({super.key, required this.label, this.onPressed, this.icon, this.height = 52});
+class SecondaryButton extends StatelessWidget {
+  const SecondaryButton({super.key, required this.label, this.onPressed, this.icon, this.height = 52});
   final String label;
   final VoidCallback? onPressed;
   final IconData? icon;
@@ -500,8 +499,8 @@ class DarkButton extends StatelessWidget {
   }
 }
 
-/// Pilule « Suivre » (pleine) / « Abonné ✓ » (contour), comme la maquette.
-/// [gold] : « Suivre » en or (en-tête des pages Pasteur et Église).
+/// Pilule « Suivre » (pleine, noire en clair / blanche en sombre) / « Abonné ✓ » (contour),
+/// comme la maquette.
 class FollowButton extends StatelessWidget {
   const FollowButton(
       {super.key,
@@ -509,20 +508,18 @@ class FollowButton extends StatelessWidget {
       required this.onPressed,
       this.labelOn = 'Abonné',
       this.labelOff = 'Suivre',
-      this.compact = false,
-      this.gold = false});
+      this.compact = false});
   final bool following;
   final VoidCallback onPressed;
   final String labelOn;
   final String labelOff;
   final bool compact;
-  final bool gold;
 
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
-    final bg = following ? const Color(0x00000000) : (gold ? c.accent : c.label);
-    final fg = following ? c.label : (gold ? c.onAccent : c.background);
+    final bg = following ? Colors.transparent : c.selectedFill;
+    final fg = following ? c.label : c.onSelectedFill;
     return Semantics(
       button: true,
       toggled: following,
@@ -553,7 +550,7 @@ class FollowButton extends StatelessWidget {
   }
 }
 
-/// Puce de filtre (pleine si sélectionnée), avec retour haptique.
+/// Puce de filtre : noire (blanche en sombre) si sélectionnée, grise sinon, avec retour haptique.
 class FilterPill extends StatelessWidget {
   const FilterPill({super.key, required this.label, required this.selected, required this.onTap, this.icon});
   final String label;
@@ -564,29 +561,29 @@ class FilterPill extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
-    final fg = selected ? c.onAccent : c.label;
+    final fg = selected ? c.onSelectedFill : c.label;
     return Semantics(
       button: true,
       selected: selected,
       child: CupertinoButton(
         padding: EdgeInsets.zero,
-        minimumSize: const Size(0, 34),
+        minimumSize: const Size(0, 32),
         onPressed: () {
           Haptics.selection();
           onTap();
         },
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 180),
-          constraints: const BoxConstraints(minHeight: 34),
-          padding: const EdgeInsets.symmetric(horizontal: 14),
+          constraints: const BoxConstraints(minHeight: 32),
+          padding: const EdgeInsets.symmetric(horizontal: 12),
           alignment: Alignment.center,
           decoration: ShapeDecoration(
-            color: selected ? c.accent : c.tertiaryBackground,
-            shape: StadiumBorder(side: BorderSide(color: selected ? c.accent : c.separator)),
+            color: selected ? c.selectedFill : c.secondaryBackground,
+            shape: AppRadius.shape(AppRadius.sm),
           ),
           child: Row(mainAxisSize: MainAxisSize.min, children: [
             if (icon != null) ...[Icon(icon, size: 14, color: fg), const SizedBox(width: 5)],
-            Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.footnote.copyWith(fontSize: 13.5, fontWeight: selected ? FontWeight.w700 : FontWeight.w600, color: fg)),
+            Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.footnote.copyWith(fontSize: 14, fontWeight: selected ? FontWeight.w600 : FontWeight.w500, color: fg)),
           ]),
         ),
       ),
@@ -626,7 +623,7 @@ class Segmented<T extends Object> extends StatelessWidget {
       child: CupertinoSlidingSegmentedControl<T>(
         groupValue: value,
         backgroundColor: c.fill,
-        thumbColor: c.isDark ? const Color(0xFF524A3C) : c.secondaryBackground,
+        thumbColor: c.segmentThumb,
         onValueChanged: (v) {
           if (v == null || v == value) return;
           Haptics.selection();
@@ -650,7 +647,7 @@ class Segmented<T extends Object> extends StatelessWidget {
   }
 }
 
-/// Fine barre de progression (or sur piste grise).
+/// Fine barre de progression (bleu d'action sur piste grise).
 class ThinProgress extends StatelessWidget {
   const ThinProgress({super.key, required this.value, this.height = 3, this.color, this.track});
   final double value;
@@ -665,7 +662,7 @@ class ThinProgress extends StatelessWidget {
           value: value,
           minHeight: height,
           color: color ?? context.colors.accent,
-          backgroundColor: track ?? context.colors.fill,
+          backgroundColor: track ?? context.colors.track,
         ),
       );
 }
@@ -907,7 +904,7 @@ class InsetRow extends StatelessWidget {
               width: 29,
               height: 29,
               decoration: ShapeDecoration(color: iconColor ?? c.accent, shape: AppRadius.shape(7)),
-              child: Icon(icon, size: 17, color: AppColors.onMedia),
+              child: Icon(icon, size: 17, color: iconColor == null ? c.onAccent : AppColors.onMedia),
             ),
             const SizedBox(width: 12),
           ],
@@ -961,7 +958,7 @@ class _HighlightTapState extends State<_HighlightTap> {
           onTapUp: (_) => setState(() => _down = false),
           onTapCancel: () => setState(() => _down = false),
           onTap: widget.onTap,
-          child: ColoredBox(color: _down ? context.colors.fill : const Color(0x00000000), child: widget.child),
+          child: ColoredBox(color: _down ? context.colors.fill : Colors.transparent, child: widget.child),
         ),
       );
 }

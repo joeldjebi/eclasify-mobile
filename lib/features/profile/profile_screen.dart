@@ -66,7 +66,7 @@ class ProfileScreen extends ConsumerWidget {
           child: me == null
               ? Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 16),
-                  child: GoldButton(label: 'Se connecter avec mon numéro', onPressed: () => context.push('/login')),
+                  child: PrimaryButton(label: 'Se connecter avec mon numéro', onPressed: () => context.push('/login')),
                 )
               : InsetGroup(children: [
                   InsetRow(icon: CupertinoIcons.person_crop_circle, title: 'Modifier le profil', onTap: () => context.push('/profile-edit')),
@@ -105,14 +105,14 @@ class ProfileScreen extends ConsumerWidget {
             children: [
               InsetRow(
                 icon: CupertinoIcons.wifi,
-                iconColor: const Color(0xFF1E4A52),
+                iconColor: AppColors.sky,
                 title: 'Wi-Fi uniquement',
                 subtitle: 'Préserve vos données mobiles',
                 trailing: toggle('wifiOnly'),
               ),
               InsetRow(
                 icon: CupertinoIcons.arrow_down_circle_fill,
-                iconColor: const Color(0xFF4C5A24),
+                iconColor: AppColors.green,
                 title: 'Télécharger les nouveautés',
                 subtitle: 'Les derniers messages de vos églises',
                 trailing: toggle('autoDownload'),
@@ -124,7 +124,7 @@ class ProfileScreen extends ConsumerWidget {
           child: InsetGroup(header: 'Notifications', children: [
             InsetRow(
               icon: CupertinoIcons.bell_fill,
-              iconColor: const Color(0xFFC8442B),
+              iconColor: AppColors.pink,
               title: 'Nouvelles publications',
               subtitle: 'Quand vos églises et pasteurs publient',
               trailing: toggle('notifications'),
@@ -135,10 +135,10 @@ class ProfileScreen extends ConsumerWidget {
           child: InsetGroup(children: [
             InsetRow(
                 icon: CupertinoIcons.leaf_arrow_circlepath, title: 'Mes semences', value: 'Reçus', onTap: () => context.push('/home/profile/seeds')),
-            InsetRow(icon: CupertinoIcons.globe, iconColor: const Color(0xFF1F2F55), title: 'Langue', value: 'Français', chevron: false),
+            InsetRow(icon: CupertinoIcons.globe, iconColor: AppColors.indigo, title: 'Langue', value: 'Français', chevron: false),
             InsetRow(
                 icon: CupertinoIcons.question_circle_fill,
-                iconColor: const Color(0xFF6B6250),
+                iconColor: AppColors.slate,
                 title: 'Aide et contact',
                 onTap: () => context.push('/login-help')),
           ]),

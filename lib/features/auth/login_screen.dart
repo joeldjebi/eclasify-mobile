@@ -89,7 +89,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                 PhoneField(country: _country, onCountry: (c) => setState(() => _country = c), controller: _phone),
                 if (_error != null) ...[const SizedBox(height: 10), Text(_error!, style: AppText.footnote.tint(context.colors.accentText))],
                 const SizedBox(height: 20),
-                GoldButton(
+                PrimaryButton(
                   label: 'Recevoir un code',
                   loading: _busy,
                   onPressed: () => _run(() async {

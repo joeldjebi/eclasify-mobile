@@ -127,15 +127,15 @@ flutter_launcher_icons:
 # Écran de démarrage : clair par défaut, sombre si le téléphone est en mode sombre
 # (comme l'app, qui suit le réglage du système). `dart run flutter_native_splash:create`
 flutter_native_splash:
-  color: "#FBF7EE"
-  image: "assets/icon/splash-logo-fond-clair-512.png"
-  color_dark: "#16130E"
-  image_dark: "assets/icon/splash-logo-fond-sombre-512.png"
+  color: "#FFFFFF"
+  image: "assets/icon/splash-logo-noir-512.png"
+  color_dark: "#0F1115"
+  image_dark: "assets/icon/splash-logo-blanc-512.png"
   android_12:
-    color: "#FBF7EE"
-    image: "assets/icon/android12-splash-fond-clair.png"
-    icon_background_color: "#FBF7EE"
-    color_dark: "#16130E"
-    image_dark: "assets/icon/android12-splash-fond-sombre.png"
-    icon_background_color_dark: "#16130E"
+    color: "#FFFFFF"
+    image: "assets/icon/android12-splash-noir.png"
+    icon_background_color: "#FFFFFF"
+    color_dark: "#0F1115"
+    image_dark: "assets/icon/android12-splash-blanc.png"
+    icon_background_color_dark: "#0F1115"
   web: false

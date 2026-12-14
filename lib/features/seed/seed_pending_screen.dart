@@ -78,12 +78,12 @@ class _SeedPendingScreenState extends State<SeedPendingScreen> {
                   child: Container(
                     width: 150,
                     height: 150,
-                    decoration: const BoxDecoration(color: Color(0x14F2B544), shape: BoxShape.circle),
+                    decoration: BoxDecoration(color: context.colors.accent.withValues(alpha: 0.08), shape: BoxShape.circle),
                     alignment: Alignment.center,
                     child: Container(
                       width: 110,
                       height: 110,
-                      decoration: const BoxDecoration(color: Color(0x29F2B544), shape: BoxShape.circle),
+                      decoration: BoxDecoration(color: context.colors.accent.withValues(alpha: 0.16), shape: BoxShape.circle),
                       alignment: Alignment.center,
                       child: Container(
                         width: 72,
@@ -124,7 +124,7 @@ class _SeedPendingScreenState extends State<SeedPendingScreen> {
                         alignment: Alignment.center,
                         decoration: BoxDecoration(
                           shape: BoxShape.circle,
-                          color: switch (steps[i].$2) { 'done' => context.colors.accent, 'current' => const Color(0x2EF2B544), _ => context.colors.fill },
+                          color: switch (steps[i].$2) { 'done' => context.colors.accent, 'current' => context.colors.accentSoft, _ => context.colors.fill },
                         ),
                         child: steps[i].$2 == 'done'
                             ? Icon(CupertinoIcons.checkmark, size: 14, color: context.colors.onAccent)
@@ -152,7 +152,7 @@ class _SeedPendingScreenState extends State<SeedPendingScreen> {
               ),
             ]),
             const Spacer(),
-            DarkButton(label: 'Je n’ai rien reçu : renvoyer la demande', onPressed: () => setState(() => _left = _limit)),
+            SecondaryButton(label: 'Je n’ai rien reçu : renvoyer la demande', onPressed: () => setState(() => _left = _limit)),
             CupertinoButton(
               onPressed: () => context.pop(),
               child: Text('Annuler', style: AppText.subheadlineEmphasized.tint(context.colors.secondaryLabel)),
@@ -170,7 +170,7 @@ class _DemoBanner extends StatelessWidget {
   Widget build(BuildContext context) => Container(
         margin: const EdgeInsets.only(top: 8),
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-        decoration: BoxDecoration(color: const Color(0x1FF2B544), borderRadius: BorderRadius.circular(10)),
+        decoration: BoxDecoration(color: context.colors.accentSoft, borderRadius: BorderRadius.circular(10)),
         child: Text(
           'Démonstration : aucun paiement réel. Touchez le téléphone pour simuler la validation.',
           textAlign: TextAlign.center,

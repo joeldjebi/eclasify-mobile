@@ -16,11 +16,11 @@ import 'seed_models.dart';
 
 /// Couleur d'un opérateur (pastille).
 Color methodColor(String code) => switch (code) {
-      'ORANGE_MONEY' => const Color(0xFFFF7900),
-      'MTN_MOMO' => const Color(0xFFFFCC00),
-      'MOOV_MONEY' => const Color(0xFF0066B3),
-      'WAVE' => const Color(0xFF1DC8F2),
-      _ => const Color(0xFF8E8E93),
+      'ORANGE_MONEY' => AppColors.orangeMoney,
+      'MTN_MOMO' => AppColors.mtnMomo,
+      'MOOV_MONEY' => AppColors.moovMoney,
+      'WAVE' => AppColors.wave,
+      _ => AppColors.otherOperator,
     };
 
 final _teachingProvider = FutureProvider.family<Teaching, String>((ref, id) async {
@@ -197,7 +197,7 @@ class _SeedScreenState extends ConsumerState<SeedScreen> {
           decoration: BoxDecoration(color: context.colors.fill, borderRadius: BorderRadius.circular(12)),
         ),
         const SizedBox(height: 20),
-        GoldButton(
+        PrimaryButton(
           label: 'Semer ${formatAmount(total, c.currencySymbol)}',
           onPressed: !valid
               ? null

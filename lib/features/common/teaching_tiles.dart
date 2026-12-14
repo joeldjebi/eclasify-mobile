@@ -136,7 +136,7 @@ class TeachingThumb extends StatelessWidget {
       child: Stack(children: [
         cover,
         if (badge) Positioned(right: 5, bottom: 5, child: DurationBadge(seconds: t.durationSec, isVideo: t.isVideo)),
-        // Avancement d'écoute (fine barre dorée en bas de la pochette)
+        // Avancement d'écoute (fine barre bleue en bas de la pochette)
         Positioned(left: 0, right: 0, bottom: 0, child: TeachingProgressBar(teachingId: t.id, flat: true)),
       ]),
     );
@@ -210,7 +210,6 @@ class FeaturedCard extends ConsumerWidget {
         decoration: ShapeDecoration(
           color: c.secondaryBackground,
           shape: AppRadius.shape(AppRadius.lg),
-          shadows: [BoxShadow(color: c.shadow, blurRadius: 18, offset: const Offset(0, 6))],
         ),
         child: ClipRSuperellipse(
           borderRadius: BorderRadius.circular(AppRadius.lg),
@@ -365,7 +364,7 @@ class TeachingRow extends ConsumerWidget {
   }
 }
 
-/// Ligne de classement : grand chiffre (1, 2, 3 en or), puis la ligne compacte.
+/// Ligne de classement : grand chiffre (1, 2, 3 en noir, ou blanc en sombre), puis la ligne compacte.
 class RankRow extends StatelessWidget {
   const RankRow({super.key, required this.teaching, required this.rank, this.metric});
   final Teaching teaching;
@@ -387,7 +386,7 @@ class RankRow extends StatelessWidget {
           child: FittedBox(
             fit: BoxFit.scaleDown,
             alignment: Alignment.topCenter,
-            child: Text('$rank', style: AppText.rank.tint(rank <= 3 ? c.accentText : c.tertiaryLabel).tabular),
+            child: Text('$rank', style: AppText.rank.tint(rank <= 3 ? c.label : c.tertiaryLabel).tabular),
           ),
         ),
       ),
@@ -414,7 +413,7 @@ class RankCard extends ConsumerWidget {
           child: MediaQuery.withClampedTextScaling(
             maxScaleFactor: 1.0,
             child: Text('$rank',
-                style: AppText.rank.copyWith(fontSize: 30, color: rank <= 3 ? c.accentText : c.tertiaryLabel).tabular),
+                style: AppText.rank.copyWith(fontSize: 30, color: rank <= 3 ? c.label : c.tertiaryLabel).tabular),
           ),
         ),
         TeachingCard(teaching: teaching, width: width, wide: wide),
