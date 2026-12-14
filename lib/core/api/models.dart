@@ -268,6 +268,7 @@ class Teaching {
     this.likeCount,
     this.likedByMe = false,
     this.listenCount,
+    this.periodListeners,
     this.shareCount,
     this.commentCount,
     this.rank,
@@ -309,8 +310,13 @@ class Teaching {
   final int? likeCount;
   final bool likedByMe;
 
-  /// Auditeurs (classements) ou écoutes, si l'API les fournit.
+  /// Nombre d'écoutes affiché sur les cartes (« 1,2 k écoutes ») : écoutes qualifiées depuis
+  /// toujours (≥ 25 % ou 10 min, une par auditeur et par jour, hors équipe de l'église).
+  /// Ancienne API sans ce champ : auditeurs du classement, sinon null.
   final int? listenCount;
+
+  /// Classements : auditeurs qualifiés uniques sur la période du classement (7 ou 30 jours).
+  final int? periodListeners;
   final int? shareCount;
 
   /// Nombre de commentaires visibles (null si l'API ne le fournit pas encore).
@@ -344,7 +350,8 @@ class Teaching {
         themes: themes,
         likeCount: likes ?? likeCount,
         likedByMe: likedByMe,
-        listenCount: listens ?? listenCount,
+        listenCount: listenCount,
+        periodListeners: listens ?? periodListeners,
         shareCount: shares ?? shareCount,
         commentCount: commentCount,
         rank: rank,
@@ -377,6 +384,7 @@ class Teaching {
       likeCount: count(j['likeCount'] ?? metrics?['likes']),
       likedByMe: (j['likedByMe'] as bool?) ?? false,
       listenCount: count(j['listenCount'] ?? metrics?['listeners'] ?? metrics?['listens']),
+      periodListeners: count(metrics?['listeners']),
       shareCount: count(j['shareCount'] ?? metrics?['openedShares'] ?? metrics?['shares']),
       commentCount: count(j['commentCount'] ?? metrics?['comments']),
       rank: count(j['rank']),

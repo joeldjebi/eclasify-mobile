@@ -181,7 +181,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
       ],
       if ((all || _tab == 'preachers') && preacherList.isNotEmpty) ...[
         header('Pasteurs', preacherList.length),
-        InsetGroup(dividerIndent: 72, children: [for (final p in preacherList) _PreacherTile(preacher: p)]),
+        InsetGroup(dividerIndent: 72, children: [for (final p in preacherList) PreacherTile(preacher: p)]),
       ],
       if ((all || _tab == 'orgs') && orgList.isNotEmpty) ...[
         header('Églises', orgList.length),
@@ -192,8 +192,8 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
 }
 
 /// Ligne « pasteur » : photo, nom, église ✓ et abonnés, bouton Suivre.
-class _PreacherTile extends ConsumerWidget {
-  const _PreacherTile({required this.preacher});
+class PreacherTile extends ConsumerWidget {
+  const PreacherTile({super.key, required this.preacher});
   final Preacher preacher;
 
   @override

@@ -12,7 +12,8 @@ import '../../ui/page.dart';
 import '../../ui/tokens.dart';
 import '../../ui/widgets.dart';
 import '../common/sheets.dart';
-import '../common/teaching_tiles.dart';
+import '../common/see_all.dart';
+import '../home/home_screen.dart' show preacherShelf;
 import 'theme_icons.dart';
 
 /// Explorer : recherche, thèmes de besoin (icônes + nombre de messages), formats, pasteurs et
@@ -101,8 +102,11 @@ class ExploreScreen extends ConsumerWidget {
         if ((preachers.value ?? const []).isNotEmpty)
           SliverSection(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              const Padding(padding: EdgeInsets.symmetric(horizontal: 16), child: SectionTitle('Pasteurs', compact: true)),
-              Shelf(spacing: 8, children: [for (final p in preachers.value!) PreacherCircle(preacher: p)]),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                child: SectionTitle('Pasteurs', compact: true, onAction: () => openSeeAll(context, ref, const SeeAllList(SeeAllKind.preachers))),
+              ),
+              preacherShelf(context, ref, preachers.value!),
             ]),
           ),
         const SliverToBoxAdapter(

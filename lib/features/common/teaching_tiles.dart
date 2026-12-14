@@ -278,18 +278,25 @@ class MoreButton extends ConsumerWidget {
 /// Rangée horizontale défilante. Hauteur naturelle (la plus haute carte) : elle suit la taille
 /// du texte du téléphone sans débordement.
 class Shelf extends StatelessWidget {
-  const Shelf({super.key, required this.children, this.spacing = 12});
+  const Shelf({super.key, required this.children, this.spacing = 12, this.seeAll});
   final List<Widget> children;
   final double spacing;
 
+  /// Carte « Voir tout » ajoutée après les éléments (seulement si la section en a plus que
+  /// ceux affichés : voir capShelf).
+  final Widget? seeAll;
+
   @override
-  Widget build(BuildContext context) => SingleChildScrollView(
-        scrollDirection: Axis.horizontal,
-        padding: const EdgeInsets.symmetric(horizontal: 16),
-        child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          for (var i = 0; i < children.length; i++) ...[if (i > 0) SizedBox(width: spacing), children[i]],
-        ]),
-      );
+  Widget build(BuildContext context) {
+    final all = [...children, ?seeAll];
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      padding: const EdgeInsets.symmetric(horizontal: 16),
+      child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        for (var i = 0; i < all.length; i++) ...[if (i > 0) SizedBox(width: spacing), all[i]],
+      ]),
+    );
+  }
 }
 
 /// Ligne compacte (façon YouTube) : pochette 96 px, titre sur 2 lignes, « Pasteur · SIGLE ✓ »,

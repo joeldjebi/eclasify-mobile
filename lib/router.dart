@@ -34,6 +34,7 @@ import 'features/seed/seed_pending_screen.dart';
 import 'features/seed/seed_result_screen.dart';
 import 'features/seed/seed_screen.dart';
 import 'features/series/series_screen.dart';
+import 'features/common/see_all.dart';
 import 'ui/banner.dart';
 import 'ui/shell.dart';
 
@@ -63,6 +64,9 @@ extension AppNav on BuildContext {
   }
   void openSeries(String id) => push('$_tabRoot/series/$id');
 
+  /// Page « Voir tout » d'une section de l'accueil (pasteurs, nouveautés, séries, courts messages).
+  void openSeeAll(SeeAllKind kind) => push('$_tabRoot/all/${kind.name}');
+
   /// Page « chaîne » d'un pasteur.
   void openPreacher(String id) => push('$_tabRoot/preacher/$id');
 
@@ -85,6 +89,10 @@ List<RouteBase> _sharedRoutes() => [
       GoRoute(path: 'series/:id', builder: (_, s) => SeriesScreen(id: s.pathParameters['id']!)),
       GoRoute(path: 'preacher/:id', builder: (_, s) => PreacherScreen(id: s.pathParameters['id']!)),
       GoRoute(path: 'theme/:slug', builder: (_, s) => ThemeScreen(slug: s.pathParameters['slug']!)),
+      GoRoute(
+        path: 'all/:kind',
+        builder: (_, s) => SeeAllScreen(kind: SeeAllKind.parse(s.pathParameters['kind']!) ?? SeeAllKind.series),
+      ),
     ];
 
 /// Écran plein, glissé depuis le bas (lecteur, semence…).

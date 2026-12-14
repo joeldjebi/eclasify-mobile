@@ -1,6 +1,7 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'see_all.dart';
 
 import '../../core/player/playback_sync.dart';
 import '../../core/storage/playback_history.dart';
@@ -230,24 +231,33 @@ class ResumeCard extends ConsumerWidget {
 /// Étagère « Reprendre la lecture » (enseignements commencés, du plus récent au plus ancien).
 /// Rien si la liste est vide.
 class ResumeShelf extends ConsumerWidget {
-  const ResumeShelf({super.key, this.max = 12});
+  const ResumeShelf({super.key, this.max = kShelfMax});
   final int max;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final items = ref.watch(continueListeningProvider);
     if (items.isEmpty) return const SizedBox.shrink();
+    final row = capShelf(items, max: max);
     return Padding(
       padding: const EdgeInsets.only(bottom: 24),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        const Padding(padding: EdgeInsets.symmetric(horizontal: 16), child: SectionTitle('Reprendre la lecture', compact: true)),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16),
+          child: SectionTitle('Reprendre la lecture', compact: true, onAction: () => openSeeAll(context, ref, const SeeAllRecents())),
+        ),
         SingleChildScrollView(
           scrollDirection: Axis.horizontal,
           padding: const EdgeInsets.symmetric(horizontal: 16),
           // Cartes de même hauteur (la plus haute fixe la rangée, si le texte est très grand)
           child: IntrinsicHeight(
             child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-              for (final (i, e) in items.take(max).indexed) ...[if (i > 0) const SizedBox(width: 10), ResumeCard(entry: e)],
+              for (final (i, e) in row.shown.indexed) ...[if (i > 0) const SizedBox(width: 10), ResumeCard(entry: e)],
+              // 11e position : « Voir tout » vers Bibliothèque › Récents
+              if (row.seeAll) ...[
+                const SizedBox(width: 10),
+                SeeAllCard(width: 120, total: items.length, onTap: () => openSeeAll(context, ref, const SeeAllRecents())),
+              ],
             ]),
           ),
         ),

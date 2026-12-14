@@ -207,6 +207,14 @@ class EngagementRepository {
     return derived.take(limit).toList();
   }
 
+  /// Page [page] de tous les pasteurs (« Voir tout »), ordre aléatoire stable avec [seed].
+  Future<Paginated<Preacher>> preachersPage({int page = 1, int limit = 30, String? seed}) async {
+    final data = await api.get<dynamic>('/catalog/preachers', query: {'page': page, 'limit': limit, 'seed': seed});
+    final items = _items(data).map((p) => Preacher.fromJson(p as Map<String, dynamic>)).toList();
+    final total = data is Map<String, dynamic> ? (data['total'] as num?)?.toInt() : null;
+    return Paginated(items: items, total: total ?? items.length);
+  }
+
   Future<PreacherDetail> preacher(String id) async {
     final detail = await _try('preachers', () async {
       final data = await api.get<Map<String, dynamic>>('/catalog/preachers/$id');

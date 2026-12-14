@@ -287,12 +287,7 @@ class MiniVideoPlayer extends ConsumerWidget {
                 height: AppShell.miniPlayerHeight,
                 child: ColoredBox(
                   color: AppColors.videoBackground,
-                  child: v.isInitialized
-                      ? FittedBox(
-                          fit: BoxFit.cover,
-                          clipBehavior: Clip.hardEdge,
-                          child: SizedBox(width: v.size.width, height: v.size.height, child: VideoPlayer(ctrl)))
-                      : const CupertinoActivityIndicator(color: AppColors.onMedia),
+                  child: MiniVideoFrame(controller: ctrl, value: v, posterUrl: t.coverWideUrl, squareUrl: t.coverUrl, seed: t.id),
                 ),
               ),
             ),
@@ -329,6 +324,36 @@ class MiniVideoPlayer extends ConsumerWidget {
           ),
         ]),
       ),
+    );
+  }
+}
+
+/// Image du mini-lecteur vidéo : la vidéo elle-même (même contrôleur que le lecteur plein écran,
+/// donc même position, sans rechargement), recadrée pour remplir la vignette. Taille de la vidéo
+/// inconnue (0 × 0, certains flux au démarrage) : cadre 16:9 au lieu d'une image invisible.
+/// Avant la première image ou en cas d'erreur : l'affiche, avec un indicateur de chargement.
+class MiniVideoFrame extends StatelessWidget {
+  const MiniVideoFrame({super.key, required this.controller, required this.value, required this.seed, this.posterUrl, this.squareUrl});
+  final VideoPlayerController controller;
+  final VideoPlayerValue value;
+  final String seed;
+  final String? posterUrl;
+  final String? squareUrl;
+
+  @override
+  Widget build(BuildContext context) {
+    if (!value.isInitialized || value.hasError) {
+      return Stack(fit: StackFit.expand, children: [
+        WideCover(seed: seed, imageUrl: posterUrl, squareUrl: squareUrl, radius: 0),
+        if (!value.hasError) const Center(child: CupertinoActivityIndicator(color: AppColors.onMedia)),
+      ]);
+    }
+    final size = value.size.isEmpty ? const Size(16, 9) : value.size;
+    return FittedBox(
+      key: const ValueKey('mini-video'),
+      fit: BoxFit.cover,
+      clipBehavior: Clip.hardEdge,
+      child: SizedBox(width: size.width, height: size.height, child: VideoPlayer(controller)),
     );
   }
 }

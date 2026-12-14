@@ -139,9 +139,26 @@ class VideoController extends Notifier<VideoSession> with WidgetsBindingObserver
     if (_options.autoplayNext) await skipToNeighbor(1);
   }
 
+  /// Lecteur vidéo en erreur (lien de lecture expiré après une longue pause, réseau coupé,
+  /// services média réinitialisés au retour d'arrière-plan) : nouveau lien et nouveau contrôleur,
+  /// à la position enregistrée, au lieu d'une image figée qu'on ne peut plus relancer.
+  Future<void> _reload() async {
+    final t = state.teaching;
+    if (t == null) return;
+    Teaching fresh;
+    try {
+      fresh = await ref.read(catalogProvider).teaching(t.id);
+    } catch (_) {
+      fresh = t;
+    }
+    await close();
+    await open(fresh);
+  }
+
   Future<void> toggle() async {
     final c = state.controller;
     if (c == null) return;
+    if (c.value.hasError) return _reload();
     if (c.value.isPlaying) return c.pause();
     if (c.value.isCompleted) await c.seekTo(Duration.zero);
     _endedId = null;
@@ -212,6 +229,11 @@ class VideoController extends Notifier<VideoSession> with WidgetsBindingObserver
     } else {
       final now = ref.read(playerProvider);
       final audioHasIt = now.teaching?.id == t.id;
+      if (c.value.hasError) {
+        // Vidéo cassée pendant le relais audio : l'audio enregistre sa position, la vidéo repart de là
+        if (audioHasIt) await _audio.stop();
+        return _reload();
+      }
       final to = at ?? (audioHasIt ? _audio.position : c.value.position);
       final wasPlaying = audioHasIt && now.playing;
       // L'arrêt de l'audio enregistre sa position

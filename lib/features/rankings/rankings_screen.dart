@@ -24,10 +24,10 @@ final rankingTypeProvider = NotifierProvider<RankingTypeNotifier, RankingType>(R
 String rankingMetric(RankingType type, Teaching t) {
   String n(int? v) => formatCount(v ?? 0);
   final parts = switch (type) {
-    RankingType.trending => [if ((t.listenCount ?? 0) > 0) '${n(t.listenCount)} auditeurs qualifiés'],
+    RankingType.trending => [if ((t.periodListeners ?? 0) > 0) '${n(t.periodListeners)} auditeurs qualifiés'],
     RankingType.mostLiked => [if ((t.likeCount ?? 0) > 0) '♥ ${n(t.likeCount)} J’aime'],
     RankingType.mostShared => [if ((t.shareCount ?? 0) > 0) '↗ ${n(t.shareCount)} partages ouverts'],
-    RankingType.rising => [if ((t.listenCount ?? 0) > 0) '▲ ${n(t.listenCount)} auditeurs cette semaine'],
+    RankingType.rising => [if ((t.periodListeners ?? 0) > 0) '▲ ${n(t.periodListeners)} auditeurs cette semaine'],
   };
   return [...parts, formatAgo(t.publishedAt)].where((s) => s.isNotEmpty).join(' · ');
 }

@@ -41,8 +41,10 @@ class CatalogRepository {
       String? theme,
       String? search,
       String? seed,
+      int page = 1,
       int limit = 20}) async {
     final data = await api.get<Map<String, dynamic>>('/catalog/teachings', query: {
+      if (page > 1) 'page': page,
       'organizationId': organizationId,
       'seriesId': seriesId,
       'preacherId': preacherId,

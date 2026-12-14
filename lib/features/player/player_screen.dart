@@ -21,6 +21,7 @@ import '../common/teaching_actions.dart';
 import '../common/teaching_tiles.dart' show PreacherAvatar, ChurchTag;
 import '../comments/comments_sheet.dart';
 import 'playback_sheets.dart';
+import 'leave_player.dart';
 
 /// Lecteur audio plein écran, sans défilement : la pochette se dimensionne selon la hauteur
 /// disponible pour que les commandes, les options et « Semer » restent toujours visibles.
@@ -57,7 +58,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
       CupertinoButton(
         padding: EdgeInsets.zero,
         minimumSize: const Size(44, 44),
-        onPressed: () => context.pop(),
+        onPressed: () => reducePlayer(context),
         child: Icon(CupertinoIcons.chevron_down, color: c.label, size: 26, semanticLabel: 'Réduire le lecteur'),
       ),
       Expanded(
@@ -138,7 +139,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
                 _ControlButton(
                   icon: CupertinoIcons.backward_end_fill,
                   label: 'Épisode précédent',
-                  size: 26,
+                  size: 24,
                   onPressed: previous == null ? null : () => player.play(previous),
                 ),
               _ControlButton(
@@ -157,14 +158,15 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
                     Haptics.light();
                     player.toggle();
                   },
+                  // Proportions d'Apple Musique / Podcasts : cercle de 64 pt, icône de 28 pt
                   child: Container(
-                    width: 72,
-                    height: 72,
+                    width: 64,
+                    height: 64,
                     // Commande opaque et contrastée (bleu d'action plein)
                     decoration: BoxDecoration(color: c.accent, shape: BoxShape.circle),
                     child: now.loading
                         ? CupertinoActivityIndicator(color: c.onAccent)
-                        : Icon(now.playing ? CupertinoIcons.pause_fill : CupertinoIcons.play_fill, color: c.onAccent, size: 32),
+                        : Icon(now.playing ? CupertinoIcons.pause_fill : CupertinoIcons.play_fill, color: c.onAccent, size: 28),
                   ),
                 ),
               ),
@@ -178,7 +180,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
                 _ControlButton(
                   icon: CupertinoIcons.forward_end_fill,
                   label: 'Épisode suivant',
-                  size: 26,
+                  size: 24,
                   onPressed: next == null ? null : () => player.play(next),
                 ),
             ],
@@ -277,13 +279,13 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
           child: GestureDetector(
             // Glisser vers le bas : réduire (la lecture continue dans le mini-lecteur)
             onVerticalDragEnd: (d) {
-              if ((d.primaryVelocity ?? 0) > 500) Navigator.of(context).maybePop();
+              if ((d.primaryVelocity ?? 0) > 500) reducePlayer(context);
             },
             child: Padding(
               padding: const EdgeInsets.fromLTRB(20, 4, 20, 12),
               child: LayoutBuilder(builder: (context, box) {
                 // Hauteur prise par tout ce qui n'est pas la pochette (texte à la taille choisie)
-                final rest = 44 + 12 + 16 + scale.scale(56) + 6 + 46 + 4 + 30 + scale.scale(16) + 72 + 6 +
+                final rest = 44 + 12 + 16 + scale.scale(56) + 6 + 46 + 4 + 30 + scale.scale(16) + 64 + 6 +
                     (52 + scale.clamp(maxScaleFactor: 1.2).scale(14)) + 10 + 48 + (now.error == null ? 0 : scale.scale(36));
                 final cover = (box.maxHeight - rest).clamp(96.0, (box.maxWidth - 8).clamp(96.0, 380.0));
                 // Filet de sécurité : si la place manque encore (très petit écran), tout se réduit un peu
@@ -300,10 +302,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
     );
   }
 
-  void _openOrg(Teaching t) {
-    context.pop();
-    context.openOrg(t.org.slug);
-  }
+  void _openOrg(Teaching t) => leavePlayerTo(context, () => context.openOrg(t.org.slug), '/explore/org/${t.org.slug}');
 
   void _showOptions(BuildContext context, Teaching t) => showPlayerOptions(
         context,
@@ -311,10 +310,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
         teaching: t,
         isVideo: false,
         onOpenOrg: () => _openOrg(t),
-        onOpenSeries: () {
-          context.pop();
-          context.openSeries(t.series!.id);
-        },
+        onOpenSeries: () => leavePlayerTo(context, () => context.openSeries(t.series!.id), '/explore/series/${t.series!.id}'),
         onStop: () => stopPlaybackWithUndo(context, ref),
       );
 }
@@ -376,10 +372,9 @@ class _PreacherRow extends ConsumerWidget {
           excludeSemantics: true,
           child: GestureDetector(
             behavior: HitTestBehavior.opaque,
-            onTap: () {
-              context.pop();
-              t.preacher.id.isEmpty ? context.openOrg(t.org.slug) : context.openPreacher(t.preacher.id);
-            },
+            onTap: () => t.preacher.id.isEmpty
+                ? leavePlayerTo(context, () => context.openOrg(t.org.slug), '/explore/org/${t.org.slug}')
+                : leavePlayerTo(context, () => context.openPreacher(t.preacher.id), '/explore/preacher/${t.preacher.id}'),
             child: ConstrainedBox(
               constraints: const BoxConstraints(minHeight: 44),
               child: Row(children: [
@@ -483,7 +478,7 @@ class _DownloadActionState extends ConsumerState<_DownloadAction> {
 }
 
 class _ControlButton extends StatelessWidget {
-  const _ControlButton({required this.icon, required this.label, required this.onPressed, this.onLongPress, this.size = 34});
+  const _ControlButton({required this.icon, required this.label, required this.onPressed, this.onLongPress, this.size = 30});
   final IconData icon;
   final String label;
   final VoidCallback? onPressed;
@@ -497,7 +492,8 @@ class _ControlButton extends StatelessWidget {
       onLongPress: onLongPress,
       child: CupertinoButton(
         padding: EdgeInsets.zero,
-        minimumSize: const Size(48, 48),
+        // Zone de touche de 44 pt au moins, quelle que soit la taille de l'icône
+        minimumSize: const Size(44, 44),
         onPressed: onPressed == null
             ? null
             : () {

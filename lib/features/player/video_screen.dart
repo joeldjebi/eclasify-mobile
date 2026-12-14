@@ -18,6 +18,7 @@ import '../../router.dart';
 import '../../ui/tokens.dart';
 import '../../ui/widgets.dart';
 import '../common/sheets.dart';
+import 'leave_player.dart';
 import 'playback_sheets.dart';
 import '../../core/api/engagement_state.dart';
 import '../../core/player/downloads.dart';
@@ -42,7 +43,14 @@ class VideoScreen extends ConsumerWidget {
     // Séance terminée ailleurs (épisode suivant en audio, fermeture) : on referme l'écran
     ref.listen(videoProvider.select((v) => v.active), (was, active) {
       final current = ModalRoute.of(context)?.isCurrent ?? false;
-      if (was == true && !active && current && Navigator.of(context).canPop()) Navigator.of(context).pop();
+      if (was == true && !active && current) {
+        // Lecteur seul dans la pile (ouvert depuis un lien) : retour à l'accueil plutôt qu'un écran vide
+        if (Navigator.of(context).canPop()) {
+          Navigator.of(context).pop();
+        } else {
+          GoRouter.maybeOf(context)?.go('/home');
+        }
+      }
     });
     final c = context.colors;
     final session = ref.watch(videoProvider);
@@ -83,7 +91,7 @@ class VideoScreen extends ConsumerWidget {
         child: GestureDetector(
           // Glisser vers le bas : réduire (pas fermer)
           onVerticalDragEnd: (d) {
-            if ((d.primaryVelocity ?? 0) > 500) Navigator.of(context).maybePop();
+            if ((d.primaryVelocity ?? 0) > 500) reducePlayer(context);
           },
           child: landscape
               ? Row(
@@ -128,7 +136,8 @@ class _VideoInfo extends ConsumerWidget {
     final t = teaching;
     final following = ref.watch(followedPreachersProvider).any((p) => p.id == t.preacher.id);
     final meta = [
-      if (t.listenCount != null && t.listenCount! > 0) '${formatCount(t.listenCount!)} vues',
+      // « 1,2 k écoutes · il y a 3 j », comme les vues sur YouTube (rien quand il n'y en a pas encore)
+      if (t.listenCount != null && t.listenCount! > 0) '${formatCount(t.listenCount!)} écoute${t.listenCount! > 1 ? 's' : ''}',
       formatAgo(t.publishedAt),
       ...t.themes.take(2).map((x) => x.name),
     ].where((s) => s.isNotEmpty).join(' · ');
@@ -167,10 +176,11 @@ class _VideoInfo extends ConsumerWidget {
                             behavior: HitTestBehavior.opaque,
                             onTap: t.preacher.id.isEmpty
                                 ? null
-                                : () {
-                                    context.pop();
-                                    context.openPreacher(t.preacher.id);
-                                  },
+                                : () => leavePlayerTo(
+                                    context,
+                                    () => context.openPreacher(t.preacher.id),
+                                    '/explore/preacher/${t.preacher.id}',
+                                  ),
                             child: Row(
                               children: [
                                 PreacherAvatar(person: t.preacher, size: 38),
@@ -293,10 +303,15 @@ void _playEpisode(BuildContext context, WidgetRef ref, Teaching t) {
   }
   final player = ref.read(playerProvider.notifier);
   final router = GoRouter.of(context);
-  router.pop();
   video.close();
   player.play(t);
-  router.push('/player');
+  if (router.canPop()) {
+    router.pop();
+    router.push('/player');
+  } else {
+    // Lecteur vidéo ouvert depuis un lien (seul dans la pile) : le lecteur audio le remplace
+    router.pushReplacement('/player');
+  }
 }
 
 /// Zone de l'image (16:9) : vidéo et ses commandes, panneau « Audio seul », chargement ou erreur.
@@ -371,7 +386,7 @@ class _AreaTopBar extends StatelessWidget {
     alignment: Alignment.topCenter,
     child: Row(
       children: [
-        _OverlayButton(icon: CupertinoIcons.chevron_down, label: 'Réduire le lecteur', onTap: () => context.pop()),
+        _OverlayButton(icon: CupertinoIcons.chevron_down, label: 'Réduire le lecteur', onTap: () => reducePlayer(context)),
         const Spacer(),
         _OverlayButton(icon: CupertinoIcons.gear_alt, label: 'Réglages', onTap: () => showPlaybackSettings(context, isVideo: true)),
         const _CloseOverlayButton(),
@@ -500,7 +515,7 @@ class _VideoControlsState extends ConsumerState<VideoControls> {
                   _OverlayButton(
                     icon: CupertinoIcons.chevron_down,
                     label: fullscreen ? 'Quitter le plein écran' : 'Réduire le lecteur',
-                    onTap: fullscreen ? () => Navigator.of(context).pop() : () => context.pop(),
+                    onTap: fullscreen ? () => Navigator.of(context).pop() : () => reducePlayer(context),
                   ),
                   if (fullscreen)
                     Expanded(
@@ -555,7 +570,7 @@ class _VideoControlsState extends ConsumerState<VideoControls> {
                     playing: v.isPlaying,
                     completed: v.isCompleted,
                     waiting: waiting,
-                    size: fullscreen ? 72 : 60,
+                    size: fullscreen ? 64 : 56,
                     onTap: () => _act(video.toggle),
                   ),
                   gap,
@@ -750,7 +765,7 @@ class _OverlayButton extends StatelessWidget {
 
 /// Grand bouton lecture / pause au centre de l'image (« Revoir » à la fin).
 class _PlayButton extends StatelessWidget {
-  const _PlayButton({required this.playing, required this.completed, required this.waiting, required this.onTap, this.size = 60});
+  const _PlayButton({required this.playing, required this.completed, required this.waiting, required this.onTap, this.size = 56});
   final bool playing;
   final bool completed;
   final bool waiting;
@@ -1098,10 +1113,7 @@ class _EpisodePanel extends ConsumerWidget {
                   button: true,
                   child: GestureDetector(
                     behavior: HitTestBehavior.opaque,
-                    onTap: () {
-                      context.pop();
-                      context.openSeries(summary.id);
-                    },
+                    onTap: () => leavePlayerTo(context, () => context.openSeries(summary.id), '/explore/series/${summary.id}'),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [

@@ -236,6 +236,26 @@ void main() {
       }
     }
 
+    testWidgets('commandes aux proportions d’Apple Podcasts : lecture 64 pt, sauts 30 pt, épisodes 24 pt, cibles ≥ 44 pt', (tester) async {
+      await _pump(tester, const PlayerScreen(), episodes: episodes, now: playing(episodes[1]), size: const Size(393, 852), scale: 1);
+      final play = find.ancestor(of: find.byIcon(CupertinoIcons.pause_fill), matching: find.byType(Container)).first;
+      expect(tester.getSize(play), const Size(64, 64));
+      expect(tester.widget<Icon>(find.byIcon(CupertinoIcons.pause_fill)).size, 28);
+      expect(tester.widget<Icon>(find.byIcon(CupertinoIcons.backward_end_fill)).size, 24);
+      expect(tester.widget<Icon>(find.byIcon(CupertinoIcons.forward_end_fill)).size, 24);
+      for (final label in ['Reculer de 15 secondes', 'Avancer de 15 secondes']) {
+        final icon = find.byWidgetPredicate((w) => w is Icon && w.semanticLabel == label);
+        expect(tester.widget<Icon>(icon).size, 30, reason: label);
+        final target = tester.getSize(find.ancestor(of: icon, matching: find.byType(CupertinoButton)).first);
+        expect(target.width >= 44 && target.height >= 44, isTrue, reason: '$label : $target');
+      }
+      for (final icon in [CupertinoIcons.backward_end_fill, CupertinoIcons.forward_end_fill]) {
+        final target = tester.getSize(find.ancestor(of: find.byIcon(icon), matching: find.byType(CupertinoButton)).first);
+        expect(target.width >= 44 && target.height >= 44, isTrue);
+      }
+      await _done(tester);
+    });
+
     testWidgets('commentaires absents du serveur : bouton masqué, « Semer » toujours visible', (tester) async {
       await _pump(tester, const PlayerScreen(), episodes: episodes, now: playing(episodes[1]), comments: FakeComments(), size: const Size(375, 667));
       expect(find.byKey(const ValueKey('comments-button')), findsNothing);

@@ -18,6 +18,7 @@ import '../../ui/page.dart';
 import '../../ui/tokens.dart';
 import '../../ui/widgets.dart';
 import '../common/history_widgets.dart';
+import '../common/see_all.dart';
 import '../common/teaching_tiles.dart';
 import '../explore/theme_icons.dart';
 import '../profile/avatar.dart';
@@ -58,7 +59,8 @@ final followedFeedProvider = FutureProvider<List<Teaching>>((ref) async {
 });
 
 /// Classement court de l'accueil (7 jours, 10 messages).
-RankingQuery homeRanking(RankingType type) => (type: type, days: 7, theme: null, limit: 10);
+/// Un message de plus que la rangée n'en montre : s'il existe, la carte « Voir tout » apparaît.
+RankingQuery homeRanking(RankingType type) => (type: type, days: 7, theme: null, limit: kShelfMax + 1);
 
 /// Filtre de l'accueil : Tout, Audio, Vidéo ou un thème (slug).
 class HomeFilterNotifier extends Notifier<String> {
@@ -300,15 +302,18 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     final featured = trendItems.firstOrNull ?? media(pool.value ?? const []).firstOrNull;
 
     Widget shelf(String title, AsyncValue<RankingResult> v, RankingType type) {
-      final items = media(v.value?.items ?? const []).where((t) => t.id != featured?.id).toList();
+      final raw = media(v.value?.items ?? const []);
+      final items = raw.where((t) => t.id != featured?.id).toList();
       if (items.isEmpty) return const SliverToBoxAdapter(child: SizedBox.shrink());
+      final target = SeeAllRanking(type);
       return SliverSection(
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16),
-            child: SectionTitle(title, compact: true, onAction: () => context.openRankings(ref, type)),
+            child: SectionTitle(title, compact: true, onAction: () => openSeeAll(context, ref, target)),
           ),
-          _cards(items),
+          // « Voir tout » si le classement a plus de 10 messages (avant de retirer celui « À la une »)
+          _cards(items, () => openSeeAll(context, ref, target), more: raw.length > kShelfMax),
         ]),
       );
     }
@@ -327,7 +332,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     }
 
     final all = media(pool.value ?? const []);
-    final short = all.where((t) => (t.durationSec ?? 0) > 0 && t.durationSec! < 600).toList();
+    final short = all.where(isShortTeaching).toList();
     // Séries et podcasts : une carte par série (pochette de son premier épisode)
     final series = <String, (SeriesSummary, Teaching)>{};
     for (final t in pool.value ?? const <Teaching>[]) {
@@ -349,29 +354,42 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16),
-              child: SectionTitle('Tendances cette semaine', compact: true, onAction: () => context.openRankings(ref)),
+              child: SectionTitle('Tendances cette semaine', compact: true,
+                  onAction: () => openSeeAll(context, ref, const SeeAllRanking(RankingType.trending))),
             ),
             Builder(builder: (_) {
               // Même format pour toute la rangée (carré si audio et vidéo s'y mélangent)
-              final wide = wideRow(trendItems);
-              return Shelf(children: [
-                for (var i = 0; i < trendItems.length; i++)
-                  RankCard(teaching: trendItems[i], rank: trendItems[i].rank ?? i + 1, wide: wide, width: shelfCardWidth(wide)),
-              ]);
+              final row = capShelf(trendItems);
+              final wide = wideRow(row.shown);
+              return Shelf(
+                seeAll: row.seeAll ? teachingSeeAllCard(wide, () => openSeeAll(context, ref, const SeeAllRanking(RankingType.trending))) : null,
+                children: [
+                  for (var i = 0; i < row.shown.length; i++)
+                    RankCard(teaching: row.shown[i], rank: row.shown[i].rank ?? i + 1, wide: wide, width: shelfCardWidth(wide)),
+                ],
+              );
             }),
           ]),
         ),
       if ((preachers.value ?? const []).isNotEmpty)
         SliverSection(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            const Padding(padding: EdgeInsets.symmetric(horizontal: 16), child: SectionTitle('Pasteurs à découvrir', compact: true)),
-            Shelf(spacing: 8, children: [for (final p in preachers.value!) PreacherCircle(preacher: p)]),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: SectionTitle('Pasteurs à découvrir', compact: true,
+                  onAction: () => openSeeAll(context, ref, const SeeAllList(SeeAllKind.preachers))),
+            ),
+            preacherShelf(context, ref, preachers.value!),
           ]),
         ),
       if (feed != null && media(feed.value ?? const []).isNotEmpty)
         SliverSection(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            const Padding(padding: EdgeInsets.symmetric(horizontal: 16), child: SectionTitle('Nouveautés de vos églises', compact: true)),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: SectionTitle('Nouveautés de vos églises', compact: true,
+                  onAction: () => openSeeAll(context, ref, const SeeAllList(SeeAllKind.followed))),
+            ),
             for (final t in media(feed.value!).take(4)) TeachingRow(teaching: t),
           ]),
         ),
@@ -381,21 +399,37 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       if (series.isNotEmpty)
         SliverSection(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            const Padding(padding: EdgeInsets.symmetric(horizontal: 16), child: SectionTitle('Séries & podcasts', compact: true)),
-            Shelf(children: [
-              for (final (s, t) in series.values)
-                SeriesCard(
-                  series: SeriesSummary(id: s.id, title: s.title, type: s.type, coverUrl: t.coverUrl),
-                  subtitle: '${t.preacher.fullName} · ${s.isPodcast ? 'Podcast' : 'Série'}',
-                ),
-            ]),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: SectionTitle('Séries & podcasts', compact: true,
+                  onAction: () => openSeeAll(context, ref, const SeeAllList(SeeAllKind.series))),
+            ),
+            Builder(builder: (_) {
+              final row = capShelf(series.values.toList());
+              return Shelf(
+                seeAll: row.seeAll
+                    ? SeeAllCard(width: 140, height: 140, onTap: () => openSeeAll(context, ref, const SeeAllList(SeeAllKind.series)))
+                    : null,
+                children: [
+                  for (final (s, t) in row.shown)
+                    SeriesCard(
+                      series: SeriesSummary(id: s.id, title: s.title, type: s.type, coverUrl: t.coverUrl),
+                      subtitle: '${t.preacher.fullName} · ${s.isPodcast ? 'Podcast' : 'Série'}',
+                    ),
+                ],
+              );
+            }),
           ]),
         ),
       if (short.isNotEmpty)
         SliverSection(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            const Padding(padding: EdgeInsets.symmetric(horizontal: 16), child: SectionTitle('Courts messages (< 10 min)', compact: true)),
-            _cards(short),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: SectionTitle('Courts messages (< 10 min)', compact: true,
+                  onAction: () => openSeeAll(context, ref, const SeeAllList(SeeAllKind.short))),
+            ),
+            _cards(short, () => openSeeAll(context, ref, const SeeAllList(SeeAllKind.short))),
           ]),
         ),
       if (follows.isEmpty)
@@ -410,9 +444,24 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
 }
 
 /// Rangée de cartes de même taille : 16:9 si la rangée ne contient que des vidéos, sinon carrée.
-Widget _cards(List<Teaching> items) {
-  final wide = wideRow(items);
-  return Shelf(children: [for (final t in items) TeachingCard(teaching: t, wide: wide, width: shelfCardWidth(wide))]);
+/// 10 cartes au plus ; s'il y en a davantage, une carte « Voir tout » ([onSeeAll]) les suit.
+Widget _cards(List<Teaching> items, VoidCallback onSeeAll, {bool more = false}) {
+  final row = capShelf(items);
+  final wide = wideRow(row.shown);
+  return Shelf(
+    seeAll: row.seeAll || more ? teachingSeeAllCard(wide, onSeeAll) : null,
+    children: [for (final t in row.shown) TeachingCard(teaching: t, wide: wide, width: shelfCardWidth(wide))],
+  );
+}
+
+/// Rangée de pasteurs en cercles (10 au plus, puis « Voir tout » vers la liste de tous les pasteurs).
+Widget preacherShelf(BuildContext context, WidgetRef ref, List<Preacher> preachers) {
+  final row = capShelf(preachers);
+  return Shelf(
+    spacing: 8,
+    seeAll: row.seeAll ? SeeAllCard(width: 72, circle: true, onTap: () => openSeeAll(context, ref, const SeeAllList(SeeAllKind.preachers))) : null,
+    children: [for (final p in row.shown) PreacherCircle(preacher: p)],
+  );
 }
 
 /// Photo de profil (vers le profil).

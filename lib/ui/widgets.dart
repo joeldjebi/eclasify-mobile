@@ -722,7 +722,19 @@ class SectionTitle extends StatelessWidget {
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               if (onAction != null && action == null)
-                Semantics(button: true, child: GestureDetector(behavior: HitTestBehavior.opaque, onTap: onAction, child: title))
+                // Titre-lien « Tendances cette semaine › » : tout le titre est cliquable
+                Semantics(
+                  button: true,
+                  child: GestureDetector(
+                    key: ValueKey('section-link-$text'),
+                    behavior: HitTestBehavior.opaque,
+                    onTap: () {
+                      Haptics.selection();
+                      onAction!();
+                    },
+                    child: title,
+                  ),
+                )
               else
                 title,
               if (subtitle != null)
