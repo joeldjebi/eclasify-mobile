@@ -145,6 +145,7 @@ class LibraryScreen extends ConsumerWidget {
 
     return LargeTitlePage(
       title: 'Bibliothèque',
+      onRefresh: () => refreshLibrary(ref),
       trailing: Semantics(
         button: true,
         label: 'Mon profil',

@@ -270,6 +270,8 @@ class Teaching {
     this.listenCount,
     this.periodListeners,
     this.shareCount,
+    this.periodOpenedShares,
+    this.downloadCount,
     this.commentCount,
     this.rank,
   });
@@ -317,7 +319,16 @@ class Teaching {
 
   /// Classements : auditeurs qualifiés uniques sur la période du classement (7 ou 30 jours).
   final int? periodListeners;
+
+  /// Partages affichés sous le lecteur : liens de partage créés depuis toujours, hors équipe
+  /// de l'église (ancienne API : partages ouverts du classement).
   final int? shareCount;
+
+  /// Classement « Plus partagés » : partages OUVERTS par quelqu'un d'autre sur la période.
+  final int? periodOpenedShares;
+
+  /// Personnes ayant téléchargé le message hors ligne (une fois chacune), hors équipe de l'église.
+  final int? downloadCount;
 
   /// Nombre de commentaires visibles (null si l'API ne le fournit pas encore).
   final int? commentCount;
@@ -352,7 +363,9 @@ class Teaching {
         likedByMe: likedByMe,
         listenCount: listenCount,
         periodListeners: listens ?? periodListeners,
-        shareCount: shares ?? shareCount,
+        shareCount: shareCount,
+        periodOpenedShares: shares ?? periodOpenedShares,
+        downloadCount: downloadCount,
         commentCount: commentCount,
         rank: rank,
       );
@@ -386,6 +399,8 @@ class Teaching {
       listenCount: count(j['listenCount'] ?? metrics?['listeners'] ?? metrics?['listens']),
       periodListeners: count(metrics?['listeners']),
       shareCount: count(j['shareCount'] ?? metrics?['openedShares'] ?? metrics?['shares']),
+      periodOpenedShares: count(metrics?['openedShares'] ?? metrics?['shares']),
+      downloadCount: count(j['downloadCount']),
       commentCount: count(j['commentCount'] ?? metrics?['comments']),
       rank: count(j['rank']),
     );

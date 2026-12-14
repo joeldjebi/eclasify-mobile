@@ -130,6 +130,24 @@ final engagementSyncProvider = Provider<void>((ref) {
   }, fireImmediately: true);
 });
 
+/// « Tirer pour actualiser » de la Bibliothèque : reprend les abonnements et J'aime du compte
+/// (faits sur un autre appareil). Sans connexion, tout est déjà sur le téléphone.
+Future<void> refreshLibrary(WidgetRef ref) async {
+  if (ref.read(meProvider) == null) return;
+  final api = ref.read(engagementProvider);
+  try {
+    final server = await api.myFollows();
+    if (server != null) {
+      ref.read(followsProvider.notifier).addAll(server.organizations);
+      ref.read(followedPreachersProvider.notifier).addAll(server.preachers);
+    }
+    final liked = await api.myLikes();
+    if (liked != null) ref.read(likesProvider.notifier).mergeServer(liked);
+  } catch (e) {
+    debugPrint('Actualisation de la bibliothèque : $e');
+  }
+}
+
 // ── Fournisseurs du catalogue enrichi (accueil, classements, pasteurs, thèmes) ──
 
 /// Thèmes de besoin (API, sinon thèmes par défaut).

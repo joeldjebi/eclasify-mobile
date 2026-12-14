@@ -13,7 +13,7 @@ import '../../core/auth/auth_controller.dart';
 import '../../core/storage/local_store.dart';
 import '../../router.dart';
 import '../../ui/brand.dart';
-import '../../ui/haptics.dart';
+import '../../ui/logo_refresh.dart';
 import '../../ui/page.dart';
 import '../../ui/tokens.dart';
 import '../../ui/widgets.dart';
@@ -22,32 +22,10 @@ import '../common/see_all.dart';
 import '../common/teaching_tiles.dart';
 import '../explore/theme_icons.dart';
 import '../profile/avatar.dart';
+import 'verse_of_the_day.dart';
+import '../common/page_skeletons.dart';
 
 String greeting([DateTime? now]) => (now ?? DateTime.now()).hour < 18 ? 'Bonjour' : 'Bonsoir';
-
-/// Verset du jour (Louis Segond 1910), choisi selon le jour de l'année.
-const _verses = [
-  ('Ps 23.1', 'L’Éternel est mon berger : je ne manquerai de rien.'),
-  ('Jn 14.27', 'Je vous laisse la paix, je vous donne ma paix.'),
-  ('Ph 4.13', 'Je puis tout par celui qui me fortifie.'),
-  ('Es 40.31', 'Ceux qui se confient en l’Éternel renouvellent leur force.'),
-  ('Jos 1.9', 'Fortifie-toi et prends courage ; ne t’effraie point.'),
-  ('Rm 8.28', 'Toutes choses concourent au bien de ceux qui aiment Dieu.'),
-  ('Ps 46.2', 'Dieu est pour nous un refuge et un appui.'),
-  ('Mt 11.28', 'Venez à moi, vous tous qui êtes fatigués et chargés.'),
-  ('Jn 8.12', 'Je suis la lumière du monde.'),
-  ('Pr 3.5', 'Confie-toi en l’Éternel de tout ton cœur.'),
-  ('Ps 119.105', 'Ta parole est une lampe à mes pieds.'),
-  ('Lm 3.23', 'Ses compassions se renouvellent chaque matin.'),
-  ('2 Co 12.9', 'Ma grâce te suffit.'),
-  ('Hé 11.1', 'La foi est une ferme assurance des choses qu’on espère.'),
-];
-
-(String, String) verseOfTheDay([DateTime? now]) {
-  final d = now ?? DateTime.now();
-  final day = d.difference(DateTime(d.year)).inDays;
-  return _verses[day % _verses.length];
-}
 
 /// Enseignements récents des églises suivies, du plus récent au plus ancien.
 final followedFeedProvider = FutureProvider<List<Teaching>>((ref) async {
@@ -138,7 +116,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     final me = ref.watch(meProvider);
     final filter = ref.watch(homeFilterProvider);
     final themes = ref.watch(themesProvider).value ?? defaultThemes;
-    final (ref_, verse) = verseOfTheDay();
+    final verse = verseOfTheDay();
     final hello = '${greeting()}${me?.firstName != null ? ', ${me!.firstName}' : ''}';
     final top = MediaQuery.paddingOf(context).top;
 
@@ -193,32 +171,42 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           _ProfileButton(size: 38),
         ]),
         const SizedBox(height: 12),
-        // Verset du jour, dans une carte fine
+        // Verset du jour, dans une carte fine (tronqué) : une touche l'ouvre en entier
         Semantics(
-          label: 'Verset du jour, $ref_ : $verse',
+          button: true,
+          label: 'Verset du jour, ${verse.reference} : ${verse.text}',
+          hint: 'Lire le verset en entier',
           excludeSemantics: true,
-          child: Container(
-            key: const ValueKey('home-verse'),
-            constraints: const BoxConstraints(minHeight: 40),
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-            decoration: ShapeDecoration(
-              color: c.secondaryBackground,
-              shape: AppRadius.shape(AppRadius.md),
-            ),
-            child: Row(children: [
-              Icon(CupertinoIcons.book, size: 18, color: c.accentText),
-              const SizedBox(width: 10),
-              Expanded(
-                child: Text.rich(
-                  TextSpan(children: [
-                    TextSpan(text: ref_, style: AppText.footnote.copyWith(fontWeight: FontWeight.w700, color: c.accentText)),
-                    TextSpan(text: '\u00A0 «\u00A0$verse\u00A0»', style: AppText.footnote.tint(c.label)),
-                  ]),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
+          onTap: () => showVerseSheet(context, verse),
+          child: Pressable(
+            scale: 0.98,
+            onTap: () => showVerseSheet(context, verse),
+            child: Container(
+              key: const ValueKey('home-verse'),
+              constraints: const BoxConstraints(minHeight: 40),
+              padding: const EdgeInsets.fromLTRB(12, 8, 8, 8),
+              decoration: ShapeDecoration(
+                color: c.secondaryBackground,
+                shape: AppRadius.shape(AppRadius.md),
               ),
-            ]),
+              child: Row(children: [
+                Icon(CupertinoIcons.book, size: 18, color: c.accentText),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Text.rich(
+                    TextSpan(children: [
+                      TextSpan(text: verse.shortRef, style: AppText.footnote.copyWith(fontWeight: FontWeight.w700, color: c.accentText)),
+                      TextSpan(text: '\u00A0 «\u00A0${verse.text}\u00A0»', style: AppText.footnote.tint(c.label)),
+                    ]),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+                const SizedBox(width: 4),
+                // Indice : le verset s'ouvre en entier
+                Icon(CupertinoIcons.chevron_forward, size: 15, color: c.tertiaryLabel),
+              ]),
+            ),
           ),
         ),
         const SizedBox(height: 12),
@@ -247,13 +235,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           controller: _scroll,
           physics: const BouncingScrollPhysics(parent: AlwaysScrollableScrollPhysics()),
           slivers: [
-            SliverToBoxAdapter(child: SizedBox(height: top)),
-            CupertinoSliverRefreshControl(
-              onRefresh: () async {
-                Haptics.light();
-                await _refresh();
-              },
-            ),
+            SliverTopInset(top),
+            LogoSliverRefreshControl(onRefresh: _refresh),
             SliverToBoxAdapter(child: header),
             SliverToBoxAdapter(child: chips),
             if (themeSlug != null) ..._themeResults(context, ref, themeSlug) else ..._feed(context, ref, media),
@@ -278,7 +261,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     final list = ref.watch(themeTeachingsProvider(slug));
     return [
       list.when(
-        loading: () => const SliverToBoxAdapter(child: LoadingView()),
+        loading: () => const SliverToBoxAdapter(child: TeachingListSkeleton()),
         error: (e, _) => SliverToBoxAdapter(child: ErrorView(error: e, onRetry: () => ref.invalidate(themeTeachingsProvider(slug)))),
         data: (items) => items.isEmpty
             ? const SliverToBoxAdapter(
@@ -319,7 +302,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     }
 
     final loading = trending.isLoading && pool.isLoading;
-    if (loading) return const [SliverToBoxAdapter(child: Padding(padding: EdgeInsets.only(top: 40), child: LoadingView()))];
+    // Chargement initial : squelette du fil (mêmes cartes, mêmes titres de section)
+    if (loading) return const [SliverToBoxAdapter(child: HomeFeedSkeleton())];
     if (trending.hasError && pool.hasError) {
       return [
         SliverToBoxAdapter(

@@ -10,6 +10,7 @@ import '../../ui/tokens.dart';
 import '../../ui/widgets.dart';
 import '../common/teaching_tiles.dart';
 import '../explore/theme_icons.dart';
+import '../common/page_skeletons.dart';
 
 /// Classement affiché dans l'onglet Tendances (choisi aussi depuis l'accueil, « Tout voir »).
 class RankingTypeNotifier extends Notifier<RankingType> {
@@ -26,7 +27,7 @@ String rankingMetric(RankingType type, Teaching t) {
   final parts = switch (type) {
     RankingType.trending => [if ((t.periodListeners ?? 0) > 0) '${n(t.periodListeners)} auditeurs qualifiés'],
     RankingType.mostLiked => [if ((t.likeCount ?? 0) > 0) '♥ ${n(t.likeCount)} J’aime'],
-    RankingType.mostShared => [if ((t.shareCount ?? 0) > 0) '↗ ${n(t.shareCount)} partages ouverts'],
+    RankingType.mostShared => [if ((t.periodOpenedShares ?? t.shareCount ?? 0) > 0) '↗ ${n(t.periodOpenedShares ?? t.shareCount)} partages ouverts'],
     RankingType.rising => [if ((t.periodListeners ?? 0) > 0) '▲ ${n(t.periodListeners)} auditeurs cette semaine'],
   };
   return [...parts, formatAgo(t.publishedAt)].where((s) => s.isNotEmpty).join(' · ');
@@ -112,7 +113,7 @@ class _RankingsScreenState extends ConsumerState<RankingsScreen> {
           ),
         ),
         ...result.when(
-          loading: () => [const SliverToBoxAdapter(child: Padding(padding: EdgeInsets.only(top: 40), child: LoadingView()))],
+          loading: () => [const SliverToBoxAdapter(child: TeachingListSkeleton(count: 8, ranked: true))],
           error: (e, _) => [SliverToBoxAdapter(child: ErrorView(error: e, onRetry: () => ref.invalidate(rankingProvider(query))))],
           data: (r) {
             final items = r.items

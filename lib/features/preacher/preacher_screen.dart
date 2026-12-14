@@ -11,6 +11,7 @@ import '../../ui/tokens.dart';
 import '../../ui/widgets.dart';
 import '../common/sheets.dart';
 import '../common/teaching_tiles.dart';
+import '../common/page_skeletons.dart';
 
 /// « 12,8 k abonnés · 146 messages · 5 séries ».
 String channelStats({int? followers, int? messages, int? series}) => [
@@ -34,9 +35,8 @@ class _PreacherScreenState extends ConsumerState<PreacherScreen> {
   @override
   Widget build(BuildContext context) {
     final detail = ref.watch(preacherProvider(widget.id));
-    final c = context.colors;
     return detail.when(
-      loading: () => ColoredBox(color: c.background, child: const LoadingView()),
+      loading: () => const ChannelPage(title: 'Pasteur', header: ChannelSkeleton(kind: ChannelKind.preacher), slivers: []),
       error: (e, _) => ChannelPage(
         title: 'Pasteur',
         header: ErrorView(error: e, onRetry: () => ref.invalidate(preacherProvider(widget.id))),

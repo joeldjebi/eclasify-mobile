@@ -186,7 +186,7 @@ void main() {
       expect(c.read(playbackHistoryProvider).first.isVideo, isTrue);
 
       // Relu depuis les préférences
-      final raw = c.read(prefsProvider).getString(PlaybackHistoryNotifier.key)!;
+      final raw = c.read(prefsProvider).getString(PlaybackHistoryNotifier.keyFor(null))!;
       expect((jsonDecode(raw) as List).length, 2);
 
       h.remove('b');
@@ -231,8 +231,8 @@ void main() {
       expect(c.read(continueListeningProvider), isEmpty);
     });
 
-    test('reprend l’ancien historique et les anciennes positions', () async {
-      final c = await container(prefs: {
+    test('reprend l’ancien historique et les anciennes positions (premier compte connecté)', () async {
+      final c = await container(me: Me(id: 'u1'), prefs: {
         'eclesify.history': jsonEncode([
           {'id': 'x', 'title': 'Ancien X', 'subtitle': 'Ministère', 'seed': 'o', 'durationSec': 600},
           {'id': 'y', 'title': 'Ancien Y', 'subtitle': 'Ministère', 'seed': 'o', 'durationSec': 600},
@@ -243,6 +243,9 @@ void main() {
       expect(list.map((e) => e.id), ['x', 'y']);
       expect(list.first.positionSec, 200);
       expect(c.read(continueListeningProvider).map((e) => e.id), ['x']);
+      // Anciennes clés reprises puis supprimées
+      expect(c.read(prefsProvider).getString('eclesify.history'), isNull);
+      expect(c.read(prefsProvider).getString('eclesify.positions'), isNull);
     });
 
     test('ouverture d’un enseignement presque fini : du début, marqué terminé', () async {
@@ -254,7 +257,7 @@ void main() {
 
       // Position à 4 s de la fin, enregistrée sans le drapeau « terminé »
       c.read(prefsProvider).setString(
-          PlaybackHistoryNotifier.key, jsonEncode([entry('b', at: t0, pos: 596).toJson()]));
+          PlaybackHistoryNotifier.keyFor(null), jsonEncode([entry('b', at: t0, pos: 596).toJson()]));
       c.invalidate(playbackHistoryProvider);
       expect(tracker.startPosition(teaching('b')), Duration.zero);
       expect(c.read(playbackHistoryProvider.notifier).entry('b')!.completed, isTrue);

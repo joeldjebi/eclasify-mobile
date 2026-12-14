@@ -4,9 +4,12 @@ import 'dart:io';
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:path_provider/path_provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../api/catalog.dart';
+import '../api/counts.dart';
 import '../api/models.dart';
+import '../storage/account_scope.dart';
 import '../storage/local_store.dart';
 
 /// Enseignement disponible hors ligne.
@@ -19,6 +22,9 @@ class Download {
   final String preacher;
   final int? durationSec;
   final int sizeBytes;
+
+  Download copyWith({String? path}) => Download(
+      id: id, path: path ?? this.path, title: title, orgName: orgName, preacher: preacher, durationSec: durationSec, sizeBytes: sizeBytes);
 
   Map<String, dynamic> toJson() => {
         'id': id, 'path': path, 'title': title, 'orgName': orgName,
@@ -36,16 +42,98 @@ class Download {
       );
 }
 
+/// Dossier des fichiers téléchargés d'un compte : `<Documents>/telechargements/<identifiant>`.
+/// Remplaçable dans les tests.
+final downloadsDirProvider = Provider<Future<Directory> Function(String userId)>(
+  (ref) => (userId) async => Directory('${(await getApplicationDocumentsDirectory()).path}/telechargements/$userId'),
+);
+
+/// Téléchargements enregistrés pour le compte [userId] (lus dans les préférences).
+Map<String, Download> storedDownloads(SharedPreferences prefs, String userId) {
+  final raw = prefs.getString(AccountData.key(AccountData.downloads, userId));
+  if (raw == null) return {};
+  try {
+    final map = Map<String, dynamic>.from(jsonDecode(raw) as Map);
+    return map.map((k, v) => MapEntry(k, Download.fromJson(v as Map<String, dynamic>)));
+  } catch (_) {
+    return {};
+  }
+}
+
+void _store(SharedPreferences prefs, String userId, Map<String, Download> downloads) => prefs.setString(
+    AccountData.key(AccountData.downloads, userId), jsonEncode(downloads.map((k, v) => MapEntry(k, v.toJson()))));
+
+/// Suppression du compte : ses fichiers téléchargés et leur liste sont effacés du téléphone.
+Future<void> deleteAccountDownloads(Ref ref, String userId) async {
+  final prefs = ref.read(prefsProvider);
+  for (final d in storedDownloads(prefs, userId).values) {
+    try {
+      final f = File(d.path);
+      if (await f.exists()) await f.delete();
+    } catch (_) {
+      // Fichier déjà absent ou inaccessible : rien à faire
+    }
+  }
+  try {
+    final dir = await ref.read(downloadsDirProvider)(userId);
+    if (await dir.exists()) await dir.delete(recursive: true);
+  } catch (_) {
+    // Dossier absent
+  }
+  await prefs.remove(AccountData.key(AccountData.downloads, userId));
+}
+
+/// Téléchargements du compte connecté (vide sans compte). La liste suit le compte : à la
+/// déconnexion elle disparaît, les fichiers restent sur le téléphone et réapparaissent si le
+/// même compte se reconnecte.
 class DownloadsNotifier extends Notifier<Map<String, Download>> {
-  static const _key = 'eclesify.downloads';
   final progress = <String, double>{};
+
+  /// Compte dont la liste est affichée.
+  String? _userId;
 
   @override
   Map<String, Download> build() {
-    final raw = ref.read(prefsProvider).getString(_key);
-    if (raw == null) return {};
-    final map = Map<String, dynamic>.from(jsonDecode(raw) as Map);
-    return map.map((k, v) => MapEntry(k, Download.fromJson(v as Map<String, dynamic>)));
+    final userId = _userId = ref.watch(accountScopeProvider);
+    if (userId == null) return {};
+    final map = storedDownloads(ref.read(prefsProvider), userId);
+    // Fichiers d'avant la séparation par compte (dossier commun) : rangés dans le dossier du compte
+    if (map.values.any((d) => !d.path.contains('/telechargements/$userId/'))) {
+      Future<void>.microtask(() => _moveIntoAccountDir(userId));
+    }
+    return map;
+  }
+
+  Future<void> _moveIntoAccountDir(String userId) async {
+    try {
+      final dir = await ref.read(downloadsDirProvider)(userId);
+      await dir.create(recursive: true);
+      final moved = <String, Download>{};
+      for (final d in storedDownloads(ref.read(prefsProvider), userId).values) {
+        if (d.path.startsWith('${dir.path}/')) continue;
+        final f = File(d.path);
+        if (!await f.exists()) continue;
+        final target = '${dir.path}/${d.path.split('/').last}';
+        await f.rename(target);
+        moved[d.id] = d.copyWith(path: target);
+      }
+      if (moved.isEmpty || !ref.mounted) return;
+      _put(userId, moved.values);
+    } catch (_) {
+      // Déplacement impossible : les fichiers restent lisibles à leur ancienne place
+    }
+  }
+
+  /// Ajoute ou remplace des téléchargements du compte [userId], même s'il n'est plus affiché
+  /// (téléchargement terminé après un changement de compte).
+  void _put(String userId, Iterable<Download> items) {
+    final prefs = ref.read(prefsProvider);
+    if (_userId == userId) {
+      state = {...state, for (final d in items) d.id: d};
+      _store(prefs, userId, state);
+    } else {
+      _store(prefs, userId, {...storedDownloads(prefs, userId), for (final d in items) d.id: d});
+    }
   }
 
   int get totalBytes => state.values.fold(0, (a, d) => a + d.sizeBytes);
@@ -76,10 +164,12 @@ class DownloadsNotifier extends Notifier<Map<String, Download>> {
     return d == null || d <= 0 ? null : d * 64000 ~/ 8;
   }
 
+  /// Télécharge pour le compte connecté (rien sans compte : le bouton demande de se connecter).
   Future<void> download(Teaching teaching) async {
-    if (state.containsKey(teaching.id)) return;
+    final userId = _userId;
+    if (userId == null || state.containsKey(teaching.id)) return;
     final full = teaching.streamUrl != null ? teaching : await ref.read(catalogProvider).teaching(teaching.id);
-    final dir = Directory('${(await getApplicationDocumentsDirectory()).path}/telechargements');
+    final dir = await ref.read(downloadsDirProvider)(userId);
     await dir.create(recursive: true);
     final path = '${dir.path}/${full.id}.m4a';
     await Dio().download(full.streamUrl!, path);
@@ -92,20 +182,23 @@ class DownloadsNotifier extends Notifier<Map<String, Download>> {
       durationSec: full.durationSec,
       sizeBytes: await File(path).length(),
     );
-    state = {...state, d.id: d};
-    _save();
+    if (!ref.mounted) return;
+    _put(userId, [d]);
+    // Compteur public : le serveur compte chaque personne une fois (sans bloquer en cas d'échec)
+    final total = await ref.read(catalogProvider).recordDownload(d.id, deviceId: ref.read(deviceIdProvider));
+    if (total != null && ref.mounted) ref.read(countOverridesProvider.notifier).downloaded(d.id, total);
   }
 
   Future<void> remove(String id) async {
+    final userId = _userId;
     final d = state[id];
-    if (d == null) return;
+    if (userId == null || d == null) return;
     final f = File(d.path);
     if (await f.exists()) await f.delete();
+    if (!ref.mounted || _userId != userId) return;
     state = {...state}..remove(id);
-    _save();
+    _store(ref.read(prefsProvider), userId, state);
   }
-
-  void _save() => ref.read(prefsProvider).setString(_key, jsonEncode(state.map((k, v) => MapEntry(k, v.toJson()))));
 }
 
 final downloadsProvider = NotifierProvider<DownloadsNotifier, Map<String, Download>>(DownloadsNotifier.new);

@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../api/models.dart';
+import 'account_scope.dart';
 import 'local_store.dart';
 
 // ── Règles de reprise ──
@@ -301,17 +302,25 @@ List<HistoryEntry> mergeHistories(List<HistoryEntry> local, List<HistoryEntry> r
 
 // ── Historique gardé sur le téléphone ──
 
-/// Historique d'écoute (« Récents ») et positions de reprise, pour tous (avec ou sans compte).
-/// Remplace les anciennes clés `eclesify.history` et `eclesify.positions` (reprises au premier lancement).
+/// Historique d'écoute (« Récents ») et positions de reprise, **par compte** : chaque compte
+/// connecté a le sien, l'écoute sans compte aussi (voir account_scope.dart). Il se reconstruit
+/// quand le compte change. Les anciennes clés `eclesify.history` et `eclesify.positions`
+/// (attribuées au premier compte connecté) sont reprises à la première lecture.
 class PlaybackHistoryNotifier extends Notifier<List<HistoryEntry>> {
-  static const key = 'eclesify.playbackHistory';
-  static const _oldHistoryKey = 'eclesify.history';
-  static const _oldPositionsKey = 'eclesify.positions';
+  /// Préfixe de la clé ; la clé réelle est [keyFor].
+  static const key = AccountData.playbackHistory;
+
+  /// Clé de l'historique du compte [userId] (null : écoute sans compte).
+  static String keyFor(String? userId) => AccountData.key(key, userId);
+
+  late String _key;
 
   @override
   List<HistoryEntry> build() {
+    final userId = ref.watch(accountScopeProvider);
+    _key = keyFor(userId);
     final prefs = ref.read(prefsProvider);
-    final raw = prefs.getString(key);
+    final raw = prefs.getString(_key);
     if (raw != null) {
       try {
         return sortAndCap((jsonDecode(raw) as List).map((e) => HistoryEntry.fromJson(e as Map<String, dynamic>)));
@@ -319,17 +328,19 @@ class PlaybackHistoryNotifier extends Notifier<List<HistoryEntry>> {
         return [];
       }
     }
-    return _migrateOld();
+    return userId == null ? [] : _migrateOld(userId);
   }
 
-  /// Reprend l'ancien historique (30 éléments) et les anciennes positions.
-  List<HistoryEntry> _migrateOld() {
+  /// Reprend l'ancien historique (30 éléments) et les anciennes positions du compte.
+  List<HistoryEntry> _migrateOld(String userId) {
     final prefs = ref.read(prefsProvider);
+    final oldHistoryKey = AccountData.key(AccountData.oldHistory, userId);
+    final oldPositionsKey = AccountData.key(AccountData.oldPositions, userId);
     try {
-      final positions = prefs.getString(_oldPositionsKey) == null
+      final positions = prefs.getString(oldPositionsKey) == null
           ? <String, int>{}
-          : Map<String, int>.from(jsonDecode(prefs.getString(_oldPositionsKey)!) as Map);
-      final old = prefs.getString(_oldHistoryKey);
+          : Map<String, int>.from(jsonDecode(prefs.getString(oldPositionsKey)!) as Map);
+      final old = prefs.getString(oldHistoryKey);
       if (old == null) return [];
       final now = DateTime.now();
       final items = (jsonDecode(old) as List).cast<Map<String, dynamic>>();
@@ -348,6 +359,8 @@ class PlaybackHistoryNotifier extends Notifier<List<HistoryEntry>> {
       ];
       final list = sortAndCap(migrated);
       _persist(list);
+      prefs.remove(oldHistoryKey);
+      prefs.remove(oldPositionsKey);
       return list;
     } catch (_) {
       return [];
@@ -415,7 +428,7 @@ class PlaybackHistoryNotifier extends Notifier<List<HistoryEntry>> {
   }
 
   void _persist(List<HistoryEntry> list) =>
-      ref.read(prefsProvider).setString(key, jsonEncode(list.map((e) => e.toJson()).toList()));
+      ref.read(prefsProvider).setString(_key, jsonEncode(list.map((e) => e.toJson()).toList()));
 }
 
 final playbackHistoryProvider =

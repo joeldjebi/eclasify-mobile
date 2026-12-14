@@ -66,6 +66,17 @@ class CatalogRepository {
   Future<SeriesDetail> series(String id) async =>
       SeriesDetail.fromJson(await api.get<Map<String, dynamic>>('/catalog/series/$id'));
 
+  /// Signale un téléchargement hors ligne réussi : le serveur le compte une fois par personne
+  /// (compte, sinon appareil) et renvoie le nouveau total (null : API plus ancienne, hors ligne).
+  Future<int?> recordDownload(String teachingId, {String? deviceId}) async {
+    try {
+      final data = await api.post<dynamic>('/catalog/teachings/$teachingId/downloads', {'deviceId': ?deviceId});
+      return data is Map ? (data['downloadCount'] as num?)?.toInt() : null;
+    } catch (_) {
+      return null;
+    }
+  }
+
   bool _legacyListens = false;
 
   /// Écoute (statistiques) ; avec [positionSec] et [deviceId], le serveur compte aussi une

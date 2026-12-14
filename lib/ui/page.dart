@@ -3,12 +3,12 @@ import 'dart:ui' show ImageFilter;
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 
-import 'haptics.dart';
+import 'logo_refresh.dart';
 import 'tokens.dart';
 
 /// Page iOS à grand titre : le titre se replie dans la barre de navigation (translucide et
 /// floutée) en défilant ; retour par chevron ou glissement depuis le bord ; « tirer pour
-/// actualiser » à la manière d'iOS si [onRefresh] est fourni.
+/// actualiser » avec le logo animé (LogoSliverRefreshControl) si [onRefresh] est fourni.
 class LargeTitlePage extends StatelessWidget {
   const LargeTitlePage({
     super.key,
@@ -53,12 +53,7 @@ class LargeTitlePage extends StatelessWidget {
             bottomMode: bottom == null ? null : NavigationBarBottomMode.always,
           ),
           if (onRefresh != null)
-            CupertinoSliverRefreshControl(
-              onRefresh: () async {
-                Haptics.light();
-                await onRefresh!();
-              },
-            ),
+            LogoSliverRefreshControl(onRefresh: () => onRefresh!()),
           ...slivers,
           SliverToBoxAdapter(child: SizedBox(height: MediaQuery.paddingOf(context).bottom + 20)),
         ],
@@ -130,14 +125,9 @@ class _ChannelPageState extends State<ChannelPage> {
           controller: _scroll,
           physics: const BouncingScrollPhysics(parent: AlwaysScrollableScrollPhysics()),
           slivers: [
-            SliverToBoxAdapter(child: SizedBox(height: top + 44)),
+            SliverTopInset(top + 44),
             if (widget.onRefresh != null)
-              CupertinoSliverRefreshControl(
-                onRefresh: () async {
-                  Haptics.light();
-                  await widget.onRefresh!();
-                },
-              ),
+              LogoSliverRefreshControl(onRefresh: () => widget.onRefresh!()),
             SliverToBoxAdapter(child: widget.header),
             ...widget.slivers,
             SliverToBoxAdapter(child: SizedBox(height: MediaQuery.paddingOf(context).bottom + 20)),

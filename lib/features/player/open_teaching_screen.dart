@@ -9,6 +9,7 @@ import '../../core/player/video_controller.dart';
 import '../../ui/banner.dart' show rootNavigatorKey;
 import '../../ui/tokens.dart';
 import '../comments/comments_sheet.dart';
+import '../common/page_skeletons.dart';
 import '../../ui/widgets.dart';
 
 /// Lien partagé vers un enseignement (eclesify://app/t/ID) : lance la lecture et ouvre le lecteur.
@@ -56,7 +57,7 @@ class _OpenTeachingScreenState extends ConsumerState<OpenTeachingScreen> {
         backgroundColor: context.colors.background,
         body: SafeArea(
           child: _error == null
-              ? const LoadingView()
+              ? const SingleChildScrollView(physics: NeverScrollableScrollPhysics(), child: PlayerSkeleton())
               : Column(children: [
                   Align(
                     alignment: Alignment.centerLeft,

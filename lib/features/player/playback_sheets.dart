@@ -498,46 +498,54 @@ class PlayerShortcut extends StatelessWidget {
   }
 }
 
-/// Pilule d'action sous la vidéo (Semer, Partager, Audio seul…), comme la rangée d'actions de YouTube.
-/// [primary] : pilule pleine bleue ; [active] : option en cours (fond bleu pâle, texte bleu).
+/// Pilule d'action sous la vidéo (J'aime, Partager, Audio seul…), comme la rangée d'actions de YouTube :
+/// une icône, suivie d'un compteur compact ([count], masqué à 0) ou d'un court [label]
+/// (compte à rebours du minuteur). Sans libellé visible, [semanticLabel] dit l'action en toutes
+/// lettres (« Partager, 12 partages »).
+/// [primary] : pilule pleine bleue ; [active] : option en cours (fond bleu pâle, icône bleue).
 class PlayerActionPill extends StatelessWidget {
   const PlayerActionPill({
     super.key,
     required this.icon,
-    required this.label,
+    required this.semanticLabel,
     required this.onPressed,
+    this.label,
+    this.count,
     this.primary = false,
     this.active = false,
-    this.semanticLabel,
   });
   final IconData icon;
-  final String label;
+  final String? label;
+  final int? count;
   final VoidCallback onPressed;
   final bool primary;
   final bool active;
-  final String? semanticLabel;
+  final String semanticLabel;
 
   @override
   Widget build(BuildContext context) {
     final background = primary ? context.colors.accent : (active ? context.colors.accentSoft : context.colors.fill);
     final foreground = primary ? context.colors.onAccent : (active ? context.colors.accentText : context.colors.label);
+    final text = label ?? ((count ?? 0) > 0 ? formatCount(count!) : null);
     return Semantics(
       button: true,
       selected: active,
-      label: semanticLabel ?? label,
+      label: semanticLabel,
       excludeSemantics: true,
       child: CupertinoButton(
         padding: EdgeInsets.zero,
         minimumSize: const Size(44, 44),
         onPressed: onPressed,
         child: Container(
-          constraints: const BoxConstraints(minHeight: 36),
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+          constraints: const BoxConstraints(minHeight: 36, minWidth: 44),
+          padding: EdgeInsets.symmetric(horizontal: text == null ? 12 : 14, vertical: 6),
           decoration: BoxDecoration(color: background, borderRadius: BorderRadius.circular(999)),
-          child: Row(mainAxisSize: MainAxisSize.min, children: [
+          child: Row(mainAxisSize: MainAxisSize.min, mainAxisAlignment: MainAxisAlignment.center, children: [
             Icon(icon, size: 18, color: foreground),
-            const SizedBox(width: 6),
-            Text(label, maxLines: 1, style: AppText.footnoteEmphasized.tabular.copyWith(color: foreground)),
+            if (text != null) ...[
+              const SizedBox(width: 6),
+              Text(text, maxLines: 1, style: AppText.footnoteEmphasized.tabular.copyWith(color: foreground)),
+            ],
           ]),
         ),
       ),

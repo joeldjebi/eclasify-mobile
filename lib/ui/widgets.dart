@@ -44,6 +44,14 @@ String formatCount(int n) {
   return '${one(n / 1000000)} M';
 }
 
+/// Nom accessible d'un bouton sans libellé visible : « Partager, 12 partages » ; l'action seule
+/// quand le compteur est nul ou inconnu. Le nombre est dit en entier (« 1 234 »), pas abrégé.
+String actionCountLabel(String action, int? n, String one, String many) {
+  if (n == null || n <= 0) return action;
+  final digits = n.toString().replaceAllMapped(RegExp(r'\B(?=(\d{3})+(?!\d))'), (_) => '\u202f');
+  return '$action, $digits ${n == 1 ? one : many}';
+}
+
 /// « à l'instant », « il y a 5 min », « il y a 3 h », « il y a 3 j », « il y a 2 sem. », « 12 mars 2026 ».
 String formatAgo(DateTime? at, {DateTime? now}) {
   if (at == null) return '';
@@ -337,26 +345,48 @@ class VerifiedBadge extends StatelessWidget {
       Icon(CupertinoIcons.checkmark_seal_fill, size: size, color: context.colors.accent, semanticLabel: 'Vérifié');
 }
 
+/// Pastille posée sur une image (durée, vitesse…) : TOUJOURS texte et icônes blancs sur fond
+/// sombre translucide, quel que soit le thème (en clair, le texte par défaut serait sombre
+/// sur fond sombre, donc illisible).
+class MediaBadge extends StatelessWidget {
+  const MediaBadge({super.key, required this.child, this.radius = 5, this.padding = const EdgeInsets.symmetric(horizontal: 5, vertical: 1.5)});
+  final Widget child;
+  final double radius;
+  final EdgeInsetsGeometry padding;
+
+  @override
+  Widget build(BuildContext context) => Container(
+        padding: padding,
+        decoration: ShapeDecoration(color: AppColors.mediaScrim, shape: AppRadius.shape(radius)),
+        child: IconTheme.merge(
+          data: const IconThemeData(color: AppColors.onMedia),
+          child: DefaultTextStyle.merge(style: const TextStyle(color: AppColors.onMedia), child: child),
+        ),
+      );
+}
+
 /// Badge posé sur une pochette : durée et type (♪ audio, ▶ vidéo), façon YouTube.
+/// [showKind] : false pour la durée seule (liste « À suivre » du lecteur vidéo).
 class DurationBadge extends StatelessWidget {
-  const DurationBadge({super.key, required this.seconds, required this.isVideo});
+  const DurationBadge({super.key, required this.seconds, required this.isVideo, this.showKind = true});
   final int? seconds;
   final bool isVideo;
+  final bool showKind;
 
   @override
   Widget build(BuildContext context) {
     final s = seconds ?? 0;
+    if (!showKind && s <= 0) return const SizedBox.shrink();
     // Pastille sur une pochette de taille fixe : elle grandit peu avec la taille du texte.
     return MediaQuery.withClampedTextScaling(
       maxScaleFactor: 1.15,
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1.5),
-        decoration: ShapeDecoration(color: AppColors.mediaScrim, shape: AppRadius.shape(5)),
+      child: MediaBadge(
         child: Row(mainAxisSize: MainAxisSize.min, children: [
-          Icon(isVideo ? CupertinoIcons.play_fill : CupertinoIcons.headphones,
-              size: 10, color: AppColors.onMedia, semanticLabel: isVideo ? 'Vidéo' : 'Audio'),
+          if (showKind)
+            Icon(isVideo ? CupertinoIcons.play_fill : CupertinoIcons.headphones,
+                size: 10, color: AppColors.onMedia, semanticLabel: isVideo ? 'Vidéo' : 'Audio'),
           if (s > 0) ...[
-            const SizedBox(width: 3),
+            if (showKind) const SizedBox(width: 3),
             Text(formatClock(Duration(seconds: s)),
                 style: AppText.caption2Emphasized.tabular.tint(AppColors.onMedia)),
           ],

@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../api/api_client.dart';
 import '../api/models.dart';
 import '../auth/auth_controller.dart';
+import '../storage/account_scope.dart';
 import '../storage/local_store.dart';
 import '../storage/playback_history.dart';
 
@@ -46,7 +47,10 @@ class PlaybackSync {
 
   final Ref ref;
 
-  static const _pendingKey = 'eclesify.playbackSync';
+  /// Envois en attente, rangés par compte (voir account_scope.dart).
+  static String pendingKeyFor(String? userId) => AccountData.key(AccountData.playbackSync, userId);
+
+  String? get _userId => ref.read(accountScopeProvider);
 
   /// Intervalle minimal entre deux envois pendant l'écoute.
   static const throttle = Duration(seconds: 15);
@@ -57,8 +61,11 @@ class PlaybackSync {
   ApiClient get _api => ref.read(apiProvider);
   bool get _loggedIn => ref.read(meProvider) != null;
 
-  PendingSync get pending {
-    final raw = ref.read(prefsProvider).getString(_pendingKey);
+  PendingSync get pending => _pendingOf(_userId);
+
+  PendingSync _pendingOf(String? userId) {
+    if (userId == null) return const PendingSync();
+    final raw = ref.read(prefsProvider).getString(pendingKeyFor(userId));
     if (raw == null) return const PendingSync();
     try {
       return PendingSync.fromJson(jsonDecode(raw) as Map<String, dynamic>);
@@ -67,7 +74,13 @@ class PlaybackSync {
     }
   }
 
-  set pending(PendingSync p) => ref.read(prefsProvider).setString(_pendingKey, jsonEncode(p.toJson()));
+  set pending(PendingSync p) => _setPending(_userId, p);
+
+  /// Sans compte, rien n'est envoyé : rien n'est mis en attente.
+  void _setPending(String? userId, PendingSync p) {
+    if (userId == null) return;
+    ref.read(prefsProvider).setString(pendingKeyFor(userId), jsonEncode(p.toJson()));
+  }
 
   /// Position enregistrée sur le téléphone : à envoyer (tout de suite si [force], sinon au plus toutes les 15 s).
   void progressChanged(String teachingId, {bool force = false}) {
@@ -111,21 +124,27 @@ class PlaybackSync {
   Future<void> _flush() async {
     if (!_loggedIn) return;
     _lastFlush = DateTime.now();
-    var p = pending;
+    // Compte de départ : si le compte change pendant l'envoi, on s'arrête (rien n'est mélangé)
+    final userId = _userId;
+    PendingSync pending() => _pendingOf(userId);
+    void setPending(PendingSync p) => _setPending(userId, p);
+    var p = pending();
     if (p.isEmpty) return;
     final history = ref.read(playbackHistoryProvider.notifier);
     try {
       if (p.clearAll) {
         await _api.delete<dynamic>('/me/history');
-        p = pending;
-        pending = p = PendingSync(dirty: p.dirty, deleted: p.deleted);
+        p = pending();
+        setPending(p = PendingSync(dirty: p.dirty, deleted: p.deleted));
       }
       for (final id in p.deleted.toList()) {
         await _api.delete<dynamic>('/me/history/$id');
-        final now = pending;
-        pending = PendingSync(dirty: now.dirty, deleted: _without(now.deleted, id), clearAll: now.clearAll);
+        if (_userId != userId) return;
+        final now = pending();
+        setPending(PendingSync(dirty: now.dirty, deleted: _without(now.deleted, id), clearAll: now.clearAll));
       }
       for (final id in p.dirty.toList()) {
+        if (_userId != userId) return;
         final e = history.entry(id);
         if (e != null) {
           try {
@@ -140,8 +159,8 @@ class PlaybackSync {
             if (err.status != 404) rethrow;
           }
         }
-        final now = pending;
-        pending = PendingSync(dirty: _without(now.dirty, id), deleted: now.deleted, clearAll: now.clearAll);
+        final now = pending();
+        setPending(PendingSync(dirty: _without(now.dirty, id), deleted: now.deleted, clearAll: now.clearAll));
       }
     } catch (_) {
       // Hors ligne ou serveur indisponible : réessayé au prochain envoi

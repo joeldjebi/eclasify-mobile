@@ -2,6 +2,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../api/api_client.dart';
 import '../api/models.dart';
+import '../player/downloads.dart';
+import '../player/player_controller.dart';
+import '../player/video_controller.dart';
+import '../storage/account_scope.dart';
+import '../storage/local_store.dart';
 import 'account_models.dart';
 
 /// Session du fidèle : null = écoute sans compte.
@@ -10,13 +15,36 @@ class AuthController extends AsyncNotifier<Me?> {
 
   @override
   Future<Me?> build() async {
-    _api.onSessionExpired = () => state = const AsyncData(null);
-    if (await ref.read(tokenStoreProvider).access == null) return null;
-    try {
-      return await _fetchMe();
-    } on ApiException {
+    _api.onSessionExpired = () {
+      // Session perdue : lecture arrêtée (position gardée dans l'historique du compte), données du compte masquées
+      _endPlayback();
+      _forgetOwner();
+      state = const AsyncData(null);
+    };
+    if (await ref.read(tokenStoreProvider).access == null) {
+      _forgetOwner();
       return null;
     }
+    try {
+      return await _fetchMe();
+    } on ApiException catch (e) {
+      // Hors connexion, la session reste ouverte : les téléchargements du compte restent visibles
+      if (e.status == 401 || e.status == 403) _forgetOwner();
+      return null;
+    }
+  }
+
+  void _forgetOwner() => ref.read(sessionOwnerProvider.notifier).forget();
+
+  /// Arrête toute lecture (audio, vidéo) avant de changer de compte : la position est
+  /// enregistrée dans l'historique du compte qui s'en va, pas dans celui du suivant.
+  /// Les lecteurs vident leur état tout de suite ; l'arrêt natif est attendu, borné dans le temps.
+  Future<void> _endPlayback() async {
+    final stops = <Future<void>>[
+      if (ref.exists(videoProvider)) ref.read(videoProvider.notifier).close(),
+      if (ref.exists(playerProvider)) ref.read(playerProvider.notifier).stop(),
+    ];
+    await Future.wait(stops.map((f) => f.timeout(const Duration(seconds: 4)).catchError((Object _) {})));
   }
 
   Future<Me> _fetchMe() async => Me.fromJson(await _api.get<Map<String, dynamic>>('/auth/me'));
@@ -58,8 +86,16 @@ class AuthController extends AsyncNotifier<Me?> {
       'reason': ?reason?.code,
       'immediate': immediate,
     });
-    // Toutes les sessions sont fermées côté serveur : on oublie les jetons de ce téléphone
+    // Toutes les sessions sont fermées côté serveur : on oublie les jetons de ce téléphone,
+    // et les données du compte gardées sur le téléphone (fichiers téléchargés, historique)
+    final userId = state.value?.id ?? ref.read(sessionOwnerProvider);
+    await _endPlayback();
     await ref.read(tokenStoreProvider).clear();
+    if (userId != null) {
+      await deleteAccountDownloads(ref, userId);
+      await forgetAccountData(ref.read(prefsProvider), userId);
+    }
+    _forgetOwner();
     state = const AsyncData(null);
     return DeletionResult.fromJson(res);
   }
@@ -126,7 +162,10 @@ class AuthController extends AsyncNotifier<Me?> {
     state = AsyncData(await _fetchMe());
   }
 
+  /// Déconnexion : la lecture s'arrête ; les téléchargements disparaissent de la liste mais
+  /// restent sur le téléphone (ils réapparaissent si le même compte se reconnecte).
   Future<void> logout() async {
+    await _endPlayback();
     final refresh = await ref.read(tokenStoreProvider).refresh;
     if (refresh != null) {
       try {
@@ -134,6 +173,7 @@ class AuthController extends AsyncNotifier<Me?> {
       } catch (_) {}
     }
     await ref.read(tokenStoreProvider).clear();
+    _forgetOwner();
     state = const AsyncData(null);
   }
 }

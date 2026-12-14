@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../../core/api/counts.dart';
 import '../../core/api/engagement.dart';
 import '../../core/api/friendly_errors.dart';
 import '../../core/api/engagement_state.dart';
@@ -76,6 +77,7 @@ Future<void> shareTeaching(BuildContext context, WidgetRef ref, Teaching t) asyn
   ShareLink? link;
   try {
     link = await ref.read(engagementProvider).createShare(t.id, channel, deviceId: ref.read(deviceIdProvider));
+    if (link != null) ref.read(countOverridesProvider.notifier).shared(t);
   } catch (_) {
     // Sans réseau : le texte part sans lien suivi
   }

@@ -49,7 +49,7 @@ void main() {
     tester.view.devicePixelRatio = 3;
     addTearDown(tester.view.reset);
     SharedPreferences.setMockInitialValues({
-      PlaybackHistoryNotifier.key: jsonEncode(entries.map((x) => x.toJson()).toList()),
+      PlaybackHistoryNotifier.keyFor(null): jsonEncode(entries.map((x) => x.toJson()).toList()),
     });
     final prefs = await SharedPreferences.getInstance();
     final container = ProviderContainer(overrides: [

@@ -178,7 +178,9 @@ class EngagementRepository {
       case RankingType.mostLiked:
         list.sort((a, b) => likes(b) != likes(a) ? likes(b) - likes(a) : date(a, b));
       case RankingType.mostShared:
-        list.sort((a, b) => (b.shareCount ?? 0) != (a.shareCount ?? 0) ? (b.shareCount ?? 0) - (a.shareCount ?? 0) : date(a, b));
+        list.sort((a, b) => (b.periodOpenedShares ?? b.shareCount ?? 0) != (a.periodOpenedShares ?? a.shareCount ?? 0)
+            ? (b.periodOpenedShares ?? b.shareCount ?? 0) - (a.periodOpenedShares ?? a.shareCount ?? 0)
+            : date(a, b));
       case RankingType.rising:
         // Les plus récents d'abord : ils sont « en progression » par construction
         list.sort(date);

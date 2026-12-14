@@ -11,6 +11,7 @@ import '../../ui/tokens.dart';
 import '../../ui/widgets.dart';
 import '../common/sheets.dart';
 import '../common/teaching_tiles.dart';
+import '../common/page_skeletons.dart';
 
 /// Série ou podcast : pochette, église, épisodes (avec avancement), Lire, Suivre, Tout télécharger.
 class SeriesScreen extends ConsumerWidget {
@@ -22,7 +23,7 @@ class SeriesScreen extends ConsumerWidget {
     final c = context.colors;
     final series = ref.watch(seriesProvider(id));
     return series.when(
-      loading: () => ColoredBox(color: c.background, child: const LoadingView()),
+      loading: () => const ChannelPage(title: 'Série', header: ChannelSkeleton(kind: ChannelKind.series), slivers: []),
       error: (e, _) => ChannelPage(
         title: 'Série',
         header: ErrorView(error: e, onRetry: () => ref.invalidate(seriesProvider(id))),

@@ -10,8 +10,10 @@ import 'package:eclesify/features/player/video_screen.dart';
 import 'package:eclesify/ui/shell.dart';
 import 'package:eclesify/ui/theme.dart';
 import 'package:eclesify/ui/tokens.dart';
+import 'package:eclesify/ui/widgets.dart' show DurationBadge;
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
@@ -331,7 +333,7 @@ void main() {
             for (final f in [
               find.text('À suivre'),
               find.text('Lecture auto'),
-              find.text('J’aime'),
+              find.byKey(const ValueKey('pill-like')),
               find.text('Jean-Baptiste Kouassi-N’Guessan'),
               find.byKey(const ValueKey('seed-button')),
               find.byKey(const ValueKey('comments-preview')),
@@ -339,6 +341,12 @@ void main() {
               _onScreen(tester, f, reason: '$f');
             }
             _semerPinned(tester);
+            // Durées des vignettes « À suivre » : blanches sur fond sombre, en clair comme en sombre
+            final badges = find.descendant(of: find.byType(DurationBadge), matching: find.byType(RichText));
+            expect(badges, findsWidgets);
+            for (final e in badges.evaluate()) {
+              expect((e.renderObject! as RenderParagraph).text.style?.color, AppColors.onMedia);
+            }
             await _done(tester);
           });
         }
@@ -351,8 +359,8 @@ void main() {
       await _pump(tester, const VideoScreen(), episodes: episodes, session: VideoSession(teaching: solo, controller: c), size: const Size(375, 667));
       expect(_verticalScrollables(tester), isEmpty);
       // La rangée de pilules défile horizontalement jusqu'à « Description »
-      await tester.scrollUntilVisible(find.text('Description'), 80, scrollable: find.byType(Scrollable).first);
-      await tester.tap(find.text('Description'));
+      await tester.scrollUntilVisible(find.byKey(const ValueKey('pill-description')), 80, scrollable: find.byType(Scrollable).first);
+      await tester.tap(find.byKey(const ValueKey('pill-description')));
       await tester.pumpAndSettle();
       expect(find.textContaining('Une prédication sur la grâce'), findsOneWidget);
       await _done(tester);

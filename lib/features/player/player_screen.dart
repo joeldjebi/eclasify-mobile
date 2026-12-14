@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/api/catalog.dart';
+import '../../core/api/counts.dart';
 import '../../core/api/engagement_state.dart';
 import '../../core/api/models.dart';
 import '../../core/player/downloads.dart';
@@ -250,7 +251,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
             Text(now.error!, maxLines: 2, overflow: TextOverflow.ellipsis, textAlign: TextAlign.center, style: AppText.footnote.tint(c.secondaryLabel)),
           const SizedBox(height: 10),
           Row(children: [
-            _SquareAction(icon: CupertinoIcons.square_arrow_up, label: 'Partager', onPressed: () => shareTeaching(context, ref, t)),
+            _ShareAction(teaching: t),
             const SizedBox(width: 8),
             _DownloadAction(teaching: t),
             const SizedBox(width: 10),
@@ -407,18 +408,20 @@ class _PreacherRow extends ConsumerWidget {
   }
 }
 
-/// Petit bouton carré à coins continus (Partager, Télécharger) à côté de « Semer ».
+/// Petit bouton carré à coins continus (Partager, Télécharger) à côté de « Semer » : icône
+/// seule, suivie du compteur ([count], masqué à 0) ; [label] est dit par VoiceOver.
 class _SquareAction extends StatelessWidget {
-  const _SquareAction({required this.icon, required this.label, required this.onPressed, this.caption, this.active = false});
+  const _SquareAction({super.key, required this.icon, required this.label, required this.onPressed, this.count, this.active = false});
   final IconData icon;
   final String label;
-  final String? caption;
+  final int? count;
   final VoidCallback onPressed;
   final bool active;
 
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
+    final n = count ?? 0;
     return Semantics(
       button: true,
       label: label,
@@ -429,15 +432,15 @@ class _SquareAction extends StatelessWidget {
         onPressed: onPressed,
         child: Container(
           constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
-          padding: const EdgeInsets.symmetric(horizontal: 10),
+          padding: const EdgeInsets.symmetric(horizontal: 12),
           decoration: ShapeDecoration(color: active ? c.accentSoft : c.fill, shape: AppRadius.shape(AppRadius.md)),
-          child: Row(mainAxisSize: MainAxisSize.min, children: [
+          child: Row(mainAxisSize: MainAxisSize.min, mainAxisAlignment: MainAxisAlignment.center, children: [
             Icon(icon, size: 20, color: active ? c.accentText : c.label),
-            if (caption != null) ...[
+            if (n > 0) ...[
               const SizedBox(width: 5),
               MediaQuery.withClampedTextScaling(
                 maxScaleFactor: 1.2,
-                child: Text(caption!, maxLines: 1, style: AppText.caption1Emphasized.tint(active ? c.accentText : c.label).tabular),
+                child: Text(formatCount(n), maxLines: 1, style: AppText.footnoteEmphasized.tint(active ? c.accentText : c.label).tabular),
               ),
             ],
           ]),
@@ -447,7 +450,26 @@ class _SquareAction extends StatelessWidget {
   }
 }
 
-/// Télécharger : affiche la taille (« 18 Mo ») avant ; coche une fois disponible hors ligne.
+/// Partager : icône + nombre de partages.
+class _ShareAction extends ConsumerWidget {
+  const _ShareAction({required this.teaching});
+  final Teaching teaching;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final n = watchShareCount(ref, teaching);
+    return _SquareAction(
+      key: const ValueKey('audio-share'),
+      icon: CupertinoIcons.square_arrow_up,
+      count: n,
+      label: actionCountLabel('Partager', n, 'partage', 'partages'),
+      onPressed: () => shareTeaching(context, ref, teaching),
+    );
+  }
+}
+
+/// Télécharger : icône + nombre de téléchargements ; la taille (« 18 Mo ») est dite par
+/// VoiceOver et affichée dans la confirmation ; coche une fois disponible hors ligne.
 class _DownloadAction extends ConsumerStatefulWidget {
   const _DownloadAction({required this.teaching});
   final Teaching teaching;
@@ -469,10 +491,13 @@ class _DownloadActionState extends ConsumerState<_DownloadAction> {
   @override
   Widget build(BuildContext context) {
     final downloaded = ref.watch(downloadsProvider).containsKey(widget.teaching.id);
+    final n = watchDownloadCount(ref, widget.teaching);
+    final action = downloaded ? 'Disponible hors ligne' : 'Télécharger${_size == null ? '' : ', ${formatBytes(_size!)}'}';
     return _SquareAction(
+      key: const ValueKey('audio-download'),
       icon: downloaded ? CupertinoIcons.checkmark_circle_fill : CupertinoIcons.arrow_down_circle,
-      label: downloaded ? 'Disponible hors ligne' : 'Télécharger${_size == null ? '' : ', ${formatBytes(_size!)}'}',
-      caption: downloaded ? null : (_size == null ? null : formatBytes(_size!)),
+      count: n,
+      label: actionCountLabel(action, n, 'téléchargement', 'téléchargements'),
       active: downloaded,
       onPressed: () => downloadTeaching(context, ref, widget.teaching),
     );

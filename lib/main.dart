@@ -9,6 +9,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'core/api/engagement_state.dart';
 import 'core/player/playback_sync.dart';
 import 'core/player/progress_tracker.dart';
+import 'core/storage/account_scope.dart';
 import 'core/storage/local_store.dart';
 import 'router.dart';
 import 'ui/banner.dart';
@@ -48,6 +49,9 @@ class EclesifyApp extends ConsumerWidget {
     ref.watch(playbackSyncProvider);
     // Abonnements et J'aime : fusion téléphone ↔ compte à la connexion
     ref.watch(engagementSyncProvider);
+    // Données locales par compte : suivies dès le lancement (reprise des anciennes données au
+    // premier compte connecté, même si aucun écran ne les affiche encore)
+    ref.listen(accountScopeProvider, (_, _) {});
     ref.listen(resumeNoticeProvider, (_, message) {
       if (message == null) return;
       showBanner(null, message);

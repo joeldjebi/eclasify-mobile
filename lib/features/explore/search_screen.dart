@@ -15,6 +15,7 @@ import '../../ui/widgets.dart';
 import '../common/sheets.dart';
 import '../common/teaching_tiles.dart';
 import 'explore_screen.dart';
+import '../common/page_skeletons.dart';
 
 /// Recherche : résultats groupés Prédications / Pasteurs / Églises ; recherches récentes.
 class SearchScreen extends ConsumerStatefulWidget {
@@ -143,7 +144,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
     final orgs = ref.watch(organizationsProvider(_query));
     final teachings = ref.watch(searchTeachingsProvider(_query));
     final preachers = ref.watch(searchPreachersProvider(_query));
-    if (teachings.isLoading && orgs.isLoading) return const LoadingView();
+    if (teachings.isLoading && orgs.isLoading) return const SingleChildScrollView(physics: NeverScrollableScrollPhysics(), child: SearchResultsSkeleton());
     if (teachings.hasError && orgs.hasError) return ErrorView(error: teachings.error!);
 
     final orgList = orgs.value?.items ?? <OrgSummary>[];

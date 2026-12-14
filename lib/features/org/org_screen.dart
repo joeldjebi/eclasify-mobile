@@ -12,6 +12,7 @@ import '../../ui/widgets.dart';
 import '../common/sheets.dart';
 import '../common/teaching_tiles.dart';
 import '../preacher/preacher_screen.dart' show channelStats;
+import '../common/page_skeletons.dart';
 
 /// Page d'une église (le garant) : logo, nom, badge vérifié, sigle, branches, abonnés, Suivre,
 /// église locale ; onglets Messages / Séries / Pasteurs / À propos (masqués s'ils sont vides).
@@ -27,10 +28,9 @@ class _OrgScreenState extends ConsumerState<OrgScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final c = context.colors;
     final detail = ref.watch(organizationProvider(widget.slug));
     return detail.when(
-      loading: () => ColoredBox(color: c.background, child: const LoadingView()),
+      loading: () => const ChannelPage(title: 'Église', header: ChannelSkeleton(kind: ChannelKind.org), slivers: []),
       error: (e, _) => ChannelPage(
         title: 'Église',
         header: ErrorView(error: e, onRetry: () => ref.invalidate(organizationProvider(widget.slug))),
@@ -66,7 +66,7 @@ class _OrgScreenState extends ConsumerState<OrgScreen> {
             ),
             ...switch (tab) {
               'messages' => teachings.when(
-                  loading: () => [const SliverToBoxAdapter(child: LoadingView())],
+                  loading: () => [const SliverToBoxAdapter(child: TeachingListSkeleton())],
                   error: (e, _) => [SliverToBoxAdapter(child: ErrorView(error: e))],
                   data: (l) => l.isEmpty
                       ? [const SliverToBoxAdapter(child: EmptyState(icon: CupertinoIcons.mic, title: 'Aucun message publié pour le moment'))]

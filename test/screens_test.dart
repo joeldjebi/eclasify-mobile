@@ -77,6 +77,7 @@ Future<ProviderContainer> _pump(WidgetTester tester, Widget home,
     Brightness brightness = Brightness.dark,
     void Function(ProviderContainer)? setup,
     Size size = const Size(375, 812),
+    Me? me,
     List<Override> extra = const []}) async {
   tester.view.physicalSize = size * 3;
   tester.view.devicePixelRatio = 3;
@@ -86,7 +87,7 @@ Future<ProviderContainer> _pump(WidgetTester tester, Widget home,
   final ranking = RankingResult(_teachings);
   final container = ProviderContainer(overrides: [
     prefsProvider.overrideWithValue(prefs),
-    meProvider.overrideWithValue(null),
+    meProvider.overrideWithValue(me),
     homePoolProvider.overrideWith((ref) async => _teachings),
     rankingProvider.overrideWith((ref, q) async => ranking),
     preachersProvider.overrideWith((ref) async => _preachers),
@@ -320,8 +321,8 @@ void main() {
   });
 
   testWidgets('Bibliothèque : Favoris et Téléchargés (taille)', (tester) async {
-    final c = await _pump(tester, const LibraryScreen(), scale: 1, setup: (c) {
-      c.read(prefsProvider).setString('eclesify.downloads',
+    final c = await _pump(tester, const LibraryScreen(), scale: 1, me: Me(id: 'u-1', firstName: 'Awa'), setup: (c) {
+      c.read(prefsProvider).setString('eclesify.downloads.u-1',
           '{"t-1":{"id":"t-1","path":"/x","title":"Message hors ligne","orgName":"MIPVR","preacher":"Grâce","durationSec":1200,"sizeBytes":18874368}}');
     });
     await c.read(likesProvider.notifier).toggle(_teachings.first);

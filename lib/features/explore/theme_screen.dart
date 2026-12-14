@@ -9,6 +9,7 @@ import '../../ui/tokens.dart';
 import '../../ui/widgets.dart';
 import '../common/teaching_tiles.dart';
 import 'theme_icons.dart';
+import '../common/page_skeletons.dart';
 
 /// Messages d'un thème de besoin : statistiques (messages, pasteurs, séries), filtre de format,
 /// liste compacte.
@@ -36,7 +37,7 @@ class _ThemeScreenState extends ConsumerState<ThemeScreen> {
       },
       slivers: [
         ...list.when(
-          loading: () => [const SliverToBoxAdapter(child: Padding(padding: EdgeInsets.only(top: 40), child: LoadingView()))],
+          loading: () => [const SliverToBoxAdapter(child: TeachingListSkeleton(count: 8))],
           error: (e, _) => [SliverToBoxAdapter(child: ErrorView(error: e, onRetry: () => ref.invalidate(themeTeachingsProvider(widget.slug))))],
           data: (all) {
             final items = all.where((t) => _media == 'all' || (_media == 'video') == t.isVideo).toList();
@@ -135,7 +136,7 @@ class FormatScreen extends ConsumerWidget {
       },
       slivers: [
         list.when(
-          loading: () => const SliverToBoxAdapter(child: Padding(padding: EdgeInsets.only(top: 40), child: LoadingView())),
+          loading: () => const SliverToBoxAdapter(child: TeachingListSkeleton(count: 8)),
           error: (e, _) => SliverToBoxAdapter(child: ErrorView(error: e, onRetry: () => ref.invalidate(formatTeachingsProvider(format)))),
           data: (items) {
             if (items.isEmpty) {

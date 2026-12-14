@@ -14,6 +14,7 @@ import '../explore/search_screen.dart' show PreacherTile;
 import '../home/home_screen.dart' show followedFeedProvider;
 import '../library/library_screen.dart' show libraryTabProvider;
 import 'teaching_tiles.dart';
+import 'page_skeletons.dart';
 
 /// Nombre maximal d'éléments d'une rangée horizontale ; au-delà, une carte « Voir tout » les suit.
 const kShelfMax = 10;
@@ -240,7 +241,10 @@ class _PagedListScreenState<T> extends State<PagedListScreen<T>> {
     if (_error != null) {
       tail = ErrorView(error: _error!, onRetry: _loadMore);
     } else if (_loading) {
-      tail = Padding(padding: EdgeInsets.only(top: _items.isEmpty ? 40 : 12, bottom: 12), child: const LoadingView());
+      // Première page : squelette de la liste ; pages suivantes : petite roue en bas
+      tail = _items.isEmpty
+          ? const TeachingListSkeleton(count: 8)
+          : const Padding(padding: EdgeInsets.only(top: 12, bottom: 12), child: LoadingView());
     } else if (_items.isEmpty) {
       tail = EmptyState(icon: CupertinoIcons.square_stack_3d_up, title: widget.emptyTitle);
     } else {

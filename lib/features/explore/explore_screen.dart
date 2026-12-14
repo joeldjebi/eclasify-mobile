@@ -15,6 +15,7 @@ import '../common/sheets.dart';
 import '../common/see_all.dart';
 import '../home/home_screen.dart' show preacherShelf;
 import 'theme_icons.dart';
+import '../common/page_skeletons.dart';
 
 /// Explorer : recherche, thèmes de besoin (icônes + nombre de messages), formats, pasteurs et
 /// églises vérifiées.
@@ -99,7 +100,9 @@ class ExploreScreen extends ConsumerWidget {
             ),
           ),
         ),
-        if ((preachers.value ?? const []).isNotEmpty)
+        if (preachers.isLoading && !preachers.hasValue)
+          const SliverToBoxAdapter(child: PreacherShelfSkeleton())
+        else if ((preachers.value ?? const []).isNotEmpty)
           SliverSection(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Padding(
@@ -112,7 +115,7 @@ class ExploreScreen extends ConsumerWidget {
         const SliverToBoxAdapter(
             child: Padding(padding: EdgeInsets.symmetric(horizontal: 16), child: SectionTitle('Églises vérifiées', compact: true))),
         orgs.when(
-          loading: () => const SliverToBoxAdapter(child: LoadingView()),
+          loading: () => SliverToBoxAdapter(child: OrgListSkeleton(announce: !(preachers.isLoading && !preachers.hasValue))),
           error: (e, _) => SliverToBoxAdapter(child: ErrorView(error: e, onRetry: () => ref.invalidate(organizationsProvider))),
           data: (page) => SliverToBoxAdapter(
             child: InsetGroup(dividerIndent: 76, children: [for (final o in page.items) OrgListTile(org: o)]),

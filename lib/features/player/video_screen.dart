@@ -8,6 +8,7 @@ import 'package:go_router/go_router.dart';
 import 'package:video_player/video_player.dart';
 
 import '../../core/api/catalog.dart';
+import '../../core/api/counts.dart';
 import '../../core/api/models.dart';
 import '../../core/player/playback_options.dart';
 import '../../core/player/player_controller.dart';
@@ -926,7 +927,8 @@ class _SeekRipple extends StatelessWidget {
   );
 }
 
-/// Rangée d'actions sous la vidéo, qui défile horizontalement comme celle de YouTube.
+/// Rangée d'actions sous la vidéo, qui défile horizontalement comme celle de YouTube :
+/// icônes et compteurs (J'aime, partages, téléchargements), sans libellés.
 /// (« Semer » n'y est pas : il est épinglé à côté de « Suivre », toujours visible.)
 class _ActionPills extends ConsumerWidget {
   const _ActionPills({required this.teaching});
@@ -941,18 +943,28 @@ class _ActionPills extends ConsumerWidget {
     final liked = like?.liked ?? t.likedByMe;
     final likes = like?.count ?? t.likeCount;
     final downloaded = ref.watch(downloadsProvider).containsKey(t.id);
+    final shares = watchShareCount(ref, t);
+    final downloads = watchDownloadCount(ref, t);
+    // Icônes seules (plus de libellés) : le nombre suit l'icône ; les mots restent pour VoiceOver
     final pills = <Widget>[
       PlayerActionPill(
+        key: const ValueKey('pill-like'),
         icon: liked ? CupertinoIcons.heart_fill : CupertinoIcons.heart,
-        label: likes == null || likes == 0 ? 'J’aime' : formatCount(likes),
-        semanticLabel: liked ? 'Je n’aime plus' : 'J’aime',
+        count: likes,
+        semanticLabel: actionCountLabel(liked ? 'Je n’aime plus' : 'J’aime', likes, 'mention J’aime', 'mentions J’aime'),
         active: liked,
         onPressed: () => toggleLike(context, ref, t),
       ),
-      PlayerActionPill(icon: CupertinoIcons.square_arrow_up, label: 'Partager', onPressed: () => shareTeaching(context, ref, t)),
       PlayerActionPill(
+        key: const ValueKey('pill-share'),
+        icon: CupertinoIcons.square_arrow_up,
+        count: shares,
+        semanticLabel: actionCountLabel('Partager', shares, 'partage', 'partages'),
+        onPressed: () => shareTeaching(context, ref, t),
+      ),
+      PlayerActionPill(
+        key: const ValueKey('pill-audio'),
         icon: CupertinoIcons.headphones,
-        label: 'Audio seul',
         semanticLabel: audioOnly ? 'Audio seul activé : revenir à la vidéo' : 'Écouter en audio seul',
         active: audioOnly,
         onPressed: () {
@@ -965,18 +977,26 @@ class _ActionPills extends ConsumerWidget {
       ),
       if (t.streamUrl != null)
         PlayerActionPill(
+          key: const ValueKey('pill-download'),
           icon: downloaded ? CupertinoIcons.checkmark_circle : CupertinoIcons.arrow_down_circle,
-          label: downloaded ? 'Téléchargé' : 'Télécharger',
+          count: downloads,
+          semanticLabel: actionCountLabel(
+              downloaded ? 'Téléchargé, disponible hors ligne' : 'Télécharger', downloads, 'téléchargement', 'téléchargements'),
           active: downloaded,
           onPressed: () => downloadTeaching(context, ref, t),
         ),
       if ((t.description ?? '').isNotEmpty || t.bibleReferences.isNotEmpty)
-        PlayerActionPill(icon: CupertinoIcons.text_alignleft, label: 'Description', onPressed: () => showDescriptionSheet(context, t)),
+        PlayerActionPill(
+          key: const ValueKey('pill-description'),
+          icon: CupertinoIcons.text_alignleft,
+          semanticLabel: 'Description',
+          onPressed: () => showDescriptionSheet(context, t),
+        ),
       if (sleep.active)
         SleepCountdown(
           builder: (left) => PlayerActionPill(
             icon: CupertinoIcons.moon_fill,
-            label: left == null ? 'Fin de l’épisode' : formatClock(left),
+            label: left == null ? null : formatClock(left),
             semanticLabel: 'Minuteur de sommeil : ${sleepLabel(sleep, left)}',
             active: true,
             onPressed: () => showSleepSheet(context, ref),
@@ -985,7 +1005,6 @@ class _ActionPills extends ConsumerWidget {
       else
         PlayerActionPill(
           icon: CupertinoIcons.moon,
-          label: 'Minuteur',
           semanticLabel: 'Minuteur de sommeil',
           onPressed: () => showSleepSheet(context, ref),
         ),
@@ -1206,19 +1225,7 @@ class _EpisodeRow extends StatelessWidget {
                           alignment: Alignment.bottomRight,
                           child: Padding(
                             padding: const EdgeInsets.all(4),
-                            child: DecoratedBox(
-                              decoration: BoxDecoration(
-                                color: AppColors.mediaScrim,
-                                borderRadius: BorderRadius.circular(3),
-                              ),
-                              child: Padding(
-                                padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 1),
-                                // Vignette de taille fixe : la durée ne suit pas la taille du texte
-                                child: MediaQuery.withNoTextScaling(
-                                  child: Text(formatClock(Duration(seconds: t.durationSec!)), style: AppText.caption2Emphasized.tabular),
-                                ),
-                              ),
-                            ),
+                            child: DurationBadge(seconds: t.durationSec, isVideo: t.isVideo, showKind: false),
                           ),
                         ),
                     ],
