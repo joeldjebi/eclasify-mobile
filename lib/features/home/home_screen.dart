@@ -21,6 +21,7 @@ import '../common/history_widgets.dart';
 import '../common/see_all.dart';
 import '../common/teaching_tiles.dart';
 import '../explore/theme_icons.dart';
+import '../../core/lives/lives_state.dart';
 import '../live/live_widgets.dart';
 import '../profile/avatar.dart';
 import 'verse_of_the_day.dart';
@@ -108,7 +109,13 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     ref.invalidate(themesProvider);
     ref.invalidate(orgTeachingsProvider);
     ref.invalidate(homePoolProvider);
+    // Directs en cours et à venir rechargés eux aussi
+    final lives = ref.read(livesRepositoryProvider).current().then(
+          (items) { if (mounted) ref.read(livesProvider.notifier).replaceAll(items); },
+          onError: (_) {}, // hors connexion : la liste actuelle est gardée
+        );
     await ref.read(homePoolProvider.future).catchError((_) => <Teaching>[]);
+    await lives;
   }
 
   @override

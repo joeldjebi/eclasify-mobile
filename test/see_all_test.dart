@@ -17,6 +17,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:eclesify/core/lives/lives_state.dart';
+
+import 'fake_lives.dart';
 
 // Rangées horizontales de l'accueil : 10 éléments au plus ; au-delà, une carte « Voir tout » en
 // 11e position. Chaque titre de section est un lien « Titre › » vers la page « Voir tout ».
@@ -58,6 +61,8 @@ Future<GoRouter> _pumpHome(WidgetTester tester, {required int count, double scal
     preachersProvider.overrideWith((ref) async => _preachers(count)),
     engagementProvider.overrideWith((ref) => _OfflineEngagement()),
     themesProvider.overrideWith((ref) async => defaultThemes),
+    // Tirer pour rafraîchir recharge aussi les directs : pas d'appel réseau dans les tests
+    livesRepositoryProvider.overrideWithValue(FakeLivesRepository()),
   ]);
   addTearDown(container.dispose);
   final router = GoRouter(navigatorKey: rootNavigatorKey, initialLocation: '/home', routes: [
