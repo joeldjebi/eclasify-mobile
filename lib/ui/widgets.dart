@@ -633,12 +633,14 @@ class FilterPill extends StatelessWidget {
 
 /// Rangée horizontale de puces (Tout · Audio · Vidéo · thèmes…).
 class ChipsRow extends StatelessWidget {
-  const ChipsRow({super.key, required this.children, this.padding = const EdgeInsets.symmetric(horizontal: 16)});
+  const ChipsRow({super.key, required this.children, this.padding = const EdgeInsets.symmetric(horizontal: 16), this.controller});
   final List<Widget> children;
   final EdgeInsets padding;
+  final ScrollController? controller;
 
   @override
   Widget build(BuildContext context) => SingleChildScrollView(
+        controller: controller,
         scrollDirection: Axis.horizontal,
         padding: padding,
         child: Row(children: [

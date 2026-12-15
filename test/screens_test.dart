@@ -203,6 +203,22 @@ void main() {
         await tester.drag(find.byType(Scrollable).first, const Offset(0, -300));
         await tester.pump(const Duration(milliseconds: 300));
         expect(bar(), 1);
+        await tester.pump(); // image suivante : la position des puces est relue après la mise en page
+        // Les puces restent fixées juste sous la barre compacte
+        final pinned = find.byKey(const ValueKey('home-pinned-chips'));
+        expect(pinned, findsOneWidget);
+        final barRect = tester.getRect(find.byKey(const ValueKey('home-compact-bar')));
+        expect(tester.getRect(pinned).top, closeTo(barRect.bottom, 4));
+        // Elles restent utilisables : « Audio » filtre le fil
+        await tester.tap(find.descendant(of: pinned, matching: find.text('Audio')));
+        await tester.pump();
+        final container = ProviderScope.containerOf(tester.element(pinned));
+        expect(container.read(homeFilterProvider), 'audio');
+        // Retour en haut : la copie fixée disparaît
+        await tester.drag(find.byType(Scrollable).first, const Offset(0, 600));
+        await tester.pump(const Duration(milliseconds: 300));
+        await tester.pump();
+        expect(pinned, findsNothing);
         await _done(tester);
       });
     }

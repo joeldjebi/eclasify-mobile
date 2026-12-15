@@ -81,6 +81,17 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   final _scroll = ScrollController();
   bool _collapsed = false;
 
+  /// Puces de filtre (Tout, Audio, Vidéo, thèmes) : quand elles passent sous la barre compacte,
+  /// une copie reste fixée juste en dessous. Les deux rangées gardent la même position horizontale.
+  final _chipsKey = GlobalKey();
+  final _chipsInline = ScrollController();
+  final _chipsPinnedScroll = ScrollController();
+  bool _chipsPinned = false;
+  bool _chipsCheckScheduled = false;
+
+  /// Hauteur de la barre compacte (sous la barre d'état).
+  static const _compactBarHeight = 44.0;
+
   /// Défilement au-delà duquel la salutation est cachée sous la barre compacte.
   static const _collapseAt = 40.0;
 
@@ -90,6 +101,14 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     _scroll.addListener(() {
       final c = _scroll.hasClients && _scroll.offset > _collapseAt;
       if (c != _collapsed) setState(() => _collapsed = c);
+      // Position des puces lue après la mise en page de cette image (pas celle d'avant)
+      if (!_chipsCheckScheduled) {
+        _chipsCheckScheduled = true;
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          _chipsCheckScheduled = false;
+          if (mounted) _updateChipsPinned();
+        });
+      }
     });
     _applyDebugScroll();
   }
@@ -108,9 +127,30 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     });
   }
 
+  /// Les puces sont-elles remontées jusque sous la barre compacte ?
+  void _updateChipsPinned() {
+    final box = _chipsKey.currentContext?.findRenderObject();
+    var pinned = false;
+    if (box is RenderBox && box.attached && box.hasSize) {
+      final y = box.localToGlobal(Offset.zero).dy;
+      pinned = y <= MediaQuery.paddingOf(context).top + _compactBarHeight;
+    }
+    if (pinned == _chipsPinned) return;
+    setState(() => _chipsPinned = pinned);
+    // La rangée qui apparaît reprend la position horizontale de celle qui disparaît
+    final from = pinned ? _chipsInline : _chipsPinnedScroll;
+    final to = pinned ? _chipsPinnedScroll : _chipsInline;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || !from.hasClients || !to.hasClients) return;
+      to.jumpTo(from.offset.clamp(0.0, to.position.maxScrollExtent));
+    });
+  }
+
   @override
   void dispose() {
     _scroll.dispose();
+    _chipsInline.dispose();
+    _chipsPinnedScroll.dispose();
     super.dispose();
   }
 
@@ -242,9 +282,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       ]),
     );
 
-    final chips = Padding(
-      padding: const EdgeInsets.only(bottom: 24),
-      child: ChipsRow(children: [
+    List<Widget> chipItems() => [
         for (final (key, label) in [('all', l10n.homeFilterAll), ('audio', l10n.homeFilterAudio), ('video', l10n.homeFilterVideo)])
           FilterPill(label: label, selected: filter == key, onTap: () => ref.read(homeFilterProvider.notifier).set(key)),
         for (final t in themes.take(10))
@@ -254,7 +292,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             selected: filter == t.slug,
             onTap: () => ref.read(homeFilterProvider.notifier).set(filter == t.slug ? 'all' : t.slug),
           ),
-      ]),
+      ];
+    final chips = Padding(
+      padding: const EdgeInsets.only(bottom: 24),
+      child: KeyedSubtree(key: _chipsKey, child: ChipsRow(controller: _chipsInline, children: chipItems())),
     );
 
     // Toucher « Accueil » dans la barre du bas alors qu'on y est : retour en haut, en douceur
@@ -284,7 +325,12 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           left: 0,
           right: 0,
           top: 0,
-          child: _CompactHomeBar(visible: _collapsed, title: hello, onTop: () => scrollToTop(_scroll)),
+          child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            _CompactHomeBar(visible: _collapsed, title: hello, onTop: () => scrollToTop(_scroll), joined: _chipsPinned),
+            // Puces de filtre fixées sous la barre compacte pendant le défilement
+            if (_chipsPinned)
+              _PinnedChipsBar(child: ChipsRow(key: const ValueKey('home-pinned-chips'), controller: _chipsPinnedScroll, children: chipItems())),
+          ]),
         ),
       ]),
     );
@@ -556,10 +602,13 @@ class _ProfileButton extends StatelessWidget {
 /// Barre compacte de l'accueil (après défilement) : verre flouté sous la barre d'état, avatar,
 /// salutation au centre, recherche. Une touche sur la salutation remonte en haut.
 class _CompactHomeBar extends StatelessWidget {
-  const _CompactHomeBar({required this.visible, required this.title, required this.onTop});
+  const _CompactHomeBar({required this.visible, required this.title, required this.onTop, this.joined = false});
   final bool visible;
   final String title;
   final VoidCallback onTop;
+
+  /// Les puces fixées suivent juste en dessous : pas de trait de séparation entre les deux.
+  final bool joined;
 
   @override
   Widget build(BuildContext context) {
@@ -575,7 +624,10 @@ class _CompactHomeBar extends StatelessWidget {
           child: BackdropFilter(
             filter: ImageFilter.blur(sigmaX: 24, sigmaY: 24),
             child: DecoratedBox(
-              decoration: BoxDecoration(color: c.chrome, border: Border(bottom: BorderSide(color: c.separator, width: 0.5))),
+              decoration: BoxDecoration(
+                color: c.chrome,
+                border: joined ? null : Border(bottom: BorderSide(color: c.separator, width: 0.5)),
+              ),
               child: Padding(
                 padding: EdgeInsets.only(top: top),
                 child: SizedBox(
@@ -616,6 +668,26 @@ class _CompactHomeBar extends StatelessWidget {
               ),
             ),
           ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Rangée de puces fixée sous la barre compacte : même verre flouté, trait en bas.
+class _PinnedChipsBar extends StatelessWidget {
+  const _PinnedChipsBar({required this.child});
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    return ClipRect(
+      child: BackdropFilter(
+        filter: ImageFilter.blur(sigmaX: 24, sigmaY: 24),
+        child: DecoratedBox(
+          decoration: BoxDecoration(color: c.chrome, border: Border(bottom: BorderSide(color: c.separator, width: 0.5))),
+          child: Padding(padding: const EdgeInsets.only(top: 2, bottom: 10), child: child),
         ),
       ),
     );
