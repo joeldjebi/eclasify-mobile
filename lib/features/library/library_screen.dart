@@ -26,6 +26,7 @@ class LibraryTabNotifier extends Notifier<String> {
 final libraryTabProvider = NotifierProvider<LibraryTabNotifier, String>(LibraryTabNotifier.new);
 
 /// Bibliothèque : Récents (reprise), Favoris (♥), Téléchargés (tailles), Abonnements.
+/// Le titre et les onglets restent fixes ; seul le contenu de l'onglet défile.
 class LibraryScreen extends ConsumerWidget {
   const LibraryScreen({super.key});
 
@@ -144,33 +145,34 @@ class LibraryScreen extends ConsumerWidget {
             ],
     };
 
-    return LargeTitlePage(
-      reselectTab: 3,
-      title: l10n.libraryTitle,
-      onRefresh: () => refreshLibrary(ref),
+    // Titre et onglets fixes ; seul le contenu de l'onglet défile (position gardée par onglet)
+    return FixedHeaderPage(
+      largeTitle: l10n.libraryTitle,
       trailing: Semantics(
         button: true,
         label: l10n.libraryMyProfile,
         child: GestureDetector(onTap: context.openProfile, child: const MyAvatar(size: 32)),
       ),
-      slivers: [
-        SliverToBoxAdapter(
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
-            child: Segmented<String>(
-              value: tab,
-              segments: {
-                'recent': l10n.libraryTabRecent,
-                'favorites': l10n.libraryTabFavorites,
-                'downloads': l10n.libraryTabDownloads,
-                'subscriptions': l10n.libraryTabSubscriptions,
-              },
-              onChanged: (v) => ref.read(libraryTabProvider.notifier).set(v),
-            ),
-          ),
+      tabs: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 2, 16, 10),
+        child: Segmented<String>(
+          value: tab,
+          segments: {
+            'recent': l10n.libraryTabRecent,
+            'favorites': l10n.libraryTabFavorites,
+            'downloads': l10n.libraryTabDownloads,
+            'subscriptions': l10n.libraryTabSubscriptions,
+          },
+          onChanged: (v) => ref.read(libraryTabProvider.notifier).set(v),
         ),
-        SliverList.list(children: body),
-      ],
+      ),
+      body: PinnedScrollBody(
+        key: ValueKey('library-$tab'),
+        storageKey: 'library-$tab',
+        reselectTab: 3,
+        onRefresh: () => refreshLibrary(ref),
+        slivers: [SliverList.list(children: body)],
+      ),
     );
   }
 }

@@ -19,6 +19,7 @@ import '../common/page_skeletons.dart';
 
 /// Page d'une église (le garant) : logo, nom, badge vérifié, sigle, branches, abonnés, Suivre,
 /// église locale ; onglets Messages / Séries / Pasteurs / À propos (masqués s'ils sont vides).
+/// L'en-tête et les onglets restent fixes ; seule la liste de l'onglet actif défile.
 class OrgScreen extends ConsumerStatefulWidget {
   const OrgScreen({super.key, required this.slug});
   final String slug;
@@ -34,11 +35,15 @@ class _OrgScreenState extends ConsumerState<OrgScreen> {
     final detail = ref.watch(organizationProvider(widget.slug));
     final l10n = context.l10n;
     return detail.when(
-      loading: () => ChannelPage(title: l10n.orgPageTitle, header: const ChannelSkeleton(kind: ChannelKind.org), slivers: const []),
-      error: (e, _) => ChannelPage(
-        title: l10n.orgPageTitle,
-        header: ErrorView(error: e, onRetry: () => ref.invalidate(organizationProvider(widget.slug))),
-        slivers: const [],
+      // Squelette : même disposition (en-tête et segments en haut, liste dessous), sans défilement
+      loading: () => const FixedHeaderPage(
+        body: SingleChildScrollView(physics: NeverScrollableScrollPhysics(), primary: false, child: ChannelSkeleton(kind: ChannelKind.org)),
+      ),
+      error: (e, _) => FixedHeaderPage(
+        body: PinnedScrollBody(
+          storageKey: 'org-error',
+          slivers: [SliverToBoxAdapter(child: ErrorView(error: e, onRetry: () => ref.invalidate(organizationProvider(widget.slug))))],
+        ),
       ),
       data: (d) {
         final org = d.org;
@@ -53,65 +58,75 @@ class _OrgScreenState extends ConsumerState<OrgScreen> {
           'about': l10n.orgTabAbout,
         };
         final tab = tabs.containsKey(_tab) ? _tab : 'messages';
-        return ChannelPage(
-          title: org.shortName,
-          onRefresh: () async {
-            ref.invalidate(organizationProvider(widget.slug));
-            ref.invalidate(orgTeachingsProvider(org.id));
-            await ref.read(organizationProvider(widget.slug).future).catchError((_) => d);
-          },
+        // En-tête et segments fixes ; seule la liste de l'onglet actif défile (position gardée par onglet)
+        return FixedHeaderPage(
           header: _OrgHeader(detail: d, latest: list.firstOrNull),
-          slivers: [
-            SliverToBoxAdapter(
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(16, 4, 16, 10),
-                child: Segmented<String>(value: tab, segments: tabs, onChanged: (v) => setState(() => _tab = v)),
-              ),
-            ),
-            ...switch (tab) {
-              'messages' => teachings.when(
-                  loading: () => [const SliverToBoxAdapter(child: TeachingListSkeleton())],
-                  error: (e, _) => [SliverToBoxAdapter(child: ErrorView(error: e))],
-                  data: (l) => l.isEmpty
-                      ? [SliverToBoxAdapter(child: EmptyState(icon: CupertinoIcons.mic, title: l10n.orgNoMessages))]
-                      : [SliverList.list(children: [for (final t in l) TeachingRow(teaching: t)])],
-                ),
-              'series' => [
-                  SliverPadding(
-                    padding: const EdgeInsets.symmetric(horizontal: 16),
-                    sliver: SliverToBoxAdapter(
-                      child: Wrap(spacing: 12, runSpacing: 16, children: [
-                        for (final s in d.series) SeriesCard(series: s, width: (MediaQuery.sizeOf(context).width - 44) / 2),
+          tabs: Padding(
+            padding: const EdgeInsets.fromLTRB(16, 2, 16, 8),
+            child: Segmented<String>(value: tab, segments: tabs, onChanged: (v) => setState(() => _tab = v)),
+          ),
+          body: PinnedScrollBody(
+            key: ValueKey('org-tab-$tab'),
+            storageKey: 'org-${widget.slug}-$tab',
+            onRefresh: () async {
+              ref.invalidate(organizationProvider(widget.slug));
+              ref.invalidate(orgTeachingsProvider(org.id));
+              await ref.read(organizationProvider(widget.slug).future).catchError((_) => d);
+            },
+            slivers: [
+              ...switch (tab) {
+                'messages' => [
+                    SliverToBoxAdapter(child: _OrgLives(orgId: org.id)),
+                    ...teachings.when(
+                      loading: () => [const SliverToBoxAdapter(child: TeachingListSkeleton())],
+                      error: (e, _) => [SliverToBoxAdapter(child: ErrorView(error: e))],
+                      data: (l) => l.isEmpty
+                          ? [SliverToBoxAdapter(child: EmptyState(icon: CupertinoIcons.mic, title: l10n.orgNoMessages))]
+                          : [SliverList.list(children: [for (final t in l) TeachingRow(teaching: t)])],
+                    ),
+                  ],
+                'series' => [
+                    SliverPadding(
+                      padding: const EdgeInsets.fromLTRB(16, 6, 16, 0),
+                      sliver: SliverToBoxAdapter(
+                        child: Wrap(spacing: 12, runSpacing: 16, children: [
+                          for (final s in d.series) SeriesCard(series: s, width: (MediaQuery.sizeOf(context).width - 44) / 2),
+                        ]),
+                      ),
+                    ),
+                  ],
+                'preachers' => [
+                    SliverToBoxAdapter(
+                      child: InsetGroup(dividerIndent: 68, children: [
+                        for (final p in preachers)
+                          InsetRow(
+                            leading: PreacherAvatar(person: p, size: 40),
+                            title: p.fullName,
+                            subtitle: p.title,
+                            onTap: () => context.openPreacher(p.id),
+                          ),
                       ]),
                     ),
-                  ),
-                ],
-              'preachers' => [
-                  SliverToBoxAdapter(
-                    child: InsetGroup(dividerIndent: 68, children: [
-                      for (final p in preachers)
-                        InsetRow(
-                          leading: PreacherAvatar(person: p, size: 40),
-                          title: p.fullName,
-                          subtitle: p.title,
-                          onTap: () => context.openPreacher(p.id),
-                        ),
-                    ]),
-                  ),
-                ],
-              _ => [SliverToBoxAdapter(child: _OrgAbout(detail: d))],
-            },
-          ],
+                  ],
+                _ => [SliverToBoxAdapter(child: _OrgAbout(detail: d))],
+              },
+            ],
+          ),
         );
       },
     );
   }
 }
 
+/// En-tête compact et fixe d'une église : logo (anneau LIVE), nom ✓, chiffres sur une ligne,
+/// Suivre / Écouter, puis « Mon église » (s'il y a plusieurs églises). La description complète
+/// est dans « À propos » ; le direct et les directs à venir, en tête de l'onglet Messages.
 class _OrgHeader extends ConsumerWidget {
   const _OrgHeader({required this.detail, this.latest});
   final OrgDetail detail;
   final Teaching? latest;
+
+  static const logoSize = 64.0;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -122,93 +137,48 @@ class _OrgHeader extends ConsumerWidget {
     // Direct en cours (temps réel) ; avant sa réponse, l'indication du catalogue
     final live = ref.watch(orgLiveProvider(org.id));
     final isLive = orgIsLive(ref, org.id, catalogFlag: org.isLive);
-    final upcoming = ref.watch(livesProvider.select((s) => s.upcoming.where((l) => l.org.id == org.id).take(2).toList()));
     final localId = ref.watch(localChurchProvider)[org.id];
     final local = detail.branches.where((b) => b.id == localId).firstOrNull;
     final base = org.followerCount;
     final followers = base == null ? null : (base + (following ? 1 : 0) - ((org.followedByMe ?? false) ? 1 : 0)).clamp(0, 1 << 31);
+    // Chiffres sur une ligne, du plus utile au moins utile (la fin s'efface si la place manque)
+    final stats = [
+      if (channelStats(followers: followers).isNotEmpty) channelStats(followers: followers),
+      l10n.orgChurchCount(detail.branches.length),
+      if (org.acronym != null && org.acronym!.isNotEmpty) org.acronym!,
+      if (org.countryName != null) org.countryName!,
+    ].join(' · ');
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 4, 16, 14),
+      padding: const EdgeInsets.fromLTRB(16, 2, 16, 10),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(children: [
           GestureDetector(
             onTap: live == null ? null : () => openLive(context, live.id),
             child: LiveAvatarRing(
               live: isLive,
-              size: 84,
+              size: logoSize,
               child: DecoratedBox(
                 decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: c.separator)),
-                child: OrgAvatar(seed: org.id, name: org.name, acronym: org.acronym, imageUrl: org.logoUrl, size: 84),
+                child: OrgAvatar(seed: org.id, name: org.name, acronym: org.acronym, imageUrl: org.logoUrl, size: logoSize),
               ),
             ),
           ),
-          const SizedBox(width: 14),
+          const SizedBox(width: 12),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(org.name, maxLines: 3, overflow: TextOverflow.ellipsis, style: AppText.title2.copyWith(fontWeight: FontWeight.w800)),
-              const SizedBox(height: 4),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                decoration: ShapeDecoration(color: c.accentSoft, shape: const StadiumBorder()),
-                child: Row(mainAxisSize: MainAxisSize.min, children: [
-                  const VerifiedBadge(size: 13),
-                  const SizedBox(width: 4),
-                  Flexible(
-                    child: Text(l10n.orgVerifiedMinistry,
-                        maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.caption1.copyWith(fontWeight: FontWeight.w700, color: c.accentText)),
-                  ),
-                ]),
-              ),
+              Text(org.name, maxLines: 2, overflow: TextOverflow.ellipsis, style: AppText.title3.copyWith(fontWeight: FontWeight.w800)),
+              const SizedBox(height: 2),
+              // Badge vérifié (toujours visible, même si le nom est coupé), puis les chiffres
+              Row(children: [
+                const VerifiedBadge(size: 14),
+                const SizedBox(width: 4),
+                Flexible(
+                  child: Text(stats, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.footnote.tint(c.secondaryLabel).tabular),
+                ),
+              ]),
             ]),
           ),
         ]),
-        const SizedBox(height: 10),
-        Text(
-          [
-            if (org.acronym != null && org.acronym!.isNotEmpty) org.acronym!,
-            if (org.countryName != null) org.countryName!,
-            l10n.orgChurchCount(detail.branches.length),
-            if (channelStats(followers: followers).isNotEmpty) channelStats(followers: followers),
-          ].join(' · '),
-          style: AppText.footnote.tint(c.secondaryLabel).tabular,
-        ),
-        if (org.description != null && org.description!.isNotEmpty) ...[
-          const SizedBox(height: 8),
-          Text(org.description!, maxLines: 3, overflow: TextOverflow.ellipsis, style: AppText.footnote.tint(c.secondaryLabel).copyWith(height: 1.45)),
-        ],
-        if (live != null) ...[
-          const SizedBox(height: 12),
-          OrgLiveBanner(live: live),
-        ],
-        if (upcoming.isNotEmpty) ...[
-          const SizedBox(height: 8),
-          Container(
-            decoration: ShapeDecoration(color: c.secondaryBackground, shape: AppRadius.shape(AppRadius.md)),
-            padding: const EdgeInsets.symmetric(vertical: 4),
-            child: Column(children: [
-              for (final l in upcoming)
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(12, 0, 0, 0),
-                  child: Row(children: [
-                    Icon(CupertinoIcons.dot_radiowaves_left_right, size: 18, color: c.secondaryLabel),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: GestureDetector(
-                        behavior: HitTestBehavior.opaque,
-                        onTap: () => openLive(context, l.id),
-                        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                          Text(l10n.orgUpcomingLive(formatLiveDate(l.scheduledAt)),
-                              maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.caption1.tint(c.secondaryLabel).tabular),
-                          Text(l.title, maxLines: 2, overflow: TextOverflow.ellipsis, style: AppText.footnoteEmphasized),
-                        ]),
-                      ),
-                    ),
-                    RemindButton(live: l, iconOnly: true),
-                  ]),
-                ),
-            ]),
-          ),
-        ],
         const SizedBox(height: 12),
         Row(children: [
           Expanded(
@@ -238,20 +208,84 @@ class _OrgHeader extends ConsumerWidget {
             ),
           ],
         ]),
-        if (detail.branches.length > 1) ...[
-          const SizedBox(height: 10),
-          InsetGroup(
-            margin: EdgeInsets.zero,
-            children: [
-              InsetRow(
-                icon: CupertinoIcons.location_solid,
-                title: l10n.orgMyChurch,
-                value: local?.name ?? l10n.orgChoose,
-                onTap: () => showChurchChoice(context, ref, detail),
+        if (detail.branches.length > 1)
+          // « Mon église » : une ligne fine (au lieu d'une cellule), touchée pour choisir
+          Semantics(
+            button: true,
+            child: Pressable(
+              key: const ValueKey('org-my-church'),
+              onTap: () => showChurchChoice(context, ref, detail),
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(minHeight: 36),
+                child: Padding(
+                  padding: const EdgeInsets.only(top: 6),
+                  child: Row(children: [
+                    Icon(CupertinoIcons.location_solid, size: 15, color: c.accentText),
+                    const SizedBox(width: 6),
+                    Flexible(
+                      child: Text(
+                        '${l10n.orgMyChurch} · ${local?.name ?? l10n.orgChoose}',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: AppText.footnote.copyWith(fontWeight: FontWeight.w600, color: c.accentText),
+                      ),
+                    ),
+                    const SizedBox(width: 2),
+                    Icon(CupertinoIcons.chevron_right, size: 12, color: c.accentText),
+                  ]),
+                ),
               ),
-            ],
+            ),
           ),
-        ],
+      ]),
+    );
+  }
+}
+
+/// En tête de l'onglet Messages : direct en cours (bandeau) et directs à venir (rappel).
+class _OrgLives extends ConsumerWidget {
+  const _OrgLives({required this.orgId});
+  final String orgId;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final c = context.colors;
+    final l10n = context.l10n;
+    final live = ref.watch(orgLiveProvider(orgId));
+    final upcoming = ref.watch(livesProvider.select((s) => s.upcoming.where((l) => l.org.id == orgId).take(2).toList()));
+    if (live == null && upcoming.isEmpty) return const SizedBox.shrink();
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 6, 16, 8),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        if (live != null) OrgLiveBanner(live: live),
+        if (live != null && upcoming.isNotEmpty) const SizedBox(height: 8),
+        if (upcoming.isNotEmpty)
+          Container(
+            decoration: ShapeDecoration(color: c.secondaryBackground, shape: AppRadius.shape(AppRadius.md)),
+            padding: const EdgeInsets.symmetric(vertical: 4),
+            child: Column(children: [
+              for (final l in upcoming)
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(12, 0, 0, 0),
+                  child: Row(children: [
+                    Icon(CupertinoIcons.dot_radiowaves_left_right, size: 18, color: c.secondaryLabel),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: GestureDetector(
+                        behavior: HitTestBehavior.opaque,
+                        onTap: () => openLive(context, l.id),
+                        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                          Text(l10n.orgUpcomingLive(formatLiveDate(l.scheduledAt)),
+                              maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.caption1.tint(c.secondaryLabel).tabular),
+                          Text(l.title, maxLines: 2, overflow: TextOverflow.ellipsis, style: AppText.footnoteEmphasized),
+                        ]),
+                      ),
+                    ),
+                    RemindButton(live: l, iconOnly: true),
+                  ]),
+                ),
+            ]),
+          ),
       ]),
     );
   }

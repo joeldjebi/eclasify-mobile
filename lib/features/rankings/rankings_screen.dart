@@ -29,9 +29,7 @@ String rankingMetric(RankingType type, Teaching t) {
   final parts = switch (type) {
     RankingType.trending => [if ((t.periodListeners ?? 0) > 0) l10n.rankingsMetricTrending(n(t.periodListeners))],
     RankingType.mostLiked => [if ((t.likeCount ?? 0) > 0) l10n.rankingsMetricLikes(n(t.likeCount))],
-    RankingType.mostShared => [
-        if ((t.periodOpenedShares ?? t.shareCount ?? 0) > 0) l10n.rankingsMetricShares(n(t.periodOpenedShares ?? t.shareCount))
-      ],
+    RankingType.mostShared => [if ((t.periodOpenedShares ?? t.shareCount ?? 0) > 0) l10n.rankingsMetricShares(n(t.periodOpenedShares ?? t.shareCount))],
     RankingType.rising => [if ((t.periodListeners ?? 0) > 0) l10n.rankingsMetricRising(n(t.periodListeners))],
   };
   return [...parts, formatAgo(t.publishedAt)].where((s) => s.isNotEmpty).join(' · ');
@@ -60,8 +58,7 @@ class _RankingsScreenState extends ConsumerState<RankingsScreen> {
         title: Text(l10n.rankingsTheme),
         actions: [
           CupertinoActionSheetAction(onPressed: () => Navigator.pop(sheet, 'all'), child: Text(l10n.rankingsAllThemes)),
-          for (final t in themes)
-            CupertinoActionSheetAction(onPressed: () => Navigator.pop(sheet, t), child: Text(t.name)),
+          for (final t in themes) CupertinoActionSheetAction(onPressed: () => Navigator.pop(sheet, t), child: Text(t.name)),
         ],
         cancelButton: CupertinoActionSheetAction(isDefaultAction: true, onPressed: () => Navigator.pop(sheet), child: Text(l10n.commonCancel)),
       ),
@@ -79,84 +76,86 @@ class _RankingsScreenState extends ConsumerState<RankingsScreen> {
     final query = (type: type, days: _days, theme: _theme?.slug, limit: 50);
     final result = ref.watch(rankingProvider(query));
 
-    return LargeTitlePage(
-      reselectTab: 2,
-      title: l10n.rankingsTitle,
-      onRefresh: () async {
-        ref.invalidate(rankingProvider(query));
-        await ref.read(rankingProvider(query).future).catchError((_) => RankingResult(const []));
-      },
-      slivers: [
-        SliverToBoxAdapter(
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
-            child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-              Text(l10n.rankingsSubtitle,
-                  maxLines: 2, overflow: TextOverflow.ellipsis, style: AppText.footnote.tint(c.secondaryLabel)),
-              const SizedBox(height: 12),
-              Segmented<RankingType>(
-                value: type,
-                segments: {for (final t in RankingType.values) t: t.label},
-                onChanged: (t) => ref.read(rankingTypeProvider.notifier).set(t),
-              ),
-            ]),
+    // Titre, segments et filtres fixes ; seul le classement défile
+    return FixedHeaderPage(
+      largeTitle: l10n.rankingsTitle,
+      header: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
+        child: Text(l10n.rankingsSubtitle, maxLines: 2, overflow: TextOverflow.ellipsis, style: AppText.footnote.tint(c.secondaryLabel)),
+      ),
+      tabs: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
+            child: Segmented<RankingType>(
+              value: type,
+              segments: {for (final t in RankingType.values) t: t.label},
+              onChanged: (t) => ref.read(rankingTypeProvider.notifier).set(t),
+            ),
           ),
-        ),
-        SliverToBoxAdapter(
-          child: Padding(
-            padding: const EdgeInsets.only(bottom: 8),
-            child: ChipsRow(children: [
-              FilterPill(label: l10n.rankingsDays(7), selected: _days == 7, onTap: () => setState(() => _days = 7)),
-              FilterPill(label: l10n.rankingsDays(30), selected: _days == 30, onTap: () => setState(() => _days = 30)),
-              FilterPill(
-                label: _theme == null ? l10n.rankingsThemeAll : '${_theme!.name} ▾',
-                icon: _theme == null ? null : themeIcon(_theme!.iconKey),
-                selected: _theme != null,
-                onTap: () => _pickTheme(themes),
-              ),
-              for (final (k, l) in [('all', l10n.rankingsMediaAll), ('audio', l10n.rankingsMediaAudio), ('video', l10n.rankingsMediaVideo)])
-                FilterPill(label: l, selected: _media == k, onTap: () => setState(() => _media = k)),
-            ]),
+          Padding(
+            padding: const EdgeInsets.only(bottom: 6),
+            child: ChipsRow(
+              children: [
+                FilterPill(label: l10n.rankingsDays(7), selected: _days == 7, onTap: () => setState(() => _days = 7)),
+                FilterPill(label: l10n.rankingsDays(30), selected: _days == 30, onTap: () => setState(() => _days = 30)),
+                FilterPill(
+                  label: _theme == null ? l10n.rankingsThemeAll : '${_theme!.name} ▾',
+                  icon: _theme == null ? null : themeIcon(_theme!.iconKey),
+                  selected: _theme != null,
+                  onTap: () => _pickTheme(themes),
+                ),
+                for (final (k, l) in [('all', l10n.rankingsMediaAll), ('audio', l10n.rankingsMediaAudio), ('video', l10n.rankingsMediaVideo)])
+                  FilterPill(label: l, selected: _media == k, onTap: () => setState(() => _media = k)),
+              ],
+            ),
           ),
-        ),
-        ...result.when(
-          loading: () => [const SliverToBoxAdapter(child: TeachingListSkeleton(count: 8, ranked: true))],
-          error: (e, _) => [SliverToBoxAdapter(child: ErrorView(error: e, onRetry: () => ref.invalidate(rankingProvider(query))))],
-          data: (r) {
-            final items = r.items
-                .where((t) => _media == 'all' || (_media == 'video') == t.isVideo)
-                .toList();
-            if (items.isEmpty) {
+        ],
+      ),
+      body: PinnedScrollBody(
+        // Un classement = une liste (sa position est gardée)
+        key: ValueKey('rankings-${type.name}'),
+        storageKey: 'rankings-${type.name}',
+        reselectTab: 2,
+        onRefresh: () async {
+          ref.invalidate(rankingProvider(query));
+          await ref.read(rankingProvider(query).future).catchError((_) => RankingResult(const []));
+        },
+        slivers: [
+          ...result.when(
+            loading: () => [const SliverToBoxAdapter(child: TeachingListSkeleton(count: 8, ranked: true))],
+            error: (e, _) => [
+              SliverToBoxAdapter(
+                child: ErrorView(error: e, onRetry: () => ref.invalidate(rankingProvider(query))),
+              ),
+            ],
+            data: (r) {
+              final items = r.items.where((t) => _media == 'all' || (_media == 'video') == t.isVideo).toList();
+              if (items.isEmpty) {
+                return [
+                  SliverToBoxAdapter(
+                    child: EmptyState(icon: CupertinoIcons.chart_bar_alt_fill, title: l10n.rankingsEmpty, message: l10n.rankingsEmptyMessage),
+                  ),
+                ];
+              }
               return [
+                SliverList.list(
+                  children: [
+                    for (var i = 0; i < items.length; i++) RankRow(teaching: items[i], rank: items[i].rank ?? i + 1, metric: rankingMetric(type, items[i])),
+                  ],
+                ),
                 SliverToBoxAdapter(
-                  child: EmptyState(
-                    icon: CupertinoIcons.chart_bar_alt_fill,
-                    title: l10n.rankingsEmpty,
-                    message: l10n.rankingsEmptyMessage,
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
+                    child: Text(r.provisional ? l10n.rankingsProvisional : l10n.rankingsFootnote, style: AppText.caption1.tint(c.tertiaryLabel)),
                   ),
                 ),
               ];
-            }
-            return [
-              SliverList.list(children: [
-                for (var i = 0; i < items.length; i++)
-                  RankRow(teaching: items[i], rank: items[i].rank ?? i + 1, metric: rankingMetric(type, items[i])),
-              ]),
-              SliverToBoxAdapter(
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
-                  child: Text(
-                    r.provisional
-                        ? l10n.rankingsProvisional
-                        : l10n.rankingsFootnote,
-                    style: AppText.caption1.tint(c.tertiaryLabel),
-                  ),
-                ),
-              ),
-            ];
-          },
-        ),
-      ],
+            },
+          ),
+        ],
+      ),
     );
   }
 }

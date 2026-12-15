@@ -201,3 +201,168 @@ class _ChannelPageState extends State<ChannelPage> {
     );
   }
 }
+
+/// Page à en-tête fixe : la barre du haut (grand titre d'un onglet, ou chevron retour d'une page
+/// poussée), l'[header] et les [tabs] (onglets, segments, filtres) restent en place ; seul [body]
+/// défile (en général un [PinnedScrollBody], un par onglet).
+///
+/// Grandes tailles de texte : le texte de l'en-tête est borné à 1,35×, et l'en-tête ne prend
+/// jamais plus de [maxHeaderFraction] de la hauteur disponible ; au-delà, il défile sur place
+/// (rien ne déborde) et la liste garde sa place. Un filet apparaît sous les onglets dès que la liste a défilé.
+class FixedHeaderPage extends StatefulWidget {
+  const FixedHeaderPage({
+    super.key,
+    required this.body,
+    this.largeTitle,
+    this.header,
+    this.tabs,
+    this.trailing,
+    this.maxHeaderFraction = 0.42,
+  });
+
+  /// Grand titre (page racine d'un onglet de la barre du bas) ; sinon, barre avec chevron retour.
+  final String? largeTitle;
+  final Widget? header;
+  final Widget? tabs;
+  final Widget body;
+  final Widget? trailing;
+  final double maxHeaderFraction;
+
+  static const headerKey = ValueKey('fixed-header');
+  static const tabsKey = ValueKey('fixed-tabs');
+  static const bodyKey = ValueKey('fixed-body');
+
+  @override
+  State<FixedHeaderPage> createState() => _FixedHeaderPageState();
+}
+
+class _FixedHeaderPageState extends State<FixedHeaderPage> {
+  bool _scrolled = false;
+
+  bool _onScroll(Notification n) {
+    final ScrollMetrics? m = switch (n) {
+      ScrollNotification(:final metrics, :final depth) when depth == 0 => metrics,
+      ScrollMetricsNotification(:final metrics, :final depth) when depth == 0 => metrics,
+      _ => null,
+    };
+    if (m != null && m.axis == Axis.vertical) {
+      final s = m.pixels > m.minScrollExtent + 0.5;
+      if (s != _scrolled) setState(() => _scrolled = s);
+    }
+    return false;
+  }
+
+  Widget _topBar(BuildContext context) {
+    final c = context.colors;
+    final top = MediaQuery.paddingOf(context).top;
+    final title = widget.largeTitle;
+    if (title != null) {
+      return Padding(
+        padding: EdgeInsets.fromLTRB(16, top + 6, 12, 8),
+        child: Row(children: [
+          Expanded(
+            child: MediaQuery.withClampedTextScaling(
+              maxScaleFactor: 1.3,
+              child: Semantics(
+                header: true,
+                child: Text(title, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.largeTitle.copyWith(fontSize: 30, color: c.label)),
+              ),
+            ),
+          ),
+          ?widget.trailing,
+        ]),
+      );
+    }
+    final canPop = Navigator.of(context).canPop();
+    return Padding(
+      padding: EdgeInsets.only(top: top),
+      child: SizedBox(
+        height: 44,
+        child: MediaQuery.withClampedTextScaling(
+          maxScaleFactor: 1.2,
+          child: Row(children: [
+            if (canPop)
+              CupertinoButton(
+                padding: const EdgeInsets.only(left: 8, right: 4),
+                minimumSize: const Size(44, 44),
+                onPressed: () => Navigator.of(context).maybePop(),
+                child: Icon(CupertinoIcons.chevron_back, size: 26, color: c.accentText, semanticLabel: context.l10n.commonBack),
+              ),
+            const Spacer(),
+            SizedBox(width: 52, child: widget.trailing),
+          ]),
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    return Scaffold(
+      backgroundColor: c.background,
+      body: LayoutBuilder(builder: (context, box) {
+        final maxHeader = box.maxHeight * widget.maxHeaderFraction;
+        return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          _topBar(context),
+          if (widget.header != null)
+            ConstrainedBox(
+              constraints: BoxConstraints(maxHeight: maxHeader),
+              child: SingleChildScrollView(
+                key: FixedHeaderPage.headerKey,
+                primary: false,
+                physics: const ClampingScrollPhysics(),
+                // Texte de l'en-tête borné à 1,35× : aux plus grandes tailles, l'en-tête reste
+                // compact et la liste (texte à la taille choisie) garde sa place
+                child: MediaQuery.withClampedTextScaling(maxScaleFactor: 1.35, child: widget.header!),
+              ),
+            ),
+          if (widget.tabs != null) KeyedSubtree(key: FixedHeaderPage.tabsKey, child: widget.tabs!),
+          AnimatedOpacity(
+            opacity: _scrolled ? 1 : 0,
+            duration: const Duration(milliseconds: 150),
+            child: Container(height: 0.5, color: c.separator),
+          ),
+          Expanded(
+            child: NotificationListener<Notification>(
+              onNotification: _onScroll,
+              child: MediaQuery.removePadding(
+                context: context,
+                removeTop: true,
+                child: KeyedSubtree(key: FixedHeaderPage.bodyKey, child: widget.body),
+              ),
+            ),
+          ),
+        ]);
+      }),
+    );
+  }
+}
+
+/// Liste qui défile sous un en-tête fixe : « tirer pour actualiser » (logo) en haut de la liste,
+/// marge du bas (barre d'onglets, mini-lecteur, indicateur d'accueil). Sa position est gardée
+/// par [storageKey] (une par onglet : changer d'onglet puis revenir retrouve la même position).
+/// Elle suit le défilement principal de la page : un toucher sur la barre d'état, ou sur
+/// l'onglet [reselectTab] de la barre du bas, la remonte en haut.
+class PinnedScrollBody extends StatelessWidget {
+  const PinnedScrollBody({super.key, required this.storageKey, required this.slivers, this.onRefresh, this.reselectTab});
+  final Object storageKey;
+  final List<Widget> slivers;
+  final Future<void> Function()? onRefresh;
+  final int? reselectTab;
+
+  @override
+  Widget build(BuildContext context) {
+    final scroll = CustomScrollView(
+      key: PageStorageKey<Object>(storageKey),
+      primary: true,
+      physics: const BouncingScrollPhysics(parent: AlwaysScrollableScrollPhysics()),
+      slivers: [
+        if (onRefresh != null) LogoSliverRefreshControl(onRefresh: () => onRefresh!()),
+        ...slivers,
+        SliverToBoxAdapter(child: SizedBox(height: MediaQuery.paddingOf(context).bottom + 20)),
+      ],
+    );
+    return reselectTab == null ? scroll : ScrollToTopOnReselect(tab: reselectTab!, child: scroll);
+  }
+}

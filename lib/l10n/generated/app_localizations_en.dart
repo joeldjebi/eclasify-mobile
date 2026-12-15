@@ -1143,6 +1143,18 @@ class AppLocalizationsEn extends AppLocalizations {
   String get seriesEpisodeDone => 'finished';
 
   @override
+  String get seriesPlayFromStart => 'Play from the start';
+
+  @override
+  String get seriesEpisodesTitle => 'Episodes';
+
+  @override
+  String get seriesDescriptionMore => 'More';
+
+  @override
+  String get seriesAboutTitle => 'About';
+
+  @override
   String get liveSoon => 'Soon';
 
   @override

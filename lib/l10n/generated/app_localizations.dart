@@ -1874,6 +1874,30 @@ abstract class AppLocalizations {
   /// **'terminé'**
   String get seriesEpisodeDone;
 
+  /// No description provided for @seriesPlayFromStart.
+  ///
+  /// In fr, this message translates to:
+  /// **'Lire depuis le début'**
+  String get seriesPlayFromStart;
+
+  /// No description provided for @seriesEpisodesTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Épisodes'**
+  String get seriesEpisodesTitle;
+
+  /// No description provided for @seriesDescriptionMore.
+  ///
+  /// In fr, this message translates to:
+  /// **'Plus'**
+  String get seriesDescriptionMore;
+
+  /// No description provided for @seriesAboutTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'À propos'**
+  String get seriesAboutTitle;
+
   /// No description provided for @liveSoon.
   ///
   /// In fr, this message translates to:

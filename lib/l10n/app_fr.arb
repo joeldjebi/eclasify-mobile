@@ -643,6 +643,10 @@
     }
   },
   "seriesEpisodeDone": "terminé",
+  "seriesPlayFromStart": "Lire depuis le début",
+  "seriesEpisodesTitle": "Épisodes",
+  "seriesDescriptionMore": "Plus",
+  "seriesAboutTitle": "À propos",
   "liveSoon": "Bientôt",
   "liveToday": "Aujourd’hui",
   "liveTomorrow": "Demain",

@@ -1138,6 +1138,18 @@ class AppLocalizationsFr extends AppLocalizations {
   String get seriesEpisodeDone => 'terminé';
 
   @override
+  String get seriesPlayFromStart => 'Lire depuis le début';
+
+  @override
+  String get seriesEpisodesTitle => 'Épisodes';
+
+  @override
+  String get seriesDescriptionMore => 'Plus';
+
+  @override
+  String get seriesAboutTitle => 'À propos';
+
+  @override
   String get liveSoon => 'Bientôt';
 
   @override

@@ -130,22 +130,33 @@ class SearchResultsSkeleton extends StatelessWidget {
 enum ChannelKind { preacher, org, series }
 
 /// Page « chaîne » (pasteur, église, série) : en-tête (photo ou pochette, nom, chiffres,
-/// boutons), segments, puis la liste des messages.
+/// boutons), segments ou titre « Épisodes », puis la liste des messages. L'église et la série
+/// reprennent leur en-tête compact (fixe sur la page chargée).
 class ChannelSkeleton extends StatelessWidget {
   const ChannelSkeleton({super.key, required this.kind});
   final ChannelKind kind;
 
   @override
   Widget build(BuildContext context) {
-    final header = kind == ChannelKind.series ? _seriesHeader(context) : _personHeader();
+    final header = switch (kind) {
+      ChannelKind.series => _seriesHeader(),
+      ChannelKind.org => _orgHeader(),
+      ChannelKind.preacher => _personHeader(),
+    };
     return Skeleton(
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         header,
-        if (kind != ChannelKind.series)
+        if (kind == ChannelKind.series)
+          // Titre « Épisodes »
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 4, 16, 6),
+            child: SkeletonText(style: AppText.headline, width: 90),
+          )
+        else
           // Segments Messages / Séries / À propos
-          const Padding(
-            padding: EdgeInsets.fromLTRB(16, 4, 16, 10),
-            child: SkeletonBox(height: 32, radius: 9),
+          Padding(
+            padding: kind == ChannelKind.org ? const EdgeInsets.fromLTRB(16, 2, 16, 8) : const EdgeInsets.fromLTRB(16, 4, 16, 10),
+            child: const SkeletonBox(height: 32, radius: 9),
           ),
         const SkeletonTeachingList(count: 5),
       ]),
@@ -160,7 +171,7 @@ class ChannelSkeleton extends StatelessWidget {
             const SizedBox(width: 14),
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                SkeletonText(style: kind == ChannelKind.org ? AppText.title2 : AppText.title1, widthFactor: 0.8),
+                SkeletonText(style: AppText.title1, widthFactor: 0.8),
                 const SizedBox(height: 4),
                 SkeletonText(style: AppText.subheadline, widthFactor: 0.5),
               ]),
@@ -177,30 +188,61 @@ class ChannelSkeleton extends StatelessWidget {
         ]),
       );
 
-  Widget _seriesHeader(BuildContext context) {
-    final size = (MediaQuery.sizeOf(context).width * 0.52).clamp(140.0, 220.0);
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 4, 16, 10),
-      child: Column(children: [
-        SkeletonBox(width: size, height: size, radius: AppRadius.md),
-        const SizedBox(height: 16),
-        SkeletonText(style: AppText.title2, width: size * 1.1, alignment: Alignment.center),
-        const SizedBox(height: 4),
-        SkeletonText(style: AppText.subheadline, width: size * 0.7, alignment: Alignment.center),
-        const SizedBox(height: 4),
-        SkeletonText(style: AppText.footnote, width: size * 0.8, alignment: Alignment.center),
-        const SizedBox(height: 14),
-        const Row(children: [
-          Expanded(child: SkeletonBox(height: 44, radius: 999)),
-          SizedBox(width: 10),
-          SkeletonBox(width: 96, height: 44, radius: 999),
-          SizedBox(width: 10),
-          SkeletonBox.circle(size: 44),
+  /// Église : logo 64, nom sur 2 lignes et chiffres à droite, Suivre / Écouter.
+  Widget _orgHeader() => Padding(
+        padding: const EdgeInsets.fromLTRB(16, 2, 16, 10),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Row(children: [
+            const SkeletonBox.circle(size: 64),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                SkeletonText(style: AppText.title3, lines: 2, widthFactor: 0.95, lastLineFactor: 0.55),
+                const SizedBox(height: 2),
+                SkeletonText(style: AppText.footnote, widthFactor: 0.7),
+              ]),
+            ),
+          ]),
+          const SizedBox(height: 12),
+          const Row(children: [
+            Expanded(child: SkeletonBox(height: 44, radius: 999)),
+            SizedBox(width: 10),
+            Expanded(child: SkeletonBox(height: 44, radius: 999)),
+          ]),
         ]),
-        const SizedBox(height: 12),
-      ]),
-    );
-  }
+      );
+
+  /// Série : pochette 104 à gauche, type, titre, église, épisodes à droite ; actions ; description.
+  Widget _seriesHeader() => Padding(
+        padding: const EdgeInsets.fromLTRB(16, 2, 16, 8),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            const SkeletonBox(width: 104, height: 104, radius: AppRadius.md),
+            const SizedBox(width: 14),
+            Expanded(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                SkeletonText(style: AppText.caption1, width: 60),
+                const SizedBox(height: 2),
+                SkeletonText(style: AppText.title3, lines: 2, widthFactor: 0.95, lastLineFactor: 0.6),
+                const SizedBox(height: 4),
+                SkeletonText(style: AppText.footnote, widthFactor: 0.7),
+                const SizedBox(height: 2),
+                SkeletonText(style: AppText.footnote, widthFactor: 0.5),
+              ]),
+            ),
+          ]),
+          const SizedBox(height: 12),
+          const Row(children: [
+            Expanded(child: SkeletonBox(height: 44, radius: 999)),
+            SizedBox(width: 8),
+            SkeletonBox(width: 90, height: 44, radius: 999),
+            SizedBox(width: 4),
+            SkeletonBox.circle(size: 40),
+          ]),
+          const SizedBox(height: 10),
+          SkeletonText(style: AppText.footnote.copyWith(height: 1.4), lines: 2, lastLineFactor: 0.7),
+        ]),
+      );
 }
 
 /// Lecteur en cours d'ouverture (lien partagé) : pochette, titre, pasteur, barre et commandes.
