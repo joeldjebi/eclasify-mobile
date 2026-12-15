@@ -7,46 +7,30 @@ import '../../ui/tokens.dart';
 /// (mêmes marges, mêmes tailles de cartes, mêmes titres de section) pour que l'arrivée du
 /// contenu ne fasse rien sauter. Chacun est un seul [Skeleton] : une animation, un libellé.
 
-/// Fil de l'accueil sous l'en-tête et les puces : « À la une », Tendances (cartes classées),
-/// Pasteurs à découvrir (cercles), puis une rangée de cartes.
+/// Fil de l'accueil sous l'en-tête et les puces : « Pour ce que vous vivez » (pastilles),
+/// « Ce message a touché des vies » (cartes témoignage), une rangée de cartes, puis
+/// « Découvrir une église » (cercles).
 class HomeFeedSkeleton extends StatelessWidget {
   const HomeFeedSkeleton({super.key});
 
   @override
   Widget build(BuildContext context) => Skeleton(
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          // À la une : pochette 16:9 et ligne pasteur / titre (FeaturedCard)
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              const SkeletonBox(aspectRatio: 16 / 9, radius: AppRadius.lg),
-              Padding(
-                padding: const EdgeInsets.fromLTRB(14, 12, 10, 14),
-                child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  const SkeletonBox.circle(size: 36),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      SkeletonText(style: AppText.headline, lines: 2, widthFactor: 0.9, lastLineFactor: 0.5),
-                      const SizedBox(height: 2),
-                      SkeletonText(style: AppText.footnote, widthFactor: 0.55),
-                      const SizedBox(height: 1),
-                      SkeletonText(style: AppText.caption1, widthFactor: 0.4),
-                    ]),
-                  ),
-                ]),
-              ),
-            ]),
-          ),
-          const SizedBox(height: 10),
           const SkeletonSectionTitle(width: 190),
-          SkeletonShelf.teachings(ranked: true),
+          SkeletonShelf(
+            count: 4,
+            spacing: 8,
+            itemBuilder: (i) => SkeletonBox(width: const [96.0, 120.0, 84.0, 110.0][i % 4], height: 44, radius: 22),
+          ),
           const SizedBox(height: 24),
-          const SkeletonSectionTitle(width: 170),
-          SkeletonShelf.circles(),
+          const SkeletonSectionTitle(width: 230),
+          SkeletonShelf(count: 2, itemBuilder: (_) => const SkeletonBox(width: 292, height: 236, radius: AppRadius.lg)),
           const SizedBox(height: 24),
           const SkeletonSectionTitle(width: 130),
           SkeletonShelf.teachings(),
+          const SizedBox(height: 24),
+          const SkeletonSectionTitle(width: 170),
+          SkeletonShelf.circles(),
           const SizedBox(height: 24),
         ]),
       );

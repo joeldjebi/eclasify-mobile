@@ -26,6 +26,7 @@ import '../../core/player/downloads.dart';
 import '../common/teaching_actions.dart';
 import '../common/teaching_tiles.dart' show PreacherAvatar, ChurchTag;
 import '../comments/comments_sheet.dart';
+import '../impact/impact_widgets.dart';
 
 /// Lecteur vidéo, dans l'esprit de YouTube : commandes posées sur l'image (une touche les affiche,
 /// elles s'effacent après 3 s), puis sous la vidéo le titre, le pasteur et son église, une rangée
@@ -232,6 +233,11 @@ class _VideoInfo extends ConsumerWidget {
         Padding(
           padding: const EdgeInsets.fromLTRB(16, 6, 16, 0),
           child: CommentsPreviewRow(teaching: t),
+        ),
+        // « Ce message a aidé N personnes » (ouvre les témoignages), masqué tant qu'il n'y en a pas
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 6, 16, 0),
+          child: ImpactPreviewRow(teaching: t),
         ),
         const SizedBox(height: 8),
       ],
@@ -947,6 +953,18 @@ class _ActionPills extends ConsumerWidget {
     final downloads = watchDownloadCount(ref, t);
     // Icônes seules (plus de libellés) : le nombre suit l'icône ; les mots restent pour VoiceOver
     final pills = <Widget>[
+      // « Ce message m'a aidé » en premier : l'impact avant la popularité
+      HelpedPill(
+        teaching: t,
+        builder: ({required icon, required count, required active, required semanticLabel, required onPressed}) => PlayerActionPill(
+          key: const ValueKey('pill-helped'),
+          icon: icon,
+          count: count,
+          active: active,
+          semanticLabel: semanticLabel,
+          onPressed: onPressed,
+        ),
+      ),
       PlayerActionPill(
         key: const ValueKey('pill-like'),
         icon: liked ? CupertinoIcons.heart_fill : CupertinoIcons.heart,

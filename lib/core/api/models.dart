@@ -278,6 +278,7 @@ class Teaching {
     this.periodOpenedShares,
     this.downloadCount,
     this.commentCount,
+    this.helpedCount,
     this.rank,
   });
 
@@ -338,6 +339,9 @@ class Teaching {
   /// Nombre de commentaires visibles (null si l'API ne le fournit pas encore).
   final int? commentCount;
 
+  /// Personnes que ce message a aidées (« Ce message m'a aidé ») ; null : API plus ancienne.
+  final int? helpedCount;
+
   /// Rang dans un classement (1, 2, 3…).
   final int? rank;
 
@@ -372,6 +376,7 @@ class Teaching {
         periodOpenedShares: shares ?? periodOpenedShares,
         downloadCount: downloadCount,
         commentCount: commentCount,
+        helpedCount: helpedCount,
         rank: rank,
       );
 
@@ -407,6 +412,7 @@ class Teaching {
       periodOpenedShares: count(metrics?['openedShares'] ?? metrics?['shares']),
       downloadCount: count(j['downloadCount']),
       commentCount: count(j['commentCount'] ?? metrics?['comments']),
+      helpedCount: count(j['helpedCount'] ?? metrics?['helped']),
       rank: count(j['rank']),
     );
   }

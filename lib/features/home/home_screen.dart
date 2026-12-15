@@ -8,6 +8,7 @@ import 'package:go_router/go_router.dart';
 import '../../core/api/catalog.dart';
 import '../../core/api/engagement.dart';
 import '../../core/api/engagement_state.dart';
+import '../../core/api/impact.dart';
 import '../../core/api/models.dart';
 import '../../core/auth/auth_controller.dart';
 import '../../core/storage/local_store.dart';
@@ -25,6 +26,7 @@ import '../../core/lives/lives_state.dart';
 import '../live/live_widgets.dart';
 import '../profile/avatar.dart';
 import 'verse_of_the_day.dart';
+import '../impact/impact_widgets.dart';
 import '../common/page_skeletons.dart';
 
 String greeting([DateTime? now]) => (now ?? DateTime.now()).hour < 18 ? 'Bonjour' : 'Bonsoir';
@@ -109,6 +111,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     ref.invalidate(themesProvider);
     ref.invalidate(orgTeachingsProvider);
     ref.invalidate(homePoolProvider);
+    ref.invalidate(recentTeachingsProvider);
+    ref.invalidate(needsProvider);
+    ref.invalidate(featuredTestimoniesProvider);
+    ref.invalidate(discoverChurchesProvider);
     // Directs en cours et à venir rechargés eux aussi
     final lives = ref.read(livesRepositoryProvider).current().then(
           (items) { if (mounted) ref.read(livesProvider.notifier).replaceAll(items); },
@@ -282,34 +288,18 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   }
 
   List<Widget> _feed(BuildContext context, WidgetRef ref, List<Teaching> Function(List<Teaching>) media) {
+    final me = ref.watch(meProvider);
     final follows = ref.watch(followsProvider);
     final trending = ref.watch(rankingProvider(homeRanking(RankingType.trending)));
-    final liked = ref.watch(rankingProvider(homeRanking(RankingType.mostLiked)));
-    final shared = ref.watch(rankingProvider(homeRanking(RankingType.mostShared)));
-    final rising = ref.watch(rankingProvider(homeRanking(RankingType.rising)));
-    final preachers = ref.watch(preachersProvider);
     final pool = ref.watch(homePoolProvider);
-    final feed = follows.isEmpty ? null : ref.watch(followedFeedProvider);
-
-    final trendItems = media(trending.value?.items ?? const []);
-    final featured = trendItems.firstOrNull ?? media(pool.value ?? const []).firstOrNull;
-
-    Widget shelf(String title, AsyncValue<RankingResult> v, RankingType type) {
-      final raw = media(v.value?.items ?? const []);
-      final items = raw.where((t) => t.id != featured?.id).toList();
-      if (items.isEmpty) return const SliverToBoxAdapter(child: SizedBox.shrink());
-      final target = SeeAllRanking(type);
-      return SliverSection(
-        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            child: SectionTitle(title, compact: true, onAction: () => openSeeAll(context, ref, target)),
-          ),
-          // « Voir tout » si le classement a plus de 10 messages (avant de retirer celui « À la une »)
-          _cards(items, () => openSeeAll(context, ref, target), more: raw.length > kShelfMax),
-        ]),
-      );
-    }
+    final needs = ref.watch(needsProvider).value ?? const <Need>[];
+    final testimonies = (ref.watch(featuredTestimoniesProvider).value ?? const <TestimonyPublic>[])
+        .where((t) => t.teaching == null || media([t.teaching!]).isNotEmpty)
+        .toList();
+    // « Nouveautés de vos églises » si connecté et abonné, sinon « Nouveautés »
+    final followed = me != null && follows.isNotEmpty ? ref.watch(followedFeedProvider) : null;
+    final latest = followed == null ? ref.watch(recentTeachingsProvider) : null;
+    final churches = ref.watch(discoverChurchesProvider).value ?? const <OrgSummary>[];
 
     final loading = trending.isLoading && pool.isLoading;
     // Chargement initial : squelette du fil (mêmes cartes, mêmes titres de section)
@@ -325,6 +315,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       ];
     }
 
+    final trendItems = media(trending.value?.items ?? const []);
     final all = media(pool.value ?? const []);
     final short = all.where(isShortTeaching).toList();
     // Séries et podcasts : une carte par série (pochette de son premier épisode)
@@ -333,98 +324,93 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       final s = t.series;
       if (s != null) series.putIfAbsent(s.id, () => (s, t));
     }
+    final news = media((followed ?? latest)?.value ?? const []);
+
+    Widget section(String title, Widget child, {VoidCallback? onAction, String? subtitle}) => SliverSection(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: SectionTitle(title, compact: true, onAction: onAction, subtitle: subtitle),
+            ),
+            child,
+          ]),
+        );
 
     return [
       const SliverToBoxAdapter(child: ResumeShelf()),
-      if (featured != null)
-        SliverSection(
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            child: FeaturedCard(teaching: featured, label: featured.series == null ? 'À LA UNE' : 'À LA UNE · ${featured.series!.isPodcast ? 'PODCAST' : 'SÉRIE'}'),
+      // Pour ce que vous vivez : un besoin ouvre la page du thème
+      if (needs.isNotEmpty)
+        section(
+          'Pour ce que vous vivez',
+          ChipsRow(
+            key: const ValueKey('home-needs'),
+            children: [for (final n in needs) NeedPill(need: n, onTap: () => context.openTheme(n.themeSlug))],
           ),
         ),
-      if (trendItems.length > 1)
-        SliverSection(
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              child: SectionTitle('Tendances cette semaine', compact: true,
-                  onAction: () => openSeeAll(context, ref, const SeeAllRanking(RankingType.trending))),
-            ),
-            Builder(builder: (_) {
-              // Même format pour toute la rangée (carré si audio et vidéo s'y mélangent)
-              final row = capShelf(trendItems);
-              final wide = wideRow(row.shown);
-              return Shelf(
-                seeAll: row.seeAll ? teachingSeeAllCard(wide, () => openSeeAll(context, ref, const SeeAllRanking(RankingType.trending))) : null,
-                children: [
-                  for (var i = 0; i < row.shown.length; i++)
-                    RankCard(teaching: row.shown[i], rank: row.shown[i].rank ?? i + 1, wide: wide, width: shelfCardWidth(wide)),
+      // Ce message a touché des vies : témoignages publiés (rien tant qu'il n'y en a pas)
+      if (testimonies.isNotEmpty)
+        section(
+          'Ce message a touché des vies',
+          SingleChildScrollView(
+            key: const ValueKey('home-testimonies'),
+            scrollDirection: Axis.horizontal,
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            // Cartes de même hauteur (la plus haute fixe la rangée)
+            child: IntrinsicHeight(
+              child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                for (final (i, t) in testimonies.take(kShelfMax).indexed) ...[
+                  if (i > 0) const SizedBox(width: 12),
+                  FeaturedTestimonyCard(testimony: t, width: (MediaQuery.sizeOf(context).width - 56).clamp(240.0, 320.0)),
                 ],
-              );
-            }),
-          ]),
-        ),
-      if ((preachers.value ?? const []).isNotEmpty)
-        SliverSection(
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              child: SectionTitle('Pasteurs à découvrir', compact: true,
-                  onAction: () => openSeeAll(context, ref, const SeeAllList(SeeAllKind.preachers))),
+              ]),
             ),
-            preacherShelf(context, ref, preachers.value!),
-          ]),
+          ),
+          subtitle: 'Ce que des fidèles disent avoir reçu',
         ),
-      if (feed != null && media(feed.value ?? const []).isNotEmpty)
-        SliverSection(
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              child: SectionTitle('Nouveautés de vos églises', compact: true,
-                  onAction: () => openSeeAll(context, ref, const SeeAllList(SeeAllKind.followed))),
-            ),
-            for (final t in media(feed.value!).take(4)) TeachingRow(teaching: t),
-          ]),
-        ),
-      shelf('Les plus aimés', liked, RankingType.mostLiked),
-      shelf('Les plus partagés', shared, RankingType.mostShared),
-      shelf('En progression', rising, RankingType.rising),
+      if (news.isNotEmpty)
+        followed != null
+            ? section(
+                'Nouveautés de vos églises',
+                Column(children: [for (final t in news.take(4)) TeachingRow(teaching: t)]),
+                onAction: () => openSeeAll(context, ref, const SeeAllList(SeeAllKind.followed)),
+              )
+            : section('Nouveautés', _cards(news, () {})),
       if (series.isNotEmpty)
-        SliverSection(
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              child: SectionTitle('Séries & podcasts', compact: true,
-                  onAction: () => openSeeAll(context, ref, const SeeAllList(SeeAllKind.series))),
-            ),
-            Builder(builder: (_) {
-              final row = capShelf(series.values.toList());
-              return Shelf(
-                seeAll: row.seeAll
-                    ? SeeAllCard(width: 140, height: 140, onTap: () => openSeeAll(context, ref, const SeeAllList(SeeAllKind.series)))
-                    : null,
-                children: [
-                  for (final (s, t) in row.shown)
-                    SeriesCard(
-                      series: SeriesSummary(id: s.id, title: s.title, type: s.type, coverUrl: t.coverUrl),
-                      subtitle: '${t.preacher.fullName} · ${s.isPodcast ? 'Podcast' : 'Série'}',
-                    ),
-                ],
-              );
-            }),
-          ]),
+        section(
+          'Séries & podcasts',
+          Builder(builder: (_) {
+            final row = capShelf(series.values.toList());
+            return Shelf(
+              seeAll: row.seeAll
+                  ? SeeAllCard(width: 140, height: 140, onTap: () => openSeeAll(context, ref, const SeeAllList(SeeAllKind.series)))
+                  : null,
+              children: [
+                for (final (s, t) in row.shown)
+                  SeriesCard(
+                    series: SeriesSummary(id: s.id, title: s.title, type: s.type, coverUrl: t.coverUrl),
+                    subtitle: '${t.preacher.fullName} · ${s.isPodcast ? 'Podcast' : 'Série'}',
+                  ),
+              ],
+            );
+          }),
+          onAction: () => openSeeAll(context, ref, const SeeAllList(SeeAllKind.series)),
         ),
       if (short.isNotEmpty)
-        SliverSection(
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              child: SectionTitle('Courts messages (< 10 min)', compact: true,
-                  onAction: () => openSeeAll(context, ref, const SeeAllList(SeeAllKind.short))),
-            ),
-            _cards(short, () => openSeeAll(context, ref, const SeeAllList(SeeAllKind.short))),
-          ]),
+        section(
+          'Courts messages (< 10 min)',
+          _cards(short, () => openSeeAll(context, ref, const SeeAllList(SeeAllKind.short))),
+          onAction: () => openSeeAll(context, ref, const SeeAllList(SeeAllKind.short)),
+        ),
+      // Découvrir une église : sélection différente chaque jour, indépendante de la taille
+      if (churches.isNotEmpty)
+        section(
+          'Découvrir une église',
+          Shelf(
+            key: const ValueKey('home-discover-churches'),
+            spacing: 8,
+            children: [for (final o in churches) OrgCircle(org: o)],
+          ),
+          subtitle: 'Une sélection différente chaque jour',
         ),
       if (follows.isEmpty)
         SliverSection(
@@ -433,7 +419,52 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             child: _FollowPrompt(onTap: () => context.push('/welcome')),
           ),
         ),
+      // Tendances : une seule rangée, discrète, en bas (les classements vivent dans Explorer)
+      if (trendItems.isNotEmpty)
+        section(
+          'Tendances',
+          Builder(builder: (_) {
+            // Même format pour toute la rangée (carré si audio et vidéo s'y mélangent)
+            final row = capShelf(trendItems);
+            final wide = wideRow(row.shown);
+            return Shelf(
+              seeAll: row.seeAll ? teachingSeeAllCard(wide, () => openSeeAll(context, ref, const SeeAllRanking(RankingType.trending))) : null,
+              children: [
+                for (var i = 0; i < row.shown.length; i++)
+                  RankCard(teaching: row.shown[i], rank: row.shown[i].rank ?? i + 1, wide: wide, width: shelfCardWidth(wide)),
+              ],
+            );
+          }),
+          onAction: () => openSeeAll(context, ref, const SeeAllRanking(RankingType.trending)),
+          subtitle: 'Les plus écoutés cette semaine',
+        ),
     ];
+  }
+}
+
+/// Classement en rangée (Explorer › Classements) : « Les plus aimés », « Les plus partagés »,
+/// « En progression ». Rien si le classement est vide.
+class RankingShelf extends ConsumerWidget {
+  const RankingShelf({super.key, required this.title, required this.type});
+  final String title;
+  final RankingType type;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final raw = ref.watch(rankingProvider(homeRanking(type))).value?.items ?? const <Teaching>[];
+    if (raw.isEmpty) return const SizedBox.shrink();
+    final target = SeeAllRanking(type);
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 24),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16),
+          child: SectionTitle(title, compact: true, onAction: () => openSeeAll(context, ref, target)),
+        ),
+        // « Voir tout » si le classement a plus de 10 messages
+        _cards(raw, () => openSeeAll(context, ref, target), more: raw.length > kShelfMax),
+      ]),
+    );
   }
 }
 

@@ -20,6 +20,7 @@ import '../common/sheets.dart';
 import '../common/teaching_actions.dart';
 import '../common/teaching_tiles.dart' show PreacherAvatar, ChurchTag;
 import '../comments/comments_sheet.dart';
+import '../impact/impact_widgets.dart';
 import 'playback_sheets.dart';
 import 'leave_player.dart';
 
@@ -101,7 +102,9 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
           const SizedBox(height: 16),
           Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Expanded(child: Text(t.title, maxLines: 2, overflow: TextOverflow.ellipsis, style: AppText.title3.copyWith(fontWeight: FontWeight.w700))),
-            // Commentaires (bulle + nombre), masqués si le serveur ne les propose pas encore
+            // « Ce message m'a aidé » (étincelles + nombre), puis commentaires (masqués si le
+            // serveur ne les propose pas encore)
+            HelpedButton(teaching: t),
             CommentsButton(teaching: t),
             _LikeButton(teaching: t),
           ]),

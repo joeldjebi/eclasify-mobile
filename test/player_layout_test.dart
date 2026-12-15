@@ -21,6 +21,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:video_player/video_player.dart';
 
 import 'fake_comments.dart';
+import 'fake_impact.dart';
 
 // Disposition des lecteurs audio et vidéo : pages fixes (seule la liste des épisodes défile),
 // sans débordement sur petit et grand écran, texte 1× et 1,6×, clair et sombre ;
@@ -135,6 +136,7 @@ Future<ProviderContainer> _pump(
   final prefs = await SharedPreferences.getInstance();
   final container = ProviderContainer(overrides: [
     prefsProvider.overrideWithValue(prefs),
+    ...impactOverrides(),
     playerProvider.overrideWith(() => _FakePlayer(now ?? const NowPlaying())),
     videoProvider.overrideWith(() => _FakeVideo(session ?? const VideoSession())),
     seriesProvider.overrideWith((ref, id) async => SeriesDetail(series: _series, org: _org, teachings: episodes)),

@@ -23,6 +23,7 @@ import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'fake_impact.dart';
 
 // Squelettes de chargement (shimmer) et verset du jour (feuille plein écran, Partager, Copier).
 
@@ -58,6 +59,7 @@ Future<ProviderContainer> _pump(WidgetTester tester, Widget home,
   final prefs = await SharedPreferences.getInstance();
   final container = ProviderContainer(overrides: [
     prefsProvider.overrideWithValue(prefs),
+    ...impactOverrides(),
     meProvider.overrideWithValue(null),
     engagementProvider.overrideWith((ref) => _OfflineEngagement()),
     themesProvider.overrideWith((ref) async => defaultThemes),

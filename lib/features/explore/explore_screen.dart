@@ -15,12 +15,12 @@ import '../../ui/widgets.dart';
 import '../common/sheets.dart';
 import '../common/see_all.dart';
 import '../live/live_widgets.dart';
-import '../home/home_screen.dart' show preacherShelf;
+import '../home/home_screen.dart' show preacherShelf, RankingShelf;
 import 'theme_icons.dart';
 import '../common/page_skeletons.dart';
 
-/// Explorer : recherche, thèmes de besoin (icônes + nombre de messages), formats, pasteurs et
-/// églises vérifiées.
+/// Explorer : recherche, thèmes de besoin (icônes + nombre de messages), formats, pasteurs,
+/// classements (plus aimés, plus partagés, en progression) et églises vérifiées.
 class ExploreScreen extends ConsumerWidget {
   const ExploreScreen({super.key});
 
@@ -39,6 +39,7 @@ class ExploreScreen extends ConsumerWidget {
         ref.read(catalogSeedProvider.notifier).reshuffle();
         ref.invalidate(themesProvider);
         ref.invalidate(preachersProvider);
+        ref.invalidate(rankingProvider);
         await ref.read(organizationsProvider(null).future).catchError((_) => Paginated<OrgSummary>(items: const [], total: 0));
       },
       slivers: [
@@ -114,6 +115,14 @@ class ExploreScreen extends ConsumerWidget {
               preacherShelf(context, ref, preachers.value!),
             ]),
           ),
+        // Classements (popularité) : ils ont quitté l'accueil, qui met en avant l'impact des messages
+        const SliverToBoxAdapter(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            RankingShelf(key: ValueKey('explore-most-liked'), title: 'Les plus aimés', type: RankingType.mostLiked),
+            RankingShelf(key: ValueKey('explore-most-shared'), title: 'Les plus partagés', type: RankingType.mostShared),
+            RankingShelf(key: ValueKey('explore-rising'), title: 'En progression', type: RankingType.rising),
+          ]),
+        ),
         const SliverToBoxAdapter(
             child: Padding(padding: EdgeInsets.symmetric(horizontal: 16), child: SectionTitle('Églises vérifiées', compact: true))),
         orgs.when(

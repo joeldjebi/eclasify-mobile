@@ -20,6 +20,7 @@ import 'package:video_player/video_player.dart';
 import 'package:video_player_platform_interface/video_player_platform_interface.dart';
 
 import 'fake_comments.dart';
+import 'fake_impact.dart';
 
 // Bug signalé : « quand le fidèle réduit la vidéo, elle ne peut plus être visualisée ».
 // Cycle de vie du contrôleur vidéo : réduire → le mini-lecteur affiche la vidéo (même contrôleur,
@@ -177,6 +178,7 @@ void main() {
     final prefs = await SharedPreferences.getInstance();
     container = ProviderContainer(overrides: [
       prefsProvider.overrideWithValue(prefs),
+      ...impactOverrides(),
       playerProvider.overrideWith(_FakePlayer.new),
       catalogProvider.overrideWith((ref) => throw StateError('hors ligne')),
       commentsRepositoryProvider.overrideWithValue(FakeComments(page: sampleComments())),

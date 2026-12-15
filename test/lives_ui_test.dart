@@ -29,6 +29,7 @@ import 'package:intl/date_symbol_data_local.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'fake_lives.dart';
+import 'fake_impact.dart';
 
 // Directs à l'écran : rangée « En direct » de l'accueil, badge LIVE (Explorer), écran du direct
 // pour chaque plateforme (lecteur intégré simulé), clair et sombre, texte 1× et 1,6×.
@@ -118,6 +119,7 @@ Future<ProviderContainer> _pump(
   final container = ProviderContainer(
     overrides: [
       prefsProvider.overrideWithValue(prefs),
+      ...impactOverrides(),
       meProvider.overrideWithValue(null),
       homePoolProvider.overrideWith((ref) async => [_t('t-1'), _t('t-2')]),
       rankingProvider.overrideWith((ref, q) async => RankingResult([_t('t-1'), _t('t-2')])),

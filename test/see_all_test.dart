@@ -7,6 +7,7 @@ import 'package:eclesify/core/auth/auth_controller.dart';
 import 'package:eclesify/core/storage/local_store.dart';
 import 'package:eclesify/features/common/see_all.dart';
 import 'package:eclesify/features/common/teaching_tiles.dart';
+import 'package:eclesify/features/explore/explore_screen.dart';
 import 'package:eclesify/features/home/home_screen.dart';
 import 'package:eclesify/ui/banner.dart' show rootNavigatorKey;
 import 'package:eclesify/ui/theme.dart';
@@ -20,6 +21,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:eclesify/core/lives/lives_state.dart';
 
 import 'fake_lives.dart';
+import 'fake_impact.dart';
 
 // Rangées horizontales de l'accueil : 10 éléments au plus ; au-delà, une carte « Voir tout » en
 // 11e position. Chaque titre de section est un lien « Titre › » vers la page « Voir tout ».
@@ -46,7 +48,8 @@ class _OfflineEngagement extends EngagementRepository {
 }
 
 /// Accueil dans un routeur minimal ; les pages « Voir tout » sont remplacées par un repère.
-Future<GoRouter> _pumpHome(WidgetTester tester, {required int count, double scale = 1.0, Brightness brightness = Brightness.light}) async {
+Future<GoRouter> _pumpHome(WidgetTester tester,
+    {required int count, double scale = 1.0, Brightness brightness = Brightness.light, Widget screen = const HomeScreen()}) async {
   tester.view.physicalSize = const Size(375, 812) * 3;
   tester.view.devicePixelRatio = 3;
   addTearDown(tester.view.reset);
@@ -55,6 +58,7 @@ Future<GoRouter> _pumpHome(WidgetTester tester, {required int count, double scal
   final items = [for (var i = 1; i <= count; i++) _t(i)];
   final container = ProviderContainer(overrides: [
     prefsProvider.overrideWithValue(prefs),
+    ...impactOverrides(),
     meProvider.overrideWithValue(null),
     homePoolProvider.overrideWith((ref) async => items),
     rankingProvider.overrideWith((ref, q) async => RankingResult(items.take(q.limit).toList())),
@@ -63,10 +67,11 @@ Future<GoRouter> _pumpHome(WidgetTester tester, {required int count, double scal
     themesProvider.overrideWith((ref) async => defaultThemes),
     // Tirer pour rafraîchir recharge aussi les directs : pas d'appel réseau dans les tests
     livesRepositoryProvider.overrideWithValue(FakeLivesRepository()),
+    organizationsProvider.overrideWith((ref, q) async => Paginated(items: [_org], total: 1)),
   ]);
   addTearDown(container.dispose);
   final router = GoRouter(navigatorKey: rootNavigatorKey, initialLocation: '/home', routes: [
-    GoRoute(path: '/home', builder: (_, _) => const HomeScreen(), routes: [
+    GoRoute(path: '/home', builder: (_, _) => screen, routes: [
       GoRoute(path: 'all/:kind', builder: (_, s) => Scaffold(body: Text('voir-tout ${s.pathParameters['kind']}'))),
     ]),
     GoRoute(path: '/trends', builder: (_, _) => const Scaffold(body: Text('classements'))),
@@ -119,8 +124,13 @@ void main() {
     for (final scale in [1.0, AppTextScale.max]) {
       testWidgets('plus de 10 éléments : 10 cartes puis « Voir tout » dans chaque rangée (${brightness.name}, $scale×)', (tester) async {
         await _pumpHome(tester, count: 15, scale: scale, brightness: brightness);
-        // Tendances, Pasteurs, Les plus aimés / partagés / En progression, Courts messages
-        expect(await _seeAllCards(tester), 6);
+        // Accueil : Courts messages et Tendances (en bas)
+        expect(await _seeAllCards(tester), 2);
+        expect(tester.takeException(), isNull);
+        // Explorer : Pasteurs, puis les classements venus de l'accueil (plus aimés, plus
+        // partagés, en progression)
+        await _pumpHome(tester, count: 15, scale: scale, brightness: brightness, screen: const ExploreScreen());
+        expect(await _seeAllCards(tester), 4);
         expect(tester.takeException(), isNull);
       });
     }
@@ -131,7 +141,7 @@ void main() {
     expect(await _seeAllCards(tester), 0);
     await tester.drag(find.byType(Scrollable).first, const Offset(0, 5000));
     await tester.pumpAndSettle();
-    expect(find.byKey(const ValueKey('section-link-Tendances cette semaine')), findsOneWidget);
+    expect(find.byKey(const ValueKey('section-link-Tendances')), findsOneWidget);
   });
 
   testWidgets('une rangée montre au plus 10 cartes de prédication', (tester) async {
@@ -147,12 +157,13 @@ void main() {
     final router = await _pumpHome(tester, count: 15);
     String location() => router.routerDelegate.currentConfiguration.last.matchedLocation;
 
-    final preachers = find.byKey(const ValueKey('section-link-Pasteurs à découvrir'));
-    await _scrollTo(tester, preachers);
-    await tester.tap(preachers);
+    // Titre-lien de la rangée « Tendances » (en bas) : vers les classements
+    final trends = find.byKey(const ValueKey('section-link-Tendances'));
+    await _scrollTo(tester, trends);
+    await tester.tap(trends);
     await tester.pumpAndSettle();
-    expect(find.text('voir-tout preachers'), findsOneWidget);
-    router.pop();
+    expect(find.text('classements'), findsOneWidget);
+    router.go('/home');
     await tester.pumpAndSettle();
 
     // Carte « Voir tout » de la rangée « Courts messages » (11e position)

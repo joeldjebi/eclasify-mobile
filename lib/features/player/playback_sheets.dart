@@ -14,7 +14,9 @@ import '../../core/player/video_controller.dart';
 import '../../ui/haptics.dart';
 import '../../ui/tokens.dart';
 import '../../ui/widgets.dart';
+import '../../core/api/impact.dart';
 import '../common/teaching_actions.dart';
+import '../impact/impact_widgets.dart';
 
 // Feuilles d'options du lecteur (audio et vidéo), dans le style des feuilles iOS.
 
@@ -815,6 +817,7 @@ Future<void> showPlayerOptions(
     builder: (sheet) => Consumer(builder: (_, ref, _) {
       final o = ref.watch(playbackOptionsProvider);
       final downloaded = ref.watch(downloadsProvider).containsKey(t.id);
+      final helped = watchImpact(ref, t).helpedCount;
       void then(void Function() action) {
         Navigator.pop(sheet);
         action();
@@ -836,6 +839,12 @@ Future<void> showPlayerOptions(
           style: AppText.footnote.tint(context.colors.secondaryLabel),
         ),
         actions: [
+          OptionAction(
+            icon: CupertinoIcons.quote_bubble,
+            label: 'Témoignages',
+            value: helped > 0 ? '${formatCount(helped)} aidé${helped > 1 ? 's' : ''}' : null,
+            onPressed: () => then(() => showTestimoniesSheet(context, t)),
+          ),
           OptionAction(
             icon: CupertinoIcons.share,
             label: 'Partager',

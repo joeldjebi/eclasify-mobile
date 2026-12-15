@@ -22,6 +22,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:video_player_platform_interface/video_player_platform_interface.dart';
 
 import 'fake_comments.dart';
+import 'fake_impact.dart';
 
 // Bug signalé sur iPhone : « lors de la lecture d'un audio ou d'une vidéo, quand je clique sur la
 // croix (X) pour fermer, l'app mouline infiniment ». La croix vidait la séance sans quitter le
@@ -215,6 +216,7 @@ void main() {
     final prefs = await SharedPreferences.getInstance();
     container = ProviderContainer(overrides: [
       prefsProvider.overrideWithValue(prefs),
+      ...impactOverrides(),
       playerProvider.overrideWith(_FakePlayer.new),
       catalogProvider.overrideWithValue(_FakeCatalog({_audioT.id: _audioT, _videoT.id: _videoT})),
       commentsRepositoryProvider.overrideWithValue(FakeComments(page: sampleComments())),

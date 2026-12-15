@@ -26,6 +26,8 @@ import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'fake_impact.dart';
+import 'package:eclesify/features/impact/impact_widgets.dart';
 
 // Écrans de la refonte (Accueil, Classements, Pasteur, Église, Explorer, Bibliothèque, Profil) :
 // rendu sans débordement en clair et en sombre, texte 1× et 1,6×, sur un téléphone de 375 px ;
@@ -78,7 +80,8 @@ Future<ProviderContainer> _pump(WidgetTester tester, Widget home,
     void Function(ProviderContainer)? setup,
     Size size = const Size(375, 812),
     Me? me,
-    List<Override> extra = const []}) async {
+    List<Override> extra = const [],
+    List<Override>? impact}) async {
   tester.view.physicalSize = size * 3;
   tester.view.devicePixelRatio = 3;
   addTearDown(tester.view.reset);
@@ -87,6 +90,12 @@ Future<ProviderContainer> _pump(WidgetTester tester, Widget home,
   final ranking = RankingResult(_teachings);
   final container = ProviderContainer(overrides: [
     prefsProvider.overrideWithValue(prefs),
+    ...?impact,
+    if (impact == null)
+      ...impactOverrides(
+        impact: FakeImpactRepository(needsItems: sampleNeeds, featuredItems: [for (final t in _teachings.take(3)) sampleTestimony('tm-${t.id}', teaching: t)]),
+        churches: [_org],
+        recent: _teachings),
     meProvider.overrideWithValue(me),
     homePoolProvider.overrideWith((ref) async => _teachings),
     rankingProvider.overrideWith((ref, q) async => ranking),
@@ -272,27 +281,69 @@ void main() {
     await _done(tester);
   });
 
-  testWidgets('Accueil : sections dans l’ordre, cartes d’étagère, chiffres de classement', (tester) async {
-    await _pump(tester, const HomeScreen(), scale: 1);
+  testWidgets('Accueil : sections dans l’ordre (impact avant popularité), cartes d’étagère, chiffres de classement', (tester) async {
+    final history = [
+      for (final t in _teachings.take(2)) HistoryEntry.fromTeaching(t, at: DateTime(2026, 12, 1), positionSec: 300, durationSec: 2580),
+    ];
+    // Écran très haut : toutes les sections sont construites d'un coup
+    await _pump(tester, const HomeScreen(),
+        scale: 1, size: const Size(375, 6000), extra: [continueListeningProvider.overrideWithValue(history)]);
+    await tester.pump(const Duration(milliseconds: 100));
     // En-tête de la maquette : salutation (pas de grand titre « Accueil »), verset, puces
     expect(find.byKey(const ValueKey('home-greeting')), findsOneWidget);
     expect(find.byKey(const ValueKey('home-verse')), findsOneWidget);
     expect(find.text('Tout'), findsOneWidget);
     expect(find.text('Audio'), findsOneWidget);
     expect(find.text('Vidéo'), findsOneWidget);
-    expect(find.textContaining('À LA UNE'), findsOneWidget);
-    expect(find.text('Tendances cette semaine'), findsOneWidget);
-    await tester.drag(find.byType(Scrollable).first, const Offset(0, -500));
-    await tester.pump();
-    expect(find.text('Pasteurs à découvrir'), findsOneWidget);
-    await tester.drag(find.byType(Scrollable).first, const Offset(0, 500));
-    await tester.pumpAndSettle(const Duration(milliseconds: 100));
-    // Rang « 2 » en grand (le 1 est à la une)
+    // Ordre : verset · Reprendre · Pour ce que vous vivez · témoignages · Nouveautés · Séries ·
+    // Découvrir une église · Tendances (une seule rangée, en bas)
+    double top(String text) => tester.getRect(find.text(text).first).top;
+    final order = [
+      'Reprendre la lecture',
+      'Pour ce que vous vivez',
+      'Ce message a touché des vies',
+      'Nouveautés',
+      'Séries & podcasts',
+      'Découvrir une église',
+      'Tendances',
+    ];
+    expect(top(order.first), greaterThan(tester.getRect(find.byKey(const ValueKey('home-verse'))).bottom));
+    for (var i = 1; i < order.length; i++) {
+      expect(top(order[i]), greaterThan(top(order[i - 1])), reason: '${order[i]} après ${order[i - 1]}');
+    }
+    // Les classements de popularité ont quitté l'accueil (ils sont dans Explorer)
+    for (final gone in ['Les plus aimés', 'Les plus partagés', 'En progression', 'Pasteurs à découvrir', 'Tendances cette semaine']) {
+      expect(find.text(gone), findsNothing, reason: gone);
+    }
+    expect(find.textContaining('À LA UNE'), findsNothing);
+    // Besoins (pastilles) et témoignages (carrousel)
+    expect(find.bySemanticsLabel('Je traverse un deuil'), findsOneWidget);
+    expect(find.byType(FeaturedTestimonyCard), findsNWidgets(3));
+    // Rang « 2 » en grand dans Tendances
     expect(find.text('2'), findsWidgets);
     // Filtre Vidéo : les messages audio disparaissent des étagères
     await tester.tap(find.text('Vidéo'));
     await tester.pump();
     expect(find.text('$_longTitle t-3'), findsNothing);
+    await _done(tester);
+  });
+
+  testWidgets('Accueil : sections vides masquées (pas encore de témoignage ni de besoin)', (tester) async {
+    await _pump(tester, const HomeScreen(), scale: 1, size: const Size(375, 6000), impact: impactOverrides(recent: _teachings));
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(find.text('Pour ce que vous vivez'), findsNothing);
+    expect(find.text('Ce message a touché des vies'), findsNothing);
+    expect(find.text('Découvrir une église'), findsNothing);
+    expect(find.text('Tendances'), findsOneWidget);
+    await _done(tester);
+  });
+
+  testWidgets('Explorer : classements venus de l’accueil (plus aimés, plus partagés, en progression)', (tester) async {
+    await _pump(tester, const ExploreScreen(), scale: 1, size: const Size(375, 4000));
+    await tester.pump(const Duration(milliseconds: 100));
+    for (final title in ['Les plus aimés', 'Les plus partagés', 'En progression']) {
+      expect(find.byKey(ValueKey('section-link-$title')), findsOneWidget, reason: title);
+    }
     await _done(tester);
   });
 
