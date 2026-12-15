@@ -1,0 +1,360 @@
+import 'dart:io';
+import 'dart:math' as math;
+import 'dart:typed_data';
+import 'dart:ui' as ui;
+
+import 'package:flutter/painting.dart';
+import 'package:flutter_svg/flutter_svg.dart';
+import 'package:path_provider/path_provider.dart';
+
+import '../../core/config.dart';
+import '../../ui/tokens.dart';
+import 'verse_of_the_day.dart';
+
+/// Format de l'image de partage du verset du jour.
+enum VerseCardFormat {
+  /// Carré, pour une discussion (WhatsApp, Messenger, SMS…).
+  chat('Discussion', 1080, 1080),
+
+  /// Vertical 9:16, pour un statut WhatsApp ou une story.
+  status('Statut WhatsApp', 1080, 1920);
+
+  const VerseCardFormat(this.label, this.width, this.height);
+
+  /// Nom affiché dans la feuille.
+  final String label;
+
+  /// Dimensions de l'image, en pixels.
+  final int width;
+  final int height;
+
+  Size get size => Size(width.toDouble(), height.toDouble());
+  double get aspectRatio => width / height;
+}
+
+/// Mesures d'un format : marges, tailles de texte, zones sûres des statuts (la barre de
+/// progression en haut, la zone de réponse en bas).
+class _Metrics {
+  const _Metrics({
+    required this.pad,
+    required this.top,
+    required this.bottom,
+    required this.logoWidth,
+    required this.logoGap,
+    required this.labelSize,
+    required this.labelGap,
+    required this.verseMax,
+    required this.verseMin,
+    required this.referenceSize,
+    required this.referenceGap,
+    required this.bandGap,
+    required this.bandPad,
+    required this.bandRadius,
+    required this.iconSize,
+    required this.taglineSize,
+    required this.lineSize,
+  });
+
+  final double pad, top, bottom, logoWidth, logoGap, labelSize, labelGap;
+  final double verseMax, verseMin, referenceSize, referenceGap;
+  final double bandGap, bandPad, bandRadius, iconSize, taglineSize, lineSize;
+
+  static const chat = _Metrics(
+    pad: 76, top: 76, bottom: 60, logoWidth: 300, logoGap: 48, labelSize: 23, labelGap: 36,
+    verseMax: 74, verseMin: 26, referenceSize: 27, referenceGap: 30,
+    bandGap: 48, bandPad: 28, bandRadius: 40, iconSize: 112, taglineSize: 32, lineSize: 23,
+  );
+
+  static const status = _Metrics(
+    pad: 84, top: 220, bottom: 210, logoWidth: 400, logoGap: 72, labelSize: 29, labelGap: 48,
+    verseMax: 96, verseMin: 30, referenceSize: 33, referenceGap: 40,
+    bandGap: 72, bandPad: 32, bandRadius: 46, iconSize: 128, taglineSize: 37, lineSize: 27,
+  );
+
+  static _Metrics of(VerseCardFormat f) => f == VerseCardFormat.chat ? chat : status;
+}
+
+/// Plus petite taille du verset avant de déclarer l'image impossible à composer.
+const _verseFloor = 14.0;
+
+/// Proportions des dessins du logo (viewBox des SVG de la charte).
+const _horizontalLogoRatio = 467.44 / 110.25;
+const _symbolRatio = 92 / 70.27;
+
+/// Mise en page calculée d'une image de verset (exposée pour les tests : rien ne déborde).
+class VerseCardLayout {
+  VerseCardLayout._({
+    required this.format,
+    required this.logo,
+    required this.label,
+    required this.verse,
+    required this.reference,
+    required this.band,
+    required this.icon,
+    required this.tagline,
+    required this.line,
+    required this.verseFontSize,
+    required this.fits,
+    required List<TextPainter> painters,
+    required this.verseLineCount,
+  }) : _painters = painters;
+
+  final VerseCardFormat format;
+
+  /// Zones de l'image, en pixels.
+  final Rect logo, label, verse, reference, band, icon, tagline, line;
+
+  /// Taille retenue pour le texte du verset.
+  final double verseFontSize;
+
+  /// Nombre de lignes du verset.
+  final int verseLineCount;
+
+  /// Le verset tient en entier entre l'en-tête et le bandeau.
+  final bool fits;
+
+  // label, verset, référence, accroche, ligne du bandeau
+  final List<TextPainter> _painters;
+
+  /// Toutes les zones de contenu, de haut en bas.
+  List<Rect> get blocks => [logo, label, verse, reference, band];
+
+  void dispose() {
+    for (final p in _painters) {
+      p.dispose();
+    }
+  }
+}
+
+TextPainter _painter(InlineSpan span, double maxWidth, {TextAlign align = TextAlign.center}) =>
+    TextPainter(text: span, textAlign: align, textDirection: TextDirection.ltr)..layout(maxWidth: maxWidth);
+
+/// Calcule la mise en page : le verset prend la plus grande taille (entre un maximum et un
+/// minimum propres au format) qui le laisse tenir en entier entre l'en-tête et le bandeau.
+VerseCardLayout layoutVerseCard(Verse verse, VerseCardFormat format,
+    {StoreLinks links = storeLinks, String? fontFamily}) {
+  final m = _Metrics.of(format);
+  final w = format.width.toDouble(), h = format.height.toDouble();
+  final contentWidth = w - 2 * m.pad;
+  TextStyle style(double size, FontWeight weight, Color color, {double height = 1.25, double spacing = 0}) =>
+      TextStyle(fontFamily: fontFamily, fontSize: size, fontWeight: weight, color: color, height: height, letterSpacing: spacing);
+
+  // En-tête : logo horizontal, puis « VERSET DU JOUR » entre deux filets
+  final logoHeight = m.logoWidth / _horizontalLogoRatio;
+  final logo = Rect.fromLTWH((w - m.logoWidth) / 2, m.top, m.logoWidth, logoHeight);
+  final label = _painter(
+      TextSpan(text: 'VERSET DU JOUR', style: style(m.labelSize, FontWeight.w600, BrandColors.gold, spacing: m.labelSize * 0.22)),
+      contentWidth);
+  final labelRect = Rect.fromLTWH((w - label.width) / 2, logo.bottom + m.logoGap, label.width, label.height);
+
+  // Bandeau d'appel à l'action, collé en bas
+  final bandWidth = w - 2 * (m.pad - 12);
+  final textWidth = bandWidth - 2 * m.bandPad - m.iconSize - m.bandPad * 0.85;
+  final tagline = _painter(
+      TextSpan(text: StoreLinks.tagline, style: style(m.taglineSize, FontWeight.w700, BrandColors.anthracite, height: 1.18, spacing: -0.3)),
+      textWidth,
+      align: TextAlign.left);
+  // Lignes du bandeau, l'adresse en gras (« Bientôt sur l'App Store… », « En attendant : … »)
+  final lineStyle = style(m.lineSize, FontWeight.w500, BrandColors.anthracite.withValues(alpha: 0.8), height: 1.3);
+  final lines = links.imageLines.join('\n');
+  final urlAt = lines.lastIndexOf(links.imageUrl);
+  final line = _painter(
+      TextSpan(style: lineStyle, children: [
+        TextSpan(text: lines.substring(0, urlAt)),
+        TextSpan(text: links.imageUrl, style: lineStyle.copyWith(fontWeight: FontWeight.w700, color: BrandColors.anthracite)),
+        TextSpan(text: lines.substring(urlAt + links.imageUrl.length)),
+      ]),
+      textWidth,
+      align: TextAlign.left);
+  final lineGap = m.lineSize * 0.45;
+  final bandTextHeight = tagline.height + lineGap + line.height;
+  final bandHeight = math.max(m.iconSize, bandTextHeight) + 2 * m.bandPad;
+  final band = Rect.fromLTWH((w - bandWidth) / 2, h - m.bottom - bandHeight, bandWidth, bandHeight);
+  final icon = Rect.fromLTWH(band.left + m.bandPad, band.center.dy - m.iconSize / 2, m.iconSize, m.iconSize);
+  final textLeft = icon.right + m.bandPad * 0.85;
+  final textTop = band.center.dy - bandTextHeight / 2;
+  final taglineRect = Rect.fromLTWH(textLeft, textTop, tagline.width, tagline.height);
+  final lineRect = Rect.fromLTWH(textLeft, taglineRect.bottom + lineGap, line.width, line.height);
+
+  // Référence : « Lamentations 3.22-23 · Louis Segond 1910 »
+  final reference = _painter(
+      TextSpan(children: [
+        TextSpan(text: verse.reference, style: style(m.referenceSize, FontWeight.w600, BrandColors.gold)),
+        TextSpan(text: ' · ${Verse.version}', style: style(m.referenceSize, FontWeight.w400, BrandColors.ivoryMuted)),
+      ]),
+      contentWidth);
+
+  // Verset : la plus grande taille qui tient
+  final areaTop = labelRect.bottom + m.labelGap;
+  final areaBottom = band.top - m.bandGap;
+  final maxVerseHeight = areaBottom - areaTop - m.referenceGap - reference.height;
+  TextPainter verseAt(double size) {
+    final quote = style(size, FontWeight.w500, BrandColors.gold, height: 1.32, spacing: -0.01 * size);
+    return _painter(
+        TextSpan(children: [
+          TextSpan(text: '«\u00A0', style: quote),
+          TextSpan(text: verse.text, style: quote.copyWith(color: BrandColors.ivory)),
+          TextSpan(text: '\u00A0»', style: quote),
+        ]),
+        contentWidth);
+  }
+
+  var size = m.verseMax;
+  var versePainter = verseAt(size);
+  while (versePainter.height > maxVerseHeight && size > _verseFloor) {
+    versePainter.dispose();
+    size = size > m.verseMin ? size - 1 : size - 0.5;
+    versePainter = verseAt(size);
+  }
+  final fits = versePainter.height <= maxVerseHeight;
+
+  // Verset et référence centrés dans l'espace libre
+  final blockHeight = versePainter.height + m.referenceGap + reference.height;
+  final blockTop = areaTop + math.max(0.0, (areaBottom - areaTop - blockHeight) / 2);
+  final verseRect = Rect.fromLTWH((w - versePainter.width) / 2, blockTop, versePainter.width, versePainter.height);
+  final referenceRect =
+      Rect.fromLTWH((w - reference.width) / 2, verseRect.bottom + m.referenceGap, reference.width, reference.height);
+
+  return VerseCardLayout._(
+    format: format,
+    logo: logo,
+    label: labelRect,
+    verse: verseRect,
+    reference: referenceRect,
+    band: band,
+    icon: icon,
+    tagline: taglineRect,
+    line: lineRect,
+    verseFontSize: size,
+    fits: fits,
+    verseLineCount: versePainter.computeLineMetrics().length,
+    painters: [label, versePainter, reference, tagline, line],
+  );
+}
+
+/// Dessins de la charte (SVG des assets), chargés une fois.
+Future<PictureInfo>? _horizontalLogo;
+Future<PictureInfo>? _symbol;
+
+Future<PictureInfo> _loadSvg(String asset) => vg.loadPicture(SvgAssetLoader(asset), null);
+
+void _drawPicture(Canvas canvas, PictureInfo info, Rect rect) {
+  canvas.save();
+  canvas.translate(rect.left, rect.top);
+  canvas.scale(rect.width / info.size.width, rect.height / info.size.height);
+  canvas.drawPicture(info.picture);
+  canvas.restore();
+}
+
+/// Dessine l'image du verset dans [canvas] (mêmes couleurs quel que soit le mode du téléphone).
+void paintVerseCard(Canvas canvas, VerseCardLayout l, {required PictureInfo logo, required PictureInfo symbol}) {
+  final size = l.format.size;
+  final w = size.width, h = size.height;
+  final full = Offset.zero & size;
+
+  // Fond : dégradé anthracite diagonal de la charte
+  canvas.drawRect(
+      full,
+      Paint()
+        ..shader = ui.Gradient.linear(
+            Offset(w * 0.2, 0), Offset(w * 0.8, h), const [BrandColors.anthraciteLight, BrandColors.anthracite]));
+
+  // Halo doré derrière le logo, puis ondes concentriques discrètes (« la Parole qui résonne »)
+  final origin = l.logo.center;
+  canvas.drawCircle(
+      origin,
+      w * 0.75,
+      Paint()
+        ..shader = ui.Gradient.radial(origin, w * 0.75,
+            [BrandColors.gold.withValues(alpha: 0.13), BrandColors.gold.withValues(alpha: 0)]));
+  final ringStep = w * 0.105;
+  for (var i = 1; i <= 14; i++) {
+    final alpha = 0.07 * (1 - i / 15);
+    canvas.drawCircle(
+        origin,
+        l.logo.width * 0.42 + i * ringStep,
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = w / 540
+          ..color = BrandColors.ivory.withValues(alpha: alpha));
+  }
+
+  // En-tête
+  _drawPicture(canvas, logo, l.logo);
+  final rule = Paint()
+    ..color = BrandColors.gold.withValues(alpha: 0.55)
+    ..strokeWidth = w / 540;
+  final ruleLength = l.label.height * 1.6;
+  final ruleGap = l.label.height * 0.6;
+  final ruleY = l.label.center.dy;
+  canvas.drawLine(Offset(l.label.left - ruleGap - ruleLength, ruleY), Offset(l.label.left - ruleGap, ruleY), rule);
+  canvas.drawLine(Offset(l.label.right + ruleGap, ruleY), Offset(l.label.right + ruleGap + ruleLength, ruleY), rule);
+  final p = l._painters;
+  p[0].paint(canvas, l.label.topLeft);
+
+  // Verset et référence
+  p[1].paint(canvas, l.verse.topLeft);
+  p[2].paint(canvas, l.reference.topLeft);
+
+  // Bandeau publicitaire : or de la charte, icône de l'app, accroche, lien
+  final bandRadius = Radius.circular(l.band.height * 0.22);
+  canvas.drawRSuperellipse(
+      RSuperellipse.fromRectAndRadius(l.band, bandRadius),
+      Paint()
+        ..shader = ui.Gradient.linear(
+            l.band.topCenter, l.band.bottomCenter, const [BrandColors.goldLight, BrandColors.goldDark]));
+  canvas.drawRSuperellipse(
+      RSuperellipse.fromRectAndRadius(l.icon, Radius.circular(l.icon.width * 0.225)),
+      Paint()
+        ..shader = ui.Gradient.linear(
+            l.icon.topLeft, l.icon.bottomRight, const [BrandColors.anthraciteLight, BrandColors.anthracite]));
+  final symbolWidth = l.icon.width * 0.66;
+  final symbolHeight = symbolWidth / _symbolRatio;
+  _drawPicture(canvas, symbol,
+      Rect.fromCenter(center: l.icon.center, width: symbolWidth, height: symbolHeight));
+  p[3].paint(canvas, l.tagline.topLeft);
+  p[4].paint(canvas, l.line.topLeft);
+}
+
+/// Image (PNG) du verset du jour aux couleurs d'Eclesify, composée hors écran (sans réseau ni
+/// capture d'écran), à la taille exacte du format.
+Future<Uint8List> renderVerseCardPng(Verse verse, VerseCardFormat format,
+    {StoreLinks links = storeLinks, String? fontFamily}) async {
+  final logo = await (_horizontalLogo ??= _loadSvg('assets/brand/eclesify-horizontal-fond-sombre.svg'));
+  final symbol = await (_symbol ??= _loadSvg('assets/brand/eclesify-symbole-couleur-fond-sombre.svg'));
+  final layout = layoutVerseCard(verse, format, links: links, fontFamily: fontFamily);
+  final recorder = ui.PictureRecorder();
+  try {
+    paintVerseCard(Canvas(recorder), layout, logo: logo, symbol: symbol);
+  } finally {
+    layout.dispose();
+  }
+  final picture = recorder.endRecording();
+  final image = await picture.toImage(format.width, format.height);
+  picture.dispose();
+  try {
+    final data = await image.toByteData(format: ui.ImageByteFormat.png);
+    if (data == null) throw StateError('Image du verset : encodage PNG impossible');
+    return data.buffer.asUint8List();
+  } finally {
+    image.dispose();
+  }
+}
+
+/// Nom du fichier partagé (« eclesify-verset-lm-3-22-23-discussion.png »).
+String verseCardFileName(Verse verse, VerseCardFormat format) {
+  String slug(String s) => s
+      .toLowerCase()
+      .replaceAll(RegExp('[éèêë]'), 'e')
+      .replaceAll(RegExp('[^a-z0-9]+'), '-')
+      .replaceAll(RegExp(r'^-+|-+$'), '');
+  final kind = format == VerseCardFormat.chat ? 'discussion' : 'statut';
+  return 'eclesify-verset-${slug(verse.shortRef)}-$kind.png';
+}
+
+/// Écrit l'image dans le dossier temporaire de l'app et renvoie le fichier.
+Future<File> writeVerseCardFile(Uint8List png, Verse verse, VerseCardFormat format) async {
+  final dir = await getTemporaryDirectory();
+  final file = File('${dir.path}/${verseCardFileName(verse, format)}');
+  return file.writeAsBytes(png, flush: true);
+}

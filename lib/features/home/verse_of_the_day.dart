@@ -1,11 +1,15 @@
+import 'dart:math' as math;
+
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart' show Material, MaterialType;
 import 'package:flutter/services.dart';
 import 'package:share_plus/share_plus.dart';
 
+import '../../core/config.dart';
 import '../../ui/haptics.dart';
 import '../../ui/tokens.dart';
 import '../../ui/widgets.dart';
+import 'verse_share_card.dart';
 
 /// Verset biblique, texte intégral de la Louis Segond 1910 (domaine public).
 @immutable
@@ -60,9 +64,13 @@ Verse verseOfTheDay([DateTime? now]) {
   return verses[day % verses.length];
 }
 
-/// Texte partagé : « « texte » — Référence (LSG) », puis la mention de l'app.
-String verseShareText(Verse v) =>
-    '« ${v.text} » — ${v.reference} (${Verse.versionShort})\nPartagé depuis Eclesify';
+
+/// Texte partagé : « « texte » — Référence (LSG) », puis l'appel à télécharger l'app.
+String verseShareText(Verse v, {StoreLinks links = storeLinks}) =>
+    '«\u00A0${v.text}\u00A0» — ${v.reference} (${Verse.versionShort})\n${links.shareLine}';
+
+/// Compose l'image de partage d'un verset (remplaçable dans les tests).
+typedef VerseCardRenderer = Future<Uint8List> Function(Verse verse, VerseCardFormat format);
 
 /// Ouvre le verset en entier dans une feuille plein écran (façon iOS : la page d'en dessous
 /// recule et s'arrondit) ; glisser vers le bas ou « OK » la ferme.
@@ -74,22 +82,82 @@ Future<void> showVerseSheet(BuildContext context, Verse verse) {
   );
 }
 
-/// Feuille du verset du jour : texte complet en grands caractères, référence, version,
-/// Partager et Copier.
-class VerseSheet extends StatelessWidget {
-  const VerseSheet({super.key, required this.verse});
+/// Feuille du verset du jour : texte complet en grands caractères, référence, version, aperçu
+/// de l'image à partager (Discussion ou Statut WhatsApp), Partager (image + texte) et Copier
+/// (texte seul).
+class VerseSheet extends StatefulWidget {
+  const VerseSheet({super.key, required this.verse, this.renderer = renderVerseCardPng});
   final Verse verse;
+  final VerseCardRenderer renderer;
 
-  Future<void> _share(BuildContext context) async {
-    Haptics.light();
-    // iPad : la fenêtre de partage s'ancre sur le bouton
-    final box = context.findRenderObject() as RenderBox?;
-    final origin = box != null && box.hasSize ? box.localToGlobal(Offset.zero) & box.size : null;
-    await SharePlus.instance.share(ShareParams(
-      text: verseShareText(verse),
-      subject: 'Verset du jour — ${verse.reference}',
-      sharePositionOrigin: origin,
-    ));
+  @override
+  State<VerseSheet> createState() => _VerseSheetState();
+}
+
+class _VerseSheetState extends State<VerseSheet> {
+  var _format = VerseCardFormat.chat;
+  final _images = <VerseCardFormat, Future<Uint8List>>{};
+  var _sharing = false;
+
+  Verse get verse => widget.verse;
+
+  /// Image d'un format, composée une seule fois (un échec sera retenté au prochain appel).
+  Future<Uint8List> _image(VerseCardFormat f) {
+    final cached = _images[f];
+    if (cached != null) return cached;
+    final image = widget.renderer(verse, f);
+    image.then<void>((_) {}, onError: (Object _) {
+      if (identical(_images[f], image)) _images.remove(f);
+    });
+    return _images[f] = image;
+  }
+
+  /// Ancrage de la fenêtre de partage sur iPad : le bouton touché, sinon le bas de l'écran.
+  Rect _origin(BuildContext button) {
+    final box = button.findRenderObject();
+    if (box is RenderBox && box.attached && box.hasSize && !box.size.isEmpty) {
+      return box.localToGlobal(Offset.zero) & box.size;
+    }
+    final screen = MediaQuery.sizeOf(context);
+    return Rect.fromCenter(center: Offset(screen.width / 2, screen.height - 1), width: 2, height: 2);
+  }
+
+  Future<void> _share(BuildContext button) async {
+    if (_sharing) return;
+    final origin = _origin(button);
+    final format = _format;
+    final text = verseShareText(verse);
+    final subject = 'Verset du jour — ${verse.reference}';
+    setState(() => _sharing = true);
+    try {
+      XFile? image;
+      try {
+        final png = await _image(format);
+        final file = await writeVerseCardFile(png, verse, format);
+        image = XFile(file.path, mimeType: 'image/png', name: verseCardFileName(verse, format));
+      } catch (_) {
+        // Repli : le verset part en texte
+        if (mounted) {
+          showToast(context, 'L’image n’a pas pu être préparée : le verset est partagé en texte.');
+        }
+      }
+      if (image != null) {
+        try {
+          await SharePlus.instance.share(
+              ShareParams(text: text, subject: subject, files: [image], sharePositionOrigin: origin));
+          return;
+        } catch (_) {
+          if (mounted) {
+            showToast(context, 'L’image n’a pas pu être partagée : le verset est partagé en texte.');
+          }
+        }
+      }
+      await SharePlus.instance.share(ShareParams(text: text, subject: subject, sharePositionOrigin: origin));
+    } catch (_) {
+      if (mounted) showToast(context, 'Le partage n’a pas pu s’ouvrir. Réessayez ou copiez le verset.');
+    } finally {
+      if (mounted) setState(() => _sharing = false);
+    }
   }
 
   Future<void> _copy(BuildContext context) async {
@@ -154,12 +222,27 @@ class VerseSheet extends StatelessWidget {
                 const SizedBox(height: 16),
                 // Texte intégral, en grand, jamais tronqué
                 Text(
-                  '« ${verse.text} »',
+                  '«\u00A0${verse.text}\u00A0»',
                   key: const ValueKey('verse-text'),
                   style: AppText.title2.copyWith(fontWeight: FontWeight.w600, height: 1.4, letterSpacing: -0.2, color: c.label),
                 ),
                 const SizedBox(height: 16),
                 Text('${verse.reference} · ${Verse.version}', style: AppText.footnote.tint(c.secondaryLabel)),
+                const SizedBox(height: 28),
+                // Image à partager : format et aperçu
+                Text('Image à partager', style: AppText.footnote.copyWith(fontWeight: FontWeight.w600).tint(c.secondaryLabel)),
+                const SizedBox(height: 10),
+                SizedBox(
+                  width: double.infinity,
+                  child: Segmented<VerseCardFormat>(
+                    key: const ValueKey('verse-format'),
+                    value: _format,
+                    segments: {for (final f in VerseCardFormat.values) f: f.label},
+                    onChanged: (f) => setState(() => _format = f),
+                  ),
+                ),
+                const SizedBox(height: 14),
+                _Preview(format: _format, image: _image(_format)),
               ]),
             ),
           ),
@@ -173,6 +256,7 @@ class VerseSheet extends StatelessWidget {
                     label: 'Partager',
                     icon: CupertinoIcons.share,
                     height: 50,
+                    loading: _sharing,
                     onPressed: () => _share(button),
                   ),
                 ),
@@ -192,5 +276,62 @@ class VerseSheet extends StatelessWidget {
         ]),
       ),
     );
+  }
+}
+
+/// Aperçu de l'image à partager, aux proportions du format (hauteur limitée pour le 9:16).
+class _Preview extends StatelessWidget {
+  const _Preview({required this.format, required this.image});
+  final VerseCardFormat format;
+  final Future<Uint8List> image;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    return LayoutBuilder(builder: (context, constraints) {
+      final height = math.min(constraints.maxWidth / format.aspectRatio, 440.0);
+      final width = height * format.aspectRatio;
+      return Center(
+        child: Semantics(
+          label: 'Aperçu de l’image à partager, format ${format.label}',
+          image: true,
+          excludeSemantics: true,
+          child: Container(
+            key: const ValueKey('verse-preview'),
+            width: width,
+            height: height,
+            clipBehavior: Clip.antiAlias,
+            decoration: ShapeDecoration(
+              color: BrandColors.anthracite,
+              shape: AppRadius.shape(AppRadius.lg, side: BorderSide(color: c.separator)),
+            ),
+            child: FutureBuilder<Uint8List>(
+              future: image,
+              builder: (context, snap) {
+                if (snap.hasData) {
+                  return Image.memory(snap.data!,
+                      key: ValueKey('verse-preview-${format.name}'),
+                      width: width,
+                      height: height,
+                      fit: BoxFit.cover,
+                      filterQuality: FilterQuality.medium,
+                      gaplessPlayback: true);
+                }
+                if (snap.hasError) {
+                  return Padding(
+                    padding: const EdgeInsets.all(20),
+                    child: Center(
+                      child: Text('Aperçu indisponible.\nLe verset sera partagé en texte.',
+                          textAlign: TextAlign.center, style: AppText.footnote.tint(BrandColors.ivoryMuted)),
+                    ),
+                  );
+                }
+                return const Center(child: CupertinoActivityIndicator(color: BrandColors.ivory));
+              },
+            ),
+          ),
+        ),
+      );
+    });
   }
 }

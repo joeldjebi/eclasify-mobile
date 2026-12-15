@@ -287,7 +287,13 @@ void main() {
     ];
     // Écran très haut : toutes les sections sont construites d'un coup
     await _pump(tester, const HomeScreen(),
-        scale: 1, size: const Size(375, 6000), extra: [continueListeningProvider.overrideWithValue(history)]);
+        scale: 1,
+        size: const Size(375, 6000),
+        extra: [
+          continueListeningProvider.overrideWithValue(history),
+          // Deux messages mis en avant par le Super Admin
+          featuredTeachingsProvider.overrideWith((ref) async => _teachings.take(2).toList()),
+        ]);
     await tester.pump(const Duration(milliseconds: 100));
     // En-tête de la maquette : salutation (pas de grand titre « Accueil »), verset, puces
     expect(find.byKey(const ValueKey('home-greeting')), findsOneWidget);
@@ -299,6 +305,7 @@ void main() {
     // Découvrir une église · Tendances (une seule rangée, en bas)
     double top(String text) => tester.getRect(find.text(text).first).top;
     final order = [
+      'À la une',
       'Reprendre la lecture',
       'Pour ce que vous vivez',
       'Ce message a touché des vies',
@@ -315,7 +322,8 @@ void main() {
     for (final gone in ['Les plus aimés', 'Les plus partagés', 'En progression', 'Pasteurs à découvrir', 'Tendances cette semaine']) {
       expect(find.text(gone), findsNothing, reason: gone);
     }
-    expect(find.textContaining('À LA UNE'), findsNothing);
+    // « À la une » : les deux messages choisis par le Super Admin, juste sous le verset (et les directs)
+    expect(find.textContaining('À LA UNE'), findsNWidgets(2));
     // Besoins (pastilles) et témoignages (carrousel)
     expect(find.bySemanticsLabel('Je traverse un deuil'), findsOneWidget);
     expect(find.byType(FeaturedTestimonyCard), findsNWidgets(3));
@@ -334,6 +342,7 @@ void main() {
     expect(find.text('Pour ce que vous vivez'), findsNothing);
     expect(find.text('Ce message a touché des vies'), findsNothing);
     expect(find.text('Découvrir une église'), findsNothing);
+    expect(find.text('À la une'), findsNothing);
     expect(find.text('Tendances'), findsOneWidget);
     await _done(tester);
   });

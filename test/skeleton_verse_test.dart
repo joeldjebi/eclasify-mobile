@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:eclesify/core/api/api_client.dart';
 import 'package:eclesify/core/api/catalog.dart';
@@ -205,10 +206,12 @@ void main() {
       expect(verseOfTheDay(DateTime(2026, 1, 15)), verses.first);
     });
 
-    test('texte partagé : « texte » — Référence (LSG), puis la mention de l’app', () {
+    test('texte partagé : « texte » — Référence (LSG), puis l’appel à télécharger l’app', () {
       final v = verses.firstWhere((v) => v.shortRef == 'Ph 4.13');
       expect(verseShareText(v),
-          '« Je puis tout par celui qui me fortifie. » — Philippiens 4.13 (LSG)\nPartagé depuis Eclesify');
+          '«\u00A0Je puis tout par celui qui me fortifie.\u00A0» — Philippiens 4.13 (LSG)\n'
+          'Écoutez les prédications de vos églises sur Eclesify — bientôt sur l’App Store et Google Play. '
+          'En attendant : https://front.3virgules.online');
     });
 
     testWidgets('toucher la carte ouvre la feuille : texte complet, Partager, Copier', (tester) async {
@@ -224,9 +227,15 @@ void main() {
         if (call.method == 'Clipboard.setData') copied = (call.arguments as Map)['text'] as String?;
         return null;
       });
+      // Image de partage écrite dans le dossier temporaire
+      const pathChannel = MethodChannel('plugins.flutter.io/path_provider');
+      final temp = Directory.systemTemp.createTempSync('verse_sheet_test');
+      messenger.setMockMethodCallHandler(pathChannel, (call) async => temp.path);
       addTearDown(() {
         messenger.setMockMethodCallHandler(shareChannel, null);
         messenger.setMockMethodCallHandler(SystemChannels.platform, null);
+        messenger.setMockMethodCallHandler(pathChannel, null);
+        temp.deleteSync(recursive: true);
       });
 
       await _pump(tester, const HomeScreen(), overrides: [
@@ -239,7 +248,10 @@ void main() {
       expect(find.descendant(of: find.byKey(const ValueKey('home-verse')), matching: find.byIcon(CupertinoIcons.chevron_forward)),
           findsOneWidget);
       await tester.tap(find.byKey(const ValueKey('home-verse')));
-      await tester.pumpAndSettle();
+      // Pas de pumpAndSettle : l'indicateur de l'aperçu tourne tant que l'image se compose
+      for (var i = 0; i < 10; i++) {
+        await tester.pump(const Duration(milliseconds: 100));
+      }
 
       expect(find.text('Verset du jour'), findsOneWidget);
       final text = tester.widget<Text>(find.byKey(const ValueKey('verse-text')));
@@ -248,10 +260,16 @@ void main() {
       expect(find.text(verse.reference), findsOneWidget);
       expect(find.text('${verse.reference} · Louis Segond 1910'), findsOneWidget);
 
+      // Partager : l'image du verset (PNG) et le texte
       await tester.tap(find.byKey(const ValueKey('verse-share')));
-      await tester.pump();
+      for (var i = 0; i < 150 && shared.isEmpty; i++) {
+        await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 20)));
+        await tester.pump();
+      }
       expect(shared, hasLength(1));
       expect(shared.single['text'], verseShareText(verse));
+      expect(shared.single['mimeTypes'], ['image/png']);
+      expect((shared.single['paths']! as List).single as String, endsWith('-discussion.png'));
 
       await tester.tap(find.byKey(const ValueKey('verse-copy')));
       await tester.pump();

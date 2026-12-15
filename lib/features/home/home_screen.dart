@@ -111,6 +111,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     ref.invalidate(themesProvider);
     ref.invalidate(orgTeachingsProvider);
     ref.invalidate(homePoolProvider);
+    ref.invalidate(featuredTeachingsProvider);
     ref.invalidate(recentTeachingsProvider);
     ref.invalidate(needsProvider);
     ref.invalidate(featuredTestimoniesProvider);
@@ -300,6 +301,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     final followed = me != null && follows.isNotEmpty ? ref.watch(followedFeedProvider) : null;
     final latest = followed == null ? ref.watch(recentTeachingsProvider) : null;
     final churches = ref.watch(discoverChurchesProvider).value ?? const <OrgSummary>[];
+    // À la une : sélection de l'équipe Eclesify (Super Admin), sous les directs
+    final featured = media(ref.watch(featuredTeachingsProvider).value ?? const <Teaching>[]);
 
     final loading = trending.isLoading && pool.isLoading;
     // Chargement initial : squelette du fil (mêmes cartes, mêmes titres de section)
@@ -337,6 +340,33 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         );
 
     return [
+      if (featured.isNotEmpty)
+        section(
+          'À la une',
+          featured.length == 1
+              ? Padding(
+                  key: const ValueKey('home-featured'),
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  child: FeaturedCard(teaching: featured.first, label: _featuredLabel(featured.first)),
+                )
+              : SingleChildScrollView(
+                  key: const ValueKey('home-featured'),
+                  scrollDirection: Axis.horizontal,
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  // Cartes de même hauteur (la plus haute fixe la rangée)
+                  child: IntrinsicHeight(
+                    child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                      for (final (i, t) in featured.take(kShelfMax).indexed) ...[
+                        if (i > 0) const SizedBox(width: 12),
+                        SizedBox(
+                          width: (MediaQuery.sizeOf(context).width - 48).clamp(260.0, 420.0),
+                          child: FeaturedCard(teaching: t, label: _featuredLabel(t)),
+                        ),
+                      ],
+                    ]),
+                  ),
+                ),
+        ),
       const SliverToBoxAdapter(child: ResumeShelf()),
       // Pour ce que vous vivez : un besoin ouvre la page du thème
       if (needs.isNotEmpty)
@@ -616,3 +646,7 @@ class _FollowPrompt extends StatelessWidget {
     );
   }
 }
+
+/// Étiquette de la carte « À la une » (avec le type de série s'il y en a une).
+String _featuredLabel(Teaching t) =>
+    t.series == null ? 'À LA UNE' : 'À LA UNE · ${t.series!.isPodcast ? 'PODCAST' : 'SÉRIE'}';

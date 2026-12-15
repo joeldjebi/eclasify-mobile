@@ -13,6 +13,23 @@ class CatalogRepository {
   CatalogRepository(this.api);
   final ApiClient api;
 
+  /// Messages mis en avant par l'équipe Eclesify (Super Admin) : `GET /catalog/featured`
+  /// → `{ hero, heroes: [Teaching], collections }`. On prend `heroes` (repli : `hero`).
+  Future<List<Teaching>> featured() async {
+    final j = await api.get<Map<String, dynamic>>('/catalog/featured');
+    final raw = j['heroes'] is List ? j['heroes'] as List : (j['hero'] is Map ? [j['hero']] : const []);
+    final out = <Teaching>[];
+    for (final t in raw) {
+      if (t is! Map<String, dynamic>) continue;
+      try {
+        out.add(Teaching.fromJson(t));
+      } catch (_) {
+        // Élément illisible : ignoré plutôt que de masquer toute la sélection
+      }
+    }
+    return out;
+  }
+
   Future<List<Country>> countries() async {
     final data = await api.get<List<dynamic>>('/countries');
     return data.map((c) => Country.fromJson(c as Map<String, dynamic>)).toList();
@@ -139,6 +156,11 @@ List<Teaching> _refreshHistory(Ref ref, List<Teaching> fresh) {
   ref.read(playbackHistoryProvider.notifier).refreshFrom(fresh);
   return fresh;
 }
+
+/// « À la une » : sélection de l'équipe Eclesify (vide si rien n'est mis en avant).
+final featuredTeachingsProvider = FutureProvider<List<Teaching>>(
+  (ref) async => _refreshHistory(ref, await ref.read(catalogProvider).featured()),
+);
 
 final recentTeachingsProvider = FutureProvider(
   (ref) async => _refreshHistory(ref, (await ref.read(catalogProvider).teachings(limit: 10)).items),
