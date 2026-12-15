@@ -421,26 +421,3 @@ String initialsOf(String name) {
   final letters = words.take(2).map((w) => w.characters.first.toUpperCase());
   return letters.join();
 }
-
-/// Couleurs de la marque Eclesify (charte : brand/README.md), réservées aux créations aux
-/// couleurs de la marque (icône, image de partage du verset du jour) : jamais à l'interface.
-abstract final class BrandColors {
-  /// Or Eclesify : page du haut du logo sur fond sombre.
-  static const gold = Color(0xFFF2B544);
-
-  /// Dégradé or (vertical), uniquement en grand.
-  static const goldLight = Color(0xFFF7C766);
-  static const goldDark = Color(0xFFE9A633);
-
-  /// Anthracite : fond d'icône, texte sur or.
-  static const anthracite = Color(0xFF16130E);
-
-  /// Haut du dégradé de fond (diagonal) vers [anthracite].
-  static const anthraciteLight = Color(0xFF2B251C);
-
-  /// Ivoire : livre et logotype sur fond sombre.
-  static const ivory = Color(0xFFFBF7EE);
-
-  /// Texte secondaire sur fond anthracite (image sociale).
-  static const ivoryMuted = Color(0xFFCFC6B4);
-}

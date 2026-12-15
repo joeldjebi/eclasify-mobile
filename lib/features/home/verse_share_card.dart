@@ -74,6 +74,13 @@ class _Metrics {
   static _Metrics of(VerseCardFormat f) => f == VerseCardFormat.chat ? chat : status;
 }
 
+/// Couleurs de l'image : celles du mode clair de l'app (« Blanc épuré »), quel que soit le
+/// mode du téléphone. Contraste AA : encre, gris et bleus sur blanc, blanc sur bleu d'action.
+const _p = AppPalette.light;
+
+/// Bas du dégradé de fond : blanc à peine bleuté (≈ #F5F8FF).
+final _paleBlue = Color.lerp(_p.background, _p.accentSoft, 0.62)!;
+
 /// Plus petite taille du verset avant de déclarer l'image impossible à composer.
 const _verseFloor = 14.0;
 
@@ -143,7 +150,7 @@ VerseCardLayout layoutVerseCard(Verse verse, VerseCardFormat format,
   final logoHeight = m.logoWidth / _horizontalLogoRatio;
   final logo = Rect.fromLTWH((w - m.logoWidth) / 2, m.top, m.logoWidth, logoHeight);
   final label = _painter(
-      TextSpan(text: 'VERSET DU JOUR', style: style(m.labelSize, FontWeight.w600, BrandColors.gold, spacing: m.labelSize * 0.22)),
+      TextSpan(text: 'VERSET DU JOUR', style: style(m.labelSize, FontWeight.w600, _p.accent, spacing: m.labelSize * 0.22)),
       contentWidth);
   final labelRect = Rect.fromLTWH((w - label.width) / 2, logo.bottom + m.logoGap, label.width, label.height);
 
@@ -151,17 +158,17 @@ VerseCardLayout layoutVerseCard(Verse verse, VerseCardFormat format,
   final bandWidth = w - 2 * (m.pad - 12);
   final textWidth = bandWidth - 2 * m.bandPad - m.iconSize - m.bandPad * 0.85;
   final tagline = _painter(
-      TextSpan(text: StoreLinks.tagline, style: style(m.taglineSize, FontWeight.w700, BrandColors.anthracite, height: 1.18, spacing: -0.3)),
+      TextSpan(text: StoreLinks.tagline, style: style(m.taglineSize, FontWeight.w700, _p.onAccent, height: 1.18, spacing: -0.3)),
       textWidth,
       align: TextAlign.left);
   // Lignes du bandeau, l'adresse en gras (« Bientôt sur l'App Store… », « En attendant : … »)
-  final lineStyle = style(m.lineSize, FontWeight.w500, BrandColors.anthracite.withValues(alpha: 0.8), height: 1.3);
+  final lineStyle = style(m.lineSize, FontWeight.w500, _p.onAccent, height: 1.3);
   final lines = links.imageLines.join('\n');
   final urlAt = lines.lastIndexOf(links.imageUrl);
   final line = _painter(
       TextSpan(style: lineStyle, children: [
         TextSpan(text: lines.substring(0, urlAt)),
-        TextSpan(text: links.imageUrl, style: lineStyle.copyWith(fontWeight: FontWeight.w700, color: BrandColors.anthracite)),
+        TextSpan(text: links.imageUrl, style: lineStyle.copyWith(fontWeight: FontWeight.w700, color: _p.onAccent)),
         TextSpan(text: lines.substring(urlAt + links.imageUrl.length)),
       ]),
       textWidth,
@@ -179,8 +186,8 @@ VerseCardLayout layoutVerseCard(Verse verse, VerseCardFormat format,
   // Référence : « Lamentations 3.22-23 · Louis Segond 1910 »
   final reference = _painter(
       TextSpan(children: [
-        TextSpan(text: verse.reference, style: style(m.referenceSize, FontWeight.w600, BrandColors.gold)),
-        TextSpan(text: ' · ${Verse.version}', style: style(m.referenceSize, FontWeight.w400, BrandColors.ivoryMuted)),
+        TextSpan(text: verse.reference, style: style(m.referenceSize, FontWeight.w600, _p.accentText)),
+        TextSpan(text: ' · ${Verse.version}', style: style(m.referenceSize, FontWeight.w400, _p.secondaryLabel)),
       ]),
       contentWidth);
 
@@ -189,11 +196,11 @@ VerseCardLayout layoutVerseCard(Verse verse, VerseCardFormat format,
   final areaBottom = band.top - m.bandGap;
   final maxVerseHeight = areaBottom - areaTop - m.referenceGap - reference.height;
   TextPainter verseAt(double size) {
-    final quote = style(size, FontWeight.w500, BrandColors.gold, height: 1.32, spacing: -0.01 * size);
+    final quote = style(size, FontWeight.w500, _p.accent, height: 1.32, spacing: -0.01 * size);
     return _painter(
         TextSpan(children: [
           TextSpan(text: '«\u00A0', style: quote),
-          TextSpan(text: verse.text, style: quote.copyWith(color: BrandColors.ivory)),
+          TextSpan(text: verse.text, style: quote.copyWith(color: _p.label)),
           TextSpan(text: '\u00A0»', style: quote),
         ]),
         contentWidth);
@@ -252,37 +259,35 @@ void paintVerseCard(Canvas canvas, VerseCardLayout l, {required PictureInfo logo
   final w = size.width, h = size.height;
   final full = Offset.zero & size;
 
-  // Fond : dégradé anthracite diagonal de la charte
+  // Fond : blanc, à peine bleuté vers le bas (« Blanc épuré »)
   canvas.drawRect(
-      full,
-      Paint()
-        ..shader = ui.Gradient.linear(
-            Offset(w * 0.2, 0), Offset(w * 0.8, h), const [BrandColors.anthraciteLight, BrandColors.anthracite]));
+      full, Paint()..shader = ui.Gradient.linear(Offset(w * 0.2, 0), Offset(w * 0.8, h), [_p.background, _paleBlue]));
 
-  // Halo doré derrière le logo, puis ondes concentriques discrètes (« la Parole qui résonne »)
+  // Halo bleu très pâle derrière le logo, puis ondes concentriques discrètes
+  // (« la Parole qui résonne »)
   final origin = l.logo.center;
   canvas.drawCircle(
       origin,
       w * 0.75,
       Paint()
-        ..shader = ui.Gradient.radial(origin, w * 0.75,
-            [BrandColors.gold.withValues(alpha: 0.13), BrandColors.gold.withValues(alpha: 0)]));
+        ..shader = ui.Gradient.radial(
+            origin, w * 0.75, [_p.accent.withValues(alpha: 0.07), _p.accent.withValues(alpha: 0)]));
   final ringStep = w * 0.105;
   for (var i = 1; i <= 14; i++) {
-    final alpha = 0.07 * (1 - i / 15);
+    final alpha = 0.075 * (1 - i / 15);
     canvas.drawCircle(
         origin,
         l.logo.width * 0.42 + i * ringStep,
         Paint()
           ..style = PaintingStyle.stroke
           ..strokeWidth = w / 540
-          ..color = BrandColors.ivory.withValues(alpha: alpha));
+          ..color = _p.accent.withValues(alpha: alpha));
   }
 
   // En-tête
   _drawPicture(canvas, logo, l.logo);
   final rule = Paint()
-    ..color = BrandColors.gold.withValues(alpha: 0.55)
+    ..color = _p.accent.withValues(alpha: 0.5)
     ..strokeWidth = w / 540;
   final ruleLength = l.label.height * 1.6;
   final ruleGap = l.label.height * 0.6;
@@ -296,18 +301,14 @@ void paintVerseCard(Canvas canvas, VerseCardLayout l, {required PictureInfo logo
   p[1].paint(canvas, l.verse.topLeft);
   p[2].paint(canvas, l.reference.topLeft);
 
-  // Bandeau publicitaire : or de la charte, icône de l'app, accroche, lien
+  // Bandeau publicitaire : bleu d'action plein, icône de l'app sur pastille blanche,
+  // accroche et lien en blanc
   final bandRadius = Radius.circular(l.band.height * 0.22);
   canvas.drawRSuperellipse(
       RSuperellipse.fromRectAndRadius(l.band, bandRadius),
-      Paint()
-        ..shader = ui.Gradient.linear(
-            l.band.topCenter, l.band.bottomCenter, const [BrandColors.goldLight, BrandColors.goldDark]));
+      Paint()..shader = ui.Gradient.linear(l.band.topLeft, l.band.bottomRight, [_p.accent, _p.accentText]));
   canvas.drawRSuperellipse(
-      RSuperellipse.fromRectAndRadius(l.icon, Radius.circular(l.icon.width * 0.225)),
-      Paint()
-        ..shader = ui.Gradient.linear(
-            l.icon.topLeft, l.icon.bottomRight, const [BrandColors.anthraciteLight, BrandColors.anthracite]));
+      RSuperellipse.fromRectAndRadius(l.icon, Radius.circular(l.icon.width * 0.225)), Paint()..color = _p.background);
   final symbolWidth = l.icon.width * 0.66;
   final symbolHeight = symbolWidth / _symbolRatio;
   _drawPicture(canvas, symbol,
@@ -320,8 +321,8 @@ void paintVerseCard(Canvas canvas, VerseCardLayout l, {required PictureInfo logo
 /// capture d'écran), à la taille exacte du format.
 Future<Uint8List> renderVerseCardPng(Verse verse, VerseCardFormat format,
     {StoreLinks links = storeLinks, String? fontFamily}) async {
-  final logo = await (_horizontalLogo ??= _loadSvg('assets/brand/eclesify-horizontal-fond-sombre.svg'));
-  final symbol = await (_symbol ??= _loadSvg('assets/brand/eclesify-symbole-couleur-fond-sombre.svg'));
+  final logo = await (_horizontalLogo ??= _loadSvg('assets/brand/eclesify-horizontal-fond-clair.svg'));
+  final symbol = await (_symbol ??= _loadSvg('assets/brand/eclesify-symbole-couleur-fond-clair.svg'));
   final layout = layoutVerseCard(verse, format, links: links, fontFamily: fontFamily);
   final recorder = ui.PictureRecorder();
   try {

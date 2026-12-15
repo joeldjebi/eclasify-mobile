@@ -106,11 +106,22 @@ void main() {
         final image = await _decode(png);
         expect(image.width, format.width);
         expect(image.height, format.height);
-        // Fond sombre de la marque, quel que soit le mode du téléphone
+        // Fond blanc opaque (« Blanc épuré »), quel que soit le mode du téléphone
         final pixels = (await image.toByteData(format: ui.ImageByteFormat.rawRgba))!;
-        final corner = pixels.getUint32(0);
-        expect(corner >> 24, lessThan(0x40), reason: 'coin anthracite (rouge faible)');
-        expect(corner & 0xFF, 0xFF, reason: 'opaque');
+        for (final offset in [0, (format.width - 1) * 4, pixels.lengthInBytes - 4]) {
+          final rgba = pixels.getUint32(offset);
+          expect([rgba >> 24, (rgba >> 16) & 0xFF, (rgba >> 8) & 0xFF], everyElement(greaterThanOrEqualTo(0xEE)),
+              reason: 'fond clair (coin $offset)');
+          expect(rgba & 0xFF, 0xFF, reason: 'opaque');
+        }
+        // Bandeau d'appel à l'action en bleu d'action
+        final layout = layoutVerseCard(_verse('Lm 3.22-23'), format);
+        final probe = Offset(layout.band.right - 12, layout.band.center.dy);
+        layout.dispose();
+        final band = pixels.getUint32((probe.dy.round() * format.width + probe.dx.round()) * 4);
+        expect(band & 0xFF, 0xFF);
+        expect((band >> 8) & 0xFF, greaterThan(0xC0), reason: 'bleu dominant');
+        expect(band >> 24, lessThan(0x40), reason: 'rouge faible');
         image.dispose();
       });
     }

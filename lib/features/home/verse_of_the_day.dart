@@ -302,7 +302,7 @@ class _Preview extends StatelessWidget {
             height: height,
             clipBehavior: Clip.antiAlias,
             decoration: ShapeDecoration(
-              color: BrandColors.anthracite,
+              color: AppPalette.light.background,
               shape: AppRadius.shape(AppRadius.lg, side: BorderSide(color: c.separator)),
             ),
             child: FutureBuilder<Uint8List>(
@@ -322,11 +322,11 @@ class _Preview extends StatelessWidget {
                     padding: const EdgeInsets.all(20),
                     child: Center(
                       child: Text('Aperçu indisponible.\nLe verset sera partagé en texte.',
-                          textAlign: TextAlign.center, style: AppText.footnote.tint(BrandColors.ivoryMuted)),
+                          textAlign: TextAlign.center, style: AppText.footnote.tint(AppPalette.light.secondaryLabel)),
                     ),
                   );
                 }
-                return const Center(child: CupertinoActivityIndicator(color: BrandColors.ivory));
+                return Center(child: CupertinoActivityIndicator(color: AppPalette.light.secondaryLabel));
               },
             ),
           ),
