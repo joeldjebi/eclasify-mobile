@@ -11,7 +11,8 @@
 //   GET    /teachings/:id/testimonies?cursor&limit → {items: TestimonyPublic[], nextCursor}
 //   GET    /testimonies/featured?limit=10       → {items: TestimonyPublic[]}
 //   POST   /testimonies/:id/report {reason?}    → {reported: true}   (reason : texte libre ≤ 500)
-//   GET    /catalog/needs                       → {items: [{slug, label, shortLabel, icon, themeSlug}]}
+//   GET    /catalog/needs?nonEmpty=true         → {items: [{slug, label, shortLabel, icon, themeSlug,
+//                                                   themeName, teachingCount}]} (besoins non vides)
 //   GET    /testimonies/charter                 → {text}
 // TestimonyPublic = {id, text, reasons, author: {displayName}, anonymous, createdAt, teaching}.
 // Écarts de l'API réelle (eclasify-back/src/testimonies) pris en compte : `testimony: null`
@@ -267,14 +268,30 @@ class TestimonyPage {
       TestimonyPage(items: _items(j['items']), nextCursor: j['nextCursor'] as String?);
 }
 
-/// Besoin (« Pour ce que vous vivez ») : ouvre la page du thème [themeSlug].
+/// Besoin (« Pour ce que vous vivez ») : onglet de l'accueil, ses messages sont ceux du thème
+/// [themeSlug] (« Voir tout » ouvre la page du thème).
 class Need {
-  const Need({required this.slug, required this.label, required this.themeSlug, this.shortLabel, this.icon});
+  const Need({
+    required this.slug,
+    required this.label,
+    required this.themeSlug,
+    this.shortLabel,
+    this.icon,
+    this.themeName,
+    this.teachingCount,
+  });
   final String slug;
   final String label;
   final String? shortLabel;
   final String? icon;
   final String themeSlug;
+  final String? themeName;
+
+  /// Messages publiés et visibles du thème (null : inconnu, ancienne API).
+  final int? teachingCount;
+
+  /// Libellé court de l'onglet (« Deuil »), sinon le libellé complet.
+  String get tabLabel => (shortLabel ?? '').trim().isEmpty ? label : shortLabel!.trim();
 
   factory Need.fromJson(Map<String, dynamic> j) => Need(
         slug: (j['slug'] as String?) ?? '',
@@ -282,6 +299,8 @@ class Need {
         shortLabel: j['shortLabel'] as String?,
         icon: j['icon'] as String?,
         themeSlug: (j['themeSlug'] as String?) ?? '',
+        themeName: j['themeName'] as String?,
+        teachingCount: (j['teachingCount'] as num?)?.toInt(),
       );
 }
 
@@ -429,12 +448,13 @@ class ImpactRepository {
   Future<void> report(String testimonyId, {String? reason}) =>
       api.post<dynamic>('/testimonies/$testimonyId/report', {'reason': ?reason});
 
+  /// Besoins qui ont au moins un message (filtré par l'API, et ici par sécurité).
   Future<List<Need>> needs() async {
-    final data = await api.get<Map<String, dynamic>>('/catalog/needs');
+    final data = await api.get<Map<String, dynamic>>('/catalog/needs', query: {'nonEmpty': 'true'});
     return ((data['items'] as List?) ?? const [])
         .whereType<Map>()
         .map((e) => Need.fromJson(Map<String, dynamic>.from(e)))
-        .where((n) => n.label.isNotEmpty && n.themeSlug.isNotEmpty)
+        .where((n) => n.label.isNotEmpty && n.themeSlug.isNotEmpty && (n.teachingCount ?? 1) > 0)
         .toList();
   }
 

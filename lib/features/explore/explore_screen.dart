@@ -32,8 +32,11 @@ class ExploreScreen extends ConsumerWidget {
     final preachers = ref.watch(preachersProvider);
     final width = MediaQuery.sizeOf(context).width;
     final tile = (width - 32 - 10) / 2;
+    // Filtre de sécurité : l'API ne renvoie déjà que les thèmes non vides
+    final exploreThemes = nonEmptyThemes(themes.value ?? const []);
 
     return LargeTitlePage(
+      reselectTab: 1,
       title: 'Explorer',
       onRefresh: () async {
         ref.read(catalogSeedProvider.notifier).reshuffle();
@@ -68,15 +71,21 @@ class ExploreScreen extends ConsumerWidget {
             ),
           ),
         ),
-        const SliverToBoxAdapter(child: Padding(padding: EdgeInsets.symmetric(horizontal: 16), child: SectionTitle('Par besoin', compact: true))),
-        SliverToBoxAdapter(
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
-            child: Wrap(spacing: 10, runSpacing: 10, children: [
-              for (final t in themes.value ?? defaultThemes) ThemeTile(theme: t, width: tile),
-            ]),
+        // Par besoin : seulement les thèmes qui ont au moins un message (rien s'il n'y en a aucun)
+        if (themes.isLoading && !themes.hasValue)
+          SliverToBoxAdapter(child: ThemeGridSkeleton(tileWidth: tile))
+        else if (exploreThemes.isNotEmpty) ...[
+          const SliverToBoxAdapter(child: Padding(padding: EdgeInsets.symmetric(horizontal: 16), child: SectionTitle('Par besoin', compact: true))),
+          SliverToBoxAdapter(
+            child: Padding(
+              key: const ValueKey('explore-themes'),
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
+              child: Wrap(spacing: 10, runSpacing: 10, children: [
+                for (final t in exploreThemes) ThemeTile(theme: t, width: tile),
+              ]),
+            ),
           ),
-        ),
+        ],
         SliverToBoxAdapter(
           child: Padding(
             padding: const EdgeInsets.only(bottom: 24),

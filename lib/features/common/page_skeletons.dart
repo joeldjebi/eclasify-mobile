@@ -2,12 +2,13 @@ import 'package:flutter/cupertino.dart';
 
 import '../../ui/skeleton.dart';
 import '../../ui/tokens.dart';
+import '../home/needs_section.dart' show needTabsSkeleton;
 
 /// Squelettes des pages qui chargent leurs données : ils reprennent la mise en page réelle
 /// (mêmes marges, mêmes tailles de cartes, mêmes titres de section) pour que l'arrivée du
 /// contenu ne fasse rien sauter. Chacun est un seul [Skeleton] : une animation, un libellé.
 
-/// Fil de l'accueil sous l'en-tête et les puces : « Pour ce que vous vivez » (pastilles),
+/// Fil de l'accueil sous l'en-tête et les puces : « Pour ce que vous vivez » (onglets et cartes),
 /// « Ce message a touché des vies » (cartes témoignage), une rangée de cartes, puis
 /// « Découvrir une église » (cercles).
 class HomeFeedSkeleton extends StatelessWidget {
@@ -16,12 +17,11 @@ class HomeFeedSkeleton extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Skeleton(
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          // « Pour ce que vous vivez » : onglets puis rangée de cartes
           const SkeletonSectionTitle(width: 190),
-          SkeletonShelf(
-            count: 4,
-            spacing: 8,
-            itemBuilder: (i) => SkeletonBox(width: const [96.0, 120.0, 84.0, 110.0][i % 4], height: 44, radius: 22),
-          ),
+          needTabsSkeleton(),
+          const SizedBox(height: 14),
+          SkeletonShelf.teachings(),
           const SizedBox(height: 24),
           const SkeletonSectionTitle(width: 230),
           SkeletonShelf(count: 2, itemBuilder: (_) => const SkeletonBox(width: 292, height: 236, radius: AppRadius.lg)),
@@ -32,6 +32,26 @@ class HomeFeedSkeleton extends StatelessWidget {
           const SkeletonSectionTitle(width: 170),
           SkeletonShelf.circles(),
           const SizedBox(height: 24),
+        ]),
+      );
+}
+
+/// Explorer › Par besoin : titre et tuiles de thème (deux par ligne, 64 px de haut).
+class ThemeGridSkeleton extends StatelessWidget {
+  const ThemeGridSkeleton({super.key, required this.tileWidth, this.count = 6});
+  final double tileWidth;
+  final int count;
+
+  @override
+  Widget build(BuildContext context) => Skeleton(
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          const SkeletonSectionTitle(width: 120),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
+            child: Wrap(spacing: 10, runSpacing: 10, children: [
+              for (var i = 0; i < count; i++) SkeletonBox(width: tileWidth, height: 64, radius: AppRadius.md),
+            ]),
+          ),
         ]),
       );
 }

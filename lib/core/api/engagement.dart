@@ -2,7 +2,7 @@
 // abonnements et partages suivis.
 //
 // Contrat de l'API (eclasify-back, modules engagement / themes / preachers) :
-//   GET    /catalog/themes                         → [{slug, name, iconKey, teachingCount}]
+//   GET    /catalog/themes?nonEmpty=true           → [{slug, name, iconKey, teachingCount}] (thèmes non vides)
 //   GET    /catalog/teachings?theme=&preacherId=   → {items, total} (likeCount, likedByMe, themes)
 //   GET    /catalog/rankings?type=trending|most_liked|most_shared|rising&days=7&limit&theme
 //                                                  → {items: [teaching + rank + metrics]}
@@ -64,6 +64,9 @@ final defaultThemes = [
   ThemeInfo(slug: 'vie-chretienne', name: 'Vie chrétienne', iconKey: 'christian-life'),
 ];
 
+/// Thèmes qui ont au moins un message (nombre inconnu : gardé).
+List<ThemeInfo> nonEmptyThemes(Iterable<ThemeInfo> themes) => [for (final t in themes) if ((t.count ?? 1) > 0) t];
+
 /// La route ou le paramètre n'existe pas (encore) sur ce serveur.
 bool isUnsupported(Object e) => e is ApiException && (e.status == 404 || e.status == 400 || e.status == 405);
 
@@ -109,12 +112,14 @@ class EngagementRepository {
 
   // ── Thèmes ──
 
+  /// Thèmes qui ont au moins un message publié et visible (filtre de l'API, repris ici par
+  /// sécurité). Thèmes par défaut seulement si la route n'existe pas sur ce serveur.
   Future<List<ThemeInfo>> themes() async {
     final list = await _try('themes', () async {
-      final data = await api.get<dynamic>('/catalog/themes');
+      final data = await api.get<dynamic>('/catalog/themes', query: {'nonEmpty': 'true'});
       return _items(data).map((t) => ThemeInfo.fromJson(t as Map<String, dynamic>)).toList();
     });
-    return (list == null || list.isEmpty) ? defaultThemes : list;
+    return list == null ? defaultThemes : nonEmptyThemes(list);
   }
 
   /// Messages d'un thème ; sans filtre « theme » côté serveur, recherche par nom du thème.

@@ -74,6 +74,7 @@ class _RankingsScreenState extends ConsumerState<RankingsScreen> {
     final result = ref.watch(rankingProvider(query));
 
     return LargeTitlePage(
+      reselectTab: 2,
       title: 'Classements',
       onRefresh: () async {
         ref.invalidate(rankingProvider(query));

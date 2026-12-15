@@ -16,6 +16,7 @@ import '../../router.dart';
 import '../../ui/brand.dart';
 import '../../ui/logo_refresh.dart';
 import '../../ui/page.dart';
+import '../../ui/tab_reselect.dart';
 import '../../ui/tokens.dart';
 import '../../ui/widgets.dart';
 import '../common/history_widgets.dart';
@@ -25,6 +26,7 @@ import '../explore/theme_icons.dart';
 import '../../core/lives/lives_state.dart';
 import '../live/live_widgets.dart';
 import '../profile/avatar.dart';
+import 'needs_section.dart';
 import 'verse_of_the_day.dart';
 import '../impact/impact_widgets.dart';
 import '../common/page_skeletons.dart';
@@ -114,6 +116,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     ref.invalidate(featuredTeachingsProvider);
     ref.invalidate(recentTeachingsProvider);
     ref.invalidate(needsProvider);
+    ref.invalidate(needTeachingsProvider);
     ref.invalidate(featuredTestimoniesProvider);
     ref.invalidate(discoverChurchesProvider);
     // Directs en cours et à venir rechargés eux aussi
@@ -130,7 +133,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     final c = context.colors;
     final me = ref.watch(meProvider);
     final filter = ref.watch(homeFilterProvider);
-    final themes = ref.watch(themesProvider).value ?? defaultThemes;
+    // Puces de thème : seulement les thèmes qui ont des messages
+    final themes = nonEmptyThemes(ref.watch(themesProvider).value ?? const []);
     final verse = verseOfTheDay();
     final hello = '${greeting()}${me?.firstName != null ? ', ${me!.firstName}' : ''}';
     final top = MediaQuery.paddingOf(context).top;
@@ -243,6 +247,11 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       ]),
     );
 
+    // Toucher « Accueil » dans la barre du bas alors qu'on y est : retour en haut, en douceur
+    ref.listen<TabReselect?>(tabReselectProvider, (_, next) {
+      if (next?.tab == 0) scrollToTop(_scroll);
+    });
+
     return Scaffold(
       backgroundColor: c.background,
       body: Stack(children: [
@@ -265,9 +274,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           left: 0,
           right: 0,
           top: 0,
-          child: _CompactHomeBar(visible: _collapsed, title: hello, onTop: () {
-            if (_scroll.hasClients) _scroll.animateTo(0, duration: const Duration(milliseconds: 380), curve: Curves.easeOutCubic);
-          }),
+          child: _CompactHomeBar(visible: _collapsed, title: hello, onTop: () => scrollToTop(_scroll)),
         ),
       ]),
     );
@@ -293,7 +300,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     final follows = ref.watch(followsProvider);
     final trending = ref.watch(rankingProvider(homeRanking(RankingType.trending)));
     final pool = ref.watch(homePoolProvider);
-    final needs = ref.watch(needsProvider).value ?? const <Need>[];
     final testimonies = (ref.watch(featuredTestimoniesProvider).value ?? const <TestimonyPublic>[])
         .where((t) => t.teaching == null || media([t.teaching!]).isNotEmpty)
         .toList();
@@ -368,15 +374,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 ),
         ),
       const SliverToBoxAdapter(child: ResumeShelf()),
-      // Pour ce que vous vivez : un besoin ouvre la page du thème
-      if (needs.isNotEmpty)
-        section(
-          'Pour ce que vous vivez',
-          ChipsRow(
-            key: const ValueKey('home-needs'),
-            children: [for (final n in needs) NeedPill(need: n, onTap: () => context.openTheme(n.themeSlug))],
-          ),
-        ),
+      // Pour ce que vous vivez : un onglet par besoin, ses messages dessous (« Voir tout » au-delà de 10)
+      const HomeNeedsSection(key: ValueKey('home-needs-section')),
       // Ce message a touché des vies : témoignages publiés (rien tant qu'il n'y en a pas)
       if (testimonies.isNotEmpty)
         section(

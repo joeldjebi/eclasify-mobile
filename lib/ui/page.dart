@@ -4,6 +4,7 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 
 import 'logo_refresh.dart';
+import 'tab_reselect.dart';
 import 'tokens.dart';
 
 /// Page iOS à grand titre : le titre se replie dans la barre de navigation (translucide et
@@ -20,6 +21,7 @@ class LargeTitlePage extends StatelessWidget {
     this.previousPageTitle,
     this.bottom,
     this.controller,
+    this.reselectTab,
   });
   final String title;
   final List<Widget> slivers;
@@ -32,12 +34,14 @@ class LargeTitlePage extends StatelessWidget {
   final PreferredSizeWidget? bottom;
   final ScrollController? controller;
 
+  /// Page racine d'un onglet de la barre du bas (index) : toucher l'onglet alors qu'on y est
+  /// déjà remonte la page en haut.
+  final int? reselectTab;
+
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
-    return Scaffold(
-      backgroundColor: c.background,
-      body: CustomScrollView(
+    final scroll = CustomScrollView(
         controller: controller,
         physics: const BouncingScrollPhysics(parent: AlwaysScrollableScrollPhysics()),
         slivers: [
@@ -57,7 +61,10 @@ class LargeTitlePage extends StatelessWidget {
           ...slivers,
           SliverToBoxAdapter(child: SizedBox(height: MediaQuery.paddingOf(context).bottom + 20)),
         ],
-      ),
+      );
+    return Scaffold(
+      backgroundColor: c.background,
+      body: reselectTab == null ? scroll : ScrollToTopOnReselect(tab: reselectTab!, controller: controller, child: scroll),
     );
   }
 }

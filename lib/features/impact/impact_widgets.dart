@@ -875,38 +875,6 @@ IconData needIcon(String? key) => switch ((key ?? '').trim().toLowerCase()) {
       _ => CupertinoIcons.circle_grid_hex,
     };
 
-/// Pastille d'un besoin (« Pour ce que vous vivez »).
-class NeedPill extends StatelessWidget {
-  const NeedPill({super.key, required this.need, required this.onTap});
-  final Need need;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final c = context.colors;
-    return Semantics(
-      button: true,
-      label: need.label,
-      excludeSemantics: true,
-      child: Pressable(
-        haptic: true,
-        onTap: onTap,
-        child: Container(
-          constraints: const BoxConstraints(minHeight: 44),
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-          decoration: ShapeDecoration(color: c.secondaryBackground, shape: StadiumBorder(side: BorderSide(color: c.separator, width: 0.5))),
-          child: Row(mainAxisSize: MainAxisSize.min, children: [
-            Icon(needIcon(need.icon), size: 17, color: c.accentText),
-            const SizedBox(width: 7),
-            Text((need.shortLabel ?? '').trim().isEmpty ? need.label : need.shortLabel!,
-                maxLines: 1, style: AppText.subheadline.copyWith(fontWeight: FontWeight.w600)),
-          ]),
-        ),
-      ),
-    );
-  }
-}
-
 /// Carte « Ce message a touché des vies » : citation en grand, raisons, prénom, puis la
 /// prédication (pochette, titre, bouton lecture). Toucher : ouvre la prédication.
 class FeaturedTestimonyCard extends ConsumerWidget {

@@ -144,6 +144,7 @@ class LibraryScreen extends ConsumerWidget {
     };
 
     return LargeTitlePage(
+      reselectTab: 3,
       title: 'Bibliothèque',
       onRefresh: () => refreshLibrary(ref),
       trailing: Semantics(

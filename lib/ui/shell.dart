@@ -8,6 +8,7 @@ import '../core/player/playback_close.dart';
 import '../core/player/player_controller.dart';
 import '../core/player/video_controller.dart';
 import 'haptics.dart';
+import 'tab_reselect.dart';
 import 'tokens.dart';
 import 'widgets.dart';
 
@@ -50,6 +51,23 @@ class AppShell extends ConsumerWidget {
     (label: 'Tendances', icon: CupertinoIcons.chart_bar, active: CupertinoIcons.chart_bar_fill),
     (label: 'Bibliothèque', icon: CupertinoIcons.collections, active: CupertinoIcons.collections_solid),
   ];
+
+  /// Toucher un onglet : l'ouvrir ; déjà ouvert sur une sous-page : revenir à sa racine ; déjà à
+  /// sa racine : remonter la page en haut, en douceur (comme sur iOS).
+  void _onTab(BuildContext context, WidgetRef ref, int i) {
+    if (shell.currentIndex != i) {
+      Haptics.selection();
+      shell.goBranch(i);
+      return;
+    }
+    final root = shell.route.branches[i].defaultRoute?.path;
+    final here = GoRouter.of(context).state.uri.path;
+    if (root != null && here == root) {
+      ref.read(tabReselectProvider.notifier).reselect(i);
+    } else {
+      shell.goBranch(i, initialLocation: true);
+    }
+  }
 
   /// Hauteur de la barre d'onglets (sans la zone de sécurité du bas).
   static const tabBarHeight = 54.0;
@@ -115,10 +133,7 @@ class AppShell extends ConsumerWidget {
                           excludeSemantics: true,
                           child: GestureDetector(
                             behavior: HitTestBehavior.opaque,
-                            onTap: () {
-                              if (shell.currentIndex != i) Haptics.selection();
-                              shell.goBranch(i, initialLocation: i == shell.currentIndex);
-                            },
+                            onTap: () => _onTab(context, ref, i),
                             child: Column(mainAxisSize: MainAxisSize.min, children: [
                               Icon(
                                 shell.currentIndex == i ? tabs[i].active : tabs[i].icon,
