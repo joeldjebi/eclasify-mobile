@@ -51,6 +51,9 @@ int reminderNotificationId(String liveId) => notificationIdFor('live.reminder:$l
 /// Contenu d'une notification touchée : l'écran du direct à ouvrir (lien de l'app).
 String livePayload(String liveId) => '/live/$liveId';
 
+/// Lien d'app qu'une notification peut ouvrir : un direct ou une demande de prière.
+bool isAppLocation(String payload) => payload.startsWith('/live/') || payload.startsWith('/prayers/');
+
 /// Accès au système de notifications du téléphone (remplacé par un faux dans les tests).
 abstract class LiveNotificationsBackend {
   /// Prépare le système ; [onOpen] reçoit le lien à ouvrir quand une notification est touchée.
@@ -62,7 +65,8 @@ abstract class LiveNotificationsBackend {
   /// Demande l'autorisation (iOS, Android 13+) ; true si accordée.
   Future<bool> requestPermission();
 
-  Future<void> show({required int id, required String title, required String body, required String payload});
+  /// [prayer] : canal « Prière » plutôt que « Directs » (notification neutre, sans contenu de prière).
+  Future<void> show({required int id, required String title, required String body, required String payload, bool prayer = false});
 
   Future<void> schedule({required int id, required String title, required String body, required DateTime at, required String payload});
 
@@ -89,6 +93,20 @@ class SystemLiveNotifications implements LiveNotificationsBackend {
         iOS: const DarwinNotificationDetails(presentAlert: true, presentBanner: true, presentList: true, presentSound: true),
       );
 
+  /// Canal Android des notifications de prière.
+  static NotificationDetails get _prayerDetails => NotificationDetails(
+        android: AndroidNotificationDetails(
+          'com.eclesify.prayer',
+          AppLanguage.l10n.prayerChannelName,
+          channelDescription: AppLanguage.l10n.prayerChannelDescription,
+          importance: Importance.defaultImportance,
+          priority: Priority.defaultPriority,
+          // Discrétion : rien de la demande sur l'écran verrouillé
+          visibility: NotificationVisibility.private,
+        ),
+        iOS: const DarwinNotificationDetails(presentAlert: true, presentBanner: true, presentList: true, presentSound: true),
+      );
+
   @override
   Future<void> init(void Function(String location) onOpen) async {
     if (_ready) return;
@@ -102,7 +120,7 @@ class SystemLiveNotifications implements LiveNotificationsBackend {
       ),
       onDidReceiveNotificationResponse: (r) {
         final p = r.payload;
-        if (p != null && p.startsWith('/live/')) onOpen(p);
+        if (p != null && isAppLocation(p)) onOpen(p);
       },
     );
   }
@@ -112,7 +130,7 @@ class SystemLiveNotifications implements LiveNotificationsBackend {
     final details = await _plugin.getNotificationAppLaunchDetails();
     if (details?.didNotificationLaunchApp != true) return null;
     final p = details!.notificationResponse?.payload;
-    return (p != null && p.startsWith('/live/')) ? p : null;
+    return (p != null && isAppLocation(p)) ? p : null;
   }
 
   @override
@@ -125,8 +143,8 @@ class SystemLiveNotifications implements LiveNotificationsBackend {
   }
 
   @override
-  Future<void> show({required int id, required String title, required String body, required String payload}) =>
-      _plugin.show(id: id, title: title, body: body, notificationDetails: _details, payload: payload);
+  Future<void> show({required int id, required String title, required String body, required String payload, bool prayer = false}) =>
+      _plugin.show(id: id, title: title, body: body, notificationDetails: prayer ? _prayerDetails : _details, payload: payload);
 
   @override
   Future<void> schedule({required int id, required String title, required String body, required DateTime at, required String payload}) =>

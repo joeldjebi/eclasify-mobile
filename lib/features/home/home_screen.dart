@@ -394,6 +394,11 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       if (s != null) series.putIfAbsent(s.id, () => (s, t));
     }
     final news = media((followed ?? latest)?.value ?? const []);
+    // Pas deux fois le même message dans deux rangées voisines : les courts messages écartent ceux
+    // de « Nouveautés » (s'il en reste assez pour une rangée)
+    final newsIds = {for (final t in news.take(kShelfMax)) t.id};
+    final shortRow = short.where((t) => !newsIds.contains(t.id)).toList();
+    final shortShown = shortRow.length >= 3 ? shortRow : short;
 
     Widget section(String title, Widget child, {VoidCallback? onAction, String? subtitle}) => SliverSection(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -484,10 +489,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           }),
           onAction: () => openSeeAll(context, ref, const SeeAllList(SeeAllKind.series)),
         ),
-      if (short.isNotEmpty)
+      if (shortShown.isNotEmpty)
         section(
           l10n.homeShort,
-          _cards(short, () => openSeeAll(context, ref, const SeeAllList(SeeAllKind.short))),
+          _cards(shortShown, () => openSeeAll(context, ref, const SeeAllList(SeeAllKind.short))),
           onAction: () => openSeeAll(context, ref, const SeeAllList(SeeAllKind.short)),
         ),
       // Découvrir une église : sélection différente chaque jour, indépendante de la taille

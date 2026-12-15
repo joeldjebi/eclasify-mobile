@@ -1,0 +1,121 @@
+import 'dart:async';
+
+import 'package:eclesify/core/api/api_client.dart';
+import 'package:eclesify/core/prayer/prayer_models.dart';
+import 'package:eclesify/core/prayer/prayer_repository.dart';
+
+/// API des demandes de prière factice : réponses du contrat simulées, appels enregistrés.
+class FakePrayerRepository extends PrayerRepository {
+  FakePrayerRepository({
+    this.churchList = const [],
+    this.needList = const [],
+    List<PrayerRequest> mine = const [],
+    this.wallPages = const [],
+    List<WallPost> myPostList = const [],
+    this.result = const PrayerSubmitResult(id: 'req-new'),
+    this.submitError,
+    this.mineError,
+    this.wallError,
+  })  : mineList = [...mine],
+        myPostList = [...myPostList],
+        super(ApiClient(TokenStore()));
+
+  final List<PrayerChurch> churchList;
+  final List<PrayerNeed> needList;
+  final List<PrayerRequest> mineList;
+
+  /// Pages successives du mur (curseurs « 1 », « 2 »…).
+  final List<List<WallPost>> wallPages;
+  final List<WallPost> myPostList;
+  PrayerSubmitResult result;
+  Object? submitError;
+  Object? mineError;
+  Object? wallError;
+
+  /// Si défini, « Je prie » attend ce Completer (pour vérifier l'affichage optimiste).
+  Completer<int>? prayGate;
+  Object? prayError;
+
+  final submitted = <PrayerDraft>[];
+  final answeredIds = <String>[];
+  final closedIds = <String>[];
+  final deletedIds = <String>[];
+  final prayedIds = <String>[];
+  final reportedIds = <String>[];
+  final removedPosts = <String>[];
+  final wallOrgIds = <String?>[];
+  int mineCalls = 0;
+
+  @override
+  Future<List<PrayerChurch>> churches() async => churchList;
+
+  @override
+  Future<List<PrayerNeed>> needs() async => needList;
+
+  @override
+  Future<PrayerSubmitResult> submit(PrayerDraft draft) async {
+    await Future<void>.delayed(const Duration(milliseconds: 20));
+    if (submitError != null) throw submitError!;
+    submitted.add(draft);
+    return result;
+  }
+
+  @override
+  Future<CursorPage<PrayerRequest>> mine({String? cursor, int limit = 20}) async {
+    mineCalls++;
+    if (mineError != null) throw mineError!;
+    return CursorPage([...mineList], null);
+  }
+
+  @override
+  Future<PrayerRequest> one(String id) async => mineList.firstWhere((r) => r.id == id, orElse: () => throw ApiException('Introuvable', 404));
+
+  PrayerRequest _replace(String id, PrayerStatus status) {
+    final i = mineList.indexWhere((r) => r.id == id);
+    return mineList[i] = mineList[i].copyWith(status: status);
+  }
+
+  @override
+  Future<PrayerRequest> markAnswered(String id) async {
+    answeredIds.add(id);
+    return _replace(id, PrayerStatus.answered);
+  }
+
+  @override
+  Future<PrayerRequest> close(String id) async {
+    closedIds.add(id);
+    return _replace(id, PrayerStatus.closed);
+  }
+
+  @override
+  Future<void> delete(String id) async {
+    deletedIds.add(id);
+    mineList.removeWhere((r) => r.id == id);
+  }
+
+  @override
+  Future<CursorPage<WallPost>> wall({String? organizationId, String? cursor, int limit = 20}) async {
+    wallOrgIds.add(organizationId);
+    if (wallError != null) throw wallError!;
+    if (wallPages.isEmpty) return const CursorPage([], null);
+    final i = cursor == null ? 0 : int.parse(cursor);
+    return CursorPage(wallPages[i], i + 1 < wallPages.length ? '${i + 1}' : null);
+  }
+
+  @override
+  Future<List<WallPost>> myPosts() async => [...myPostList];
+
+  @override
+  Future<int> pray(String postId) async {
+    prayedIds.add(postId);
+    if (prayGate != null) return prayGate!.future;
+    if (prayError != null) throw prayError!;
+    return 8;
+  }
+
+  @override
+  Future<void> reportPost(String postId, {String? reason}) async => reportedIds.add(postId);
+
+  @override
+  Future<void> removePost(String postId) async => removedPosts.add(postId);
+}

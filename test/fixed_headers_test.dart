@@ -130,6 +130,7 @@ Future<ProviderContainer> _pump(
       engagementProvider.overrideWith((ref) => _OfflineEngagement()),
       themesProvider.overrideWith((ref) async => defaultThemes),
       orgTeachingsProvider.overrideWith((ref, id) async => _teachings),
+      orgMessagesProvider.overrideWith((ref, id) async => _teachings),
       organizationProvider.overrideWith(
         (ref, slug) async => OrgDetail(
           org: _org,
@@ -363,6 +364,11 @@ void main() {
     expect(find.text('Épisodes'), findsOneWidget);
     // Un épisode est commencé (historique) : « Reprendre » ; sinon « Lire depuis le début »
     expect(find.text('Reprendre'), findsOneWidget);
+    // Bouton Partager dans la ligne d'actions, à côté de Suivre et Tout télécharger
+    expect(find.byKey(const ValueKey('series-share')), findsOneWidget);
+    expect(find.bySemanticsLabel('Partager'), findsWidgets);
+    expect(find.bySemanticsLabel('Tout télécharger'), findsWidgets);
+    await _shot(tester, 'serie_partager');
     // Pochette à gauche du titre
     final title = tester.getRect(find.byKey(const ValueKey('series-title')));
     expect(title.left, greaterThan(100));

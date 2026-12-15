@@ -1598,6 +1598,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get teachingShareListen => 'Listen on Eclesify.';
 
   @override
+  String seriesShareUrl(String url) {
+    return 'Discover this series on Eclesify: $url';
+  }
+
+  @override
   String teachingShareListenUrl(String url) {
     return 'Listen on Eclesify: $url';
   }
@@ -3247,4 +3252,469 @@ class AppLocalizationsEn extends AppLocalizations {
   String playbackShareTextBy(String title, String by) {
     return '“$title” — $by';
   }
+
+  @override
+  String get prayerTitle => 'Request prayer';
+
+  @override
+  String get prayerFormLead =>
+      'Share what you’re carrying. Someone from the church will pray for you.';
+
+  @override
+  String prayerFormTrust(String who) {
+    return 'Your request is only seen by $who. It is never published without your consent.';
+  }
+
+  @override
+  String get prayerWhoPastor => 'the pastor and the church administrators';
+
+  @override
+  String get prayerWhoTeam =>
+      'the pastor, the administrators and the church’s prayer team';
+
+  @override
+  String get prayerChurch => 'Church';
+
+  @override
+  String get prayerNoChurch => 'Follow a church to send it a prayer request.';
+
+  @override
+  String get prayerFindChurch => 'Find a church';
+
+  @override
+  String get prayerSubject => 'Topic';
+
+  @override
+  String get prayerOther => 'Other';
+
+  @override
+  String get prayerText => 'Your request';
+
+  @override
+  String get prayerTextPlaceholder =>
+      'Simply write what you would like to share…';
+
+  @override
+  String prayerCounter(int count, int max) {
+    return '$count / $max';
+  }
+
+  @override
+  String prayerCounterSemantics(int count, int max) {
+    return '$count of $max characters';
+  }
+
+  @override
+  String get prayerVisibility => 'Who can read it?';
+
+  @override
+  String get prayerPastorOnly => 'The pastor and administrators';
+
+  @override
+  String get prayerPastorOnlyHint => 'The most confidential.';
+
+  @override
+  String get prayerTeam => 'The prayer team too';
+
+  @override
+  String get prayerTeamHint =>
+      'The pastor, administrators and the prayer team.';
+
+  @override
+  String get prayerAnonymous => 'Stay anonymous';
+
+  @override
+  String get prayerAnonymousHint =>
+      'The church will see “A believer”, without your name, number or photo.';
+
+  @override
+  String get prayerContactMe => 'Contact me';
+
+  @override
+  String get prayerContactMeHint =>
+      'The church only sees your number if you turn this on.';
+
+  @override
+  String get prayerContactMeOff => 'Not available when anonymous.';
+
+  @override
+  String get prayerChannel => 'How?';
+
+  @override
+  String get prayerCall => 'By phone call';
+
+  @override
+  String get prayerWhatsapp => 'On WhatsApp';
+
+  @override
+  String get prayerShareOnWall => 'Also share on the prayer wall';
+
+  @override
+  String get prayerShareOnWallHint =>
+      'A short public version, approved by your church before it appears.';
+
+  @override
+  String get prayerWallText => 'Public version';
+
+  @override
+  String prayerWallTextHint(int max) {
+    return 'Only this text will be published. Edit it freely (up to $max characters).';
+  }
+
+  @override
+  String get prayerWallAnonymous => 'Show “Anonymous” instead of my first name';
+
+  @override
+  String get prayerSubmit => 'Send my request';
+
+  @override
+  String get prayerSignInTitle => 'Sign in to send a request';
+
+  @override
+  String get prayerSignInText =>
+      'An account keeps your request safe. The prayer wall can be read without one.';
+
+  @override
+  String get prayerSignIn => 'Sign in';
+
+  @override
+  String get prayerErrChurchRequired =>
+      'Choose the church that will receive your request.';
+
+  @override
+  String get prayerErrTextRequired =>
+      'Write your prayer request (at least 3 characters).';
+
+  @override
+  String get prayerErrWallRequired => 'Add the public version of your request.';
+
+  @override
+  String get prayerErrDailyLimit =>
+      'You’ve already sent 3 requests today. You’ll be able to send a new one tomorrow.';
+
+  @override
+  String get prayerSentTitle => 'Your request has been sent';
+
+  @override
+  String prayerSentText(String church) {
+    return '$church has received it. You can follow what happens next in “My prayer requests”.';
+  }
+
+  @override
+  String get prayerSentWallPending =>
+      'Your public version will appear on the wall once the church approves it.';
+
+  @override
+  String get prayerSentMine => 'My prayer requests';
+
+  @override
+  String get prayerSentDone => 'Done';
+
+  @override
+  String get prayerDistressTitle => 'You are not alone';
+
+  @override
+  String get prayerDistressText =>
+      'What you are going through matters, and you deserve support. If you are thinking of hurting yourself, please talk to someone you trust right now.';
+
+  @override
+  String get prayerDistressLines => 'You can also call:';
+
+  @override
+  String get prayerDistressNone =>
+      'If you are in danger, call your country’s emergency services or someone you trust right now.';
+
+  @override
+  String prayerDistressCall(String label, String phone) {
+    return 'Call $label: $phone';
+  }
+
+  @override
+  String get prayerMineTitle => 'My prayer requests';
+
+  @override
+  String get prayerMineLead =>
+      'Follow what the church does with your requests. You can delete them at any time.';
+
+  @override
+  String get prayerMineGuestTitle => 'Sign in to find your requests';
+
+  @override
+  String get prayerMineNew => 'New request';
+
+  @override
+  String get prayerMineEmpty => 'No requests yet';
+
+  @override
+  String get prayerMineEmptyText =>
+      'When you share a prayer, you’ll find it here.';
+
+  @override
+  String get prayerStatusReceived => 'Received';
+
+  @override
+  String get prayerStatusPrayed => 'The church prayed';
+
+  @override
+  String get prayerStatusAnswered => 'Answered';
+
+  @override
+  String get prayerStatusClosed => 'Closed';
+
+  @override
+  String prayerPrayedTimes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Prayed for $count times',
+      one: 'Prayed for 1 time',
+      zero: 'Not prayed for yet',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String prayerLastPrayed(String date) {
+    return 'Last prayer: $date';
+  }
+
+  @override
+  String get prayerMarkAnswered => 'Mark as answered';
+
+  @override
+  String get prayerCloseRequest => 'Close';
+
+  @override
+  String get prayerDelete => 'Delete';
+
+  @override
+  String get prayerConfirmDeleteTitle => 'Delete this request?';
+
+  @override
+  String get prayerConfirmDelete =>
+      'Delete this request permanently? It will be erased for good.';
+
+  @override
+  String get prayerConfirmYes => 'Yes, delete';
+
+  @override
+  String get prayerDeleted => 'Request deleted.';
+
+  @override
+  String get prayerAnsweredThanks => 'What a joy! Request marked as answered.';
+
+  @override
+  String get prayerClosedDone => 'Request closed.';
+
+  @override
+  String get prayerAnonymousName => 'Anonymous';
+
+  @override
+  String prayerContactLine(String channel) {
+    return 'Contact me: $channel';
+  }
+
+  @override
+  String get prayerChannelCall => 'phone call';
+
+  @override
+  String get prayerChannelWhatsapp => 'WhatsApp';
+
+  @override
+  String get prayerVisibilityPastor => 'Pastor and administrators';
+
+  @override
+  String get prayerVisibilityTeam => 'Prayer team';
+
+  @override
+  String prayerWallLine(String status) {
+    return 'Prayer wall: $status';
+  }
+
+  @override
+  String get prayerPostPending => 'awaiting approval';
+
+  @override
+  String get prayerPostApproved => 'published';
+
+  @override
+  String get prayerPostRejected => 'declined';
+
+  @override
+  String get prayerPostHidden => 'hidden';
+
+  @override
+  String prayerReason(String reason) {
+    return 'Reason: $reason';
+  }
+
+  @override
+  String get prayerRetention =>
+      'Completed requests are automatically deleted 6 months after their last activity.';
+
+  @override
+  String get prayerMineLoadError => 'Your requests couldn’t load.';
+
+  @override
+  String get prayerRemoveFromWall => 'Remove from the wall';
+
+  @override
+  String get prayerDetailTitle => 'My request';
+
+  @override
+  String get prayerYourRequest => 'Your request';
+
+  @override
+  String get prayerWallTitle => 'Prayer wall';
+
+  @override
+  String get prayerWallLead => 'Believers share their prayers. Pray with them.';
+
+  @override
+  String get prayerWallEmpty => 'The wall is quiet for now';
+
+  @override
+  String get prayerWallEmptyText => 'Shared prayers will appear here.';
+
+  @override
+  String get prayerPray => 'I’m praying 🙏';
+
+  @override
+  String get prayerPraySemantics => 'I’m praying for this request';
+
+  @override
+  String get prayerPrayedSemantics => 'You are praying for this request';
+
+  @override
+  String prayerPrayCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count people are praying',
+      one: '1 person is praying',
+      zero: 'Be the first to pray',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get prayerLoginPray => 'pray with them';
+
+  @override
+  String get prayerLoginReport => 'report a post';
+
+  @override
+  String get prayerLoginRequest => 'send a prayer request';
+
+  @override
+  String get prayerReport => 'Report';
+
+  @override
+  String get prayerReportConfirmTitle => 'Report this post?';
+
+  @override
+  String get prayerReportConfirmBody =>
+      'Our team will review it. Thank you for looking after the community.';
+
+  @override
+  String get prayerReported => 'Thank you, your report has been received.';
+
+  @override
+  String prayerMoreActions(String who) {
+    return 'Actions for $who’s post';
+  }
+
+  @override
+  String get prayerOwn => 'Your post';
+
+  @override
+  String get prayerOwnPray => 'Other believers can pray for you.';
+
+  @override
+  String get prayerRemove => 'Remove';
+
+  @override
+  String get prayerRemoveConfirmTitle => 'Remove this post?';
+
+  @override
+  String get prayerRemoveConfirmBody =>
+      'It will disappear from the wall. Your private request is not deleted.';
+
+  @override
+  String get prayerRemoved => 'Post removed.';
+
+  @override
+  String get prayerWallLoadError =>
+      'The wall couldn’t load. Please try again in a moment.';
+
+  @override
+  String get prayerThanks => 'Thank you for praying.';
+
+  @override
+  String get prayerFilterAll => 'Whole wall';
+
+  @override
+  String get prayerFilterMyChurch => 'My church';
+
+  @override
+  String get prayerFilterMine => 'My posts';
+
+  @override
+  String get prayerFilterSemantics => 'Filter the prayer wall';
+
+  @override
+  String prayerForChurch(String church) {
+    return 'For $church';
+  }
+
+  @override
+  String get prayerMineEmptyPosts => 'No posts yet';
+
+  @override
+  String get prayerMineEmptyPostsText =>
+      'Prayers you share on the wall will appear here.';
+
+  @override
+  String get prayerHomeEntry => 'Would you like someone to pray for you?';
+
+  @override
+  String get prayerHomeEntryAction => 'Request prayer';
+
+  @override
+  String get prayerProfileMine => 'My prayer requests';
+
+  @override
+  String get prayerProfileWall => 'Prayer wall';
+
+  @override
+  String get prayerExploreHeader => 'Prayer';
+
+  @override
+  String get prayerWallRowSubtitle => 'Pray with other believers';
+
+  @override
+  String get prayerAskRowSubtitle => 'Entrust a request to your church';
+
+  @override
+  String get prayerChannelName => 'Prayer';
+
+  @override
+  String get prayerChannelDescription => 'When your church has prayed for you';
+
+  @override
+  String prayerNotificationTitle(String church) {
+    return '$church prayed for you 🙏';
+  }
+
+  @override
+  String get prayerNotificationBody => 'Tap to see your request.';
+
+  @override
+  String get prayerInAppNoticeView => 'View';
+
+  @override
+  String get prayerClose => 'Close';
+
+  @override
+  String get prayerNotificationTitleNoName => 'Your church prayed for you 🙏';
 }

@@ -7,6 +7,7 @@ import 'package:socket_io_client/socket_io_client.dart' as io;
 import '../api/api_client.dart';
 import '../auth/auth_controller.dart';
 import '../config.dart';
+import '../prayer/prayer_alerts.dart';
 import 'live_alerts.dart';
 import 'live_models.dart';
 import 'lives_state.dart';
@@ -51,7 +52,7 @@ class SocketIoConnection implements RealtimeConnection {
     _socket = io.io(realtimeUrl(), options);
     _socket.onConnect((_) => listener('connect', null));
     _socket.onDisconnect((reason) => listener('disconnect', reason));
-    for (final e in liveEvents) {
+    for (final e in [...liveEvents, ...prayerEvents]) {
       _socket.on(e, (data) => listener(e, data));
     }
   }
@@ -179,6 +180,9 @@ class LiveSync with WidgetsBindingObserver {
     switch (event) {
       case 'connect':
         refresh();
+        ref.read(prayerAlertsProvider).onReconnect();
+      case 'prayer.request.prayed' || 'prayer.wall.prayed':
+        ref.read(prayerAlertsProvider).onEvent(event, data);
       case 'live.scheduled' || 'live.started' || 'live.updated':
         final live = LivePublic.tryParse(data is Map ? Map<String, dynamic>.from(data) : data);
         if (live == null) return;

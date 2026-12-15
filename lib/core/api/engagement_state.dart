@@ -169,7 +169,8 @@ final themeBySlugProvider = FutureProvider.family<ThemeInfo, String>((ref, slug)
 /// Messages d'un thème.
 final themeTeachingsProvider = FutureProvider.family<List<Teaching>, String>((ref, slug) async {
   final theme = await ref.watch(themeBySlugProvider(slug).future);
-  final list = await ref.read(engagementProvider).themeTeachings(theme);
+  // Messages d'un thème : ordre aléatoire de la visite (stable pendant celle-ci)
+  final list = await ref.read(engagementProvider).themeTeachings(theme, seed: subSeed(ref.watch(catalogSeedProvider), 'theme-$slug'));
   ref.read(playbackHistoryProvider.notifier).refreshFrom(list);
   return list;
 });
@@ -185,13 +186,18 @@ final rankingProvider = FutureProvider.family<RankingResult, RankingQuery>((ref,
 /// Pasteurs à découvrir.
 final preachersProvider = FutureProvider<List<Preacher>>((ref) {
   ref.watch(appLanguageProvider); // données traduites par l'API : rechargées au changement de langue
-  return ref.read(engagementProvider).preachers();
+  // Pasteurs à découvrir : ordre aléatoire de la visite
+  return ref.read(engagementProvider).preachers(seed: subSeed(ref.watch(catalogSeedProvider), 'pasteurs'));
 });
 
 /// Page d'un pasteur.
 final preacherProvider = FutureProvider.family<PreacherDetail, String>((ref, id) async {
   ref.watch(appLanguageProvider); // données traduites par l'API : rechargées au changement de langue
-  final d = await ref.read(engagementProvider).preacher(id);
+  final detail = await ref.read(engagementProvider).preacher(id);
+  // « Derniers messages » : ordre par date conservé ; ses séries tournent à chaque visite
+  final seed = subSeed(ref.watch(catalogSeedProvider), 'series');
+  final d = PreacherDetail(
+      preacher: detail.preacher, teachings: detail.teachings, series: shuffleBySeed(detail.series, seed, (s) => s.id));
   // Abonnement fait depuis un autre appareil : repris sur ce téléphone
   if (d.preacher.followedByMe ?? false) ref.read(followedPreachersProvider.notifier).addAll([d.preacher.asPerson]);
   ref.read(playbackHistoryProvider.notifier).refreshFrom(d.teachings);

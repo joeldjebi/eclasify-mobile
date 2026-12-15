@@ -151,6 +151,21 @@ class ProfileScreen extends ConsumerWidget {
         ),
         SliverSection(
           child: InsetGroup(children: [
+            if (me != null)
+              InsetRow(
+                key: const Key('profile.prayers'),
+                icon: CupertinoIcons.hand_raised_fill,
+                iconColor: AppColors.violet,
+                title: l10n.prayerProfileMine,
+                onTap: () => context.push('/prayers'),
+              ),
+            InsetRow(
+              key: const Key('profile.prayerWall'),
+              icon: CupertinoIcons.square_grid_2x2_fill,
+              iconColor: AppColors.teal,
+              title: l10n.prayerProfileWall,
+              onTap: () => context.push('/prayer-wall'),
+            ),
             InsetRow(
                 icon: CupertinoIcons.leaf_arrow_circlepath, title: l10n.profileMySeeds, value: l10n.profileReceipts, onTap: () => context.push('/home/profile/seeds')),
             InsetRow(

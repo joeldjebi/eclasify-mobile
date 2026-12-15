@@ -557,10 +557,10 @@ final testimonyCharterProvider = FutureProvider<String>((ref) async {
   }
 });
 
-/// « Découvrir une église » : un large échantillon du catalogue, mélangé selon la date du jour
-/// (indépendant de la taille des églises), 12 au plus.
+/// « Découvrir une église » : 12 églises tirées dans tout le catalogue, dans l'ordre aléatoire de
+/// la visite (indépendant de la taille des églises ; nouveau à chaque ouverture de l'app).
 final discoverChurchesProvider = FutureProvider<List<OrgSummary>>((ref) async {
   ref.watch(appLanguageProvider); // données traduites par l'API : rechargées au changement de langue
-  final page = await ref.read(catalogProvider).organizations(limit: 60);
-  return dailyShuffle(page.items, 'eglises-${dayKey(DateTime.now())}', (o) => o.id).take(12).toList();
+  final page = await ref.read(catalogProvider).organizations(limit: 12, seed: subSeed(ref.watch(catalogSeedProvider), 'eglises'));
+  return page.items;
 });

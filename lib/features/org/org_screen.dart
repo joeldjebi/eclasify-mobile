@@ -16,6 +16,7 @@ import '../live/live_widgets.dart';
 import '../common/teaching_tiles.dart';
 import '../preacher/preacher_screen.dart' show channelStats;
 import '../common/page_skeletons.dart';
+import '../prayer/prayer_form_screen.dart' show openPrayerForm;
 
 /// Page d'une église (le garant) : logo, nom, badge vérifié, sigle, branches, abonnés, Suivre,
 /// église locale ; onglets Messages / Séries / Pasteurs / À propos (masqués s'ils sont vides).
@@ -71,13 +72,15 @@ class _OrgScreenState extends ConsumerState<OrgScreen> {
             onRefresh: () async {
               ref.invalidate(organizationProvider(widget.slug));
               ref.invalidate(orgTeachingsProvider(org.id));
+              ref.invalidate(orgMessagesProvider(org.id));
               await ref.read(organizationProvider(widget.slug).future).catchError((_) => d);
             },
             slivers: [
               ...switch (tab) {
                 'messages' => [
                     SliverToBoxAdapter(child: _OrgLives(orgId: org.id)),
-                    ...teachings.when(
+                    // Messages de l'église : ordre aléatoire de la visite (l'en-tête garde le plus récent)
+                    ...ref.watch(orgMessagesProvider(org.id)).when(
                       loading: () => [const SliverToBoxAdapter(child: TeachingListSkeleton())],
                       error: (e, _) => [SliverToBoxAdapter(child: ErrorView(error: e))],
                       data: (l) => l.isEmpty
@@ -309,6 +312,19 @@ class _OrgAbout extends StatelessWidget {
 
     walk(null, 0);
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      // Demander la prière à cette église (l'en-tête fixe reste léger)
+      Padding(
+        padding: const EdgeInsets.only(bottom: 18),
+        child: InsetGroup(children: [
+          InsetRow(
+            key: const ValueKey('org-ask-prayer'),
+            icon: CupertinoIcons.hand_raised_fill,
+            title: context.l10n.prayerTitle,
+            subtitle: context.l10n.prayerAskRowSubtitle,
+            onTap: () => openPrayerForm(context, orgId: detail.org.id),
+          ),
+        ]),
+      ),
       if (detail.org.description != null && detail.org.description!.isNotEmpty)
         Padding(
           padding: const EdgeInsets.fromLTRB(16, 4, 16, 18),

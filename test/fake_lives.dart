@@ -69,7 +69,7 @@ class FakeNotifications implements LiveNotificationsBackend {
   }
 
   @override
-  Future<void> show({required int id, required String title, required String body, required String payload}) async =>
+  Future<void> show({required int id, required String title, required String body, required String payload, bool prayer = false}) async =>
       shown.add((id: id, title: title, body: body, payload: payload));
 
   @override

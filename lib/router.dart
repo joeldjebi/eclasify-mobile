@@ -15,6 +15,9 @@ import 'features/auth/recover_screen.dart';
 import 'features/explore/explore_screen.dart';
 import 'features/explore/search_screen.dart';
 import 'features/explore/theme_screen.dart';
+import 'features/prayer/my_prayers_screen.dart';
+import 'features/prayer/prayer_form_screen.dart';
+import 'features/prayer/prayer_wall_screen.dart';
 import 'features/preacher/preacher_screen.dart';
 import 'features/rankings/rankings_screen.dart';
 import 'features/home/home_screen.dart';
@@ -170,8 +173,8 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: '/s/:code',
         redirect: (_, s) async {
           try {
-            final id = await ref.read(engagementProvider).resolveShare(s.pathParameters['code']!, deviceId: ref.read(deviceIdProvider));
-            if (id != null) return '/t/$id';
+            final route = await ref.read(engagementProvider).resolveShareRoute(s.pathParameters['code']!, deviceId: ref.read(deviceIdProvider));
+            if (route != null) return route;
           } catch (_) {}
           return '/home';
         },
@@ -182,6 +185,8 @@ final routerProvider = Provider<GoRouter>((ref) {
         parentNavigatorKey: _rootKey,
         pageBuilder: (_, s) => _sheetPage(s, LiveScreen(id: s.pathParameters['id']!)),
       ),
+      // Lien profond d'une série ou d'un podcast (eclesify://app/series/ID) : ouvre la série
+      GoRoute(path: '/series/:id', redirect: (_, s) => '/home/series/${s.pathParameters['id']}'),
       GoRoute(path: '/t/:id', parentNavigatorKey: _rootKey, builder: (_, s) => OpenTeachingScreen(id: s.pathParameters['id']!)),
       GoRoute(
         path: '/video',
@@ -205,6 +210,19 @@ final routerProvider = Provider<GoRouter>((ref) {
         parentNavigatorKey: _rootKey,
         builder: (_, s) => SeedResultScreen(args: s.extra as ({SeedArgs args, bool success})),
       ),
+      // Demandes de prière : formulaire (feuille plein écran), mes demandes, détail, mur de prière
+      GoRoute(
+        path: '/prayer/new',
+        parentNavigatorKey: _rootKey,
+        pageBuilder: (_, s) => _sheetPage(s, PrayerFormScreen(initialOrgId: s.uri.queryParameters['org'])),
+      ),
+      GoRoute(
+        path: '/prayers',
+        parentNavigatorKey: _rootKey,
+        builder: (_, _) => const MyPrayersScreen(),
+        routes: [GoRoute(path: ':id', parentNavigatorKey: _rootKey, builder: (_, s) => PrayerDetailScreen(id: s.pathParameters['id']!))],
+      ),
+      GoRoute(path: '/prayer-wall', parentNavigatorKey: _rootKey, builder: (_, _) => const PrayerWallScreen()),
       GoRoute(path: '/login', parentNavigatorKey: _rootKey, pageBuilder: (_, s) => _sheetPage(s, const LoginScreen())),
       GoRoute(
         path: '/login-help',

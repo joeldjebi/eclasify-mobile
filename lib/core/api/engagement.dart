@@ -135,8 +135,9 @@ class EngagementRepository {
   }
 
   /// Messages d'un thème ; sans filtre « theme » côté serveur, recherche par nom du thème.
-  Future<List<Teaching>> themeTeachings(ThemeInfo theme, {int limit = 50}) async {
-    final filtered = await _try('themeFilter', () async => (await catalog.teachings(theme: theme.slug, limit: limit)).items);
+  /// [seed] : ordre aléatoire stable de la visite (sans graine : les plus récents d'abord).
+  Future<List<Teaching>> themeTeachings(ThemeInfo theme, {int limit = 50, String? seed}) async {
+    final filtered = await _try('themeFilter', () async => (await catalog.teachings(theme: theme.slug, limit: limit, seed: seed)).items);
     if (filtered != null) return filtered;
     final word = theme.name.split(RegExp(r'[ &]')).first;
     return (await catalog.teachings(search: word, limit: limit)).items;
@@ -208,9 +209,10 @@ class EngagementRepository {
 
   // ── Pasteurs ──
 
-  Future<List<Preacher>> preachers({int limit = 30, String? search}) async {
+  /// [seed] : ordre aléatoire stable de la visite (sans graine : ordre habituel de l'API).
+  Future<List<Preacher>> preachers({int limit = 30, String? search, String? seed}) async {
     final list = await _try('preachers', () async {
-      final data = await api.get<dynamic>('/catalog/preachers', query: {'limit': limit, 'search': search});
+      final data = await api.get<dynamic>('/catalog/preachers', query: {'limit': limit, 'search': search, 'seed': seed});
       return _items(data).map((p) => Preacher.fromJson(p as Map<String, dynamic>)).toList();
     });
     if (list != null) return list;
@@ -308,6 +310,14 @@ class EngagementRepository {
 
   // ── Partages ──
 
+  /// Lien de partage suivi d'une série ou d'un podcast ; null si l'API ne le propose pas encore
+  /// (le texte part alors avec le lien profond de la série).
+  Future<ShareLink?> createSeriesShare(String seriesId, ShareChannel channel, {String? deviceId}) => _try('seriesShares', () async {
+        final data = await api.post<Map<String, dynamic>>(
+            '/catalog/series/$seriesId/shares', {'channel': channel.name, 'deviceId': ?deviceId});
+        return ShareLink(url: data['url'] as String, code: data['code'] as String?);
+      });
+
   /// Lien de partage suivi ; null si la route n'existe pas encore (le texte part sans lien).
   Future<ShareLink?> createShare(String teachingId, ShareChannel channel, {String? deviceId}) => _try('shares', () async {
         final data = await api.post<Map<String, dynamic>>(
@@ -322,6 +332,16 @@ extension ShareResolve on EngagementRepository {
   Future<String?> resolveShare(String code, {String? deviceId}) async {
     final data = await api.get<Map<String, dynamic>>('/share/$code', query: {'deviceId': deviceId});
     return data['teachingId'] as String?;
+  }
+
+  /// Comme [resolveShare], pour un message comme pour une série : renvoie la page de l'app à
+  /// ouvrir (`/t/<id>` ou `/series/<id>`), ou null si le lien est inconnu.
+  Future<String?> resolveShareRoute(String code, {String? deviceId}) async {
+    final data = await api.get<Map<String, dynamic>>('/share/$code', query: {'deviceId': deviceId});
+    final teachingId = data['teachingId'] as String?;
+    if (teachingId != null) return '/t/$teachingId';
+    final seriesId = data['seriesId'] as String?;
+    return seriesId == null ? null : '/series/$seriesId';
   }
 
   /// Écoute qualifiée d'un fidèle sans compte (≥ 25 % de la durée, plafonné à 10 min, 30 s min.).

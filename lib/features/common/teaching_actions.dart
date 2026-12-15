@@ -99,6 +99,52 @@ Future<void> shareTeaching(BuildContext context, WidgetRef ref, Teaching t) asyn
   }
 }
 
+/// Partage d'une série ou d'un podcast : même feuille que pour un message (WhatsApp, copier le
+/// lien, autres applications) ; le lien suivi vient de l'API, sinon le lien profond de la série.
+Future<void> shareSeries(BuildContext context, WidgetRef ref, SeriesDetail s) async {
+  Haptics.selection();
+  final channel = await showCupertinoModalPopup<ShareChannel>(
+    context: context,
+    useRootNavigator: true,
+    builder: (sheet) => CupertinoActionSheet(
+      title: Text(context.l10n.commonShare),
+      message: Text(s.series.title, maxLines: 2, overflow: TextOverflow.ellipsis),
+      actions: [
+        CupertinoActionSheetAction(onPressed: () => Navigator.pop(sheet, ShareChannel.whatsapp), child: const Text('WhatsApp')),
+        CupertinoActionSheetAction(onPressed: () => Navigator.pop(sheet, ShareChannel.copy), child: Text(context.l10n.teachingCopyLink)),
+        CupertinoActionSheetAction(onPressed: () => Navigator.pop(sheet, ShareChannel.other), child: Text(context.l10n.teachingOtherApps)),
+      ],
+      cancelButton: CupertinoActionSheetAction(
+        isDefaultAction: true,
+        onPressed: () => Navigator.pop(sheet),
+        child: Text(context.l10n.commonCancel),
+      ),
+    ),
+  );
+  if (channel == null) return;
+  ShareLink? link;
+  try {
+    link = await ref.read(engagementProvider).createSeriesShare(s.series.id, channel, deviceId: ref.read(deviceIdProvider));
+  } catch (_) {
+    // Sans réseau : le texte part avec le lien profond
+  }
+  final url = link?.url ?? 'eclesify://app/series/${s.series.id}';
+  final l10n = AppLanguage.l10n;
+  final text = [l10n.teachingQuotedTitle(s.series.title), s.org.shortName, l10n.seriesShareUrl(url)].where((e) => e.isNotEmpty).join('\n');
+  switch (channel) {
+    case ShareChannel.whatsapp:
+      final uri = Uri.parse('whatsapp://send?text=${Uri.encodeComponent(text)}');
+      final ok = await canLaunchUrl(uri) && await launchUrl(uri);
+      if (!ok) await SharePlus.instance.share(ShareParams(text: text));
+    case ShareChannel.copy:
+      await Clipboard.setData(ClipboardData(text: link?.url ?? text));
+      if (context.mounted) showToast(context, link == null ? context.l10n.teachingTextCopied : context.l10n.teachingLinkCopied, kind: BannerKind.success);
+    case ShareChannel.facebook:
+    case ShareChannel.other:
+      await SharePlus.instance.share(ShareParams(text: text, subject: s.series.title));
+  }
+}
+
 /// Téléchargement : taille affichée avant (« 18 Mo »), réglage « Wi-Fi uniquement » respecté.
 Future<void> downloadTeaching(BuildContext context, WidgetRef ref, Teaching t) async {
   final downloads = ref.read(downloadsProvider.notifier);

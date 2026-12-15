@@ -118,10 +118,10 @@ enum CatalogFormat {
   static CatalogFormat parse(String v) => values.firstWhere((f) => f.name == v, orElse: () => audio);
 }
 
-/// Messages récents du catalogue pour un format.
+/// Messages du catalogue pour un format, dans l'ordre aléatoire de la visite.
 final formatTeachingsProvider = FutureProvider.family<List<Teaching>, CatalogFormat>((ref, f) async {
   ref.watch(appLanguageProvider); // données traduites par l'API : rechargées au changement de langue
-  final list = (await ref.read(catalogProvider).teachings(limit: 100)).items;
+  final list = (await ref.read(catalogProvider).teachings(limit: 100, seed: subSeed(ref.watch(catalogSeedProvider), 'format'))).items;
   return switch (f) {
     CatalogFormat.audio => list.where((t) => !t.isVideo).toList(),
     CatalogFormat.video => list.where((t) => t.isVideo).toList(),

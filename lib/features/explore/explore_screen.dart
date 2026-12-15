@@ -88,6 +88,25 @@ class ExploreScreen extends ConsumerWidget {
             ),
           ),
         ],
+        // Prière : le mur de prière et la demande de prière
+        SliverToBoxAdapter(
+          child: Padding(
+            padding: const EdgeInsets.only(bottom: 24),
+            child: InsetGroup(
+              header: l10n.prayerExploreHeader,
+              children: [
+                InsetRow(
+                  key: const ValueKey('explore-prayer-wall'),
+                  icon: CupertinoIcons.hand_raised_fill,
+                  iconColor: AppColors.violet,
+                  title: l10n.prayerWallTitle,
+                  subtitle: l10n.prayerWallRowSubtitle,
+                  onTap: () => context.push('/prayer-wall'),
+                ),
+              ],
+            ),
+          ),
+        ),
         SliverToBoxAdapter(
           child: Padding(
             padding: const EdgeInsets.only(bottom: 24),

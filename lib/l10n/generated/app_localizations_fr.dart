@@ -1593,6 +1593,11 @@ class AppLocalizationsFr extends AppLocalizations {
   String get teachingShareListen => 'À écouter sur Eclesify.';
 
   @override
+  String seriesShareUrl(String url) {
+    return 'Découvrez cette série sur Eclesify : $url';
+  }
+
+  @override
   String teachingShareListenUrl(String url) {
     return 'À écouter sur Eclesify : $url';
   }
@@ -3283,4 +3288,476 @@ class AppLocalizationsFr extends AppLocalizations {
   String playbackShareTextBy(String title, String by) {
     return '« $title » — $by';
   }
+
+  @override
+  String get prayerTitle => 'Demander la prière';
+
+  @override
+  String get prayerFormLead =>
+      'Confiez ce que vous portez. Une personne de l’église priera pour vous.';
+
+  @override
+  String prayerFormTrust(String who) {
+    return 'Votre demande n’est vue que par $who. Elle n’est jamais publiée sans votre accord.';
+  }
+
+  @override
+  String get prayerWhoPastor => 'le pasteur et les administrateurs de l’église';
+
+  @override
+  String get prayerWhoTeam =>
+      'le pasteur, les administrateurs et l’équipe de prière de l’église';
+
+  @override
+  String get prayerChurch => 'Église destinataire';
+
+  @override
+  String get prayerNoChurch =>
+      'Suivez une église pour lui adresser une demande de prière.';
+
+  @override
+  String get prayerFindChurch => 'Trouver une église';
+
+  @override
+  String get prayerSubject => 'Sujet';
+
+  @override
+  String get prayerOther => 'Autre';
+
+  @override
+  String get prayerText => 'Votre demande';
+
+  @override
+  String get prayerTextPlaceholder =>
+      'Écrivez simplement ce que vous souhaitez confier…';
+
+  @override
+  String prayerCounter(int count, int max) {
+    return '$count / $max';
+  }
+
+  @override
+  String prayerCounterSemantics(int count, int max) {
+    return '$count caractères sur $max';
+  }
+
+  @override
+  String get prayerVisibility => 'Qui peut la lire ?';
+
+  @override
+  String get prayerPastorOnly => 'Le pasteur et les administrateurs';
+
+  @override
+  String get prayerPastorOnlyHint => 'Le plus confidentiel.';
+
+  @override
+  String get prayerTeam => 'L’équipe de prière aussi';
+
+  @override
+  String get prayerTeamHint =>
+      'Le pasteur, les administrateurs et l’équipe de prière.';
+
+  @override
+  String get prayerAnonymous => 'Rester anonyme';
+
+  @override
+  String get prayerAnonymousHint =>
+      'L’église verra « Un fidèle », sans votre nom, votre numéro ni votre photo.';
+
+  @override
+  String get prayerContactMe => 'Recontactez-moi';
+
+  @override
+  String get prayerContactMeHint =>
+      'L’église ne voit votre numéro que si vous l’activez.';
+
+  @override
+  String get prayerContactMeOff => 'Indisponible en mode anonyme.';
+
+  @override
+  String get prayerChannel => 'Comment ?';
+
+  @override
+  String get prayerCall => 'Par appel';
+
+  @override
+  String get prayerWhatsapp => 'Par WhatsApp';
+
+  @override
+  String get prayerShareOnWall => 'Partager aussi sur le mur de prière';
+
+  @override
+  String get prayerShareOnWallHint =>
+      'Version courte et publique, validée par votre église avant d’apparaître.';
+
+  @override
+  String get prayerWallText => 'Version publique';
+
+  @override
+  String prayerWallTextHint(int max) {
+    return 'Seul ce texte sera publié. Modifiez-le librement ($max caractères au plus).';
+  }
+
+  @override
+  String get prayerWallAnonymous =>
+      'Afficher « Anonyme » à la place de mon prénom';
+
+  @override
+  String get prayerSubmit => 'Envoyer ma demande';
+
+  @override
+  String get prayerSignInTitle => 'Connectez-vous pour envoyer une demande';
+
+  @override
+  String get prayerSignInText =>
+      'Un compte protège votre demande. Le mur de prière reste lisible sans compte.';
+
+  @override
+  String get prayerSignIn => 'Se connecter';
+
+  @override
+  String get prayerErrChurchRequired =>
+      'Choisissez l’église qui recevra votre demande.';
+
+  @override
+  String get prayerErrTextRequired =>
+      'Écrivez votre demande de prière (3 caractères au moins).';
+
+  @override
+  String get prayerErrWallRequired =>
+      'Ajoutez la version publique de votre demande.';
+
+  @override
+  String get prayerErrDailyLimit =>
+      'Vous avez déjà envoyé 3 demandes aujourd’hui. Vous pourrez en envoyer une nouvelle demain.';
+
+  @override
+  String get prayerSentTitle => 'Votre demande a été envoyée';
+
+  @override
+  String prayerSentText(String church) {
+    return '$church l’a reçue. Vous pourrez suivre ce qui en est fait dans « Mes demandes de prière ».';
+  }
+
+  @override
+  String get prayerSentWallPending =>
+      'Votre version publique apparaîtra sur le mur après validation par l’église.';
+
+  @override
+  String get prayerSentMine => 'Mes demandes de prière';
+
+  @override
+  String get prayerSentDone => 'Terminé';
+
+  @override
+  String get prayerDistressTitle => 'Vous n’êtes pas seul(e)';
+
+  @override
+  String get prayerDistressText =>
+      'Ce que vous traversez compte, et vous méritez d’être soutenu(e). Si vous pensez à vous faire du mal, parlez-en maintenant à une personne de confiance.';
+
+  @override
+  String get prayerDistressLines => 'Vous pouvez aussi appeler :';
+
+  @override
+  String get prayerDistressNone =>
+      'Si vous êtes en danger, appelez dès maintenant les urgences de votre pays ou une personne de confiance.';
+
+  @override
+  String prayerDistressCall(String label, String phone) {
+    return 'Appeler $label : $phone';
+  }
+
+  @override
+  String get prayerMineTitle => 'Mes demandes de prière';
+
+  @override
+  String get prayerMineLead =>
+      'Suivez ce que l’église fait de vos demandes. Vous pouvez les supprimer à tout moment.';
+
+  @override
+  String get prayerMineGuestTitle =>
+      'Connectez-vous pour retrouver vos demandes';
+
+  @override
+  String get prayerMineNew => 'Nouvelle demande';
+
+  @override
+  String get prayerMineEmpty => 'Aucune demande pour le moment';
+
+  @override
+  String get prayerMineEmptyText =>
+      'Quand vous confierez une prière, vous la retrouverez ici.';
+
+  @override
+  String get prayerStatusReceived => 'Reçue';
+
+  @override
+  String get prayerStatusPrayed => 'L’église a prié';
+
+  @override
+  String get prayerStatusAnswered => 'Exaucée';
+
+  @override
+  String get prayerStatusClosed => 'Close';
+
+  @override
+  String prayerPrayedTimes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Portée en prière $count fois',
+      one: 'Portée en prière 1 fois',
+      zero: 'Pas encore portée en prière',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String prayerLastPrayed(String date) {
+    return 'Dernière prière : $date';
+  }
+
+  @override
+  String get prayerMarkAnswered => 'Marquer comme exaucée';
+
+  @override
+  String get prayerCloseRequest => 'Clore';
+
+  @override
+  String get prayerDelete => 'Supprimer';
+
+  @override
+  String get prayerConfirmDeleteTitle => 'Supprimer cette demande ?';
+
+  @override
+  String get prayerConfirmDelete =>
+      'Supprimer définitivement cette demande ? Elle sera effacée pour toujours.';
+
+  @override
+  String get prayerConfirmYes => 'Oui, supprimer';
+
+  @override
+  String get prayerDeleted => 'Demande supprimée.';
+
+  @override
+  String get prayerAnsweredThanks =>
+      'Quelle joie ! Demande marquée comme exaucée.';
+
+  @override
+  String get prayerClosedDone => 'Demande close.';
+
+  @override
+  String get prayerAnonymousName => 'Anonyme';
+
+  @override
+  String prayerContactLine(String channel) {
+    return 'Recontactez-moi : $channel';
+  }
+
+  @override
+  String get prayerChannelCall => 'appel';
+
+  @override
+  String get prayerChannelWhatsapp => 'WhatsApp';
+
+  @override
+  String get prayerVisibilityPastor => 'Pasteur et administrateurs';
+
+  @override
+  String get prayerVisibilityTeam => 'Équipe de prière';
+
+  @override
+  String prayerWallLine(String status) {
+    return 'Mur de prière : $status';
+  }
+
+  @override
+  String get prayerPostPending => 'en attente de validation';
+
+  @override
+  String get prayerPostApproved => 'publiée';
+
+  @override
+  String get prayerPostRejected => 'refusée';
+
+  @override
+  String get prayerPostHidden => 'masquée';
+
+  @override
+  String prayerReason(String reason) {
+    return 'Motif : $reason';
+  }
+
+  @override
+  String get prayerRetention =>
+      'Les demandes terminées sont supprimées automatiquement 6 mois après leur dernière activité.';
+
+  @override
+  String get prayerMineLoadError => 'Vos demandes n’ont pas pu se charger.';
+
+  @override
+  String get prayerRemoveFromWall => 'Retirer du mur';
+
+  @override
+  String get prayerDetailTitle => 'Ma demande';
+
+  @override
+  String get prayerYourRequest => 'Votre demande';
+
+  @override
+  String get prayerWallTitle => 'Mur de prière';
+
+  @override
+  String get prayerWallLead =>
+      'Des fidèles confient leurs prières. Priez avec eux.';
+
+  @override
+  String get prayerWallEmpty => 'Le mur est calme pour le moment';
+
+  @override
+  String get prayerWallEmptyText => 'Les prières partagées apparaîtront ici.';
+
+  @override
+  String get prayerPray => 'Je prie 🙏';
+
+  @override
+  String get prayerPraySemantics => 'Je prie pour cette demande';
+
+  @override
+  String get prayerPrayedSemantics => 'Vous priez pour cette demande';
+
+  @override
+  String prayerPrayCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count personnes prient',
+      one: '1 personne prie',
+      zero: 'Soyez le premier à prier',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get prayerLoginPray => 'prier avec eux';
+
+  @override
+  String get prayerLoginReport => 'signaler une publication';
+
+  @override
+  String get prayerLoginRequest => 'envoyer une demande de prière';
+
+  @override
+  String get prayerReport => 'Signaler';
+
+  @override
+  String get prayerReportConfirmTitle => 'Signaler cette publication ?';
+
+  @override
+  String get prayerReportConfirmBody =>
+      'Elle sera examinée par l’équipe. Merci de veiller sur la communauté.';
+
+  @override
+  String get prayerReported => 'Merci, votre signalement a bien été reçu.';
+
+  @override
+  String prayerMoreActions(String who) {
+    return 'Actions pour la publication de $who';
+  }
+
+  @override
+  String get prayerOwn => 'Votre publication';
+
+  @override
+  String get prayerOwnPray => 'Les autres fidèles peuvent prier pour vous.';
+
+  @override
+  String get prayerRemove => 'Retirer';
+
+  @override
+  String get prayerRemoveConfirmTitle => 'Retirer cette publication ?';
+
+  @override
+  String get prayerRemoveConfirmBody =>
+      'Elle disparaîtra du mur. Votre demande privée n’est pas supprimée.';
+
+  @override
+  String get prayerRemoved => 'Publication retirée.';
+
+  @override
+  String get prayerWallLoadError =>
+      'Le mur n’a pas pu se charger. Réessayez dans un instant.';
+
+  @override
+  String get prayerThanks => 'Merci de prier.';
+
+  @override
+  String get prayerFilterAll => 'Tout le mur';
+
+  @override
+  String get prayerFilterMyChurch => 'Mon église';
+
+  @override
+  String get prayerFilterMine => 'Mes publications';
+
+  @override
+  String get prayerFilterSemantics => 'Filtrer le mur de prière';
+
+  @override
+  String prayerForChurch(String church) {
+    return 'Pour $church';
+  }
+
+  @override
+  String get prayerMineEmptyPosts => 'Aucune publication';
+
+  @override
+  String get prayerMineEmptyPostsText =>
+      'Vos prières partagées sur le mur apparaîtront ici.';
+
+  @override
+  String get prayerHomeEntry => 'Besoin qu’on prie pour vous ?';
+
+  @override
+  String get prayerHomeEntryAction => 'Demander la prière';
+
+  @override
+  String get prayerProfileMine => 'Mes demandes de prière';
+
+  @override
+  String get prayerProfileWall => 'Mur de prière';
+
+  @override
+  String get prayerExploreHeader => 'Prière';
+
+  @override
+  String get prayerWallRowSubtitle => 'Priez avec d’autres fidèles';
+
+  @override
+  String get prayerAskRowSubtitle => 'Confiez une intention à votre église';
+
+  @override
+  String get prayerChannelName => 'Prière';
+
+  @override
+  String get prayerChannelDescription => 'Quand votre église a prié pour vous';
+
+  @override
+  String prayerNotificationTitle(String church) {
+    return '$church a prié pour vous 🙏';
+  }
+
+  @override
+  String get prayerNotificationBody => 'Touchez pour voir votre demande.';
+
+  @override
+  String get prayerInAppNoticeView => 'Voir';
+
+  @override
+  String get prayerClose => 'Fermer';
+
+  @override
+  String get prayerNotificationTitleNoName =>
+      'Votre église a prié pour vous 🙏';
 }

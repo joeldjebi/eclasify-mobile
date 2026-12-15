@@ -275,16 +275,18 @@ class _PagedListScreenState<T> extends State<PagedListScreen<T>> {
 /// Taille des lots des pages « Voir tout ».
 const _pageSize = 30;
 
-/// Parcourt le catalogue (ordre de publication) page par page et garde ce que [keep] retient :
-/// les messages courts et les séries ne sont pas filtrables côté API.
+/// Parcourt le catalogue page par page (ordre aléatoire de la visite, le même d'une page à
+/// l'autre) et garde ce que [keep] retient : les messages courts et les séries ne sont pas
+/// filtrables côté API.
 PageLoader<R> _catalogScan<R>(WidgetRef ref, Iterable<R> Function(List<Teaching> page) keep) {
   var next = 1;
   return (page) async {
     if (page == 1) next = 1;
     final catalog = ref.read(catalogProvider);
+    final seed = subSeed(ref.read(catalogSeedProvider), 'voir-tout');
     // Plusieurs pages du catalogue si besoin, pour ne pas rendre un lot vide
     for (var i = 0; i < 5; i++) {
-      final p = await catalog.teachings(page: next, limit: 50);
+      final p = await catalog.teachings(page: next, limit: 50, seed: seed);
       next++;
       final more = next <= (p.total / 50).ceil();
       final kept = keep(p.items).toList();
@@ -310,7 +312,7 @@ class _SeeAllScreenState extends ConsumerState<SeeAllScreen> {
   Widget build(BuildContext context) {
     switch (widget.kind) {
       case SeeAllKind.preachers:
-        final seed = ref.read(catalogSeedProvider);
+        final seed = subSeed(ref.read(catalogSeedProvider), 'pasteurs');
         return PagedListScreen<Preacher>(
           title: widget.kind.title,
           emptyTitle: context.l10n.seeAllEmptyPreachers,

@@ -12,6 +12,7 @@ import 'core/lives/live_alerts.dart';
 import 'core/lives/live_models.dart';
 import 'core/lives/live_sync.dart';
 import 'core/player/playback_sync.dart';
+import 'core/prayer/prayer_alerts.dart';
 import 'core/player/progress_tracker.dart';
 import 'core/storage/account_scope.dart';
 import 'core/storage/local_store.dart';
@@ -50,6 +51,14 @@ Future<void> main() async {
             ref.read(l10nProvider).liveInAppNotice(live.org.name, live.title),
             action: ref.read(l10nProvider).liveInAppNoticeWatch,
             onAction: () => ref.read(routerProvider).push('/live/${live.id}'),
+            duration: const Duration(seconds: 6),
+          )),
+      // L'église a prié pendant qu'on utilise l'app : bannière neutre « Voir » (aucun contenu de prière)
+      prayerInAppNoticeProvider.overrideWith((ref) => (String title, String location) => showBanner(
+            null,
+            title,
+            action: ref.read(l10nProvider).prayerInAppNoticeView,
+            onAction: () => ref.read(routerProvider).push(location),
             duration: const Duration(seconds: 6),
           )),
     ],

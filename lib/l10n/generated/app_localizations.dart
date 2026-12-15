@@ -2600,6 +2600,12 @@ abstract class AppLocalizations {
   /// **'À écouter sur Eclesify.'**
   String get teachingShareListen;
 
+  /// No description provided for @seriesShareUrl.
+  ///
+  /// In fr, this message translates to:
+  /// **'Découvrez cette série sur Eclesify : {url}'**
+  String seriesShareUrl(String url);
+
   /// No description provided for @teachingShareListenUrl.
   ///
   /// In fr, this message translates to:
@@ -5263,6 +5269,804 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'« {title} » — {by}'**
   String playbackShareTextBy(String title, String by);
+
+  /// No description provided for @prayerTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Demander la prière'**
+  String get prayerTitle;
+
+  /// No description provided for @prayerFormLead.
+  ///
+  /// In fr, this message translates to:
+  /// **'Confiez ce que vous portez. Une personne de l’église priera pour vous.'**
+  String get prayerFormLead;
+
+  /// No description provided for @prayerFormTrust.
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre demande n’est vue que par {who}. Elle n’est jamais publiée sans votre accord.'**
+  String prayerFormTrust(String who);
+
+  /// No description provided for @prayerWhoPastor.
+  ///
+  /// In fr, this message translates to:
+  /// **'le pasteur et les administrateurs de l’église'**
+  String get prayerWhoPastor;
+
+  /// No description provided for @prayerWhoTeam.
+  ///
+  /// In fr, this message translates to:
+  /// **'le pasteur, les administrateurs et l’équipe de prière de l’église'**
+  String get prayerWhoTeam;
+
+  /// No description provided for @prayerChurch.
+  ///
+  /// In fr, this message translates to:
+  /// **'Église destinataire'**
+  String get prayerChurch;
+
+  /// No description provided for @prayerNoChurch.
+  ///
+  /// In fr, this message translates to:
+  /// **'Suivez une église pour lui adresser une demande de prière.'**
+  String get prayerNoChurch;
+
+  /// No description provided for @prayerFindChurch.
+  ///
+  /// In fr, this message translates to:
+  /// **'Trouver une église'**
+  String get prayerFindChurch;
+
+  /// No description provided for @prayerSubject.
+  ///
+  /// In fr, this message translates to:
+  /// **'Sujet'**
+  String get prayerSubject;
+
+  /// No description provided for @prayerOther.
+  ///
+  /// In fr, this message translates to:
+  /// **'Autre'**
+  String get prayerOther;
+
+  /// No description provided for @prayerText.
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre demande'**
+  String get prayerText;
+
+  /// No description provided for @prayerTextPlaceholder.
+  ///
+  /// In fr, this message translates to:
+  /// **'Écrivez simplement ce que vous souhaitez confier…'**
+  String get prayerTextPlaceholder;
+
+  /// No description provided for @prayerCounter.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count} / {max}'**
+  String prayerCounter(int count, int max);
+
+  /// No description provided for @prayerCounterSemantics.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count} caractères sur {max}'**
+  String prayerCounterSemantics(int count, int max);
+
+  /// No description provided for @prayerVisibility.
+  ///
+  /// In fr, this message translates to:
+  /// **'Qui peut la lire ?'**
+  String get prayerVisibility;
+
+  /// No description provided for @prayerPastorOnly.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le pasteur et les administrateurs'**
+  String get prayerPastorOnly;
+
+  /// No description provided for @prayerPastorOnlyHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le plus confidentiel.'**
+  String get prayerPastorOnlyHint;
+
+  /// No description provided for @prayerTeam.
+  ///
+  /// In fr, this message translates to:
+  /// **'L’équipe de prière aussi'**
+  String get prayerTeam;
+
+  /// No description provided for @prayerTeamHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le pasteur, les administrateurs et l’équipe de prière.'**
+  String get prayerTeamHint;
+
+  /// No description provided for @prayerAnonymous.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rester anonyme'**
+  String get prayerAnonymous;
+
+  /// No description provided for @prayerAnonymousHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'L’église verra « Un fidèle », sans votre nom, votre numéro ni votre photo.'**
+  String get prayerAnonymousHint;
+
+  /// No description provided for @prayerContactMe.
+  ///
+  /// In fr, this message translates to:
+  /// **'Recontactez-moi'**
+  String get prayerContactMe;
+
+  /// No description provided for @prayerContactMeHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'L’église ne voit votre numéro que si vous l’activez.'**
+  String get prayerContactMeHint;
+
+  /// No description provided for @prayerContactMeOff.
+  ///
+  /// In fr, this message translates to:
+  /// **'Indisponible en mode anonyme.'**
+  String get prayerContactMeOff;
+
+  /// No description provided for @prayerChannel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Comment ?'**
+  String get prayerChannel;
+
+  /// No description provided for @prayerCall.
+  ///
+  /// In fr, this message translates to:
+  /// **'Par appel'**
+  String get prayerCall;
+
+  /// No description provided for @prayerWhatsapp.
+  ///
+  /// In fr, this message translates to:
+  /// **'Par WhatsApp'**
+  String get prayerWhatsapp;
+
+  /// No description provided for @prayerShareOnWall.
+  ///
+  /// In fr, this message translates to:
+  /// **'Partager aussi sur le mur de prière'**
+  String get prayerShareOnWall;
+
+  /// No description provided for @prayerShareOnWallHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Version courte et publique, validée par votre église avant d’apparaître.'**
+  String get prayerShareOnWallHint;
+
+  /// No description provided for @prayerWallText.
+  ///
+  /// In fr, this message translates to:
+  /// **'Version publique'**
+  String get prayerWallText;
+
+  /// No description provided for @prayerWallTextHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Seul ce texte sera publié. Modifiez-le librement ({max} caractères au plus).'**
+  String prayerWallTextHint(int max);
+
+  /// No description provided for @prayerWallAnonymous.
+  ///
+  /// In fr, this message translates to:
+  /// **'Afficher « Anonyme » à la place de mon prénom'**
+  String get prayerWallAnonymous;
+
+  /// No description provided for @prayerSubmit.
+  ///
+  /// In fr, this message translates to:
+  /// **'Envoyer ma demande'**
+  String get prayerSubmit;
+
+  /// No description provided for @prayerSignInTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Connectez-vous pour envoyer une demande'**
+  String get prayerSignInTitle;
+
+  /// No description provided for @prayerSignInText.
+  ///
+  /// In fr, this message translates to:
+  /// **'Un compte protège votre demande. Le mur de prière reste lisible sans compte.'**
+  String get prayerSignInText;
+
+  /// No description provided for @prayerSignIn.
+  ///
+  /// In fr, this message translates to:
+  /// **'Se connecter'**
+  String get prayerSignIn;
+
+  /// No description provided for @prayerErrChurchRequired.
+  ///
+  /// In fr, this message translates to:
+  /// **'Choisissez l’église qui recevra votre demande.'**
+  String get prayerErrChurchRequired;
+
+  /// No description provided for @prayerErrTextRequired.
+  ///
+  /// In fr, this message translates to:
+  /// **'Écrivez votre demande de prière (3 caractères au moins).'**
+  String get prayerErrTextRequired;
+
+  /// No description provided for @prayerErrWallRequired.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajoutez la version publique de votre demande.'**
+  String get prayerErrWallRequired;
+
+  /// No description provided for @prayerErrDailyLimit.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous avez déjà envoyé 3 demandes aujourd’hui. Vous pourrez en envoyer une nouvelle demain.'**
+  String get prayerErrDailyLimit;
+
+  /// No description provided for @prayerSentTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre demande a été envoyée'**
+  String get prayerSentTitle;
+
+  /// No description provided for @prayerSentText.
+  ///
+  /// In fr, this message translates to:
+  /// **'{church} l’a reçue. Vous pourrez suivre ce qui en est fait dans « Mes demandes de prière ».'**
+  String prayerSentText(String church);
+
+  /// No description provided for @prayerSentWallPending.
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre version publique apparaîtra sur le mur après validation par l’église.'**
+  String get prayerSentWallPending;
+
+  /// No description provided for @prayerSentMine.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mes demandes de prière'**
+  String get prayerSentMine;
+
+  /// No description provided for @prayerSentDone.
+  ///
+  /// In fr, this message translates to:
+  /// **'Terminé'**
+  String get prayerSentDone;
+
+  /// No description provided for @prayerDistressTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous n’êtes pas seul(e)'**
+  String get prayerDistressTitle;
+
+  /// No description provided for @prayerDistressText.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce que vous traversez compte, et vous méritez d’être soutenu(e). Si vous pensez à vous faire du mal, parlez-en maintenant à une personne de confiance.'**
+  String get prayerDistressText;
+
+  /// No description provided for @prayerDistressLines.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous pouvez aussi appeler :'**
+  String get prayerDistressLines;
+
+  /// No description provided for @prayerDistressNone.
+  ///
+  /// In fr, this message translates to:
+  /// **'Si vous êtes en danger, appelez dès maintenant les urgences de votre pays ou une personne de confiance.'**
+  String get prayerDistressNone;
+
+  /// No description provided for @prayerDistressCall.
+  ///
+  /// In fr, this message translates to:
+  /// **'Appeler {label} : {phone}'**
+  String prayerDistressCall(String label, String phone);
+
+  /// No description provided for @prayerMineTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mes demandes de prière'**
+  String get prayerMineTitle;
+
+  /// No description provided for @prayerMineLead.
+  ///
+  /// In fr, this message translates to:
+  /// **'Suivez ce que l’église fait de vos demandes. Vous pouvez les supprimer à tout moment.'**
+  String get prayerMineLead;
+
+  /// No description provided for @prayerMineGuestTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Connectez-vous pour retrouver vos demandes'**
+  String get prayerMineGuestTitle;
+
+  /// No description provided for @prayerMineNew.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nouvelle demande'**
+  String get prayerMineNew;
+
+  /// No description provided for @prayerMineEmpty.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucune demande pour le moment'**
+  String get prayerMineEmpty;
+
+  /// No description provided for @prayerMineEmptyText.
+  ///
+  /// In fr, this message translates to:
+  /// **'Quand vous confierez une prière, vous la retrouverez ici.'**
+  String get prayerMineEmptyText;
+
+  /// No description provided for @prayerStatusReceived.
+  ///
+  /// In fr, this message translates to:
+  /// **'Reçue'**
+  String get prayerStatusReceived;
+
+  /// No description provided for @prayerStatusPrayed.
+  ///
+  /// In fr, this message translates to:
+  /// **'L’église a prié'**
+  String get prayerStatusPrayed;
+
+  /// No description provided for @prayerStatusAnswered.
+  ///
+  /// In fr, this message translates to:
+  /// **'Exaucée'**
+  String get prayerStatusAnswered;
+
+  /// No description provided for @prayerStatusClosed.
+  ///
+  /// In fr, this message translates to:
+  /// **'Close'**
+  String get prayerStatusClosed;
+
+  /// No description provided for @prayerPrayedTimes.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =0{Pas encore portée en prière} =1{Portée en prière 1 fois} other{Portée en prière {count} fois}}'**
+  String prayerPrayedTimes(int count);
+
+  /// No description provided for @prayerLastPrayed.
+  ///
+  /// In fr, this message translates to:
+  /// **'Dernière prière : {date}'**
+  String prayerLastPrayed(String date);
+
+  /// No description provided for @prayerMarkAnswered.
+  ///
+  /// In fr, this message translates to:
+  /// **'Marquer comme exaucée'**
+  String get prayerMarkAnswered;
+
+  /// No description provided for @prayerCloseRequest.
+  ///
+  /// In fr, this message translates to:
+  /// **'Clore'**
+  String get prayerCloseRequest;
+
+  /// No description provided for @prayerDelete.
+  ///
+  /// In fr, this message translates to:
+  /// **'Supprimer'**
+  String get prayerDelete;
+
+  /// No description provided for @prayerConfirmDeleteTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Supprimer cette demande ?'**
+  String get prayerConfirmDeleteTitle;
+
+  /// No description provided for @prayerConfirmDelete.
+  ///
+  /// In fr, this message translates to:
+  /// **'Supprimer définitivement cette demande ? Elle sera effacée pour toujours.'**
+  String get prayerConfirmDelete;
+
+  /// No description provided for @prayerConfirmYes.
+  ///
+  /// In fr, this message translates to:
+  /// **'Oui, supprimer'**
+  String get prayerConfirmYes;
+
+  /// No description provided for @prayerDeleted.
+  ///
+  /// In fr, this message translates to:
+  /// **'Demande supprimée.'**
+  String get prayerDeleted;
+
+  /// No description provided for @prayerAnsweredThanks.
+  ///
+  /// In fr, this message translates to:
+  /// **'Quelle joie ! Demande marquée comme exaucée.'**
+  String get prayerAnsweredThanks;
+
+  /// No description provided for @prayerClosedDone.
+  ///
+  /// In fr, this message translates to:
+  /// **'Demande close.'**
+  String get prayerClosedDone;
+
+  /// No description provided for @prayerAnonymousName.
+  ///
+  /// In fr, this message translates to:
+  /// **'Anonyme'**
+  String get prayerAnonymousName;
+
+  /// No description provided for @prayerContactLine.
+  ///
+  /// In fr, this message translates to:
+  /// **'Recontactez-moi : {channel}'**
+  String prayerContactLine(String channel);
+
+  /// No description provided for @prayerChannelCall.
+  ///
+  /// In fr, this message translates to:
+  /// **'appel'**
+  String get prayerChannelCall;
+
+  /// No description provided for @prayerChannelWhatsapp.
+  ///
+  /// In fr, this message translates to:
+  /// **'WhatsApp'**
+  String get prayerChannelWhatsapp;
+
+  /// No description provided for @prayerVisibilityPastor.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pasteur et administrateurs'**
+  String get prayerVisibilityPastor;
+
+  /// No description provided for @prayerVisibilityTeam.
+  ///
+  /// In fr, this message translates to:
+  /// **'Équipe de prière'**
+  String get prayerVisibilityTeam;
+
+  /// No description provided for @prayerWallLine.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mur de prière : {status}'**
+  String prayerWallLine(String status);
+
+  /// No description provided for @prayerPostPending.
+  ///
+  /// In fr, this message translates to:
+  /// **'en attente de validation'**
+  String get prayerPostPending;
+
+  /// No description provided for @prayerPostApproved.
+  ///
+  /// In fr, this message translates to:
+  /// **'publiée'**
+  String get prayerPostApproved;
+
+  /// No description provided for @prayerPostRejected.
+  ///
+  /// In fr, this message translates to:
+  /// **'refusée'**
+  String get prayerPostRejected;
+
+  /// No description provided for @prayerPostHidden.
+  ///
+  /// In fr, this message translates to:
+  /// **'masquée'**
+  String get prayerPostHidden;
+
+  /// No description provided for @prayerReason.
+  ///
+  /// In fr, this message translates to:
+  /// **'Motif : {reason}'**
+  String prayerReason(String reason);
+
+  /// No description provided for @prayerRetention.
+  ///
+  /// In fr, this message translates to:
+  /// **'Les demandes terminées sont supprimées automatiquement 6 mois après leur dernière activité.'**
+  String get prayerRetention;
+
+  /// No description provided for @prayerMineLoadError.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vos demandes n’ont pas pu se charger.'**
+  String get prayerMineLoadError;
+
+  /// No description provided for @prayerRemoveFromWall.
+  ///
+  /// In fr, this message translates to:
+  /// **'Retirer du mur'**
+  String get prayerRemoveFromWall;
+
+  /// No description provided for @prayerDetailTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ma demande'**
+  String get prayerDetailTitle;
+
+  /// No description provided for @prayerYourRequest.
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre demande'**
+  String get prayerYourRequest;
+
+  /// No description provided for @prayerWallTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mur de prière'**
+  String get prayerWallTitle;
+
+  /// No description provided for @prayerWallLead.
+  ///
+  /// In fr, this message translates to:
+  /// **'Des fidèles confient leurs prières. Priez avec eux.'**
+  String get prayerWallLead;
+
+  /// No description provided for @prayerWallEmpty.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le mur est calme pour le moment'**
+  String get prayerWallEmpty;
+
+  /// No description provided for @prayerWallEmptyText.
+  ///
+  /// In fr, this message translates to:
+  /// **'Les prières partagées apparaîtront ici.'**
+  String get prayerWallEmptyText;
+
+  /// No description provided for @prayerPray.
+  ///
+  /// In fr, this message translates to:
+  /// **'Je prie 🙏'**
+  String get prayerPray;
+
+  /// No description provided for @prayerPraySemantics.
+  ///
+  /// In fr, this message translates to:
+  /// **'Je prie pour cette demande'**
+  String get prayerPraySemantics;
+
+  /// No description provided for @prayerPrayedSemantics.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous priez pour cette demande'**
+  String get prayerPrayedSemantics;
+
+  /// No description provided for @prayerPrayCount.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =0{Soyez le premier à prier} =1{1 personne prie} other{{count} personnes prient}}'**
+  String prayerPrayCount(int count);
+
+  /// No description provided for @prayerLoginPray.
+  ///
+  /// In fr, this message translates to:
+  /// **'prier avec eux'**
+  String get prayerLoginPray;
+
+  /// No description provided for @prayerLoginReport.
+  ///
+  /// In fr, this message translates to:
+  /// **'signaler une publication'**
+  String get prayerLoginReport;
+
+  /// No description provided for @prayerLoginRequest.
+  ///
+  /// In fr, this message translates to:
+  /// **'envoyer une demande de prière'**
+  String get prayerLoginRequest;
+
+  /// No description provided for @prayerReport.
+  ///
+  /// In fr, this message translates to:
+  /// **'Signaler'**
+  String get prayerReport;
+
+  /// No description provided for @prayerReportConfirmTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Signaler cette publication ?'**
+  String get prayerReportConfirmTitle;
+
+  /// No description provided for @prayerReportConfirmBody.
+  ///
+  /// In fr, this message translates to:
+  /// **'Elle sera examinée par l’équipe. Merci de veiller sur la communauté.'**
+  String get prayerReportConfirmBody;
+
+  /// No description provided for @prayerReported.
+  ///
+  /// In fr, this message translates to:
+  /// **'Merci, votre signalement a bien été reçu.'**
+  String get prayerReported;
+
+  /// No description provided for @prayerMoreActions.
+  ///
+  /// In fr, this message translates to:
+  /// **'Actions pour la publication de {who}'**
+  String prayerMoreActions(String who);
+
+  /// No description provided for @prayerOwn.
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre publication'**
+  String get prayerOwn;
+
+  /// No description provided for @prayerOwnPray.
+  ///
+  /// In fr, this message translates to:
+  /// **'Les autres fidèles peuvent prier pour vous.'**
+  String get prayerOwnPray;
+
+  /// No description provided for @prayerRemove.
+  ///
+  /// In fr, this message translates to:
+  /// **'Retirer'**
+  String get prayerRemove;
+
+  /// No description provided for @prayerRemoveConfirmTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Retirer cette publication ?'**
+  String get prayerRemoveConfirmTitle;
+
+  /// No description provided for @prayerRemoveConfirmBody.
+  ///
+  /// In fr, this message translates to:
+  /// **'Elle disparaîtra du mur. Votre demande privée n’est pas supprimée.'**
+  String get prayerRemoveConfirmBody;
+
+  /// No description provided for @prayerRemoved.
+  ///
+  /// In fr, this message translates to:
+  /// **'Publication retirée.'**
+  String get prayerRemoved;
+
+  /// No description provided for @prayerWallLoadError.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le mur n’a pas pu se charger. Réessayez dans un instant.'**
+  String get prayerWallLoadError;
+
+  /// No description provided for @prayerThanks.
+  ///
+  /// In fr, this message translates to:
+  /// **'Merci de prier.'**
+  String get prayerThanks;
+
+  /// No description provided for @prayerFilterAll.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tout le mur'**
+  String get prayerFilterAll;
+
+  /// No description provided for @prayerFilterMyChurch.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mon église'**
+  String get prayerFilterMyChurch;
+
+  /// No description provided for @prayerFilterMine.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mes publications'**
+  String get prayerFilterMine;
+
+  /// No description provided for @prayerFilterSemantics.
+  ///
+  /// In fr, this message translates to:
+  /// **'Filtrer le mur de prière'**
+  String get prayerFilterSemantics;
+
+  /// No description provided for @prayerForChurch.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pour {church}'**
+  String prayerForChurch(String church);
+
+  /// No description provided for @prayerMineEmptyPosts.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucune publication'**
+  String get prayerMineEmptyPosts;
+
+  /// No description provided for @prayerMineEmptyPostsText.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vos prières partagées sur le mur apparaîtront ici.'**
+  String get prayerMineEmptyPostsText;
+
+  /// No description provided for @prayerHomeEntry.
+  ///
+  /// In fr, this message translates to:
+  /// **'Besoin qu’on prie pour vous ?'**
+  String get prayerHomeEntry;
+
+  /// No description provided for @prayerHomeEntryAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Demander la prière'**
+  String get prayerHomeEntryAction;
+
+  /// No description provided for @prayerProfileMine.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mes demandes de prière'**
+  String get prayerProfileMine;
+
+  /// No description provided for @prayerProfileWall.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mur de prière'**
+  String get prayerProfileWall;
+
+  /// No description provided for @prayerExploreHeader.
+  ///
+  /// In fr, this message translates to:
+  /// **'Prière'**
+  String get prayerExploreHeader;
+
+  /// No description provided for @prayerWallRowSubtitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Priez avec d’autres fidèles'**
+  String get prayerWallRowSubtitle;
+
+  /// No description provided for @prayerAskRowSubtitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Confiez une intention à votre église'**
+  String get prayerAskRowSubtitle;
+
+  /// No description provided for @prayerChannelName.
+  ///
+  /// In fr, this message translates to:
+  /// **'Prière'**
+  String get prayerChannelName;
+
+  /// No description provided for @prayerChannelDescription.
+  ///
+  /// In fr, this message translates to:
+  /// **'Quand votre église a prié pour vous'**
+  String get prayerChannelDescription;
+
+  /// No description provided for @prayerNotificationTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'{church} a prié pour vous 🙏'**
+  String prayerNotificationTitle(String church);
+
+  /// No description provided for @prayerNotificationBody.
+  ///
+  /// In fr, this message translates to:
+  /// **'Touchez pour voir votre demande.'**
+  String get prayerNotificationBody;
+
+  /// No description provided for @prayerInAppNoticeView.
+  ///
+  /// In fr, this message translates to:
+  /// **'Voir'**
+  String get prayerInAppNoticeView;
+
+  /// No description provided for @prayerClose.
+  ///
+  /// In fr, this message translates to:
+  /// **'Fermer'**
+  String get prayerClose;
+
+  /// No description provided for @prayerNotificationTitleNoName.
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre église a prié pour vous 🙏'**
+  String get prayerNotificationTitleNoName;
 }
 
 class _AppLocalizationsDelegate

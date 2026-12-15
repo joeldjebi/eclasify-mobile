@@ -12,6 +12,7 @@ import '../../ui/page.dart';
 import '../../ui/tokens.dart';
 import '../../ui/widgets.dart';
 import '../common/sheets.dart';
+import '../common/teaching_actions.dart' show shareSeries;
 import '../common/teaching_tiles.dart';
 import '../common/page_skeletons.dart';
 import '../../ui/haptics.dart';
@@ -183,6 +184,14 @@ class _SeriesHeader extends ConsumerWidget {
             },
           ),
           const SizedBox(width: 4),
+          RoundIconButton(
+            key: const ValueKey('series-share'),
+            icon: CupertinoIcons.share,
+            label: l10n.commonShare,
+            size: 40,
+            iconSize: 22,
+            onPressed: () => shareSeries(context, ref, s),
+          ),
           RoundIconButton(
             icon: CupertinoIcons.arrow_down_circle,
             label: l10n.seriesDownloadAll,

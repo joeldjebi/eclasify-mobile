@@ -1,5 +1,6 @@
 import 'dart:math';
 
+import 'package:flutter/widgets.dart' show AppLifecycleState, WidgetsBinding, WidgetsBindingObserver, WidgetsFlutterBinding;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../storage/local_store.dart';
@@ -126,22 +127,94 @@ final countriesProvider = FutureProvider((ref) {
   return ref.read(catalogProvider).countries();
 });
 
-/// Graine de l'ordre aléatoire des listes publiques (ministères, séries, enseignements sans recherche) :
-/// tirée au lancement de l'app et à chaque « tirer pour actualiser ». La même graine garde le même
-/// ordre d'une page à l'autre.
-class CatalogSeedNotifier extends Notifier<String> {
+/// Absence de l'app au-delà de laquelle une nouvelle visite commence (nouvelle graine).
+const catalogSeedIdleLimit = Duration(minutes: 30);
+
+/// Horloge de la graine (remplacée dans les tests).
+final catalogSeedClockProvider = Provider<DateTime Function()>((ref) => DateTime.now);
+
+/// Graine de l'ordre aléatoire des listes de découverte (ministères, séries, messages, pasteurs,
+/// « À la une »…). Une nouvelle graine à chaque ouverture de l'app : au démarrage à froid, au
+/// retour au premier plan après plus de 30 minutes d'absence, et quand on tire pour actualiser
+/// l'accueil ou Explorer. Pendant une même visite elle ne change pas : la pagination et le retour
+/// sur une page gardent le même ordre sous les yeux du fidèle. Tout fournisseur de liste de
+/// découverte la surveille ([Ref.watch]) et se recharge donc quand elle change.
+class CatalogSeedNotifier extends Notifier<String> with WidgetsBindingObserver {
   static final _random = Random();
 
   static String _next() => List.generate(12, (_) => _random.nextInt(36).toRadixString(36)).join();
 
+  DateTime? _leftAt;
+
   @override
-  String build() => _next();
+  String build() {
+    WidgetsFlutterBinding.ensureInitialized();
+    WidgetsBinding.instance.addObserver(this);
+    ref.onDispose(() => WidgetsBinding.instance.removeObserver(this));
+    return _next();
+  }
 
   /// Nouvel ordre aléatoire (les listes qui en dépendent se rechargent).
   void reshuffle() => state = _next();
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) => onLifecycle(state);
+
+  /// Retour au premier plan après [catalogSeedIdleLimit] d'absence : nouvelle visite, nouvel ordre.
+  /// (`inactive` — appel entrant, fenêtre système — n'est pas une absence.)
+  void onLifecycle(AppLifecycleState next) {
+    final now = ref.read(catalogSeedClockProvider)();
+    switch (next) {
+      case AppLifecycleState.paused || AppLifecycleState.hidden || AppLifecycleState.detached:
+        _leftAt ??= now;
+      case AppLifecycleState.resumed:
+        final left = _leftAt;
+        _leftAt = null;
+        if (left != null && now.difference(left) > catalogSeedIdleLimit) reshuffle();
+      case AppLifecycleState.inactive:
+        break;
+    }
+  }
 }
 
 final catalogSeedProvider = NotifierProvider<CatalogSeedNotifier, String>(CatalogSeedNotifier.new);
+
+/// Sous-graine propre à une liste (« needs-esperance », « eglises »…) : deux listes d'une même
+/// page ne suivent pas le même ordre, mais chacune reste stable pendant la visite. Au plus 64
+/// caractères, le maximum accepté par l'API.
+String subSeed(String seed, String name) {
+  final s = '$seed-$name'.replaceAll(RegExp(r'[^A-Za-z0-9_-]'), '');
+  return s.length <= 64 ? s : s.substring(0, 64);
+}
+
+int _fnv(String s) {
+  var h = 0x811c9dc5;
+  for (final c in s.codeUnits) {
+    h = ((h ^ c) * 0x01000193) & 0xFFFFFFFF;
+  }
+  return h;
+}
+
+/// Décalage circulaire déterminé par la graine : l'ordre relatif est conservé, seul l'élément de
+/// départ change (« À la une » : l'ordre voulu par le Super Admin reste celui du défilement).
+List<T> rotateBySeed<T>(List<T> items, String seed) {
+  if (items.length < 2) return items;
+  final start = _fnv('rotate:$seed') % items.length;
+  return [...items.sublist(start), ...items.sublist(0, start)];
+}
+
+/// Mélange stable (même graine, même ordre) d'une liste courte reçue de l'API (séries d'un pasteur…).
+List<T> shuffleBySeed<T>(List<T> items, String seed, String Function(T) key) {
+  final out = [...items]..sort((a, b) => key(a).compareTo(key(b)));
+  final rand = Random(_fnv(seed));
+  for (var i = out.length - 1; i > 0; i--) {
+    final j = rand.nextInt(i + 1);
+    final tmp = out[i];
+    out[i] = out[j];
+    out[j] = tmp;
+  }
+  return out;
+}
 
 /// Ministères vérifiés : ordre aléatoire sans recherche, alphabétique avec une recherche.
 final organizationsProvider = FutureProvider.family<Paginated<OrgSummary>, String?>((ref, search) async {
@@ -166,10 +239,13 @@ List<Teaching> _refreshHistory(Ref ref, List<Teaching> fresh) {
   return fresh;
 }
 
-/// « À la une » : sélection de l'équipe Eclesify (vide si rien n'est mis en avant).
+/// « À la une » : sélection de l'équipe Eclesify (vide si rien n'est mis en avant). Les éléments
+/// gardent l'ordre voulu ; le premier affiché change à chaque visite (décalage circulaire par la graine).
 final featuredTeachingsProvider = FutureProvider<List<Teaching>>((ref) async {
   ref.watch(appLanguageProvider); // données traduites par l'API : rechargées au changement de langue
-  return _refreshHistory(ref, await ref.read(catalogProvider).featured());
+  final seed = ref.watch(catalogSeedProvider);
+  // Ordre choisi par le Super Admin conservé ; seul le premier montré tourne à chaque visite
+  return _refreshHistory(ref, rotateBySeed(await ref.read(catalogProvider).featured(), seed));
 });
 
 final recentTeachingsProvider = FutureProvider((ref) async {
@@ -180,6 +256,15 @@ final recentTeachingsProvider = FutureProvider((ref) async {
 final orgTeachingsProvider = FutureProvider.family<List<Teaching>, String>((ref, orgId) async {
   ref.watch(appLanguageProvider); // données traduites par l'API : rechargées au changement de langue
   return _refreshHistory(ref, (await ref.read(catalogProvider).teachings(organizationId: orgId, limit: 30)).items);
+});
+
+/// Messages de la page d'une église (onglet Messages) : ordre aléatoire de la visite, pour que
+/// les fidèles ne voient pas toujours les mêmes en premier. [orgTeachingsProvider] garde l'ordre
+/// par date (dernier message de l'en-tête, « Nouveautés de vos églises »).
+final orgMessagesProvider = FutureProvider.family<List<Teaching>, String>((ref, orgId) async {
+  ref.watch(appLanguageProvider); // données traduites par l'API : rechargées au changement de langue
+  final seed = subSeed(ref.watch(catalogSeedProvider), 'org');
+  return _refreshHistory(ref, (await ref.read(catalogProvider).teachings(organizationId: orgId, limit: 30, seed: seed)).items);
 });
 
 final seriesProvider = FutureProvider.family<SeriesDetail, String>((ref, id) async {

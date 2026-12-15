@@ -15,13 +15,15 @@ import '../../ui/widgets.dart';
 import '../common/see_all.dart';
 import '../common/teaching_tiles.dart';
 import '../impact/impact_widgets.dart' show needIcon;
+import '../prayer/prayer_form_screen.dart' show openPrayerForm;
 
-/// Messages d'un onglet « Pour ce que vous vivez » : ceux du thème lié au besoin, du plus récent
-/// au plus ancien. Un de plus que la rangée n'en montre ([kShelfMax] + 1) et le total : la carte
+/// Messages d'un onglet « Pour ce que vous vivez » : ceux du thème lié au besoin, dans l'ordre
+/// aléatoire de la visite (stable pendant celle-ci, nouveau à chaque ouverture de l'app). Un de plus que la rangée n'en montre ([kShelfMax] + 1) et le total : la carte
 /// « Voir tout » n'apparaît que s'il y en a plus de [kShelfMax].
 final needTeachingsProvider = FutureProvider.family<Paginated<Teaching>, String>((ref, themeSlug) async {
   ref.watch(appLanguageProvider); // données traduites par l'API : rechargées au changement de langue
-  final page = await ref.read(catalogProvider).teachings(theme: themeSlug, limit: kShelfMax + 1);
+  final seed = subSeed(ref.watch(catalogSeedProvider), 'need-$themeSlug');
+  final page = await ref.read(catalogProvider).teachings(theme: themeSlug, limit: kShelfMax + 1, seed: seed);
   ref.read(playbackHistoryProvider.notifier).refreshFrom(page.items);
   return page;
 });
@@ -83,6 +85,7 @@ class HomeNeedsSection extends ConsumerWidget {
           ),
           const SizedBox(height: 14),
           _NeedShelf(key: ValueKey('need-shelf-${need.slug}'), need: need),
+          const _PrayerEntry(),
         ],
       ),
     );
@@ -232,3 +235,47 @@ Widget needTabsSkeleton() => SkeletonShelf(
       spacing: 8,
       itemBuilder: (i) => SkeletonBox(width: const [92.0, 108.0, 84.0, 100.0][i % 4], height: 40, radius: 20),
     );
+
+/// Entrée discrète vers la demande de prière, sous les messages de « Pour ce que vous vivez ».
+class _PrayerEntry extends StatelessWidget {
+  const _PrayerEntry();
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    final l10n = context.l10n;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+      child: Semantics(
+        button: true,
+        label: '${l10n.prayerHomeEntry} ${l10n.prayerHomeEntryAction}',
+        excludeSemantics: true,
+        child: Pressable(
+          scale: 0.98,
+          onTap: () => openPrayerForm(context),
+          child: Container(
+            key: const ValueKey('home-prayer-entry'),
+            constraints: const BoxConstraints(minHeight: 48),
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+            decoration: ShapeDecoration(color: c.secondaryBackground, shape: AppRadius.shape(AppRadius.md)),
+            child: Row(children: [
+              Icon(CupertinoIcons.hand_raised_fill, size: 18, color: c.accentText),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Text.rich(
+                  TextSpan(children: [
+                    TextSpan(text: '${l10n.prayerHomeEntry} ', style: AppText.footnote.tint(c.secondaryLabel)),
+                    TextSpan(text: l10n.prayerHomeEntryAction, style: AppText.footnoteEmphasized.copyWith(fontWeight: FontWeight.w700, color: c.accentText)),
+                  ]),
+                  maxLines: 3,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+              Icon(CupertinoIcons.chevron_forward, size: 15, color: c.tertiaryLabel),
+            ]),
+          ),
+        ),
+      ),
+    );
+  }
+}
