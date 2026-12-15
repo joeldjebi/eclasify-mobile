@@ -10,6 +10,7 @@ import '../../ui/code_fields.dart';
 import '../../ui/countdown.dart';
 import '../../ui/tokens.dart';
 import '../../ui/widgets.dart';
+import '../../core/i18n/i18n.dart';
 
 enum _Step { email, emailCode, phone, phoneCode }
 
@@ -67,7 +68,7 @@ class _RecoverScreenState extends ConsumerState<RecoverScreen> {
 
   Future<void> _sendEmail({bool again = false}) => _run(() async {
         if (!RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(_emailValue)) {
-          setState(() => _error = 'Saisissez une adresse e-mail valide.');
+          setState(() => _error = context.l10n.recoverInvalidEmail);
           return;
         }
         final wait = await _auth.requestRecovery(_emailValue);
@@ -75,7 +76,7 @@ class _RecoverScreenState extends ConsumerState<RecoverScreen> {
           _emailResendAt = DateTime.now().add(Duration(seconds: wait));
           _step = _Step.emailCode;
         });
-        if (again && mounted) showToast(context, 'Nouvel e-mail envoyé.', kind: BannerKind.success);
+        if (again && mounted) showToast(context, context.l10n.recoverEmailResent, kind: BannerKind.success);
       });
 
   Future<void> _checkEmailCode(String code) => _run(() async {
@@ -103,7 +104,7 @@ class _RecoverScreenState extends ConsumerState<RecoverScreen> {
           phoneCode: phoneCode,
         );
         if (!mounted) return;
-        showToast(context, 'Compte récupéré : votre nouveau numéro est enregistré.', kind: BannerKind.success);
+        showToast(context, context.l10n.recoverDone, kind: BannerKind.success);
         context.go('/home');
       });
 
@@ -127,12 +128,13 @@ class _RecoverScreenState extends ConsumerState<RecoverScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final masked = _maskEmail(_emailValue);
     final (title, lead) = switch (_step) {
-      _Step.email => ('Récupérer mon compte', 'Saisissez l’e-mail de secours ajouté à votre profil. Nous y enverrons un code.'),
-      _Step.emailCode => ('Vérifiez vos e-mails', 'Saisissez le code envoyé à $masked. Il est valable 15 minutes.'),
-      _Step.phone => ('Votre nouveau numéro', 'Il remplacera l’ancien pour vous connecter.'),
-      _Step.phoneCode => ('Code SMS', 'Saisissez le code envoyé au ${_sms?.phone ?? 'nouveau numéro'}.'),
+      _Step.email => (l10n.recoverTitle, l10n.recoverEmailLead),
+      _Step.emailCode => (l10n.recoverCheckEmailTitle, l10n.recoverCheckEmailLead(masked)),
+      _Step.phone => (l10n.recoverNewNumberTitle, l10n.recoverNewNumberLead),
+      _Step.phoneCode => (l10n.recoverSmsTitle, l10n.recoverSmsLead(_sms?.phone ?? l10n.recoverSmsNewNumber)),
     };
     return PopScope(
       canPop: _step == _Step.email,
@@ -148,7 +150,7 @@ class _RecoverScreenState extends ConsumerState<RecoverScreen> {
         bottom: _bottom(context),
         children: [
           Semantics(
-            label: 'Étape $_bar sur 3',
+            label: l10n.recoverStep(_bar, 3),
             child: Row(children: [
               for (var i = 1; i <= 3; i++) ...[
                 Expanded(
@@ -163,7 +165,7 @@ class _RecoverScreenState extends ConsumerState<RecoverScreen> {
             ]),
           ),
           const SizedBox(height: 8),
-          Text('Étape $_bar sur 3', style: AppText.caption1.tint(context.colors.tertiaryLabel)),
+          Text(l10n.recoverStep(_bar, 3), style: AppText.caption1.tint(context.colors.tertiaryLabel)),
           const SizedBox(height: 18),
           ..._body(context),
           if (_error != null) ...[const SizedBox(height: 10), Text(_error!, style: AppText.footnote.tint(context.colors.accentText))],
@@ -176,7 +178,7 @@ class _RecoverScreenState extends ConsumerState<RecoverScreen> {
 
   List<Widget> _body(BuildContext context) => switch (_step) {
         _Step.email => [
-            Text('E-mail de secours', style: AppText.footnoteEmphasized.tint(context.colors.secondaryLabel)),
+            Text(context.l10n.recoverEmailLabel, style: AppText.footnoteEmphasized.tint(context.colors.secondaryLabel)),
             const SizedBox(height: 8),
             CupertinoTextField(
               controller: _email,
@@ -186,7 +188,7 @@ class _RecoverScreenState extends ConsumerState<RecoverScreen> {
               autocorrect: false,
               textInputAction: TextInputAction.send,
               onSubmitted: (_) => _sendEmail(),
-              placeholder: 'awa@exemple.com',
+              placeholder: context.l10n.recoverEmailPlaceholder,
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 15),
               style: AppText.calloutEmphasized,
               placeholderStyle: AppText.callout.tint(context.colors.tertiaryLabel),
@@ -201,7 +203,7 @@ class _RecoverScreenState extends ConsumerState<RecoverScreen> {
               padding: const EdgeInsets.all(14),
               decoration: BoxDecoration(color: context.colors.secondaryBackground, borderRadius: BorderRadius.circular(14)),
               child: Text(
-                'Pas d’e-mail de secours ? Contactez le support : nous vérifierons votre identité avec votre église.',
+                context.l10n.recoverNoEmail,
                 style: AppText.subheadline.tint(context.colors.secondaryLabel).copyWith(height: 1.5),
               ),
             ),
@@ -220,21 +222,21 @@ class _RecoverScreenState extends ConsumerState<RecoverScreen> {
                 alignment: Alignment.centerLeft,
                 onPressed: left > 0 || _busy ? null : () => _sendEmail(again: true),
                 child: Text(
-                  left > 0 ? 'Renvoyer l’e-mail dans ${formatCountdown(left)}' : 'Renvoyer l’e-mail',
+                  left > 0 ? context.l10n.recoverResendEmailIn(formatCountdown(left)) : context.l10n.recoverResendEmail,
                   style: AppText.subheadlineEmphasized.tint(left > 0 ? context.colors.tertiaryLabel : context.colors.accentText).tabular,
                 ),
               ),
             ),
             const SizedBox(height: 4),
-            Text('Rien reçu ? Regardez dans les courriers indésirables, ou vérifiez l’adresse saisie.',
+            Text(context.l10n.recoverNothingReceived,
                 style: AppText.footnote.tint(context.colors.tertiaryLabel).copyWith(height: 1.45)),
           ],
         _Step.phone => [
-            Text('Nouveau numéro', style: AppText.footnoteEmphasized.tint(context.colors.secondaryLabel)),
+            Text(context.l10n.recoverNewNumberLabel, style: AppText.footnoteEmphasized.tint(context.colors.secondaryLabel)),
             const SizedBox(height: 10),
             PhoneField(country: _country, onCountry: (c) => setState(() => _country = c), controller: _phone),
             const SizedBox(height: 10),
-            Text('Un dernier code SMS confirmera ce numéro. Vous retrouverez ensuite vos églises, téléchargements et semences.',
+            Text(context.l10n.recoverNewNumberHint,
                 style: AppText.footnote.tint(context.colors.tertiaryLabel).copyWith(height: 1.45)),
           ],
         _Step.phoneCode => [
@@ -251,7 +253,7 @@ class _RecoverScreenState extends ConsumerState<RecoverScreen> {
                 alignment: Alignment.centerLeft,
                 onPressed: left > 0 || _busy ? null : _sendSms,
                 child: Text(
-                  left > 0 ? 'Renvoyer le SMS dans ${formatCountdown(left)}' : 'Renvoyer le SMS',
+                  left > 0 ? context.l10n.recoverResendSmsIn(formatCountdown(left)) : context.l10n.codeHelpResendSms,
                   style: AppText.subheadlineEmphasized.tint(left > 0 ? context.colors.tertiaryLabel : context.colors.accentText).tabular,
                 ),
               ),
@@ -260,8 +262,8 @@ class _RecoverScreenState extends ConsumerState<RecoverScreen> {
       };
 
   Widget? _bottom(BuildContext context) => switch (_step) {
-        _Step.email => PrimaryButton(label: 'Recevoir un code par e-mail', loading: _busy, onPressed: _sendEmail),
-        _Step.phone => PrimaryButton(label: 'Recevoir un code SMS', loading: _busy, onPressed: _sendSms),
+        _Step.email => PrimaryButton(label: context.l10n.codeHelpEmailTitle, loading: _busy, onPressed: _sendEmail),
+        _Step.phone => PrimaryButton(label: context.l10n.recoverGetSmsCode, loading: _busy, onPressed: _sendSms),
         _ => null,
       };
 }

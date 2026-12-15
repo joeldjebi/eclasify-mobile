@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../core/api/catalog.dart';
 import '../core/api/models.dart';
 import 'tokens.dart';
+import '../core/i18n/i18n.dart';
 
 /// Saisie du code à 4 ou 6 chiffres (cases séparées, remplissage automatique du SMS sur iOS).
 /// [onChanged] : appelé à chaque saisie (ex : effacer une erreur).
@@ -112,7 +113,7 @@ class PhoneField extends ConsumerWidget {
             : () => showCupertinoModalPopup<void>(
                   context: context,
                   builder: (sheet) => CupertinoActionSheet(
-                    title: const Text('Pays'),
+                    title: Text(context.l10n.uiCountry),
                     actions: [
                       for (final c in countries)
                         CupertinoActionSheetAction(
@@ -123,7 +124,7 @@ class PhoneField extends ConsumerWidget {
                           child: Text('${c.name} (${c.phoneCode})'),
                         ),
                     ],
-                    cancelButton: CupertinoActionSheetAction(onPressed: () => Navigator.pop(sheet), child: const Text('Annuler')),
+                    cancelButton: CupertinoActionSheetAction(onPressed: () => Navigator.pop(sheet), child: Text(context.l10n.commonCancel)),
                   ),
                 ),
         disabledColor: context.colors.fill,
@@ -142,7 +143,7 @@ class PhoneField extends ConsumerWidget {
           autofocus: autofocus,
           keyboardType: TextInputType.phone,
           autofillHints: const [AutofillHints.telephoneNumberNational],
-          placeholder: current == null ? 'Numéro' : '${current.phoneLength} chiffres',
+          placeholder: current == null ? context.l10n.uiPhoneNumber : context.l10n.uiPhoneDigits(current.phoneLength),
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
           style: AppText.bodyEmphasized.tabular,
           placeholderStyle: AppText.body.tint(context.colors.tertiaryLabel),

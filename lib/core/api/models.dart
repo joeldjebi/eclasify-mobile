@@ -1,5 +1,7 @@
 // Modèles des réponses de l'API Eclesify (catalogue public et compte).
 
+import '../i18n/i18n.dart';
+
 /// Clé de cache stable d'une image servie par lien signé : le lien sans ses paramètres
 /// (signature, expiration), qui désigne toujours le même fichier.
 String? imageCacheKey(String? url) {
@@ -156,10 +158,14 @@ class BranchSummary {
 }
 
 class SeriesSummary {
-  SeriesSummary({required this.id, required this.title, required this.type, this.coverUrl, this.coverWideUrl, this.coverSource});
+  SeriesSummary(
+      {required this.id, required this.title, required this.type, this.coverUrl, this.coverWideUrl, this.coverSource, this.language});
   final String id;
   final String title;
   final String type; // SERIES | PODCAST
+
+  /// Langue de la série (« fr », « en ») ; null si l'API ne la donne pas.
+  final String? language;
 
   /// Pochette carrée et 16:9 (liens signés temporaires) ; fournie dans la fiche d'un ministère.
   final String? coverUrl;
@@ -175,6 +181,7 @@ class SeriesSummary {
         coverUrl: j['coverUrl'] as String?,
         coverWideUrl: j['coverWideUrl'] as String?,
         coverSource: CoverSource.parse(j['coverSource']),
+        language: j['language'] as String?,
       );
 }
 
@@ -216,7 +223,7 @@ class Person {
   String get fullName {
     if (name != null && name!.trim().isNotEmpty) return name!.trim();
     final n = [firstName, lastName].whereType<String>().where((s) => s.isNotEmpty).join(' ');
-    return n.isEmpty ? 'Prédicateur' : n;
+    return n.isEmpty ? AppLanguage.l10n.modelPreacherFallback : n;
   }
 
   factory Person.fromJson(Map<String, dynamic> j) => Person(
@@ -280,7 +287,11 @@ class Teaching {
     this.commentCount,
     this.helpedCount,
     this.rank,
+    this.language,
   });
+
+  /// Langue du message (« fr », « en ») ; null si l'API ne la donne pas.
+  final String? language;
 
   final String id;
   final String title;
@@ -374,6 +385,7 @@ class Teaching {
         periodListeners: listens ?? periodListeners,
         shareCount: shareCount,
         periodOpenedShares: shares ?? periodOpenedShares,
+        language: language,
         downloadCount: downloadCount,
         commentCount: commentCount,
         helpedCount: helpedCount,
@@ -414,6 +426,7 @@ class Teaching {
       commentCount: count(j['commentCount'] ?? metrics?['comments']),
       helpedCount: count(j['helpedCount'] ?? metrics?['helped']),
       rank: count(j['rank']),
+      language: j['language'] as String?,
     );
   }
 }
@@ -452,7 +465,7 @@ class Paginated<T> {
 }
 
 class Me {
-  Me({required this.id, this.phone, this.email, this.firstName, this.lastName, this.countryIso2, this.avatarUrl, this.deletionScheduledAt});
+  Me({required this.id, this.phone, this.email, this.firstName, this.lastName, this.countryIso2, this.avatarUrl, this.deletionScheduledAt, this.locale});
   final String id;
   final String? phone;
   final String? email;
@@ -466,6 +479,9 @@ class Me {
   /// Suppression du compte programmée à cette date (null sinon) ; se reconnecter l'annule.
   final DateTime? deletionScheduledAt;
 
+  /// Langue choisie sur le compte (« fr », « en ») ; null = automatique (langue du téléphone).
+  final String? locale;
+
   /// Initiales du fidèle (« Awa Koné » → « AK »), « E » sans nom.
   String get initials {
     final letters = [firstName, lastName]
@@ -478,7 +494,7 @@ class Me {
 
   String get displayName {
     final n = [firstName, lastName].whereType<String>().where((s) => s.isNotEmpty).join(' ');
-    return n.isEmpty ? 'Mon compte' : n;
+    return n.isEmpty ? AppLanguage.l10n.modelMyAccount : n;
   }
 
   factory Me.fromJson(Map<String, dynamic> j) => Me(
@@ -490,6 +506,7 @@ class Me {
         countryIso2: (j['country'] as Map<String, dynamic>?)?['iso2'] as String?,
         avatarUrl: j['avatarUrl'] as String?,
         deletionScheduledAt: DateTime.tryParse(j['deletionScheduledAt'] as String? ?? '')?.toLocal(),
+        locale: j['locale'] as String?,
       );
 }
 

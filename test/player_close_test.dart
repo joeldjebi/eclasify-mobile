@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:eclesify/core/i18n/i18n.dart';
 import 'package:eclesify/core/api/catalog.dart';
 import 'package:eclesify/core/api/comments.dart';
 import 'package:eclesify/core/api/models.dart';
@@ -224,7 +225,7 @@ void main() {
     router = _router();
     await tester.pumpWidget(UncontrolledProviderScope(
       container: container,
-      child: MaterialApp.router(theme: buildTheme(Brightness.light), routerConfig: router),
+      child: MaterialApp.router(locale: const Locale('fr'), localizationsDelegates: AppLocalizations.localizationsDelegates, supportedLocales: AppLocalizations.supportedLocales, theme: buildTheme(Brightness.light), routerConfig: router),
     ));
     await tester.pump();
   }

@@ -1,3 +1,4 @@
+import 'package:eclesify/core/i18n/i18n.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:eclesify/core/api/models.dart';
 import 'package:eclesify/ui/widgets.dart';
@@ -77,7 +78,7 @@ void main() {
       tester.view.physicalSize = const Size(375 * 3, 812 * 3);
       tester.view.devicePixelRatio = 3;
       addTearDown(tester.view.reset);
-      await tester.pumpWidget(MaterialApp(
+      await tester.pumpWidget(MaterialApp(locale: const Locale('fr'), localizationsDelegates: AppLocalizations.localizationsDelegates, supportedLocales: AppLocalizations.supportedLocales, 
         theme: ThemeData.dark(),
         builder: (context, c) => MediaQuery(
           data: MediaQuery.of(context).copyWith(textScaler: TextScaler.linear(scale)),

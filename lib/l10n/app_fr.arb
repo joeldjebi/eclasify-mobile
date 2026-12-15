@@ -1,0 +1,2147 @@
+{
+  "@@locale": "fr",
+  "commonOk": "OK",
+  "commonCancel": "Annuler",
+  "commonClose": "Fermer",
+  "commonRetry": "Réessayer",
+  "commonSave": "Enregistrer",
+  "commonDelete": "Supprimer",
+  "commonContinue": "Continuer",
+  "commonShare": "Partager",
+  "commonCopy": "Copier",
+  "commonSeeAll": "Tout voir",
+  "commonBack": "Retour",
+  "commonLoading": "Chargement…",
+  "languageTitle": "Langue",
+  "languageAutomatic": "Automatique (langue du téléphone)",
+  "languageAutomaticShort": "Automatique",
+  "languageFrench": "Français",
+  "languageEnglish": "English",
+  "languageSheetHint": "L’app et les données de l’app s’affichent dans cette langue. Les messages publiés dans une autre langue restent visibles.",
+  "languageSyncFailed": "Langue changée sur ce téléphone. Elle sera enregistrée sur votre compte à la prochaine connexion.",
+  "contentLanguageBadgeSemantics": "{language, select, fr{Message en français} en{Message en anglais} other{Message dans une autre langue}}",
+  "@contentLanguageBadgeSemantics": {
+    "placeholders": {
+      "language": {
+        "type": "String"
+      }
+    }
+  },
+  "contentLanguageFilterAll": "Toutes les langues",
+  "contentLanguageFilterLabel": "Langue des messages",
+  "appTitle": "Eclesify",
+  "liveInAppNotice": "{church} est en direct : {title}",
+  "@liveInAppNotice": {
+    "placeholders": {
+      "church": {
+        "type": "String"
+      },
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "liveInAppNoticeWatch": "Regarder",
+  "loginNewCodeSent": "Nouveau code envoyé au {phone}.",
+  "@loginNewCodeSent": {
+    "placeholders": {
+      "phone": {
+        "type": "String"
+      }
+    }
+  },
+  "loginLater": "Plus tard",
+  "loginTagline": "Écoutez la Parole, où que vous soyez.",
+  "loginIntro": "Connectez-vous pour suivre vos églises, télécharger les enseignements et semer.",
+  "loginPhoneLabel": "Numéro de téléphone",
+  "loginGetCode": "Recevoir un code",
+  "loginContinueWithoutAccount": "Continuer sans compte",
+  "loginCodeSentTo": "Code envoyé par SMS au ",
+  "authDeletionCancelledWelcome": "Bon retour ! La suppression de votre compte a été annulée.",
+  "loginResendIn": "Renvoyer le code dans {time}",
+  "@loginResendIn": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "loginResend": "Renvoyer le code",
+  "loginChangeNumber": "Changer de numéro",
+  "loginCodeNotReceived": "Code non reçu ?",
+  "loginTerms": "En continuant, vous acceptez les conditions d’utilisation et la politique de confidentialité d’Eclesify.",
+  "codeHelpResendSms": "Renvoyer le SMS",
+  "codeHelpResendFromLogin": "Revenez à l’écran de connexion et demandez un nouveau code",
+  "codeHelpAvailableIn": "Disponible dans {time}",
+  "@codeHelpAvailableIn": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "codeHelpResendSameNumber": "Recevoir un nouveau code au même numéro",
+  "codeHelpVoiceTag": "TÉL",
+  "codeHelpVoiceTitle": "Recevoir un appel vocal",
+  "codeHelpVoiceDesc": "Un appel automatique vous dicte le code",
+  "codeHelpVoiceUnavailable": "L’appel vocal n’est pas encore disponible. Renvoyez le SMS ou utilisez votre e-mail de secours.",
+  "codeHelpEmailTitle": "Recevoir un code par e-mail",
+  "codeHelpEmailDesc": "Sur votre e-mail de secours, si vous en avez ajouté un",
+  "codeHelpCheckNumberTitle": "Vérifier le numéro saisi",
+  "codeHelpCheckNumberDesc": "Une erreur de chiffre est vite arrivée",
+  "codeHelpTitle": "Vous n’avez pas reçu le code ?",
+  "codeHelpLead": "Choisissez une autre façon de le recevoir.",
+  "codeHelpLeadWithPhone": "Il a été envoyé au {phone}. Choisissez une autre façon de le recevoir.",
+  "@codeHelpLeadWithPhone": {
+    "placeholders": {
+      "phone": {
+        "type": "String"
+      }
+    }
+  },
+  "codeHelpLostNumber": "Vous n’avez plus accès à ce numéro ?",
+  "codeHelpChangedNumber": "J’ai changé de numéro",
+  "recoverInvalidEmail": "Saisissez une adresse e-mail valide.",
+  "recoverEmailResent": "Nouvel e-mail envoyé.",
+  "recoverDone": "Compte récupéré : votre nouveau numéro est enregistré.",
+  "recoverTitle": "Récupérer mon compte",
+  "recoverEmailLead": "Saisissez l’e-mail de secours ajouté à votre profil. Nous y enverrons un code.",
+  "recoverCheckEmailTitle": "Vérifiez vos e-mails",
+  "recoverCheckEmailLead": "Saisissez le code envoyé à {email}. Il est valable 15 minutes.",
+  "@recoverCheckEmailLead": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "recoverNewNumberTitle": "Votre nouveau numéro",
+  "recoverNewNumberLead": "Il remplacera l’ancien pour vous connecter.",
+  "recoverSmsTitle": "Code SMS",
+  "recoverSmsLead": "Saisissez le code envoyé au {phone}.",
+  "@recoverSmsLead": {
+    "placeholders": {
+      "phone": {
+        "type": "String"
+      }
+    }
+  },
+  "recoverSmsNewNumber": "nouveau numéro",
+  "recoverStep": "Étape {step} sur {total}",
+  "@recoverStep": {
+    "placeholders": {
+      "step": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "recoverEmailLabel": "E-mail de secours",
+  "recoverEmailPlaceholder": "awa@exemple.com",
+  "recoverNoEmail": "Pas d’e-mail de secours ? Contactez le support : nous vérifierons votre identité avec votre église.",
+  "recoverResendEmailIn": "Renvoyer l’e-mail dans {time}",
+  "@recoverResendEmailIn": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "recoverResendEmail": "Renvoyer l’e-mail",
+  "recoverNothingReceived": "Rien reçu ? Regardez dans les courriers indésirables, ou vérifiez l’adresse saisie.",
+  "recoverNewNumberLabel": "Nouveau numéro",
+  "recoverNewNumberHint": "Un dernier code SMS confirmera ce numéro. Vous retrouverez ensuite vos églises, téléchargements et semences.",
+  "recoverResendSmsIn": "Renvoyer le SMS dans {time}",
+  "@recoverResendSmsIn": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "recoverGetSmsCode": "Recevoir un code SMS",
+  "avatarUnsupportedFormat": "Format non pris en charge : choisissez une photo JPEG, PNG ou WebP.",
+  "avatarTooLarge": "Photo trop lourde : 5 Mo maximum.",
+  "avatarTitle": "Photo de profil",
+  "avatarTakePhoto": "Prendre une photo",
+  "avatarChooseFromGallery": "Choisir dans la galerie",
+  "avatarRemovePhoto": "Supprimer la photo",
+  "avatarRemoved": "Photo de profil supprimée.",
+  "avatarPermissionDenied": "Pour choisir une photo, autorisez Eclesify dans les réglages du téléphone.",
+  "avatarCameraUnavailable": "L’appareil photo ne s’ouvre pas pour l’instant. Réessayez dans un instant.",
+  "avatarGalleryUnavailable": "La galerie ne s’ouvre pas pour l’instant. Réessayez dans un instant.",
+  "avatarUpdated": "Photo de profil mise à jour.",
+  "avatarInitialsSemantics": "Photo de profil : initiales",
+  "avatarUploading": "Envoi de la photo",
+  "avatarChange": "Changer la photo de profil",
+  "avatarMyProfile": "Mon profil",
+  "editProfileSaved": "Profil enregistré.",
+  "profileEdit": "Modifier le profil",
+  "editProfileUploadingPhoto": "Envoi de la photo…",
+  "editProfileAddPhoto": "Ajouter une photo",
+  "editProfileChangePhoto": "Modifier la photo",
+  "editProfileFirstName": "Prénom",
+  "editProfileLastName": "Nom",
+  "editProfileRecoveryEmail": "E-mail de secours (facultatif)",
+  "editProfileRecoveryEmailHint": "Si vous perdez votre numéro, il permet de récupérer votre compte et vos téléchargements.",
+  "profileNoPhone": "Aucun",
+  "editProfileChange": "Changer",
+  "deleteAccountTitle": "Supprimer mon compte",
+  "phoneChangeLead": "Vos églises suivies, vos téléchargements et vos semences restent sur votre compte.",
+  "phoneChangeCurrent": "Numéro actuel",
+  "phoneChangeHint": "Un code va être envoyé par SMS à ce nouveau numéro pour vérifier qu’il vous appartient.",
+  "phoneChangeCodeSentTo": "Code envoyé au ",
+  "phoneChangeConfirmed": "Nouveau numéro confirmé.",
+  "phoneChangeEditNumber": "Modifier le numéro",
+  "deleteNewCodeSent": "Nouveau code envoyé.",
+  "deleteImmediateConfirmTitle": "Supprimer immédiatement ?",
+  "deleteImmediateConfirmBody": "Votre compte sera effacé tout de suite, sans possibilité de retour.",
+  "deleteIntroLead": "Cette action est définitive. Vous pourrez toujours écouter sans compte.",
+  "deleteCodeWillBeSent": "Un code de confirmation vous sera envoyé par SMS.",
+  "deleteWillBeDeleted": "SERA SUPPRIMÉ",
+  "deleteItemProfile": "Votre profil, votre photo et votre numéro",
+  "deleteItemFollows": "Vos églises et prédicateurs suivis, vos J’aime",
+  "deleteItemHistory": "Votre historique et vos reprises de lecture",
+  "deleteItemComments": "Vos commentaires (remplacés par « Commentaire supprimé »)",
+  "deleteWillBeKept": "SERA CONSERVÉ",
+  "deleteKeptReceipts": "Les reçus de vos semences, sans votre nom ni votre numéro, pour la comptabilité des églises.",
+  "deleteWhyLeaving": "Pourquoi partez-vous ? (facultatif)",
+  "deleteUnderstand": "Je comprends que la suppression est définitive.",
+  "deleteConfirmTitle": "Confirmez la suppression",
+  "deleteEnterSmsCode": "Saisissez le code envoyé par SMS au {phone}.",
+  "@deleteEnterSmsCode": {
+    "placeholders": {
+      "phone": {
+        "type": "String"
+      }
+    }
+  },
+  "deleteAccountNumber": "numéro de votre compte",
+  "deleteEnterPassword": "Saisissez le mot de passe de votre compte.",
+  "deleteInDays": "Supprimer dans {days} jours",
+  "@deleteInDays": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "deleteImmediately": "Supprimer immédiatement",
+  "deletePassword": "Mot de passe",
+  "deleteScheduledInfo": "Vous êtes déconnecté partout. Changé d’avis ? Reconnectez-vous avant le {date} : la suppression sera annulée.",
+  "@deleteScheduledInfo": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "deleteImmediateInfo": "Votre compte est effacé tout de suite, sans retour possible.",
+  "deleteDoneDeleted": "Votre compte a été supprimé",
+  "deleteDoneScheduled": "Suppression programmée",
+  "deleteDoneDeletedBody": "Vos données personnelles ont été effacées. Merci d’avoir écouté la Parole avec Eclesify. Vous pouvez continuer à écouter sans compte.",
+  "deleteDoneScheduledBody": "Votre compte sera supprimé le {date}. Vous avez été déconnecté de tous vos appareils. Pour annuler, reconnectez-vous simplement avec votre numéro avant cette date.",
+  "@deleteDoneScheduledBody": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "deleteDoneScheduledBodyNoDate": "Votre compte sera supprimé dans 30 jours. Vous avez été déconnecté de tous vos appareils. Pour annuler, reconnectez-vous simplement avec votre numéro avant cette date.",
+  "deleteFinish": "Terminer",
+  "deleteBlockedTitle": "Une étape avant de supprimer votre compte",
+  "deleteBlockedSoleAdmin": "Vous êtes le seul administrateur de {count, plural, =1{ce ministère} other{ces ministères}}. Nommez d’abord un autre administrateur depuis le back-office (Équipe), puis réessayez.",
+  "@deleteBlockedSoleAdmin": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "deleteReasonNotUseful": "Je n’utilise plus l’application",
+  "deleteReasonPrivacy": "Je m’inquiète pour mes données",
+  "deleteReasonNotifications": "Trop de notifications",
+  "deleteReasonOtherAccount": "J’ai un autre compte",
+  "deleteReasonTechnical": "L’application ne fonctionne pas bien",
+  "deleteReasonOther": "Autre raison",
+  "audioNotificationChannelName": "Lecture Eclesify",
+  "profileTitle": "Profil",
+  "profileBackHome": "Accueil",
+  "profileWelcome": "Bienvenue",
+  "profileListeningWithoutAccount": "Écoute sans compte",
+  "profileFollowedChurches": "{count, plural, =0{0 église suivie} =1{1 église suivie} other{{count} églises suivies}}",
+  "@profileFollowedChurches": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "profileSignInWithNumber": "Se connecter avec mon numéro",
+  "profileMyChurch": "Mon église",
+  "profileAppearance": "Apparence",
+  "profileAppearanceFooter": "Automatique suit le réglage du téléphone (clair le jour, sombre le soir si activé).",
+  "profileAppearanceAutomatic": "Automatique",
+  "profileAppearanceLight": "Clair",
+  "profileAppearanceDark": "Sombre",
+  "profileDownloads": "Téléchargements",
+  "profileDownloadsUsed": "{size} utilisés sur ce téléphone.",
+  "@profileDownloadsUsed": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "profileDownloadsFooter": "La taille de chaque message s’affiche avant le téléchargement.",
+  "profileWifiOnly": "Wi-Fi uniquement",
+  "profileWifiOnlySubtitle": "Préserve vos données mobiles",
+  "profileAutoDownload": "Télécharger les nouveautés",
+  "profileAutoDownloadSubtitle": "Les derniers messages de vos églises",
+  "profileNotifications": "Notifications",
+  "profileNotificationsFooter": "Rappel 10 min avant les directs prévus. Sur iPhone, l’annonce « en direct » arrive quand Eclesify est ouverte ou vient d’être quittée.",
+  "profileLiveAlerts": "Directs et nouveautés",
+  "profileLiveAlertsSubtitle": "Quand vos églises passent en direct",
+  "profileMySeeds": "Mes semences",
+  "profileReceipts": "Reçus",
+  "profileHelp": "Aide et contact",
+  "profileAbout": "À propos",
+  "profileSignOut": "Se déconnecter",
+  "profileSignOutConfirmTitle": "Se déconnecter ?",
+  "profileSignOutConfirmBody": "Vos téléchargements restent sur ce téléphone.",
+  "exploreTitle": "Explorer",
+  "exploreSearch": "Rechercher",
+  "exploreSearchPlaceholder": "Un besoin, un pasteur, une église…",
+  "exploreByNeed": "Par besoin",
+  "exploreByFormat": "Par format",
+  "exploreFormatAudio": "Audio",
+  "exploreFormatVideo": "Vidéo",
+  "exploreFormatSeries": "Séries & podcasts",
+  "exploreFormatShort": "Courts (< 10 min)",
+  "explorePastors": "Pasteurs",
+  "exploreMostLiked": "Les plus aimés",
+  "exploreMostShared": "Les plus partagés",
+  "exploreRising": "En progression",
+  "exploreVerifiedChurches": "Églises vérifiées",
+  "exploreThemeSemantics": "{name}{count, plural, =0{} =1{, 1 messages} other{, {count} messages}}",
+  "@exploreThemeSemantics": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "exploreThemeSoon": "Bientôt",
+  "exploreThemeCount": "{count, plural, =1{1 message} other{{count} messages}}",
+  "@exploreThemeCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "orgVerifiedMinistry": "Ministère vérifié",
+  "orgFollowers": "{count} abonnés",
+  "@orgFollowers": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "orgFollowLoginReason": "suivre {name}",
+  "@orgFollowLoginReason": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "searchPlaceholder": "Rechercher",
+  "searchTabAll": "Tout",
+  "searchTabTeachings": "Prédications",
+  "searchTabPreachers": "Pasteurs",
+  "searchTabChurches": "Églises",
+  "searchEmptyTitle": "Rechercher",
+  "searchEmptyMessage": "Un besoin, un pasteur, une église ou le titre d’un message.",
+  "searchRecent": "RÉCENTES",
+  "searchClear": "Effacer",
+  "searchNoResults": "Aucun résultat",
+  "searchNoResultsMessage": "Rien ne correspond à « {query} ».",
+  "@searchNoResultsMessage": {
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  },
+  "searchResultCount": "{count, plural, =0{0 résultat} =1{1 résultat} other{{count} résultats}}",
+  "@searchResultCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "searchSeeAllTeachings": "Voir les {count} prédications",
+  "@searchSeeAllTeachings": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "searchLanguageAll": "Toutes",
+  "searchLanguageSemantics": "{label} : {value}",
+  "@searchLanguageSemantics": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      },
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "preacherTileFollowers": "{count} abonnés",
+  "@preacherTileFollowers": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "preacherTileMessages": "{count} messages",
+  "@preacherTileMessages": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "libraryTitle": "Bibliothèque",
+  "libraryMyProfile": "Mon profil",
+  "libraryTabRecent": "Récents",
+  "libraryTabFavorites": "Favoris",
+  "libraryTabDownloads": "Téléchargés",
+  "libraryTabSubscriptions": "Abonnements",
+  "libraryNoFavorites": "Aucun favori",
+  "libraryNoFavoritesMessage": "Touchez ♥ sur un message pour le retrouver ici.",
+  "libraryFavoritesCount": "{count, plural, =1{1 message aimé} other{{count} messages aimés}}",
+  "@libraryFavoritesCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "libraryUnlike": "Je n’aime plus",
+  "libraryNoDownloads": "Rien de téléchargé",
+  "libraryNoDownloadsMessage": "Téléchargez un message depuis le lecteur pour l’écouter sans connexion. La taille s’affiche avant.",
+  "libraryDownloadsSummary": "{count, plural, =1{1 message} other{{count} messages}} · {size} sur le téléphone",
+  "@libraryDownloadsSummary": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "libraryDownloadsWifiHint": "Téléchargements en Wi-Fi uniquement (réglable dans Profil). Glissez une ligne pour libérer de la place.",
+  "libraryDownloadsHint": "Glissez une ligne pour libérer de la place.",
+  "libraryNoSubscriptions": "Aucun abonnement",
+  "libraryNoSubscriptionsMessage": "Suivez des pasteurs et des églises depuis Explorer.",
+  "libraryPastors": "Pasteurs",
+  "libraryChurches": "Églises",
+  "libraryFollowedSeries": "Séries suivies",
+  "libraryNoHistory": "Rien d’écouté pour l’instant",
+  "libraryNoHistoryMessage": "Les messages que vous écoutez apparaîtront ici. La lecture reprendra là où vous l’avez laissée.",
+  "libraryHistoryCount": "{count, plural, =1{1 message écouté récemment} other{{count} messages écoutés récemment}}",
+  "@libraryHistoryCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "libraryClear": "Effacer",
+  "libraryDelete": "Supprimer",
+  "libraryRemovedFromPhone": "Retiré du téléphone.",
+  "libraryAvailableOffline": "Disponible hors ligne",
+  "rankingsMetricTrending": "{count} auditeurs qualifiés",
+  "@rankingsMetricTrending": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "rankingsMetricLikes": "♥ {count} J’aime",
+  "@rankingsMetricLikes": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "rankingsMetricShares": "↗ {count} partages ouverts",
+  "@rankingsMetricShares": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "rankingsMetricRising": "▲ {count} auditeurs cette semaine",
+  "@rankingsMetricRising": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "rankingsTheme": "Thème",
+  "rankingsAllThemes": "Tous les thèmes",
+  "rankingsTitle": "Classements",
+  "rankingsSubtitle": "Auditeurs uniques qualifiés, J’aime et partages ouverts",
+  "rankingsDays": "{days} j",
+  "@rankingsDays": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "rankingsThemeAll": "Thème : Tout ▾",
+  "rankingsMediaAll": "Audio + vidéo",
+  "rankingsMediaAudio": "Audio",
+  "rankingsMediaVideo": "Vidéo",
+  "rankingsEmpty": "Pas encore de classement",
+  "rankingsEmptyMessage": "Aucun message ne correspond à ces filtres pour cette période.",
+  "rankingsProvisional": "Classement provisoire, établi sur les messages récents : les mesures d’écoute arrivent avec la prochaine mise à jour du serveur.",
+  "rankingsFootnote": "Une écoute compte si plus de 25 % du message ou 10 min sont écoutés · un compte = une écoute par message · partages comptés s’ils sont ouverts par quelqu’un d’autre.",
+  "orgPageTitle": "Église",
+  "orgTabMessages": "Messages",
+  "orgTabSeries": "Séries",
+  "orgTabPastors": "Pasteurs",
+  "orgTabAbout": "À propos",
+  "orgNoMessages": "Aucun message publié pour le moment",
+  "orgChurchCount": "{count, plural, =0{0 église} =1{1 église} other{{count} églises}}",
+  "@orgChurchCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "orgUpcomingLive": "Direct · {date}",
+  "@orgUpcomingLive": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "orgListen": "Écouter",
+  "orgMyChurch": "Mon église",
+  "orgChoose": "Choisir",
+  "orgChurchesHeader": "Églises ({count})",
+  "@orgChurchesHeader": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "orgSeedsFooter": "Les semences vont au compte vérifié de l’église, jamais à une personne.",
+  "channelFollowers": "{count, plural, =0{{formatted} abonné} =1{{formatted} abonné} other{{formatted} abonnés}}",
+  "@channelFollowers": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "formatted": {
+        "type": "String"
+      }
+    }
+  },
+  "channelMessages": "{count, plural, =0{0 message} =1{1 message} other{{count} messages}}",
+  "@channelMessages": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "channelSeries": "{count, plural, =1{1 série} other{{count} séries}}",
+  "@channelSeries": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "preacherPageTitle": "Pasteur",
+  "preacherSow": "Semer",
+  "preacherSeedsNote": "Les semences vont à {church}, jamais au pasteur à titre personnel.",
+  "@preacherSeedsNote": {
+    "placeholders": {
+      "church": {
+        "type": "String"
+      }
+    }
+  },
+  "preacherChurches": "{count, plural, =1{Église} other{Églises}}",
+  "@preacherChurches": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "seriesPageTitle": "Série",
+  "seriesKindPodcast": "Podcast",
+  "seriesKindSeries": "Série",
+  "seriesEpisodeCount": "{count, plural, =0{0 épisode} =1{1 épisode} other{{count} épisodes}}",
+  "@seriesEpisodeCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "seriesResume": "Reprendre",
+  "seriesPlay": "Lire",
+  "seriesFollowing": "Suivie",
+  "seriesFollow": "Suivre",
+  "seriesFollowLoginReason": "suivre cette série",
+  "seriesDownloadAll": "Tout télécharger",
+  "seriesDownloadLoginReason": "télécharger cette série",
+  "seriesDownloading": "Téléchargement de {count} épisodes…",
+  "@seriesDownloading": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "seriesAvailableOffline": "Série disponible hors ligne.",
+  "seriesEpisodeShort": "Ép. {number}",
+  "@seriesEpisodeShort": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "seriesEpisodeDone": "terminé",
+  "liveSoon": "Bientôt",
+  "liveToday": "Aujourd’hui",
+  "liveTomorrow": "Demain",
+  "liveDateTime": "{day} · {time}",
+  "@liveDateTime": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "liveOnAir": "En direct",
+  "liveUpcoming": "À venir",
+  "liveReminderSet": "Rappel prévu",
+  "liveRemindMe": "Me prévenir",
+  "liveFollowingReminder": "Vous suivez {church} : un rappel est prévu 10 min avant le direct.",
+  "@liveFollowingReminder": {
+    "placeholders": {
+      "church": {
+        "type": "String"
+      }
+    }
+  },
+  "liveReminderConfirmed": "C’est noté : rappel 10 min avant le direct.",
+  "liveReminderNeedsPermission": "Autorisez les notifications d’Eclesify dans les réglages du téléphone pour recevoir le rappel.",
+  "liveNowSemantics": "En direct maintenant : {title}. Regarder",
+  "@liveNowSemantics": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "liveNow": "En direct maintenant",
+  "liveEnded": "Terminé",
+  "liveEndedTitle": "Ce direct est terminé",
+  "liveEndedMessage": "Merci d’avoir été là. Il est peut-être disponible en rediffusion.",
+  "liveReplayOn": "Revoir sur {platform}",
+  "@liveReplayOn": {
+    "placeholders": {
+      "platform": {
+        "type": "String"
+      }
+    }
+  },
+  "liveStartsSoon": "Le direct commence bientôt",
+  "liveOnTikTok": "Ce direct se regarde sur TikTok",
+  "liveJoinTikTok": "Rejoindre le live sur TikTok",
+  "liveEmbedFailed": "Le lecteur ne s’est pas lancé ici",
+  "liveWatchedOn": "Ce direct se regarde sur {platform}",
+  "@liveWatchedOn": {
+    "placeholders": {
+      "platform": {
+        "type": "String"
+      }
+    }
+  },
+  "liveEmbedFailedMessage": "Pas d’inquiétude : il continue sur {platform}.",
+  "@liveEmbedFailedMessage": {
+    "placeholders": {
+      "platform": {
+        "type": "String"
+      }
+    }
+  },
+  "liveWatchOn": "Regarder sur {platform}",
+  "@liveWatchOn": {
+    "placeholders": {
+      "platform": {
+        "type": "String"
+      }
+    }
+  },
+  "liveOrgPageUnavailable": "La page de {church} n’est pas encore disponible.",
+  "@liveOrgPageUnavailable": {
+    "placeholders": {
+      "church": {
+        "type": "String"
+      }
+    }
+  },
+  "liveShareIsLive": "{church} est en direct",
+  "@liveShareIsLive": {
+    "placeholders": {
+      "church": {
+        "type": "String"
+      }
+    }
+  },
+  "liveShareScheduled": "{church} en direct{when}",
+  "@liveShareScheduled": {
+    "placeholders": {
+      "church": {
+        "type": "String"
+      },
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "liveShareText": "{lead} : {title}\n{url}",
+  "@liveShareText": {
+    "placeholders": {
+      "lead": {
+        "type": "String"
+      },
+      "title": {
+        "type": "String"
+      },
+      "url": {
+        "type": "String"
+      }
+    }
+  },
+  "liveStarted": "Commencé {ago}",
+  "@liveStarted": {
+    "placeholders": {
+      "ago": {
+        "type": "String"
+      }
+    }
+  },
+  "liveOnPlatform": "Sur {platform}",
+  "@liveOnPlatform": {
+    "placeholders": {
+      "platform": {
+        "type": "String"
+      }
+    }
+  },
+  "liveSeeChurch": "{church}, voir l’église",
+  "@liveSeeChurch": {
+    "placeholders": {
+      "church": {
+        "type": "String"
+      }
+    }
+  },
+  "liveOpenIn": "Ouvrir dans {platform}",
+  "@liveOpenIn": {
+    "placeholders": {
+      "platform": {
+        "type": "String"
+      }
+    }
+  },
+  "liveChannelName": "Directs des églises",
+  "liveChannelDescription": "Quand vos églises passent en direct, et 10 min avant un direct prévu",
+  "liveNotificationStarted": "{church} est en direct",
+  "@liveNotificationStarted": {
+    "placeholders": {
+      "church": {
+        "type": "String"
+      }
+    }
+  },
+  "liveNotificationReminder": "{church} : direct dans 10 min",
+  "@liveNotificationReminder": {
+    "placeholders": {
+      "church": {
+        "type": "String"
+      }
+    }
+  },
+  "formatSeconds": "{seconds} s",
+  "@formatSeconds": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "formatHoursMinutes": "{hours} h {minutes} min",
+  "@formatHoursMinutes": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      },
+      "minutes": {
+        "type": "String"
+      }
+    }
+  },
+  "formatMinutes": "{minutes} min",
+  "@formatMinutes": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "formatThousands": "{value} k",
+  "@formatThousands": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "formatMillions": "{value} M",
+  "@formatMillions": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "formatKilobytes": "{value} Ko",
+  "@formatKilobytes": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "formatMegabytes": "{value} Mo",
+  "@formatMegabytes": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "formatGigabytes": "{value} Go",
+  "@formatGigabytes": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "timeJustNow": "à l’instant",
+  "timeMinutesAgo": "il y a {count} min",
+  "@timeMinutesAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "timeHoursAgo": "il y a {count} h",
+  "@timeHoursAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "timeDaysAgo": "il y a {count} j",
+  "@timeDaysAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "timeWeeksAgo": "il y a {count} sem.",
+  "@timeWeeksAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "uiLogoOfPrefix": "Logo de ",
+  "uiPhotoOfPrefix": "Photo de ",
+  "uiVerified": "Vérifié",
+  "uiVideo": "Vidéo",
+  "uiAudio": "Audio",
+  "uiVideoSuffix": ", vidéo",
+  "uiFollowing": "Abonné",
+  "uiFollow": "Suivre",
+  "uiPause": "Pause",
+  "uiPlay": "Lecture",
+  "uiLoading": "Chargement",
+  "uiCountry": "Pays",
+  "uiPhoneNumber": "Numéro",
+  "uiPhoneDigits": "{count, plural, =1{1 chiffre} other{{count} chiffres}}",
+  "@uiPhoneDigits": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "uiRefreshing": "Actualisation en cours",
+  "uiPullToRefresh": "Tirer pour actualiser",
+  "uiPodcast": "Podcast",
+  "uiSeries": "Série",
+  "uiPodcastLower": "podcast",
+  "uiSeriesLower": "série",
+  "errorTitleOffline": "Pas de connexion",
+  "errorTitleNotFound": "Ce contenu a pris congé",
+  "errorTitleSession": "Reconnectez-vous",
+  "errorTitleWait": "Un petit instant",
+  "uiListenToDownloads": "Écouter mes téléchargements",
+  "shellPlaybackStopped": "Lecture arrêtée",
+  "shellUndo": "Annuler",
+  "shellTabHome": "Accueil",
+  "shellTabExplore": "Explorer",
+  "shellTabTrending": "Tendances",
+  "shellTabLibrary": "Bibliothèque",
+  "shellClosePlayer": "Fermer la lecture",
+  "themeModeAutomatic": "Automatique",
+  "themeModeLight": "Clair",
+  "themeModeDark": "Sombre",
+  "historyClearTitle": "Effacer l’historique ?",
+  "historyClearBody": "Vos écoutes récentes et les positions de reprise seront effacées de cet appareil et de votre compte.",
+  "historyClear": "Effacer",
+  "historyCleared": "Historique effacé.",
+  "historyRemove": "Retirer",
+  "historyRemoved": "Retiré de l’historique.",
+  "historySwipeHint": "Glisser vers la gauche pour retirer",
+  "historyResumeLabel": "Reprendre {title}, {status}",
+  "@historyResumeLabel": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      },
+      "status": {
+        "type": "String"
+      }
+    }
+  },
+  "historyContinueTitle": "Reprendre la lecture",
+  "seeAllButton": "Voir tout",
+  "seeAllButtonCount": "{count, plural, =1{Voir tout, 1 élément} other{Voir tout, {count} éléments}}",
+  "@seeAllButtonCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "seeAllPreachers": "Pasteurs à découvrir",
+  "seeAllFollowed": "Nouveautés de vos églises",
+  "seeAllSeries": "Séries & podcasts",
+  "seeAllShort": "Courts messages",
+  "seeAllShortTitle": "Courts messages (< 10 min)",
+  "seeAllEmptyDefault": "Rien pour le moment",
+  "seeAllEmptyPreachers": "Aucun pasteur pour le moment",
+  "seeAllEmptyFollowed": "Suivez des églises pour voir leurs nouveaux messages",
+  "seeAllEmptyShort": "Aucun message court pour le moment",
+  "seeAllEmptySeries": "Aucune série pour le moment",
+  "sheetLoginTitle": "Connectez-vous pour {reason}",
+  "@sheetLoginTitle": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "sheetLoginBody": "Avec un compte, vous recevez les nouveaux messages de vos églises, vous téléchargez pour écouter hors ligne et vous pouvez semer.",
+  "sheetLoginPhoneOnly": "Juste votre numéro : pas de mot de passe à retenir.",
+  "sheetLoginContinue": "Continuer avec mon numéro",
+  "sheetLater": "Plus tard",
+  "sheetLocalChurchTitle": "Votre église locale",
+  "sheetLocalChurchBody": "{org} compte {count} églises. Choisissez celle que vous fréquentez : ses messages et annonces passeront en premier.",
+  "@sheetLocalChurchBody": {
+    "placeholders": {
+      "org": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "sheetAttachedTo": "Rattachée à {name}",
+  "@sheetAttachedTo": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "teachingLikeReason": "aimer ce message",
+  "teachingDownloadReason": "télécharger ce message",
+  "teachingQuotedTitle": "« {title} »",
+  "@teachingQuotedTitle": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "teachingShareListen": "À écouter sur Eclesify.",
+  "teachingShareListenUrl": "À écouter sur Eclesify : {url}",
+  "@teachingShareListenUrl": {
+    "placeholders": {
+      "url": {
+        "type": "String"
+      }
+    }
+  },
+  "teachingShareTitle": "Partager ce message",
+  "teachingCopyLink": "Copier le lien",
+  "teachingOtherApps": "Autres applications…",
+  "teachingTextCopied": "Texte copié.",
+  "teachingLinkCopied": "Lien copié.",
+  "teachingAlreadyOffline": "Déjà disponible hors ligne.",
+  "teachingWifiOnlyTitle": "Wi-Fi uniquement",
+  "teachingWifiOnlyBody": "Les téléchargements se font en Wi-Fi pour préserver vos données mobiles. Connectez-vous à un Wi-Fi, ou changez ce réglage dans Profil.",
+  "teachingDownloadConfirm": "Télécharger ce message ?",
+  "teachingDownloadConfirmSize": "Télécharger ({size}) ?",
+  "@teachingDownloadConfirmSize": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "teachingDownloadConfirmBody": "« {title} » sera disponible sans connexion.",
+  "@teachingDownloadConfirmBody": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "teachingDownload": "Télécharger",
+  "teachingDownloading": "Téléchargement en cours…",
+  "teachingAvailableOffline": "Disponible hors ligne.",
+  "teachingPlay": "Lire",
+  "teachingLike": "J’aime",
+  "teachingUnlike": "Je n’aime plus",
+  "teachingLiked": "Aimé",
+  "teachingViewPastor": "Voir le pasteur",
+  "teachingViewChurch": "Voir l’église",
+  "tileListens": "{count, plural, =1{{formatted} écoute} other{{formatted} écoutes}}",
+  "@tileListens": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "formatted": {
+        "type": "String"
+      }
+    }
+  },
+  "tileLongPressHint": "Appui long pour plus d’actions",
+  "tileMoreActions": "Plus d’actions",
+  "tileFeatured": "À LA UNE",
+  "rankingTrending": "Tendances",
+  "rankingMostLiked": "Plus aimés",
+  "rankingMostShared": "Plus partagés",
+  "rankingRising": "En progression",
+  "themeDefaultFaith": "Foi",
+  "themeDefaultPrayer": "Prière",
+  "themeDefaultFamily": "Famille & couple",
+  "themeDefaultHealing": "Guérison & délivrance",
+  "themeDefaultFinance": "Finances & travail",
+  "themeDefaultYouth": "Jeunesse",
+  "themeDefaultWorship": "Louange & adoration",
+  "themeDefaultEvangelism": "Évangélisation",
+  "themeDefaultHolySpirit": "Saint-Esprit",
+  "themeDefaultHope": "Espérance & consolation",
+  "themeDefaultWisdom": "Sagesse",
+  "themeDefaultChristianLife": "Vie chrétienne",
+  "errorPastorNotFound": "Pasteur introuvable.",
+  "modelPreacherFallback": "Prédicateur",
+  "modelMyAccount": "Mon compte",
+  "errorOffline": "Vous semblez hors connexion. Vos messages téléchargés restent disponibles.",
+  "errorSlow": "La connexion est un peu lente. Réessayez dans un instant.",
+  "errorServer": "Petit contretemps de notre côté. Réessayez dans un instant.",
+  "errorMaintenance": "Eclesify fait une courte pause. Réessayez dans un instant.",
+  "errorGeneric": "Ça n’a pas fonctionné cette fois-ci. Réessayez dans un instant.",
+  "errorBadRequest": "Certaines informations sont à vérifier. Corrigez-les puis réessayez.",
+  "errorSession": "Pour continuer, reconnectez-vous en un instant.",
+  "errorForbidden": "Cet espace ne vous est pas encore ouvert.",
+  "errorNotFound": "Ce message n’est plus disponible, découvrez d’autres prédications.",
+  "errorConflict": "C’est déjà fait : rien à changer.",
+  "errorTooLarge": "Ce fichier est un peu lourd (max 300 Mo). Essayez une version plus légère.",
+  "errorUnsupported": "Ce format n’est pas pris en charge. Essayez avec un autre fichier.",
+  "errorRateLimited": "Doucement 🙂 Patientez quelques secondes avant de réessayer.",
+  "errorPlayback": "La lecture n’a pas pu démarrer. Vérifiez votre connexion et réessayez.",
+  "errorDownload": "Le téléchargement n’a pas pu aboutir. Réessayez une fois connecté au Wi-Fi ou au réseau mobile.",
+  "errorCancelled": "Action annulée. Vous pouvez la relancer quand vous voulez.",
+  "homeGreetingMorning": "Bonjour",
+  "homeGreetingAfternoon": "Bonjour",
+  "homeGreetingEvening": "Bonsoir",
+  "homeGreetingNamed": "{greeting}, {name}",
+  "@homeGreetingNamed": {
+    "placeholders": {
+      "greeting": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "homeGreetingLead": "{greeting},",
+  "@homeGreetingLead": {
+    "placeholders": {
+      "greeting": {
+        "type": "String"
+      }
+    }
+  },
+  "homeSearch": "Rechercher",
+  "homeVerseSemantics": "Verset du jour, {reference} : {text}",
+  "@homeVerseSemantics": {
+    "placeholders": {
+      "reference": {
+        "type": "String"
+      },
+      "text": {
+        "type": "String"
+      }
+    }
+  },
+  "homeVerseHint": "Lire le verset en entier",
+  "homeFilterAll": "Tout",
+  "homeFilterAudio": "Audio",
+  "homeFilterVideo": "Vidéo",
+  "homeThemeEmptyTitle": "Pas encore de message",
+  "homeThemeEmptyMessage": "Aucun message n’est encore classé dans ce thème.",
+  "homeFeatured": "À la une",
+  "homeFeaturedLabel": "{kind, select, podcast{À LA UNE · PODCAST} series{À LA UNE · SÉRIE} other{À LA UNE}}",
+  "@homeFeaturedLabel": {
+    "placeholders": {
+      "kind": {
+        "type": "String"
+      }
+    }
+  },
+  "homeTestimonies": "Ce message a touché des vies",
+  "homeTestimoniesSubtitle": "Ce que des fidèles disent avoir reçu",
+  "homeNewsFollowed": "Nouveautés de vos églises",
+  "homeNews": "Nouveautés",
+  "homeSeries": "Séries & podcasts",
+  "homeSeriesKind": "{kind, select, podcast{Podcast} other{Série}}",
+  "@homeSeriesKind": {
+    "placeholders": {
+      "kind": {
+        "type": "String"
+      }
+    }
+  },
+  "homeShort": "Courts messages (< 10 min)",
+  "homeDiscoverChurches": "Découvrir une église",
+  "homeDiscoverChurchesSubtitle": "Une sélection différente chaque jour",
+  "homeTrending": "Tendances",
+  "homeTrendingSubtitle": "Les plus écoutés cette semaine",
+  "homeMyProfile": "Mon profil",
+  "homeBackToTop": "Revenir en haut",
+  "homeFollowTitle": "Suivez vos églises",
+  "homeFollowMessage": "Leurs nouveaux messages apparaîtront ici.",
+  "homeFollowAction": "Choisir",
+  "needsTitle": "Pour ce que vous vivez",
+  "needsTabsSemantics": "Besoins",
+  "needsLoadError": "Impossible de charger ces messages.",
+  "needsEmpty": "Pas encore de message pour ce besoin.",
+  "verseTitle": "Verset du jour",
+  "verseTitleUpper": "VERSET DU JOUR",
+  "verseQuoted": "« {text} »",
+  "@verseQuoted": {
+    "placeholders": {
+      "text": {
+        "type": "String"
+      }
+    }
+  },
+  "verseQuoteOpen": "« ",
+  "verseQuoteClose": " »",
+  "verseShareText": "« {text} » — {reference} ({version})",
+  "@verseShareText": {
+    "placeholders": {
+      "text": {
+        "type": "String"
+      },
+      "reference": {
+        "type": "String"
+      },
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "verseShareSubject": "Verset du jour — {reference}",
+  "@verseShareSubject": {
+    "placeholders": {
+      "reference": {
+        "type": "String"
+      }
+    }
+  },
+  "verseImageFailed": "L’image n’a pas pu être préparée : le verset est partagé en texte.",
+  "verseImageShareFailed": "L’image n’a pas pu être partagée : le verset est partagé en texte.",
+  "verseShareFailed": "Le partage n’a pas pu s’ouvrir. Réessayez ou copiez le verset.",
+  "verseCopied": "Verset copié.",
+  "verseImageToShare": "Image à partager",
+  "versePreviewSemantics": "Aperçu de l’image à partager, format {format}",
+  "@versePreviewSemantics": {
+    "placeholders": {
+      "format": {
+        "type": "String"
+      }
+    }
+  },
+  "versePreviewUnavailable": "Aperçu indisponible.\nLe verset sera partagé en texte.",
+  "verseFormatChat": "Discussion",
+  "verseFormatStatus": "Statut WhatsApp",
+  "storeTagline": "Écoutez les prédications de vos églises sur Eclesify",
+  "storeComingSoon": "Bientôt sur l’App Store et Google Play",
+  "storeDownloadLine": "Téléchargez l’app : {url}",
+  "@storeDownloadLine": {
+    "placeholders": {
+      "url": {
+        "type": "String"
+      }
+    }
+  },
+  "storeMeanwhileLine": "En attendant : {url}",
+  "@storeMeanwhileLine": {
+    "placeholders": {
+      "url": {
+        "type": "String"
+      }
+    }
+  },
+  "storeShareComingSoon": "{tagline} — bientôt sur l’App Store et Google Play. En attendant : {url}",
+  "@storeShareComingSoon": {
+    "placeholders": {
+      "tagline": {
+        "type": "String"
+      },
+      "url": {
+        "type": "String"
+      }
+    }
+  },
+  "storeShareAvailable": "{tagline} — téléchargez l’app : {links}",
+  "@storeShareAvailable": {
+    "placeholders": {
+      "tagline": {
+        "type": "String"
+      },
+      "links": {
+        "type": "String"
+      }
+    }
+  },
+  "welcomeSkip": "Passer",
+  "welcomeTitle": "Quelles églises voulez-vous suivre ?",
+  "welcomeSubtitle": "Vous recevrez leurs nouveaux messages sur votre accueil. Vous pourrez changer à tout moment.",
+  "welcomeSearch": "Rechercher une église",
+  "welcomeNoResult": "Aucune église trouvée.",
+  "welcomeChooseOne": "Choisissez au moins une église",
+  "welcomeFollowAndContinue": "{count, plural, =1{Suivre 1 église et continuer} other{Suivre {count} églises et continuer}}",
+  "@welcomeFollowAndContinue": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "themeBackExplore": "Explorer",
+  "themeStatsMessages": "{count, plural, =0{0 message} =1{1 message} other{{count} messages}}",
+  "@themeStatsMessages": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "themeStatsPastors": "{count, plural, =0{0 pasteur} =1{1 pasteur} other{{count} pasteurs}}",
+  "@themeStatsPastors": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "themeStatsSeries": "{count, plural, =1{1 série} other{{count} séries}}",
+  "@themeStatsSeries": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "themeEmptyMessage": "Les églises n’ont pas encore classé de message dans ce thème.",
+  "themeFormatSeries": "Séries & podcasts",
+  "themeFormatShort": "Courts messages",
+  "themeFormatEmpty": "Aucun message pour le moment",
+  "storeAppStoreLink": "App Store : {url}",
+  "@storeAppStoreLink": {
+    "placeholders": {
+      "url": {
+        "type": "String"
+      }
+    }
+  },
+  "storePlayStoreLink": "Google Play : {url}",
+  "@storePlayStoreLink": {
+    "placeholders": {
+      "url": {
+        "type": "String"
+      }
+    }
+  },
+  "impactReasonConsoledLabel": "M’a consolé",
+  "impactReasonStrengthenedLabel": "M’a fortifié",
+  "impactReasonFreedLabel": "M’a libéré",
+  "impactReasonMovedForwardLabel": "M’a fait avancer",
+  "impactReasonAnsweredLabel": "A répondu à ma question",
+  "impactReasonConsoledShort": "Consolé",
+  "impactReasonStrengthenedShort": "Fortifié",
+  "impactReasonFreedShort": "Libéré",
+  "impactReasonMovedForwardShort": "A avancé",
+  "impactReasonAnsweredShort": "Réponse trouvée",
+  "impactReasonConsoledCount": "{count, plural, =1{{count} consolé} other{{count} consolés}}",
+  "@impactReasonConsoledCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "impactReasonStrengthenedCount": "{count, plural, =1{{count} fortifié} other{{count} fortifiés}}",
+  "@impactReasonStrengthenedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "impactReasonFreedCount": "{count, plural, =1{{count} libéré} other{{count} libérés}}",
+  "@impactReasonFreedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "impactReasonMovedForwardCount": "{count, plural, =1{{count} a avancé} other{{count} ont avancé}}",
+  "@impactReasonMovedForwardCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "impactReasonAnsweredCount": "{count, plural, =1{{count} réponse trouvée} other{{count} réponses trouvées}}",
+  "@impactReasonAnsweredCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "impactProblemMinReasons": "Choisissez au moins une raison.",
+  "impactProblemMaxReasons": "Choisissez {max} raisons au plus.",
+  "@impactProblemMaxReasons": {
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "impactProblemTooShort": "{count, plural, =1{Encore {count} caractère pour partager votre témoignage, ou laissez la zone vide.} other{Encore {count} caractères pour partager votre témoignage, ou laissez la zone vide.}}",
+  "@impactProblemTooShort": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "impactProblemTooLong": "{max} caractères au plus.",
+  "@impactProblemTooLong": {
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "testimonyAnonymousName": "Un fidèle",
+  "impactHelpedLabelNone": "Ce message m’a aidé",
+  "impactHelpedLabelCount": "{count, plural, =1{Ce message m’a aidé, {digits} personne} other{Ce message m’a aidé, {digits} personnes}}",
+  "@impactHelpedLabelCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "digits": {
+        "type": "String"
+      }
+    }
+  },
+  "impactHelpedTitle": "{count, plural, =1{Ce message a aidé {count} personne} other{Ce message a aidé {count} personnes}}",
+  "@impactHelpedTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "testimonyStatusHiddenTitle": "Mis en retrait",
+  "testimonyStatusHiddenDetail": "Votre témoignage n’est plus affiché pour le moment. Vous pouvez le reformuler ou le retirer.",
+  "testimonyStatusApprovedTitle": "Publié",
+  "testimonyStatusApprovedDetail": "Votre témoignage est visible sous ce message. Merci de l’avoir partagé.",
+  "testimonyStatusRejectedTitle": "Non retenu",
+  "testimonyStatusRejectedDetail": "L’église ne l’a pas publié cette fois. Vous pouvez le reformuler.",
+  "testimonyStatusRejectedDetailReason": "L’église ne l’a pas publié : {reason} Vous pouvez le reformuler.",
+  "@testimonyStatusRejectedDetailReason": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "testimonyStatusPendingTitle": "En relecture",
+  "testimonyStatusPendingDetail": "L’église relit votre témoignage avant de le publier.",
+  "impactThanksTestimony": "Merci ! Votre témoignage sera relu par l’église avant d’être publié.",
+  "impactThanksNoTestimony": "Merci ! Votre retour encourage l’église et ceux qui écouteront ce message.",
+  "impactMessageLogin": "Connectez-vous pour dire ce que ce message a fait pour vous.",
+  "impactMessageStaff": "Vous faites partie de l’équipe de cette église : ce sont les fidèles qui disent ici ce que le message a fait pour eux. Merci pour votre service !",
+  "impactMessageRateLimited": "Vous avez déjà beaucoup partagé aujourd’hui, merci ! Réessayez un peu plus tard.",
+  "impactMessageReported": "Merci, l’équipe de l’église va regarder ce témoignage.",
+  "impactMessageRemoved": "C’est retiré. Vous pourrez revenir quand vous voulez.",
+  "testimonyCharterFallback": "Les témoignages sont là pour encourager. Avant de publier, gardez en tête ces quelques repères :\n• Parlez de ce que le message a fait pour vous, avec vos mots, simplement.\n• Respectez la vie privée : pas de nom, de numéro ni de détail qui permettrait de reconnaître quelqu’un.\n• Pas de publicité, de lien, ni de propos blessants envers qui que ce soit.\n• L’église relit chaque témoignage avant de le publier ; elle peut ne pas le retenir et vous en dira la raison.\n• Vous pouvez publier anonymement : seul « Un fidèle » apparaîtra.\n• Vous gardez la main : modifiez ou retirez votre témoignage à tout moment.",
+  "testimonyCharterReminder": "Parlez de ce que le message a fait pour vous, sans nom ni détail qui permettrait de reconnaître quelqu’un. L’église relit avant de publier.",
+  "impactLoginReason": "dire ce que ce message a fait pour vous",
+  "impactSheetTitle": "Qu’est-ce que ce message a fait pour vous ?",
+  "impactReasonsMax": "Trois raisons au plus.",
+  "impactReasonsChoose": "Choisissez une à trois raisons.",
+  "impactTestimonyPrompt": "Racontez en quelques mots (facultatif)",
+  "impactTestimonyPlaceholder": "Ce que ce message a changé pour vous…",
+  "impactTestimonyMinHint": "Au moins {min} caractères",
+  "@impactTestimonyMinHint": {
+    "placeholders": {
+      "min": {
+        "type": "int"
+      }
+    }
+  },
+  "impactTestimonyRangeHint": "Entre {min} et {max} caractères",
+  "@impactTestimonyRangeHint": {
+    "placeholders": {
+      "min": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "impactTestimonyCounterSemantics": "{count} caractères sur {max}",
+  "@impactTestimonyCounterSemantics": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "impactAnonymous": "Publier anonymement",
+  "impactAnonymousHint": "Seul « Un fidèle » apparaîtra.",
+  "impactReadCharter": "Lire la charte",
+  "impactSend": "Envoyer",
+  "impactRemoveMine": "Retirer mon « m’a aidé »",
+  "impactRemoveConfirmTitle": "Retirer votre « m’a aidé » ?",
+  "impactRemoveConfirmMessage": "Votre témoignage sera retiré lui aussi. Vous pourrez revenir quand vous voulez.",
+  "impactRemove": "Retirer",
+  "testimonyCharterTitle": "Charte des témoignages",
+  "testimonyReport": "Signaler",
+  "testimonyReportLoginReason": "signaler ce témoignage",
+  "testimonyReportReasonPrivacy": "Il dévoile la vie privée de quelqu’un",
+  "testimonyReportReasonHurtful": "Propos blessants",
+  "testimonyReportReasonSpam": "Publicité ou spam",
+  "testimonyReportReasonOther": "Autre raison",
+  "testimonyReportTitle": "Signaler ce témoignage",
+  "testimonyReportMessage": "L’équipe de l’église le relira.",
+  "impactDidItHelpYou": "Ce message vous a aidé ?",
+  "impactHelpedMe": "Ce message m’a aidé",
+  "testimoniesTitle": "Témoignages",
+  "testimoniesEmpty": "Aucun témoignage publié pour l’instant. Le vôtre pourrait encourager quelqu’un.",
+  "testimoniesLoadFailed": "Les témoignages n’ont pas pu s’afficher. Tirez vers le bas ou réessayez dans un instant.",
+  "testimoniesSeeMore": "Voir plus",
+  "impactItHelpedYou": "Ce message vous a aidé",
+  "impactAddTestimony": "Ajouter un témoignage",
+  "impactEdit": "Modifier",
+  "testimonySemantics": "Témoignage de {name} : {text}",
+  "@testimonySemantics": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "text": {
+        "type": "String"
+      }
+    }
+  },
+  "testimonySemanticsWhen": "Témoignage de {name}, {when} : {text}",
+  "@testimonySemanticsWhen": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "when": {
+        "type": "String"
+      },
+      "text": {
+        "type": "String"
+      }
+    }
+  },
+  "testimonyMessageSemantics": "Message : {title}, {preacher}",
+  "@testimonyMessageSemantics": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      },
+      "preacher": {
+        "type": "String"
+      }
+    }
+  },
+  "testimonyMoreOptions": "Plus d’options sur ce témoignage",
+  "impactSeeTestimonies": "Voir les témoignages",
+  "testimonyQuote": "« {text} »",
+  "@testimonyQuote": {
+    "placeholders": {
+      "text": {
+        "type": "String"
+      }
+    }
+  },
+  "commentsBadgePreacher": "Pasteur",
+  "commentsBadgeChurchStaff": "Équipe de l’église",
+  "commentsSortTop": "Top",
+  "commentsSortRecent": "Récents",
+  "commentsReportSpam": "Spam ou publicité",
+  "commentsReportAbuse": "Insulte ou harcèlement",
+  "commentsReportHate": "Propos haineux",
+  "commentsReportOffTopic": "Hors sujet",
+  "commentsReportOther": "Autre raison",
+  "commentsAuthorFallback": "Fidèle",
+  "commentsErrorTooLong": "Un commentaire compte jusqu’à {max} caractères et 2 liens. Ajustez-le puis réessayez.",
+  "@commentsErrorTooLong": {
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "commentsErrorClosed": "Les commentaires ne sont pas ouverts ici, mais vous pouvez toujours écouter et partager ce message.",
+  "commentsErrorGone": "Ce commentaire n’est plus disponible.",
+  "commentsErrorDuplicate": "C’est noté : ce commentaire est déjà publié.",
+  "commentsErrorRateLimited": "Doucement 🙂 Patientez quelques minutes avant de commenter à nouveau.",
+  "commentsMe": "Moi",
+  "commentsGuest": "Invité",
+  "commentsLoginReason": "commenter",
+  "commentsPosted": "Commentaire publié.",
+  "commentsReplyPosted": "Réponse publiée.",
+  "commentsEdited": "Commentaire modifié.",
+  "commentsLikeLoginReason": "aimer ce commentaire",
+  "commentsDeleteTitle": "Supprimer ce commentaire ?",
+  "commentsDeleteMine": "Il sera retiré pour tout le monde.",
+  "commentsDeleteOther": "Le commentaire de {name} sera retiré pour tout le monde.",
+  "@commentsDeleteOther": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "commentsDeleted": "Commentaire supprimé.",
+  "commentsReportLoginReason": "signaler un commentaire",
+  "commentsReportTitle": "Signaler ce commentaire",
+  "commentsReportMessage": "Pourquoi ce commentaire pose-t-il problème ? L’équipe de l’église sera prévenue.",
+  "commentsReported": "Merci, le commentaire a été signalé.",
+  "commentsEdit": "Modifier",
+  "commentsReport": "Signaler",
+  "commentsTitle": "Commentaires",
+  "commentsCloseSemantics": "Fermer les commentaires",
+  "commentsSoonTitle": "Commentaires bientôt disponibles",
+  "commentsSoonMessage": "Vous pourrez bientôt réagir à ce message.",
+  "commentsLoadingTitle": "Les commentaires arrivent dans un instant",
+  "commentsDisabledTitle": "Les commentaires sont désactivés",
+  "commentsDisabledMessage": "L’église a désactivé les commentaires pour ce message.",
+  "commentsEmptyTitle": "Soyez le premier à commenter",
+  "commentsEmptyMessage": "Partagez ce que ce message vous a apporté.",
+  "commentsHideReplies": "Masquer les réponses",
+  "commentsShowReplies": "{count, plural, =1{Voir 1 réponse} other{Voir {count} réponses}}",
+  "@commentsShowReplies": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "commentsEditing": "Modification du commentaire",
+  "commentsReplyingTo": "Réponse à {name}",
+  "@commentsReplyingTo": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "commentsInputGuest": "Connectez-vous pour commenter",
+  "commentsInputPlaceholder": "Ajouter un commentaire…",
+  "commentsSaveEdit": "Enregistrer la modification",
+  "commentsPublish": "Publier le commentaire",
+  "commentsDeletedBody": "Commentaire supprimé",
+  "commentsEditedTag": "modifié",
+  "commentsPinned": "Épinglé",
+  "commentsSending": "Envoi…",
+  "commentsLess": "Moins",
+  "commentsReadMore": "Lire la suite",
+  "commentsUnlike": "Je n’aime plus ce commentaire",
+  "commentsLike": "J’aime ce commentaire",
+  "commentsReply": "Répondre",
+  "commentsActions": "Actions du commentaire",
+  "commentsCountSemantics": "Commentaires, {count}",
+  "@commentsCountSemantics": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "seedStepRequestSent": "Demande envoyée à {method}",
+  "@seedStepRequestSent": {
+    "placeholders": {
+      "method": {
+        "type": "String"
+      }
+    }
+  },
+  "seedStepConfirmCode": "Confirmez avec votre code secret",
+  "seedStepReceiptSms": "Reçu envoyé par SMS",
+  "seedTitle": "Semence",
+  "seedStepOf": "Étape {step} sur {total}",
+  "@seedStepOf": {
+    "placeholders": {
+      "step": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "seedSimulateConfirm": "Simuler la confirmation du paiement",
+  "seedValidateOnPhone": "Validez le paiement sur votre téléphone",
+  "seedPendingRequestBefore": "{method} vous envoie une demande de ",
+  "@seedPendingRequestBefore": {
+    "placeholders": {
+      "method": {
+        "type": "String"
+      }
+    }
+  },
+  "seedPendingRequestAfter": ". Saisissez votre code secret pour confirmer.",
+  "seedWaiting": "En attente de votre confirmation · {time}",
+  "@seedWaiting": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "seedResend": "Je n’ai rien reçu : renvoyer la demande",
+  "seedDemoBanner": "Démonstration : aucun paiement réel. Touchez le téléphone pour simuler la validation.",
+  "seedReceiptAmount": "Montant",
+  "seedReceiptRecipient": "Bénéficiaire",
+  "seedReceiptFor": "Pour",
+  "seedReceiptMethod": "Moyen",
+  "seedReceiptDate": "Date",
+  "seedReceiptReference": "Référence",
+  "seedReceiptDateTime": "{date} à {time}",
+  "@seedReceiptDateTime": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "seedSuccessTitle": "Merci, votre semence est reçue",
+  "seedSuccessBlessing": "Que Dieu vous bénisse. Un reçu vous a été envoyé par SMS.",
+  "seedSuccessDemo": "(Démonstration : aucun paiement réel.)",
+  "seedShareReceipt": "Partager le reçu",
+  "seedShareReceiptSoon": "Le partage du reçu arrive avec les paiements réels.",
+  "seedResumeListening": "Reprendre l’écoute",
+  "seedFailedTitle": "Votre semence n’est pas encore partie",
+  "seedFailedReason": "La demande a expiré ou a été refusée par {method}. ",
+  "@seedFailedReason": {
+    "placeholders": {
+      "method": {
+        "type": "String"
+      }
+    }
+  },
+  "seedFailedNoCharge": "Aucun montant n’a été débité.",
+  "seedFailedAdvice": "Vérifiez votre solde et que votre téléphone est allumé, puis réessayez. Vous pouvez aussi choisir un autre moyen de paiement.",
+  "seedChooseOtherMethod": "Choisir un autre moyen",
+  "seedDuringLive": "Semer pendant ce direct",
+  "seedForMessage": "Semer pour ce message",
+  "seedAmount": "Montant",
+  "seedOtherAmount": "Autre montant",
+  "seedAmountRange": "Entre {min} et {max}.",
+  "@seedAmountRange": {
+    "placeholders": {
+      "min": {
+        "type": "String"
+      },
+      "max": {
+        "type": "String"
+      }
+    }
+  },
+  "seedPaymentMethod": "Moyen de paiement",
+  "seedMessagePlaceholder": "Un mot pour le prédicateur (facultatif)",
+  "seedSowAmount": "Semer {amount}",
+  "@seedSowAmount": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "seedLoginReason": "semer",
+  "seedSecureFooter": "Paiement sécurisé par FineoPay. Un reçu vous est envoyé.\nVotre semence va à : {church}.",
+  "@seedSecureFooter": {
+    "placeholders": {
+      "church": {
+        "type": "String"
+      }
+    }
+  },
+  "mySeedsTitle": "Mes semences",
+  "mySeedsTotalYear": "Total semé en {year}",
+  "@mySeedsTotalYear": {
+    "placeholders": {
+      "year": {
+        "type": "String"
+      }
+    }
+  },
+  "mySeedsCount": "{count, plural, =0{0 semence} =1{1 semence} other{{count} semences}}",
+  "@mySeedsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "mySeedsChurches": "{count, plural, =0{0 église} =1{1 église} other{{count} églises}}",
+  "@mySeedsChurches": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "mySeedsEmpty": "Vos semences et leurs reçus apparaîtront ici.",
+  "mySeedsReceived": "Reçue",
+  "mySeedsFailed": "Non aboutie",
+  "mySeedsDemo": "Démonstration : ces semences sont enregistrées sur ce téléphone, sans paiement réel.",
+  "playerHeaderNowPlaying": "EN LECTURE",
+  "playerHeaderPodcast": "PODCAST",
+  "playerHeaderSeries": "SÉRIE",
+  "playerCollapse": "Réduire le lecteur",
+  "playerStop": "Fermer la lecture",
+  "playerPreviousEpisode": "Épisode précédent",
+  "playerNextEpisode": "Épisode suivant",
+  "playerSkipBack": "Reculer de {seconds} secondes",
+  "@playerSkipBack": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "playerSkipForward": "Avancer de {seconds} secondes",
+  "@playerSkipForward": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "playerPause": "Pause",
+  "playerPlay": "Lecture",
+  "playerReplay": "Revoir",
+  "playerSpeedShort": "Vitesse",
+  "playerSpeedSemantics": "Vitesse de lecture : {speed}",
+  "@playerSpeedSemantics": {
+    "placeholders": {
+      "speed": {
+        "type": "String"
+      }
+    }
+  },
+  "playerSpeedValueSemantics": "Vitesse {speed}",
+  "@playerSpeedValueSemantics": {
+    "placeholders": {
+      "speed": {
+        "type": "String"
+      }
+    }
+  },
+  "playerSleepEndShort": "Fin épisode",
+  "playerSleepSemantics": "Minuteur de sommeil : {state}",
+  "@playerSleepSemantics": {
+    "placeholders": {
+      "state": {
+        "type": "String"
+      }
+    }
+  },
+  "playerSleepOffSemantics": "Minuteur de sommeil : désactivé",
+  "playerSleepShort": "Minuteur",
+  "playerLoopShort": "Boucle",
+  "playerLoopOnSemantics": "Lecture en boucle : activée",
+  "playerLoopOffSemantics": "Lecture en boucle : désactivée",
+  "playerUpNextShort": "À suivre",
+  "playerQueue": "File d’attente",
+  "playerMoreShort": "Plus",
+  "playerMoreOptions": "Plus d’options",
+  "playerSow": "Semer",
+  "playerSowHint": "Ce message m’a touché : faire un don",
+  "playerUnlike": "Je n’aime plus",
+  "playerLike": "J’aime",
+  "playerLikeOne": "mention J’aime",
+  "playerLikeMany": "mentions J’aime",
+  "playerFollowReason": "suivre {name}",
+  "@playerFollowReason": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "playerShareOne": "partage",
+  "playerShareMany": "partages",
+  "playerAvailableOffline": "Disponible hors ligne",
+  "playerDownload": "Télécharger",
+  "playerDownloadWithSize": "Télécharger, {size}",
+  "@playerDownloadWithSize": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "playerDownloadOne": "téléchargement",
+  "playerDownloadMany": "téléchargements",
+  "playerDownloadedOffline": "Téléchargé, disponible hors ligne",
+  "playerViewMinistry": "{name}, voir le ministère",
+  "@playerViewMinistry": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "playerViewPastor": "{name}, voir le pasteur",
+  "@playerViewPastor": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "playerReadLess": "Moins",
+  "playerReadMore": "Plus",
+  "playerUnavailable": "Ce message n’est plus disponible.",
+  "playerEpisodeNumber": "Épisode {number}",
+  "@playerEpisodeNumber": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "playerVideo": "Vidéo",
+  "playerAudio": "Audio",
+  "playerCurrent": "En cours",
+  "playerCurrentMeta": "En cours · {meta}",
+  "@playerCurrentMeta": {
+    "placeholders": {
+      "meta": {
+        "type": "String"
+      }
+    }
+  },
+  "playbackSpeedTitle": "Vitesse de lecture",
+  "playbackSpeedSubtitle": "Mémorisée pour l’audio et la vidéo",
+  "playbackSpeedSlower": "Plus lent",
+  "playbackSpeedFaster": "Plus rapide",
+  "playbackSpeedNormal": "Normale",
+  "playbackSkipTitle": "Durée des sauts",
+  "playbackSkipSubtitle": "Boutons du lecteur et double-touche sur la vidéo",
+  "playbackSkipBackBy": "Reculer de",
+  "playbackSkipForwardBy": "Avancer de",
+  "sleepTimerTitle": "Minuteur de sommeil",
+  "sleepStopEndOfEpisode": "Arrêt à la fin de l’épisode",
+  "sleepStopEndOfEpisodeIn": "Arrêt à la fin de l’épisode, dans {time}",
+  "@sleepStopEndOfEpisodeIn": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "sleepStopIn": "Arrêt dans {time}",
+  "@sleepStopIn": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "sleepHint": "La lecture se mettra en pause toute seule.",
+  "sleepMinutes": "{minutes} minutes",
+  "@sleepMinutes": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "sleepEndOfEpisode": "Fin de l’épisode",
+  "sleepTurnOff": "Désactiver le minuteur",
+  "sleepOff": "Désactivé",
+  "playbackAutoplay": "Lecture automatique",
+  "playbackAutoplayDetail": "Enchaîne l’épisode suivant de la série",
+  "playbackQueueNoSeries": "Ce message ne fait pas partie d’une série : rien à enchaîner.",
+  "playbackQueueOffline": "Les épisodes s’afficheront dès le retour de la connexion.",
+  "playbackSettingsTitle": "Réglages de lecture",
+  "playbackQuality": "Qualité",
+  "playbackLoop": "Lecture en boucle",
+  "playbackLoopDetail": "Reprend le message au début à la fin",
+  "playbackCloseVideo": "Fermer la vidéo",
+  "playbackStop": "Arrêter la lecture",
+  "playbackLabelValue": "{label} : {value}",
+  "@playbackLabelValue": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      },
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "playbackQualityTitle": "Qualité de la vidéo",
+  "playbackQualityMessage": "Les prédications sont diffusées en 480p, une qualité adaptée aux données mobiles. Aucune autre qualité n’est proposée pour l’instant.",
+  "playbackTestimonies": "Témoignages",
+  "playbackHelpedCount": "{count, plural, =1{{formatted} aidé} other{{formatted} aidés}}",
+  "@playbackHelpedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "formatted": {
+        "type": "String"
+      }
+    }
+  },
+  "playbackRemoveFromPhone": "Retirer du téléphone",
+  "playbackOffline": "Hors ligne",
+  "playbackViewMinistry": "Voir le ministère",
+  "playbackViewSeries": "Voir la série",
+  "playbackRemovedFromPhone": "Retiré du téléphone.",
+  "videoListens": "{count, plural, =1{{formatted} écoute} other{{formatted} écoutes}}",
+  "@videoListens": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "formatted": {
+        "type": "String"
+      }
+    }
+  },
+  "videoDescription": "Description",
+  "videoNoDescription": "Aucune description.",
+  "videoPosterOf": "Affiche de « {title} »",
+  "@videoPosterOf": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "videoSettings": "Réglages",
+  "videoExitFullscreen": "Quitter le plein écran",
+  "videoFullscreen": "Plein écran",
+  "videoUnlockOrientation": "Déverrouiller l’orientation",
+  "videoLockOrientation": "Verrouiller l’orientation",
+  "videoPosition": "Position de lecture",
+  "videoPositionValue": "{position} sur {duration}",
+  "@videoPositionValue": {
+    "placeholders": {
+      "position": {
+        "type": "String"
+      },
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "videoAudioOnlyOnBack": "Audio seul activé : revenir à la vidéo",
+  "videoListenAudioOnly": "Écouter en audio seul",
+  "videoNoAudioTrack": "Cette vidéo n’a pas de son à écouter seul.",
+  "videoSleepTimer": "Minuteur de sommeil",
+  "videoAudioOnly": "Audio seul",
+  "videoAudioOnlyHint": "Vidéo coupée pour économiser vos données. L’écoute continue écran verrouillé.",
+  "videoUpNext": "À suivre",
+  "videoSeriesEpisodes": "{count, plural, =1{{title} · 1 épisode} other{{title} · {count} épisodes}}",
+  "@videoSeriesEpisodes": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "videoAutoplayShort": "Lecture auto",
+  "videoOrientationLocked": "Orientation verrouillée.",
+  "videoOrientationFollows": "L’image suit la rotation du téléphone.",
+  "historyCompleted": "Terminé",
+  "historyLessThanMinuteLeft": "Il reste moins d’une minute",
+  "historyTimeLeft": "Il reste {duration}",
+  "@historyTimeLeft": {
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "historyResumeAt": "Reprendre à {time}",
+  "@historyResumeAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "historyHoursMinutes": "{hours} h {minutes} min",
+  "@historyHoursMinutes": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      },
+      "minutes": {
+        "type": "String"
+      }
+    }
+  },
+  "historyMinutes": "{minutes} min",
+  "@historyMinutes": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "playbackResumedAt": "Reprise à {time}",
+  "@playbackResumedAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "playbackShareText": "« {title} »",
+  "@playbackShareText": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "playbackShareTextBy": "« {title} » — {by}",
+  "@playbackShareTextBy": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      },
+      "by": {
+        "type": "String"
+      }
+    }
+  }
+}

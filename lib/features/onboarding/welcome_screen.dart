@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../core/api/catalog.dart';
 import '../../core/api/models.dart';
+import '../../core/i18n/i18n.dart';
 import '../../core/lives/live_alerts.dart';
 import '../../core/storage/local_store.dart';
 import '../../ui/brand.dart';
@@ -40,6 +41,7 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
   Widget build(BuildContext context) {
     final orgs = ref.watch(organizationsProvider(null));
     final n = _selected.length;
+    final l10n = context.l10n;
     return Scaffold(
       backgroundColor: context.colors.background,
       body: SafeArea(
@@ -52,20 +54,20 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
                 child: CupertinoButton(
                   padding: EdgeInsets.zero,
                   onPressed: () => _finish(follow: false),
-                  child: Text('Passer', style: AppText.bodyEmphasized.tint(context.colors.secondaryLabel)),
+                  child: Text(l10n.welcomeSkip, style: AppText.bodyEmphasized.tint(context.colors.secondaryLabel)),
                 ),
               ),
               const Padding(
                 padding: EdgeInsets.only(bottom: 24),
                 child: Center(child: BrandLogo.vertical(width: 104)),
               ),
-              const Text('Quelles églises voulez-vous suivre ?', maxLines: 2, overflow: TextOverflow.ellipsis, style: AppText.largeTitle),
+              Text(l10n.welcomeTitle, maxLines: 2, overflow: TextOverflow.ellipsis, style: AppText.largeTitle),
               const SizedBox(height: 8),
-              Text('Vous recevrez leurs nouveaux messages sur votre accueil. Vous pourrez changer à tout moment.',
+              Text(l10n.welcomeSubtitle,
                   style: AppText.subheadline.tint(context.colors.secondaryLabel).copyWith(height: 1.5)),
               const SizedBox(height: 16),
               CupertinoSearchTextField(
-                placeholder: 'Rechercher une église',
+                placeholder: l10n.welcomeSearch,
                 backgroundColor: context.colors.fill,
                 style: AppText.bodyEmphasized.copyWith(color: context.colors.label),
                 itemColor: context.colors.secondaryLabel,
@@ -78,7 +80,7 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
                 error: (e, _) => ErrorView(error: e, onRetry: () => ref.invalidate(organizationsProvider)),
                 data: (page) {
                   final list = page.items.where((o) => _search.isEmpty || o.name.toLowerCase().contains(_search)).toList();
-                  if (list.isEmpty) return Text('Aucune église trouvée.', style: AppText.footnote.tint(context.colors.secondaryLabel));
+                  if (list.isEmpty) return Text(l10n.welcomeNoResult, style: AppText.footnote.tint(context.colors.secondaryLabel));
                   // Le nom (2 lignes ≈ 34 px sur ~148 px de case) grandit avec la taille de texte du téléphone.
                   final nameGrowth = (MediaQuery.textScalerOf(context).scale(34) - 34).clamp(0.0, double.infinity);
                   return GridView.count(
@@ -144,7 +146,7 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
                 gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [context.colors.background.withValues(alpha: 0), context.colors.background], stops: [0, 0.3]),
               ),
               child: PrimaryButton(
-                label: n == 0 ? 'Choisissez au moins une église' : 'Suivre $n église${n > 1 ? 's' : ''} et continuer',
+                label: n == 0 ? l10n.welcomeChooseOne : l10n.welcomeFollowAndContinue(n),
                 onPressed: n == 0 ? null : () => _finish(follow: true),
               ),
             ),

@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../core/api/engagement_state.dart';
 import '../../core/api/models.dart';
+import '../../core/i18n/i18n.dart';
 import '../../core/storage/local_store.dart';
 import '../../router.dart';
 import '../../ui/page.dart';
@@ -14,11 +15,14 @@ import '../common/teaching_tiles.dart';
 import '../common/page_skeletons.dart';
 
 /// « 12,8 k abonnés · 146 messages · 5 séries ».
-String channelStats({int? followers, int? messages, int? series}) => [
-      if (followers != null) '${formatCount(followers)} abonné${followers > 1 ? 's' : ''}',
-      if (messages != null) '$messages message${messages > 1 ? 's' : ''}',
-      if (series != null && series > 0) '$series série${series > 1 ? 's' : ''}',
-    ].join(' · ');
+String channelStats({int? followers, int? messages, int? series}) {
+  final l10n = AppLanguage.l10n;
+  return [
+    if (followers != null) l10n.channelFollowers(followers, formatCount(followers)),
+    if (messages != null) l10n.channelMessages(messages),
+    if (series != null && series > 0) l10n.channelSeries(series),
+  ].join(' · ');
+}
 
 /// Page d'un pasteur, façon chaîne YouTube : photo, nom, titre, église ✓, abonnés, Suivre,
 /// Semer (au bénéfice de l'église), onglets Messages / Séries / À propos (masqués s'ils sont vides).
@@ -35,19 +39,20 @@ class _PreacherScreenState extends ConsumerState<PreacherScreen> {
   @override
   Widget build(BuildContext context) {
     final detail = ref.watch(preacherProvider(widget.id));
+    final l10n = context.l10n;
     return detail.when(
-      loading: () => const ChannelPage(title: 'Pasteur', header: ChannelSkeleton(kind: ChannelKind.preacher), slivers: []),
+      loading: () => ChannelPage(title: l10n.preacherPageTitle, header: const ChannelSkeleton(kind: ChannelKind.preacher), slivers: const []),
       error: (e, _) => ChannelPage(
-        title: 'Pasteur',
+        title: l10n.preacherPageTitle,
         header: ErrorView(error: e, onRetry: () => ref.invalidate(preacherProvider(widget.id))),
         slivers: const [],
       ),
       data: (d) {
         final p = d.preacher;
         final tabs = {
-          if (d.teachings.isNotEmpty) 'messages': 'Messages',
-          if (d.series.isNotEmpty) 'series': 'Séries',
-          'about': 'À propos',
+          if (d.teachings.isNotEmpty) 'messages': l10n.orgTabMessages,
+          if (d.series.isNotEmpty) 'series': l10n.orgTabSeries,
+          'about': l10n.orgTabAbout,
         };
         final tab = tabs.containsKey(_tab) ? _tab : tabs.keys.first;
         return ChannelPage(
@@ -148,7 +153,7 @@ class _Header extends ConsumerWidget {
             child: FollowButton(
               following: followingLocal,
               onPressed: () async {
-                if (!followingLocal && !await requireLogin(context, ref, reason: 'suivre ${p.name}')) return;
+                if (!followingLocal && !await requireLogin(context, ref, reason: context.l10n.orgFollowLoginReason(p.name))) return;
                 togglePreacherFollow(ref, p.asPerson);
               },
             ),
@@ -165,7 +170,7 @@ class _Header extends ConsumerWidget {
                 child: Row(mainAxisSize: MainAxisSize.min, children: [
                   Icon(CupertinoIcons.leaf_arrow_circlepath, size: 17, color: c.onAccent),
                   const SizedBox(width: 6),
-                  Flexible(child: Text('Semer', maxLines: 1, style: AppText.subheadline.copyWith(fontWeight: FontWeight.w700, color: c.onAccent))),
+                  Flexible(child: Text(context.l10n.preacherSow, maxLines: 1, style: AppText.subheadline.copyWith(fontWeight: FontWeight.w700, color: c.onAccent))),
                 ]),
               ),
             ),
@@ -173,7 +178,7 @@ class _Header extends ConsumerWidget {
         ]),
         if (latest != null && church != null) ...[
           const SizedBox(height: 6),
-          Text('Les semences vont à ${church.shortName}, jamais au pasteur à titre personnel.',
+          Text(context.l10n.preacherSeedsNote(church.shortName),
               style: AppText.caption1.tint(c.tertiaryLabel)),
         ],
       ]),
@@ -196,14 +201,14 @@ class _About extends StatelessWidget {
         ),
       if (preacher.churches.isNotEmpty)
         InsetGroup(
-          header: preacher.churches.length > 1 ? 'Églises' : 'Église',
+          header: context.l10n.preacherChurches(preacher.churches.length),
           dividerIndent: 60,
           children: [
             for (final o in preacher.churches)
               InsetRow(
                 leading: OrgAvatar(seed: o.id, name: o.name, acronym: o.acronym, imageUrl: o.logoUrl, size: 32),
                 title: o.name,
-                subtitle: o.verified ? 'Ministère vérifié' : null,
+                subtitle: o.verified ? context.l10n.orgVerifiedMinistry : null,
                 onTap: () => context.openOrg(o.slug),
               ),
           ],

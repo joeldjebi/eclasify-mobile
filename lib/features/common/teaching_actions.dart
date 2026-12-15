@@ -10,6 +10,7 @@ import '../../core/api/engagement.dart';
 import '../../core/api/friendly_errors.dart';
 import '../../core/api/engagement_state.dart';
 import '../../core/api/models.dart';
+import '../../core/i18n/i18n.dart';
 import '../../core/player/downloads.dart';
 import '../../core/player/playback_options.dart' show shareLinkFor;
 import '../../core/storage/local_store.dart';
@@ -27,18 +28,19 @@ void playAndOpen(BuildContext context, WidgetRef ref, Teaching t) => context.ope
 /// « J'aime » (connexion requise) avec retour haptique.
 Future<void> toggleLike(BuildContext context, WidgetRef ref, Teaching t) async {
   final liked = ref.read(likesProvider.notifier).isLiked(t);
-  if (!liked && !await requireLogin(context, ref, reason: 'aimer ce message')) return;
+  if (!liked && !await requireLogin(context, ref, reason: context.l10n.teachingLikeReason)) return;
   Haptics.light();
   await ref.read(likesProvider.notifier).toggle(t);
 }
 
 /// Texte partagé : titre, pasteur, église, et le lien suivi de l'API (s'il existe).
 String shareText(Teaching t, String? url) {
+  final l10n = AppLanguage.l10n;
   final who = [t.preacher.fullName, t.org.shortName].where((s) => s.isNotEmpty).join(' · ');
   return [
-    '« ${t.title} »',
+    l10n.teachingQuotedTitle(t.title),
     who,
-    url == null ? 'À écouter sur Eclesify.' : 'À écouter sur Eclesify : $url',
+    url == null ? l10n.teachingShareListen : l10n.teachingShareListenUrl(url),
   ].join('\n');
 }
 
@@ -50,7 +52,7 @@ Future<void> shareTeaching(BuildContext context, WidgetRef ref, Teaching t) asyn
     context: context,
     useRootNavigator: true,
     builder: (sheet) => CupertinoActionSheet(
-      title: const Text('Partager ce message'),
+      title: Text(context.l10n.teachingShareTitle),
       message: Text(t.title, maxLines: 2, overflow: TextOverflow.ellipsis),
       actions: [
         CupertinoActionSheetAction(
@@ -59,17 +61,17 @@ Future<void> shareTeaching(BuildContext context, WidgetRef ref, Teaching t) asyn
         ),
         CupertinoActionSheetAction(
           onPressed: () => Navigator.pop(sheet, ShareChannel.copy),
-          child: const Text('Copier le lien'),
+          child: Text(context.l10n.teachingCopyLink),
         ),
         CupertinoActionSheetAction(
           onPressed: () => Navigator.pop(sheet, ShareChannel.other),
-          child: const Text('Autres applications…'),
+          child: Text(context.l10n.teachingOtherApps),
         ),
       ],
       cancelButton: CupertinoActionSheetAction(
         isDefaultAction: true,
         onPressed: () => Navigator.pop(sheet),
-        child: const Text('Annuler'),
+        child: Text(context.l10n.commonCancel),
       ),
     ),
   );
@@ -90,7 +92,7 @@ Future<void> shareTeaching(BuildContext context, WidgetRef ref, Teaching t) asyn
       if (!ok) await SharePlus.instance.share(ShareParams(text: text));
     case ShareChannel.copy:
       await Clipboard.setData(ClipboardData(text: link?.url ?? text));
-      if (context.mounted) showToast(context, link == null ? 'Texte copié.' : 'Lien copié.', kind: BannerKind.success);
+      if (context.mounted) showToast(context, link == null ? context.l10n.teachingTextCopied : context.l10n.teachingLinkCopied, kind: BannerKind.success);
     case ShareChannel.facebook:
     case ShareChannel.other:
       await SharePlus.instance.share(ShareParams(text: text, subject: t.title));
@@ -101,10 +103,10 @@ Future<void> shareTeaching(BuildContext context, WidgetRef ref, Teaching t) asyn
 Future<void> downloadTeaching(BuildContext context, WidgetRef ref, Teaching t) async {
   final downloads = ref.read(downloadsProvider.notifier);
   if (ref.read(downloadsProvider).containsKey(t.id)) {
-    showToast(context, 'Déjà disponible hors ligne.');
+    showToast(context, context.l10n.teachingAlreadyOffline);
     return;
   }
-  if (!await requireLogin(context, ref, reason: 'télécharger ce message')) return;
+  if (!await requireLogin(context, ref, reason: context.l10n.teachingDownloadReason)) return;
   if (ref.read(settingsProvider)['wifiOnly'] ?? true) {
     final net = await Connectivity().checkConnectivity();
     final onWifi = net.contains(ConnectivityResult.wifi) || net.contains(ConnectivityResult.ethernet);
@@ -113,10 +115,9 @@ Future<void> downloadTeaching(BuildContext context, WidgetRef ref, Teaching t) a
         await showCupertinoDialog<void>(
           context: context,
           builder: (d) => CupertinoAlertDialog(
-            title: const Text('Wi-Fi uniquement'),
-            content: const Text(
-                'Les téléchargements se font en Wi-Fi pour préserver vos données mobiles. Connectez-vous à un Wi-Fi, ou changez ce réglage dans Profil.'),
-            actions: [CupertinoDialogAction(isDefaultAction: true, onPressed: () => Navigator.pop(d), child: const Text('OK'))],
+            title: Text(context.l10n.teachingWifiOnlyTitle),
+            content: Text(context.l10n.teachingWifiOnlyBody),
+            actions: [CupertinoDialogAction(isDefaultAction: true, onPressed: () => Navigator.pop(d), child: Text(context.l10n.commonOk))],
           ),
         );
       }
@@ -128,23 +129,23 @@ Future<void> downloadTeaching(BuildContext context, WidgetRef ref, Teaching t) a
   final ok = await showCupertinoDialog<bool>(
     context: context,
     builder: (d) => CupertinoAlertDialog(
-      title: Text(size == null ? 'Télécharger ce message ?' : 'Télécharger (${formatBytes(size)}) ?'),
-      content: Text('« ${t.title} » sera disponible sans connexion.'),
+      title: Text(size == null ? context.l10n.teachingDownloadConfirm : context.l10n.teachingDownloadConfirmSize(formatBytes(size))),
+      content: Text(context.l10n.teachingDownloadConfirmBody(t.title)),
       actions: [
-        CupertinoDialogAction(onPressed: () => Navigator.pop(d, false), child: const Text('Annuler')),
-        CupertinoDialogAction(isDefaultAction: true, onPressed: () => Navigator.pop(d, true), child: const Text('Télécharger')),
+        CupertinoDialogAction(onPressed: () => Navigator.pop(d, false), child: Text(context.l10n.commonCancel)),
+        CupertinoDialogAction(isDefaultAction: true, onPressed: () => Navigator.pop(d, true), child: Text(context.l10n.teachingDownload)),
       ],
     ),
   );
   if (ok != true || !context.mounted) return;
-  showToast(context, 'Téléchargement en cours…');
+  showToast(context, context.l10n.teachingDownloading);
   try {
     await downloads.download(t);
-    if (context.mounted) showToast(context, 'Disponible hors ligne.', kind: BannerKind.success);
+    if (context.mounted) showToast(context, context.l10n.teachingAvailableOffline, kind: BannerKind.success);
   } catch (e) {
     debugPrint('[Téléchargement] $e');
     if (context.mounted) {
-      showToast(context, FriendlyMessages.download, kind: BannerKind.notice, action: 'Réessayer', onAction: () => downloadTeaching(context, ref, t));
+      showToast(context, FriendlyMessages.download, kind: BannerKind.notice, action: context.l10n.commonRetry, onAction: () => downloadTeaching(context, ref, t));
     }
   }
 }
@@ -161,19 +162,19 @@ Future<void> showTeachingActions(BuildContext context, WidgetRef ref, Teaching t
       message: Text('${t.preacher.fullName} · ${t.org.shortName}'),
       actions: [
         for (final (key, label) in [
-          ('play', 'Lire'),
-          ('like', liked ? 'Je n’aime plus' : 'J’aime'),
-          ('share', 'Partager'),
-          ('download', 'Télécharger'),
-          ('preacher', 'Voir le pasteur'),
-          ('org', 'Voir l’église'),
+          ('play', context.l10n.teachingPlay),
+          ('like', liked ? context.l10n.teachingUnlike : context.l10n.teachingLike),
+          ('share', context.l10n.commonShare),
+          ('download', context.l10n.teachingDownload),
+          ('preacher', context.l10n.teachingViewPastor),
+          ('org', context.l10n.teachingViewChurch),
         ])
           CupertinoActionSheetAction(onPressed: () => Navigator.pop(sheet, key), child: Text(label)),
       ],
       cancelButton: CupertinoActionSheetAction(
         isDefaultAction: true,
         onPressed: () => Navigator.pop(sheet),
-        child: const Text('Annuler'),
+        child: Text(context.l10n.commonCancel),
       ),
     ),
   );
@@ -222,12 +223,12 @@ class TeachingContextMenu extends ConsumerWidget {
     return CupertinoContextMenu.builder(
       enableHapticFeedback: true,
       actions: [
-        item('play', 'Lire', CupertinoIcons.play_fill, primary: true),
-        item('like', liked ? 'Je n’aime plus' : 'J’aime', liked ? CupertinoIcons.heart_slash : CupertinoIcons.heart),
-        item('share', 'Partager', CupertinoIcons.square_arrow_up),
-        item('download', 'Télécharger', CupertinoIcons.arrow_down_circle),
-        item('preacher', 'Voir le pasteur', CupertinoIcons.person_crop_circle),
-        item('org', 'Voir l’église', CupertinoIcons.building_2_fill),
+        item('play', context.l10n.teachingPlay, CupertinoIcons.play_fill, primary: true),
+        item('like', liked ? context.l10n.teachingUnlike : context.l10n.teachingLike, liked ? CupertinoIcons.heart_slash : CupertinoIcons.heart),
+        item('share', context.l10n.commonShare, CupertinoIcons.square_arrow_up),
+        item('download', context.l10n.teachingDownload, CupertinoIcons.arrow_down_circle),
+        item('preacher', context.l10n.teachingViewPastor, CupertinoIcons.person_crop_circle),
+        item('org', context.l10n.teachingViewChurch, CupertinoIcons.building_2_fill),
       ],
       builder: (context, animation) => child,
     );

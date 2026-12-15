@@ -2,6 +2,7 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/api/catalog.dart';
+import '../../core/i18n/i18n.dart';
 import '../../core/player/downloads.dart';
 import '../../core/storage/local_store.dart';
 import '../../core/storage/playback_history.dart';
@@ -12,6 +13,7 @@ import '../../ui/widgets.dart';
 import '../common/sheets.dart';
 import '../common/teaching_tiles.dart';
 import '../common/page_skeletons.dart';
+import '../../ui/language_badge.dart';
 
 /// Série ou podcast : pochette, église, épisodes (avec avancement), Lire, Suivre, Tout télécharger.
 class SeriesScreen extends ConsumerWidget {
@@ -21,11 +23,12 @@ class SeriesScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final c = context.colors;
+    final l10n = context.l10n;
     final series = ref.watch(seriesProvider(id));
     return series.when(
-      loading: () => const ChannelPage(title: 'Série', header: ChannelSkeleton(kind: ChannelKind.series), slivers: []),
+      loading: () => ChannelPage(title: l10n.seriesPageTitle, header: const ChannelSkeleton(kind: ChannelKind.series), slivers: const []),
       error: (e, _) => ChannelPage(
-        title: 'Série',
+        title: l10n.seriesPageTitle,
         header: ErrorView(error: e, onRetry: () => ref.invalidate(seriesProvider(id))),
         slivers: const [],
       ),
@@ -68,8 +71,13 @@ class SeriesScreen extends ConsumerWidget {
                 ]),
               ),
               const SizedBox(height: 4),
+              // Langue de la série, si elle diffère de celle de l'interface
+              if (ContentLanguageBadge.shows(s.series.language, l10n.localeName)) ...[
+                ContentLanguageBadge(language: s.series.language, trailingGap: 0),
+                const SizedBox(height: 4),
+              ],
               Text(
-                '${s.series.isPodcast ? 'Podcast' : 'Série'} · ${s.teachings.length} épisode${s.teachings.length > 1 ? 's' : ''}'
+                '${s.series.isPodcast ? l10n.seriesKindPodcast : l10n.seriesKindSeries} · ${l10n.seriesEpisodeCount(s.teachings.length)}'
                 '${totalSec > 0 ? ' · ${formatDuration(totalSec)}' : ''}',
                 style: AppText.footnote.tint(c.secondaryLabel).tabular,
               ),
@@ -83,37 +91,37 @@ class SeriesScreen extends ConsumerWidget {
                   child: PrimaryButton(
                     height: 44,
                     icon: CupertinoIcons.play_fill,
-                    label: resume != null ? 'Reprendre' : 'Lire',
+                    label: resume != null ? l10n.seriesResume : l10n.seriesPlay,
                     onPressed: first == null ? null : () => playAndOpen(context, ref, first),
                   ),
                 ),
                 const SizedBox(width: 10),
                 FollowButton(
                   following: followed,
-                  labelOn: 'Suivie',
-                  labelOff: 'Suivre',
+                  labelOn: l10n.seriesFollowing,
+                  labelOff: l10n.seriesFollow,
                   onPressed: () async {
-                    if (!followed && !await requireLogin(context, ref, reason: 'suivre cette série')) return;
+                    if (!followed && !await requireLogin(context, ref, reason: l10n.seriesFollowLoginReason)) return;
                     ref.read(followedSeriesProvider.notifier).toggle(StoredItem(
                           id: s.series.id,
                           title: s.series.title,
-                          subtitle: '${s.series.isPodcast ? 'Podcast' : 'Série'} · ${s.org.name}',
+                          subtitle: '${s.series.isPodcast ? l10n.seriesKindPodcast : l10n.seriesKindSeries} · ${s.org.name}',
                           seed: s.series.id,
                         ));
                   },
                 ),
                 RoundIconButton(
                   icon: CupertinoIcons.arrow_down_circle,
-                  label: 'Tout télécharger',
+                  label: l10n.seriesDownloadAll,
                   size: 44,
                   iconSize: 22,
                   onPressed: () async {
-                    if (!await requireLogin(context, ref, reason: 'télécharger cette série')) return;
-                    if (context.mounted) showToast(context, 'Téléchargement de ${s.teachings.length} épisodes…');
+                    if (!await requireLogin(context, ref, reason: l10n.seriesDownloadLoginReason)) return;
+                    if (context.mounted) showToast(context, l10n.seriesDownloading(s.teachings.length));
                     for (final t in s.teachings) {
                       await ref.read(downloadsProvider.notifier).download(t);
                     }
-                    if (context.mounted) showToast(context, 'Série disponible hors ligne.', kind: BannerKind.success);
+                    if (context.mounted) showToast(context, l10n.seriesAvailableOffline, kind: BannerKind.success);
                   },
                 ),
               ]),
@@ -130,10 +138,10 @@ class SeriesScreen extends ConsumerWidget {
                     teaching: t,
                     highlight: resume?.id == t.id,
                     subtitle: [
-                      if (t.episodeNumber != null) 'Ép. ${t.episodeNumber}',
+                      if (t.episodeNumber != null) l10n.seriesEpisodeShort(t.episodeNumber!),
                       formatAgo(t.publishedAt),
                       formatDuration(t.durationSec),
-                      if (done) 'terminé' else if (entry != null && entry.inProgress) entry.statusLabel.toLowerCase(),
+                      if (done) l10n.seriesEpisodeDone else if (entry != null && entry.inProgress) entry.statusLabel.toLowerCase(),
                     ].where((e) => e.isNotEmpty).join(' · '),
                   );
                 }),

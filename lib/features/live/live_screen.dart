@@ -22,6 +22,7 @@ import '../common/sheets.dart';
 import '../player/leave_player.dart';
 import '../player/playback_sheets.dart' show SeedPill;
 import 'live_embed.dart';
+import '../../core/i18n/i18n.dart';
 import 'live_widgets.dart';
 
 /// Ouvre la plateforme du direct (app YouTube / Facebook / TikTok, sinon le navigateur).
@@ -205,13 +206,13 @@ class _TopBar extends StatelessWidget {
                 padding: EdgeInsets.zero,
                 minimumSize: const Size(44, 44),
                 onPressed: onClose,
-                child: const Icon(CupertinoIcons.chevron_down, color: AppColors.onMedia, size: 24, semanticLabel: 'Fermer'),
+                child: Icon(CupertinoIcons.chevron_down, color: AppColors.onMedia, size: 24, semanticLabel: context.l10n.commonClose),
               ),
               const Spacer(),
               if (l != null && l.isLive && !ended)
                 const LiveBadge()
               else if (l != null)
-                MediaBadge(child: Text(ended || l.isEnded ? 'Terminé' : 'À venir', style: AppText.caption1Emphasized)),
+                MediaBadge(child: Text(ended || l.isEnded ? context.l10n.liveEnded : context.l10n.liveUpcoming, style: AppText.caption1Emphasized)),
               const SizedBox(width: 12),
               if (l != null)
                 Flexible(
@@ -241,25 +242,27 @@ class _PlayerPlaceholder extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final platform = live.platform.label;
     final (IconData icon, String title, String? subtitle, String? action) = switch (live) {
       _ when ended => (
         CupertinoIcons.checkmark_circle,
-        'Ce direct est terminé',
-        'Merci d’avoir été là. Il est peut-être disponible en rediffusion.',
-        live.url.isEmpty ? null : 'Revoir sur ${live.platform.label}',
+        l10n.liveEndedTitle,
+        l10n.liveEndedMessage,
+        live.url.isEmpty ? null : l10n.liveReplayOn(platform),
       ),
-      LivePublic(isScheduled: true) => (CupertinoIcons.clock, 'Le direct commence bientôt', formatLiveDate(live.scheduledAt), null),
+      LivePublic(isScheduled: true) => (CupertinoIcons.clock, l10n.liveStartsSoon, formatLiveDate(live.scheduledAt), null),
       LivePublic(platform: LivePlatform.tiktok) => (
         CupertinoIcons.play_rectangle,
-        'Ce direct se regarde sur TikTok',
+        l10n.liveOnTikTok,
         null,
-        'Rejoindre le live sur TikTok',
+        l10n.liveJoinTikTok,
       ),
       _ => (
         CupertinoIcons.play_rectangle,
-        embedFailed ? 'Le lecteur ne s’est pas lancé ici' : 'Ce direct se regarde sur ${live.platform.label}',
-        embedFailed ? 'Pas d’inquiétude : il continue sur ${live.platform.label}.' : null,
-        'Regarder sur ${live.platform.label}',
+        embedFailed ? l10n.liveEmbedFailed : l10n.liveWatchedOn(platform),
+        embedFailed ? l10n.liveEmbedFailedMessage(platform) : null,
+        l10n.liveWatchOn(platform),
       ),
     };
     return DecoratedBox(
@@ -346,34 +349,36 @@ class _LiveInfo extends ConsumerWidget {
     final slug = await resolveLiveOrgSlug(ref, live.org);
     if (!context.mounted) return;
     if (slug == null || slug.isEmpty) {
-      showBanner(context, 'La page de ${live.org.shortName} n’est pas encore disponible.');
+      showBanner(context, context.l10n.liveOrgPageUnavailable(live.org.shortName));
       return;
     }
     leavePlayerTo(context, () => context.openOrg(slug), '/explore/org/$slug');
   }
 
   Future<void> _toggleFollow(BuildContext context, WidgetRef ref, bool following) async {
-    if (!following && !await requireLogin(context, ref, reason: 'suivre ${live.org.name}')) return;
+    if (!following && !await requireLogin(context, ref, reason: context.l10n.orgFollowLoginReason(live.org.name))) return;
     final slug = following ? null : await resolveLiveOrgSlug(ref, live.org);
     toggleOrgFollow(ref, live.org.toSummary(slug: slug));
   }
 
   Future<void> _share() async {
+    final l10n = AppLanguage.l10n;
     final when = live.isScheduled ? ' (${formatLiveDate(live.scheduledAt)})' : '';
-    final lead = live.isLive ? '${live.org.name} est en direct' : '${live.org.name} en direct$when';
-    await SharePlus.instance.share(ShareParams(text: '$lead : ${live.title}\n${live.url}', subject: live.title));
+    final lead = live.isLive ? l10n.liveShareIsLive(live.org.name) : l10n.liveShareScheduled(live.org.name, when);
+    await SharePlus.instance.share(ShareParams(text: l10n.liveShareText(lead, live.title, live.url), subject: live.title));
   }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final c = context.colors;
+    final l10n = context.l10n;
     final following = ref.watch(followsProvider).any((o) => o.id == live.org.id);
     final description = live.description?.trim() ?? '';
     final meta = [
       if (live.branch != null && live.branch!.name.isNotEmpty) live.branch!.name,
-      if (live.isLive && live.startedAt != null) 'Commencé ${formatAgo(live.startedAt)}',
+      if (live.isLive && live.startedAt != null) l10n.liveStarted(formatAgo(live.startedAt)),
       if (live.isScheduled) formatLiveDate(live.scheduledAt),
-      'Sur ${live.platform.label}',
+      l10n.liveOnPlatform(live.platform.label),
     ].join(' · ');
 
     return ListView(
@@ -388,7 +393,7 @@ class _LiveInfo extends ConsumerWidget {
                 Expanded(
                   child: Semantics(
                     button: true,
-                    label: '${live.org.name}, voir l’église',
+                    label: l10n.liveSeeChurch(live.org.name),
                     excludeSemantics: true,
                     child: GestureDetector(
                       behavior: HitTestBehavior.opaque,
@@ -455,11 +460,11 @@ class _LiveInfo extends ConsumerWidget {
           runSpacing: 8,
           children: [
             if (live.isScheduled && !ended) RemindButton(live: live),
-            _PillButton(icon: CupertinoIcons.share, label: 'Partager', onPressed: _share),
+            _PillButton(icon: CupertinoIcons.share, label: l10n.commonShare, onPressed: _share),
             if (live.isLive && !ended && live.platform != LivePlatform.tiktok)
               _PillButton(
                 icon: CupertinoIcons.arrow_up_right_square,
-                label: 'Ouvrir dans ${live.platform.label}',
+                label: l10n.liveOpenIn(live.platform.label),
                 onPressed: () => openLiveExternally(live),
               ),
           ],

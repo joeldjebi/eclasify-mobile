@@ -1,3 +1,4 @@
+import 'package:eclesify/core/i18n/i18n.dart';
 import 'package:eclesify/core/api/api_client.dart';
 import 'package:eclesify/core/api/impact.dart';
 import 'package:eclesify/core/api/models.dart';
@@ -53,7 +54,7 @@ Future<ProviderContainer> _pump(
   addTearDown(container.dispose);
   await tester.pumpWidget(UncontrolledProviderScope(
     container: container,
-    child: MaterialApp(
+    child: MaterialApp(locale: const Locale('fr'), localizationsDelegates: AppLocalizations.localizationsDelegates, supportedLocales: AppLocalizations.supportedLocales, 
       theme: buildTheme(brightness),
       builder: (context, c) => MediaQuery(data: MediaQuery.of(context).copyWith(textScaler: TextScaler.linear(scale)), child: c!),
       home: Scaffold(body: SafeArea(child: child)),
@@ -293,7 +294,7 @@ void main() {
       addTearDown(sub.close);
       await tester.pumpWidget(UncontrolledProviderScope(
         container: c,
-        child: MaterialApp(theme: buildTheme(Brightness.light), home: Scaffold(body: SafeArea(child: HelpedSheet(teaching: _teaching)))),
+        child: MaterialApp(locale: const Locale('fr'), localizationsDelegates: AppLocalizations.localizationsDelegates, supportedLocales: AppLocalizations.supportedLocales, theme: buildTheme(Brightness.light), home: Scaffold(body: SafeArea(child: HelpedSheet(teaching: _teaching)))),
       ));
       await tester.pump();
       expect(find.text('Ce message m’a consolé dans un moment difficile.'), findsOneWidget);

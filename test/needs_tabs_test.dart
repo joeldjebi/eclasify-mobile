@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:eclesify/core/i18n/i18n.dart';
 import 'package:eclesify/core/api/impact.dart';
 import 'package:eclesify/core/api/models.dart';
 import 'package:eclesify/core/storage/local_store.dart';
@@ -88,7 +89,7 @@ Future<GoRouter> _pumpHome(
   addTearDown(container.dispose);
   await tester.pumpWidget(UncontrolledProviderScope(
     container: container,
-    child: MaterialApp.router(theme: buildTheme(Brightness.light), routerConfig: router),
+    child: MaterialApp.router(locale: const Locale('fr'), localizationsDelegates: AppLocalizations.localizationsDelegates, supportedLocales: AppLocalizations.supportedLocales, theme: buildTheme(Brightness.light), routerConfig: router),
   ));
   await tester.pump();
   await tester.pump(const Duration(milliseconds: 50));
@@ -216,7 +217,7 @@ void main() {
       final router = shellRouter();
       await tester.pumpWidget(UncontrolledProviderScope(
         container: container,
-        child: MaterialApp.router(theme: buildTheme(Brightness.light), routerConfig: router),
+        child: MaterialApp.router(locale: const Locale('fr'), localizationsDelegates: AppLocalizations.localizationsDelegates, supportedLocales: AppLocalizations.supportedLocales, theme: buildTheme(Brightness.light), routerConfig: router),
       ));
       await tester.pumpAndSettle();
       return router;

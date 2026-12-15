@@ -8,6 +8,7 @@ import '../../core/auth/auth_controller.dart';
 import '../../ui/tokens.dart';
 import '../../ui/widgets.dart';
 import 'avatar.dart';
+import '../../core/i18n/i18n.dart';
 
 class EditProfileScreen extends ConsumerStatefulWidget {
   const EditProfileScreen({super.key});
@@ -38,7 +39,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
             email: _email.text.trim().isEmpty ? null : _email.text.trim(),
           );
       if (mounted) {
-        showToast(context, 'Profil enregistré.');
+        showToast(context, context.l10n.editProfileSaved);
         context.pop();
       }
     } on ApiException catch (e) {
@@ -67,12 +68,12 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
                   child: CupertinoButton(
                     padding: const EdgeInsets.symmetric(horizontal: 8),
                     onPressed: () => context.pop(),
-                    child: Text('Annuler', maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.body.tint(context.colors.secondaryLabel)),
+                    child: Text(context.l10n.commonCancel, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.body.tint(context.colors.secondaryLabel)),
                   ),
                 ),
-                const Expanded(
+                Expanded(
                     flex: 3,
-                    child: Text('Modifier le profil',
+                    child: Text(context.l10n.profileEdit,
                         textAlign: TextAlign.center, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.headline)),
                 Flexible(
                   flex: 2,
@@ -81,7 +82,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
                     onPressed: _saving ? null : _save,
                     child: _saving
                         ? const CupertinoActivityIndicator()
-                        : Text('Enregistrer', maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.headline.tint(context.colors.accentText)),
+                        : Text(context.l10n.commonSave, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.headline.tint(context.colors.accentText)),
                   ),
                 ),
               ]),
@@ -94,7 +95,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
                 minimumSize: const Size(0, 44),
                 onPressed: uploading ? null : () => showAvatarActions(context, ref),
                 child: Text(
-                  uploading ? 'Envoi de la photo…' : (me?.avatarUrl == null ? 'Ajouter une photo' : 'Modifier la photo'),
+                  uploading ? context.l10n.editProfileUploadingPhoto : (me?.avatarUrl == null ? context.l10n.editProfileAddPhoto : context.l10n.editProfileChangePhoto),
                   textAlign: TextAlign.center,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
@@ -107,14 +108,14 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
               padding: const EdgeInsets.symmetric(horizontal: 8),
               child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                 Row(children: [
-                  Expanded(child: _Field(label: 'Prénom', controller: _first, hints: const [AutofillHints.givenName])),
+                  Expanded(child: _Field(label: context.l10n.editProfileFirstName, controller: _first, hints: const [AutofillHints.givenName])),
                   const SizedBox(width: 10),
-                  Expanded(child: _Field(label: 'Nom', controller: _last, hints: const [AutofillHints.familyName])),
+                  Expanded(child: _Field(label: context.l10n.editProfileLastName, controller: _last, hints: const [AutofillHints.familyName])),
                 ]),
                 const SizedBox(height: 16),
-                _Field(label: 'E-mail de secours (facultatif)', controller: _email, keyboard: TextInputType.emailAddress, hints: const [AutofillHints.email], placeholder: 'awa@exemple.com'),
+                _Field(label: context.l10n.editProfileRecoveryEmail, controller: _email, keyboard: TextInputType.emailAddress, hints: const [AutofillHints.email], placeholder: context.l10n.recoverEmailPlaceholder),
                 const SizedBox(height: 6),
-                Text('Si vous perdez votre numéro, il permet de récupérer votre compte et vos téléchargements.',
+                Text(context.l10n.editProfileRecoveryEmailHint,
                     style: AppText.caption1.tint(context.colors.tertiaryLabel).copyWith(height: 1.45)),
                 const SizedBox(height: 18),
                 Container(
@@ -131,11 +132,11 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
                         child: Row(children: [
                           Expanded(
                             child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-                              Text('Numéro de téléphone', style: AppText.footnote.tint(context.colors.secondaryLabel)),
-                              Text(me?.phone ?? 'Aucun', style: AppText.subheadlineEmphasized.tabular),
+                              Text(context.l10n.loginPhoneLabel, style: AppText.footnote.tint(context.colors.secondaryLabel)),
+                              Text(me?.phone ?? context.l10n.profileNoPhone, style: AppText.subheadlineEmphasized.tabular),
                             ]),
                           ),
-                          Text('Changer', style: AppText.subheadlineEmphasized.tint(context.colors.accentText)),
+                          Text(context.l10n.editProfileChange, style: AppText.subheadlineEmphasized.tint(context.colors.accentText)),
                         ]),
                       ),
                     ),
@@ -147,7 +148,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
                         width: double.infinity,
                         child: Align(
                           alignment: Alignment.centerLeft,
-                          child: Text('Supprimer mon compte', style: AppText.subheadlineEmphasized.tint(context.colors.danger)),
+                          child: Text(context.l10n.deleteAccountTitle, style: AppText.subheadlineEmphasized.tint(context.colors.danger)),
                         ),
                       ),
                     ),

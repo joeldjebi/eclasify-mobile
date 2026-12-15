@@ -6,6 +6,7 @@ import '../../core/api/api_client.dart' show ApiException;
 import '../../core/api/comments.dart';
 import '../../core/api/models.dart';
 import '../../core/auth/auth_controller.dart';
+import '../../core/i18n/i18n.dart';
 import '../../ui/haptics.dart';
 import '../../ui/tokens.dart';
 import '../../ui/widgets.dart';
@@ -190,7 +191,7 @@ class _CommentsSheetState extends ConsumerState<CommentsSheet> {
   Future<void> _send() async {
     final body = _input.text.trim();
     if (body.isEmpty || body.length > commentMaxLength || _sending) return;
-    if (!await requireLogin(context, ref, reason: 'commenter')) return;
+    if (!await requireLogin(context, ref, reason: context.l10n.commentsLoginReason)) return;
     if (!mounted) return;
     // Le clavier se ferme dès l'envoi
     _focus.unfocus();
@@ -203,7 +204,7 @@ class _CommentsSheetState extends ConsumerState<CommentsSheet> {
       id: 'tmp-${_tmp++}',
       body: body,
       createdAt: DateTime.now(),
-      author: CommentAuthor(id: me?.id ?? '', name: me?.displayName ?? 'Moi', avatarUrl: me?.avatarUrl),
+      author: CommentAuthor(id: me?.id ?? '', name: me?.displayName ?? context.l10n.commentsMe, avatarUrl: me?.avatarUrl),
       isMine: true,
       canDelete: true,
       parentId: parent?.id,
@@ -235,7 +236,7 @@ class _CommentsSheetState extends ConsumerState<CommentsSheet> {
         }
       });
       ref.invalidate(commentsPreviewProvider(widget.teaching.id));
-      showBanner(context, parent == null ? 'Commentaire publié.' : 'Réponse publiée.', kind: BannerKind.success);
+      showBanner(context, parent == null ? context.l10n.commentsPosted : context.l10n.commentsReplyPosted, kind: BannerKind.success);
     } catch (e) {
       if (!mounted) return;
       setState(() {
@@ -251,7 +252,7 @@ class _CommentsSheetState extends ConsumerState<CommentsSheet> {
         _replyTo = parent;
       });
       // Commentaires désactivés entre-temps par l'église
-      if (e is ApiException && e.status == 403 && e.message.contains('désactivés')) setState(() => _enabled = false);
+      if (e is ApiException && e.status == 403 && (e.message.contains('désactivés') || e.message.contains('disabled'))) setState(() => _enabled = false);
       showBanner(context, commentErrorText(e), kind: BannerKind.notice);
     } finally {
       if (mounted) setState(() => _sending = false);
@@ -269,7 +270,7 @@ class _CommentsSheetState extends ConsumerState<CommentsSheet> {
     try {
       final saved = await _repo.edit(c.id, body);
       if (saved != null) _replace(c.id, (_) => saved);
-      if (mounted) showBanner(context, 'Commentaire modifié.', kind: BannerKind.success);
+      if (mounted) showBanner(context, context.l10n.commentsEdited, kind: BannerKind.success);
     } catch (e) {
       _replace(c.id, (x) => x.copyWith(body: before));
       if (mounted) showBanner(context, commentErrorText(e), kind: BannerKind.notice);
@@ -291,7 +292,7 @@ class _CommentsSheetState extends ConsumerState<CommentsSheet> {
 
   Future<void> _toggleLike(Comment c) async {
     if (c.pending || c.isDeleted) return;
-    if (!await requireLogin(context, ref, reason: 'aimer ce commentaire')) return;
+    if (!await requireLogin(context, ref, reason: context.l10n.commentsLikeLoginReason)) return;
     final liked = !c.likedByMe;
     Haptics.selection();
     _replace(c.id, (x) => x.copyWith(likedByMe: liked, likeCount: (x.likeCount + (liked ? 1 : -1)).clamp(0, 1 << 31)));
@@ -308,13 +309,13 @@ class _CommentsSheetState extends ConsumerState<CommentsSheet> {
     final ok = await showCupertinoDialog<bool>(
       context: context,
       builder: (d) => CupertinoAlertDialog(
-        title: const Text('Supprimer ce commentaire ?'),
+        title: Text(context.l10n.commentsDeleteTitle),
         content: Text(
-          c.isMine ? 'Il sera retiré pour tout le monde.' : 'Le commentaire de ${c.author.name} sera retiré pour tout le monde.',
+          c.isMine ? context.l10n.commentsDeleteMine : context.l10n.commentsDeleteOther(c.author.name),
         ),
         actions: [
-          CupertinoDialogAction(onPressed: () => Navigator.pop(d, false), child: const Text('Annuler')),
-          CupertinoDialogAction(isDestructiveAction: true, onPressed: () => Navigator.pop(d, true), child: const Text('Supprimer')),
+          CupertinoDialogAction(onPressed: () => Navigator.pop(d, false), child: Text(context.l10n.commonCancel)),
+          CupertinoDialogAction(isDestructiveAction: true, onPressed: () => Navigator.pop(d, true), child: Text(context.l10n.commonDelete)),
         ],
       ),
     );
@@ -334,7 +335,7 @@ class _CommentsSheetState extends ConsumerState<CommentsSheet> {
     try {
       await _repo.delete(c.id);
       ref.invalidate(commentsPreviewProvider(widget.teaching.id));
-      if (mounted) showBanner(context, 'Commentaire supprimé.', kind: BannerKind.success);
+      if (mounted) showBanner(context, context.l10n.commentsDeleted, kind: BannerKind.success);
     } catch (e) {
       if (!mounted) return;
       setState(() {
@@ -349,24 +350,24 @@ class _CommentsSheetState extends ConsumerState<CommentsSheet> {
   }
 
   Future<void> _report(Comment c) async {
-    if (!await requireLogin(context, ref, reason: 'signaler un commentaire')) return;
+    if (!await requireLogin(context, ref, reason: context.l10n.commentsReportLoginReason)) return;
     if (!mounted) return;
     final reason = await showCupertinoModalPopup<CommentReportReason>(
       context: context,
       builder: (s) => CupertinoActionSheet(
-        title: const Text('Signaler ce commentaire'),
-        message: const Text('Pourquoi ce commentaire pose-t-il problème ? L’équipe de l’église sera prévenue.'),
+        title: Text(context.l10n.commentsReportTitle),
+        message: Text(context.l10n.commentsReportMessage),
         actions: [
           for (final r in CommentReportReason.values)
             CupertinoActionSheetAction(onPressed: () => Navigator.pop(s, r), child: Text(r.label)),
         ],
-        cancelButton: CupertinoActionSheetAction(isDefaultAction: true, onPressed: () => Navigator.pop(s), child: const Text('Annuler')),
+        cancelButton: CupertinoActionSheetAction(isDefaultAction: true, onPressed: () => Navigator.pop(s), child: Text(context.l10n.commonCancel)),
       ),
     );
     if (reason == null || !mounted) return;
     try {
       await _repo.report(c.id, reason);
-      if (mounted) showBanner(context, 'Merci, le commentaire a été signalé.', kind: BannerKind.success);
+      if (mounted) showBanner(context, context.l10n.commentsReported, kind: BannerKind.success);
     } catch (e) {
       if (mounted) showBanner(context, commentErrorText(e), kind: BannerKind.notice);
     }
@@ -382,16 +383,16 @@ class _CommentsSheetState extends ConsumerState<CommentsSheet> {
       context: context,
       builder: (s) => CupertinoActionSheet(
         actions: [
-          if (edit) CupertinoActionSheetAction(onPressed: () => Navigator.pop(s, 'edit'), child: const Text('Modifier')),
+          if (edit) CupertinoActionSheetAction(onPressed: () => Navigator.pop(s, 'edit'), child: Text(context.l10n.commentsEdit)),
           if (delete)
             CupertinoActionSheetAction(
               isDestructiveAction: true,
               onPressed: () => Navigator.pop(s, 'delete'),
-              child: const Text('Supprimer'),
+              child: Text(context.l10n.commonDelete),
             ),
-          if (report) CupertinoActionSheetAction(onPressed: () => Navigator.pop(s, 'report'), child: const Text('Signaler')),
+          if (report) CupertinoActionSheetAction(onPressed: () => Navigator.pop(s, 'report'), child: Text(context.l10n.commentsReport)),
         ],
-        cancelButton: CupertinoActionSheetAction(isDefaultAction: true, onPressed: () => Navigator.pop(s), child: const Text('Annuler')),
+        cancelButton: CupertinoActionSheetAction(isDefaultAction: true, onPressed: () => Navigator.pop(s), child: Text(context.l10n.commonCancel)),
       ),
     );
     switch (action) {
@@ -447,7 +448,7 @@ class _CommentsSheetState extends ConsumerState<CommentsSheet> {
                   child: Text.rich(
                     TextSpan(
                       children: [
-                        const TextSpan(text: 'Commentaires'),
+                        TextSpan(text: context.l10n.commentsTitle),
                         if (_total > 0)
                           TextSpan(
                             text: '  ${formatCount(_total)}',
@@ -469,7 +470,7 @@ class _CommentsSheetState extends ConsumerState<CommentsSheet> {
                   width: 30,
                   height: 30,
                   decoration: BoxDecoration(color: c.fill, shape: BoxShape.circle),
-                  child: Icon(CupertinoIcons.xmark, size: 14, color: c.secondaryLabel, semanticLabel: 'Fermer les commentaires'),
+                  child: Icon(CupertinoIcons.xmark, size: 14, color: c.secondaryLabel, semanticLabel: context.l10n.commentsCloseSemantics),
                 ),
               ),
             ],
@@ -496,7 +497,7 @@ class _CommentsSheetState extends ConsumerState<CommentsSheet> {
       children: [EmptyState(icon: icon, title: title, message: text, action: action, onAction: onAction)],
     );
     if (_unsupported) {
-      return message(CupertinoIcons.chat_bubble_2, 'Commentaires bientôt disponibles', 'Vous pourrez bientôt réagir à ce message.');
+      return message(CupertinoIcons.chat_bubble_2, context.l10n.commentsSoonTitle, context.l10n.commentsSoonMessage);
     }
     if (_loading && _items.isEmpty) {
       return ListView(controller: scroll, children: const [SizedBox(height: 60), CupertinoActivityIndicator()]);
@@ -504,21 +505,21 @@ class _CommentsSheetState extends ConsumerState<CommentsSheet> {
     if (_error != null && _items.isEmpty) {
       return message(
         CupertinoIcons.chat_bubble_2,
-        'Les commentaires arrivent dans un instant',
+        context.l10n.commentsLoadingTitle,
         commentErrorText(_error!),
-        action: 'Réessayer',
+        action: context.l10n.commonRetry,
         onAction: _load,
       );
     }
     if (!_enabled) {
       return message(
         CupertinoIcons.chat_bubble_2,
-        'Les commentaires sont désactivés',
-        'L’église a désactivé les commentaires pour ce message.',
+        context.l10n.commentsDisabledTitle,
+        context.l10n.commentsDisabledMessage,
       );
     }
     if (_items.isEmpty) {
-      return message(CupertinoIcons.chat_bubble_text, 'Soyez le premier à commenter', 'Partagez ce que ce message vous a apporté.');
+      return message(CupertinoIcons.chat_bubble_text, context.l10n.commentsEmptyTitle, context.l10n.commentsEmptyMessage);
     }
     return NotificationListener<ScrollNotification>(
       onNotification: (n) {
@@ -564,7 +565,7 @@ class _CommentsSheetState extends ConsumerState<CommentsSheet> {
   Widget _repliesToggle(BuildContext context, Comment item, bool open) {
     final c = context.colors;
     final n = item.replyCount;
-    final label = open ? 'Masquer les réponses' : (n <= 1 ? 'Voir 1 réponse' : 'Voir $n réponses');
+    final label = open ? context.l10n.commentsHideReplies : context.l10n.commentsShowReplies(n <= 1 ? 1 : n);
     return Padding(
       padding: const EdgeInsets.only(left: 56),
       child: Align(
@@ -597,7 +598,9 @@ class _CommentsSheetState extends ConsumerState<CommentsSheet> {
     final length = _input.text.characters.length;
     final over = length > commentMaxLength;
     final canSend = _input.text.trim().isNotEmpty && !over && !_sending;
-    final target = _editing != null ? 'Modification du commentaire' : (_replyTo != null ? 'Réponse à ${_replyTo!.author.name}' : null);
+    final target = _editing != null
+        ? context.l10n.commentsEditing
+        : (_replyTo != null ? context.l10n.commentsReplyingTo(_replyTo!.author.name) : null);
     final bottom = MediaQuery.viewInsetsOf(context).bottom > 0 ? 8.0 : MediaQuery.paddingOf(context).bottom + 8;
     return DecoratedBox(
       decoration: BoxDecoration(
@@ -627,7 +630,7 @@ class _CommentsSheetState extends ConsumerState<CommentsSheet> {
                       padding: EdgeInsets.zero,
                       minimumSize: const Size(32, 24),
                       onPressed: _cancelTarget,
-                      child: Text('Annuler', style: AppText.caption1Emphasized.tint(c.accentText)),
+                      child: Text(context.l10n.commonCancel, style: AppText.caption1Emphasized.tint(c.accentText)),
                     ),
                   ],
                 ),
@@ -637,7 +640,7 @@ class _CommentsSheetState extends ConsumerState<CommentsSheet> {
               children: [
                 Padding(
                   padding: const EdgeInsets.only(bottom: 4),
-                  child: Avatar(seed: me?.id ?? 'invite', name: me?.displayName ?? 'Invité', imageUrl: me?.avatarUrl, size: 32),
+                  child: Avatar(seed: me?.id ?? 'invite', name: me?.displayName ?? context.l10n.commentsGuest, imageUrl: me?.avatarUrl, size: 32),
                 ),
                 const SizedBox(width: 10),
                 Expanded(
@@ -655,7 +658,7 @@ class _CommentsSheetState extends ConsumerState<CommentsSheet> {
                             key: const ValueKey('comment-input'),
                             controller: _input,
                             focusNode: _focus,
-                            placeholder: me == null ? 'Connectez-vous pour commenter' : 'Ajouter un commentaire…',
+                            placeholder: me == null ? context.l10n.commentsInputGuest : context.l10n.commentsInputPlaceholder,
                             placeholderStyle: AppText.subheadline.tint(c.tertiaryLabel),
                             style: AppText.subheadline.tint(c.label),
                             padding: const EdgeInsets.symmetric(vertical: 8),
@@ -666,7 +669,7 @@ class _CommentsSheetState extends ConsumerState<CommentsSheet> {
                             onTap: () async {
                               if (me == null) {
                                 _focus.unfocus();
-                                await requireLogin(context, ref, reason: 'commenter');
+                                await requireLogin(context, ref, reason: context.l10n.commentsLoginReason);
                               }
                             },
                           ),
@@ -686,7 +689,7 @@ class _CommentsSheetState extends ConsumerState<CommentsSheet> {
                           child: Semantics(
                             button: true,
                             enabled: canSend,
-                            label: _editing != null ? 'Enregistrer la modification' : 'Publier le commentaire',
+                            label: _editing != null ? context.l10n.commentsSaveEdit : context.l10n.commentsPublish,
                             excludeSemantics: true,
                             child: CupertinoButton(
                               key: const ValueKey('comment-send'),
@@ -749,8 +752,8 @@ class _CommentTileState extends State<CommentTile> {
   Widget build(BuildContext context) {
     final c = context.colors;
     final m = widget.comment;
-    final when = [formatAgo(m.createdAt), if (m.editedAt != null) 'modifié'].join(' · ');
-    final body = m.isDeleted ? 'Commentaire supprimé' : m.body;
+    final when = [formatAgo(m.createdAt), if (m.editedAt != null) context.l10n.commentsEditedTag].join(' · ');
+    final body = m.isDeleted ? context.l10n.commentsDeletedBody : m.body;
     return Opacity(
       opacity: m.pending ? 0.55 : 1,
       child: GestureDetector(
@@ -788,7 +791,7 @@ class _CommentTileState extends State<CommentTile> {
                           children: [
                             Icon(CupertinoIcons.pin_fill, size: 11, color: c.secondaryLabel),
                             const SizedBox(width: 4),
-                            Text('Épinglé', style: AppText.caption2Emphasized.tint(c.secondaryLabel)),
+                            Text(context.l10n.commentsPinned, style: AppText.caption2Emphasized.tint(c.secondaryLabel)),
                           ],
                         ),
                       ),
@@ -805,7 +808,7 @@ class _CommentTileState extends State<CommentTile> {
                             style: AppText.footnoteEmphasized.copyWith(fontWeight: FontWeight.w600),
                           ),
                         if (m.author.badge != null) CommentBadgeChip(badge: m.author.badge!),
-                        Text(m.pending ? 'Envoi…' : when, style: AppText.caption1.tint(c.tertiaryLabel)),
+                        Text(m.pending ? context.l10n.commentsSending : when, style: AppText.caption1.tint(c.tertiaryLabel)),
                       ],
                     ),
                     const SizedBox(height: 2),
@@ -842,7 +845,7 @@ class _CommentTileState extends State<CommentTile> {
                                 child: Padding(
                                   padding: const EdgeInsets.only(top: 2),
                                   child: Text(
-                                    _expanded ? 'Moins' : 'Lire la suite',
+                                    _expanded ? context.l10n.commentsLess : context.l10n.commentsReadMore,
                                     style: AppText.footnoteEmphasized.tint(c.secondaryLabel),
                                   ),
                                 ),
@@ -859,7 +862,7 @@ class _CommentTileState extends State<CommentTile> {
                           Semantics(
                             button: true,
                             toggled: m.likedByMe,
-                            label: m.likedByMe ? 'Je n’aime plus ce commentaire' : 'J’aime ce commentaire',
+                            label: m.likedByMe ? context.l10n.commentsUnlike : context.l10n.commentsLike,
                             value: m.likeCount > 0 ? '${m.likeCount}' : null,
                             excludeSemantics: true,
                             child: CupertinoButton(
@@ -887,7 +890,7 @@ class _CommentTileState extends State<CommentTile> {
                               padding: const EdgeInsets.symmetric(horizontal: 4),
                               minimumSize: const Size(44, 36),
                               onPressed: widget.onReply,
-                              child: Text('Répondre', style: AppText.caption1Emphasized.tint(c.secondaryLabel)),
+                              child: Text(context.l10n.commentsReply, style: AppText.caption1Emphasized.tint(c.secondaryLabel)),
                             ),
                         ],
                       ),
@@ -899,7 +902,7 @@ class _CommentTileState extends State<CommentTile> {
                   padding: EdgeInsets.zero,
                   minimumSize: const Size(40, 40),
                   onPressed: widget.onMenu,
-                  child: Icon(CupertinoIcons.ellipsis, size: 18, color: c.tertiaryLabel, semanticLabel: 'Actions du commentaire'),
+                  child: Icon(CupertinoIcons.ellipsis, size: 18, color: c.tertiaryLabel, semanticLabel: context.l10n.commentsActions),
                 )
               else
                 const SizedBox(width: 40),
@@ -949,13 +952,13 @@ class CommentsPreviewRow extends ConsumerWidget {
     final first = page.items.firstOrNull;
     final preview = !page.commentsEnabled
         ? Text(
-            'Les commentaires sont désactivés',
+            context.l10n.commentsDisabledTitle,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: AppText.footnote.tint(c.secondaryLabel),
           )
         : first == null
-        ? Text('Soyez le premier à commenter', maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.footnote.tint(c.secondaryLabel))
+        ? Text(context.l10n.commentsEmptyTitle, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.footnote.tint(c.secondaryLabel))
         : Row(
             children: [
               Avatar(
@@ -972,7 +975,7 @@ class CommentsPreviewRow extends ConsumerWidget {
           );
     return Semantics(
       button: true,
-      label: 'Commentaires${total > 0 ? ', $total' : ''}',
+      label: total > 0 ? context.l10n.commentsCountSemantics(total) : context.l10n.commentsTitle,
       excludeSemantics: true,
       child: Pressable(
         scale: 0.98,
@@ -994,7 +997,7 @@ class CommentsPreviewRow extends ConsumerWidget {
                     Text.rich(
                       TextSpan(
                         children: [
-                          const TextSpan(text: 'Commentaires'),
+                          TextSpan(text: context.l10n.commentsTitle),
                           if (total > 0)
                             TextSpan(
                               text: '  ${formatCount(total)}',
@@ -1033,7 +1036,7 @@ class CommentsButton extends ConsumerWidget {
     final total = page.total;
     return Semantics(
       button: true,
-      label: 'Commentaires',
+      label: context.l10n.commentsTitle,
       value: total > 0 ? '$total' : null,
       excludeSemantics: true,
       child: CupertinoButton(

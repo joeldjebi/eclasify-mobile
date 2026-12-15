@@ -1,3 +1,4 @@
+import 'package:eclesify/core/i18n/i18n.dart';
 import 'package:eclesify/core/api/api_client.dart';
 import 'package:eclesify/core/api/friendly_errors.dart';
 import 'package:eclesify/core/api/comments.dart';
@@ -54,7 +55,7 @@ Future<FakeComments> _pump(
       meProvider.overrideWithValue(me),
       commentsRepositoryProvider.overrideWithValue(comments),
     ],
-    child: MaterialApp(
+    child: MaterialApp(locale: const Locale('fr'), localizationsDelegates: AppLocalizations.localizationsDelegates, supportedLocales: AppLocalizations.supportedLocales, 
       theme: buildTheme(brightness),
       builder: (context, child) => MediaQuery(
         data: MediaQuery.of(context).copyWith(textScaler: TextScaler.linear(scale)),

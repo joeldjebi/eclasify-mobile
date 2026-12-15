@@ -8,21 +8,28 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:path_provider/path_provider.dart';
 
 import '../../core/config.dart';
+import '../../core/i18n/i18n.dart';
 import '../../ui/tokens.dart';
 import 'verse_of_the_day.dart';
 
 /// Format de l'image de partage du verset du jour.
 enum VerseCardFormat {
   /// Carré, pour une discussion (WhatsApp, Messenger, SMS…).
-  chat('Discussion', 1080, 1080),
+  chat(1080, 1080),
 
   /// Vertical 9:16, pour un statut WhatsApp ou une story.
-  status('Statut WhatsApp', 1080, 1920);
+  status(1080, 1920);
 
-  const VerseCardFormat(this.label, this.width, this.height);
+  const VerseCardFormat(this.width, this.height);
 
-  /// Nom affiché dans la feuille.
-  final String label;
+  /// Nom affiché dans la feuille (langue de l'app).
+  String get label => labelIn(AppLanguage.l10n);
+
+  /// Nom du format dans une langue donnée.
+  String labelIn(AppLocalizations l10n) => switch (this) {
+        chat => l10n.verseFormatChat,
+        status => l10n.verseFormatStatus,
+      };
 
   /// Dimensions de l'image, en pixels.
   final int width;
@@ -138,9 +145,11 @@ TextPainter _painter(InlineSpan span, double maxWidth, {TextAlign align = TextAl
 
 /// Calcule la mise en page : le verset prend la plus grande taille (entre un maximum et un
 /// minimum propres au format) qui le laisse tenir en entier entre l'en-tête et le bandeau.
+/// Textes de l'image (« VERSET DU JOUR », bandeau) dans la langue du passage ([Verse.language]).
 VerseCardLayout layoutVerseCard(Verse verse, VerseCardFormat format,
     {StoreLinks links = storeLinks, String? fontFamily}) {
   final m = _Metrics.of(format);
+  final l10n = lookupAppLocalizations(Locale(verse.language));
   final w = format.width.toDouble(), h = format.height.toDouble();
   final contentWidth = w - 2 * m.pad;
   TextStyle style(double size, FontWeight weight, Color color, {double height = 1.25, double spacing = 0}) =>
@@ -150,7 +159,7 @@ VerseCardLayout layoutVerseCard(Verse verse, VerseCardFormat format,
   final logoHeight = m.logoWidth / _horizontalLogoRatio;
   final logo = Rect.fromLTWH((w - m.logoWidth) / 2, m.top, m.logoWidth, logoHeight);
   final label = _painter(
-      TextSpan(text: 'VERSET DU JOUR', style: style(m.labelSize, FontWeight.w600, _p.accent, spacing: m.labelSize * 0.22)),
+      TextSpan(text: l10n.verseTitleUpper, style: style(m.labelSize, FontWeight.w600, _p.accent, spacing: m.labelSize * 0.22)),
       contentWidth);
   final labelRect = Rect.fromLTWH((w - label.width) / 2, logo.bottom + m.logoGap, label.width, label.height);
 
@@ -158,12 +167,12 @@ VerseCardLayout layoutVerseCard(Verse verse, VerseCardFormat format,
   final bandWidth = w - 2 * (m.pad - 12);
   final textWidth = bandWidth - 2 * m.bandPad - m.iconSize - m.bandPad * 0.85;
   final tagline = _painter(
-      TextSpan(text: StoreLinks.tagline, style: style(m.taglineSize, FontWeight.w700, _p.onAccent, height: 1.18, spacing: -0.3)),
+      TextSpan(text: StoreLinks.taglineIn(l10n), style: style(m.taglineSize, FontWeight.w700, _p.onAccent, height: 1.18, spacing: -0.3)),
       textWidth,
       align: TextAlign.left);
   // Lignes du bandeau, l'adresse en gras (« Bientôt sur l'App Store… », « En attendant : … »)
   final lineStyle = style(m.lineSize, FontWeight.w500, _p.onAccent, height: 1.3);
-  final lines = links.imageLines.join('\n');
+  final lines = links.imageLinesIn(l10n).join('\n');
   final urlAt = lines.lastIndexOf(links.imageUrl);
   final line = _painter(
       TextSpan(style: lineStyle, children: [
@@ -187,7 +196,7 @@ VerseCardLayout layoutVerseCard(Verse verse, VerseCardFormat format,
   final reference = _painter(
       TextSpan(children: [
         TextSpan(text: verse.reference, style: style(m.referenceSize, FontWeight.w600, _p.accentText)),
-        TextSpan(text: ' · ${Verse.version}', style: style(m.referenceSize, FontWeight.w400, _p.secondaryLabel)),
+        TextSpan(text: ' · ${verse.versionName}', style: style(m.referenceSize, FontWeight.w400, _p.secondaryLabel)),
       ]),
       contentWidth);
 
@@ -199,9 +208,9 @@ VerseCardLayout layoutVerseCard(Verse verse, VerseCardFormat format,
     final quote = style(size, FontWeight.w500, _p.accent, height: 1.32, spacing: -0.01 * size);
     return _painter(
         TextSpan(children: [
-          TextSpan(text: '«\u00A0', style: quote),
+          TextSpan(text: l10n.verseQuoteOpen, style: quote),
           TextSpan(text: verse.text, style: quote.copyWith(color: _p.label)),
-          TextSpan(text: '\u00A0»', style: quote),
+          TextSpan(text: l10n.verseQuoteClose, style: quote),
         ]),
         contentWidth);
   }
@@ -342,15 +351,17 @@ Future<Uint8List> renderVerseCardPng(Verse verse, VerseCardFormat format,
   }
 }
 
-/// Nom du fichier partagé (« eclesify-verset-lm-3-22-23-discussion.png »).
+/// Nom du fichier partagé (« eclesify-verset-lm-3-22-23-discussion.png », en anglais
+/// « eclesify-verse-lam-3-22-23-chat.png »).
 String verseCardFileName(Verse verse, VerseCardFormat format) {
   String slug(String s) => s
       .toLowerCase()
       .replaceAll(RegExp('[éèêë]'), 'e')
       .replaceAll(RegExp('[^a-z0-9]+'), '-')
       .replaceAll(RegExp(r'^-+|-+$'), '');
-  final kind = format == VerseCardFormat.chat ? 'discussion' : 'statut';
-  return 'eclesify-verset-${slug(verse.shortRef)}-$kind.png';
+  final en = verse.language == 'en';
+  final kind = format == VerseCardFormat.chat ? (en ? 'chat' : 'discussion') : (en ? 'status' : 'statut');
+  return 'eclesify-${en ? 'verse' : 'verset'}-${slug(verse.shortRef)}-$kind.png';
 }
 
 /// Écrit l'image dans le dossier temporaire de l'app et renvoie le fichier.

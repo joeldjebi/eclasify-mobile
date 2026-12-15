@@ -10,6 +10,7 @@ import '../storage/playback_history.dart';
 import 'catalog.dart';
 import 'engagement.dart';
 import 'models.dart';
+import '../i18n/i18n.dart';
 
 /// État « J'aime » connu localement d'un enseignement (prioritaire sur celui reçu de l'API).
 typedef LikeState = ({bool liked, int? count});
@@ -154,7 +155,10 @@ Future<void> refreshLibrary(WidgetRef ref) async {
 // ── Fournisseurs du catalogue enrichi (accueil, classements, pasteurs, thèmes) ──
 
 /// Thèmes de besoin (API, sinon thèmes par défaut).
-final themesProvider = FutureProvider<List<ThemeInfo>>((ref) => ref.read(engagementProvider).themes());
+final themesProvider = FutureProvider<List<ThemeInfo>>((ref) {
+  ref.watch(appLanguageProvider); // noms des thèmes traduits par l'API
+  return ref.read(engagementProvider).themes();
+});
 
 /// Thème par slug (pour les pages de thème ouvertes par lien).
 final themeBySlugProvider = FutureProvider.family<ThemeInfo, String>((ref, slug) async {
@@ -172,16 +176,21 @@ final themeTeachingsProvider = FutureProvider.family<List<Teaching>, String>((re
 
 /// Classement (tendances, plus aimés, plus partagés, en progression).
 final rankingProvider = FutureProvider.family<RankingResult, RankingQuery>((ref, q) async {
+  ref.watch(appLanguageProvider); // données traduites par l'API : rechargées au changement de langue
   final r = await ref.read(engagementProvider).rankings(q);
   ref.read(playbackHistoryProvider.notifier).refreshFrom(r.items);
   return r;
 });
 
 /// Pasteurs à découvrir.
-final preachersProvider = FutureProvider<List<Preacher>>((ref) => ref.read(engagementProvider).preachers());
+final preachersProvider = FutureProvider<List<Preacher>>((ref) {
+  ref.watch(appLanguageProvider); // données traduites par l'API : rechargées au changement de langue
+  return ref.read(engagementProvider).preachers();
+});
 
 /// Page d'un pasteur.
 final preacherProvider = FutureProvider.family<PreacherDetail, String>((ref, id) async {
+  ref.watch(appLanguageProvider); // données traduites par l'API : rechargées au changement de langue
   final d = await ref.read(engagementProvider).preacher(id);
   // Abonnement fait depuis un autre appareil : repris sur ce téléphone
   if (d.preacher.followedByMe ?? false) ref.read(followedPreachersProvider.notifier).addAll([d.preacher.asPerson]);
@@ -191,6 +200,7 @@ final preacherProvider = FutureProvider.family<PreacherDetail, String>((ref, id)
 
 /// Réservoir des messages récents de l'accueil (étagères « Courts messages », « Séries »…).
 final homePoolProvider = FutureProvider<List<Teaching>>((ref) async {
+  ref.watch(appLanguageProvider); // données traduites par l'API : rechargées au changement de langue
   final list = (await ref.read(catalogProvider).teachings(limit: 60, seed: ref.watch(catalogSeedProvider))).items;
   ref.read(playbackHistoryProvider.notifier).refreshFrom(list);
   return list;

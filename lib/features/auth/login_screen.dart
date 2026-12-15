@@ -12,6 +12,7 @@ import '../../ui/countdown.dart';
 import '../../ui/tokens.dart';
 import '../../ui/widgets.dart';
 import 'code_help_screen.dart';
+import '../../core/i18n/i18n.dart';
 
 /// Connexion par numéro + code SMS (pas de mot de passe).
 class LoginScreen extends ConsumerStatefulWidget {
@@ -52,7 +53,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   Future<void> _resend() => _run(() async {
         final sent = await ref.read(authProvider.notifier).requestCode(_country, _phone.text);
         setState(() => _sent = sent);
-        if (mounted) showBanner(context, 'Nouveau code envoyé au ${sent.phone}.', kind: BannerKind.success);
+        if (mounted) showBanner(context, context.l10n.loginNewCodeSent(sent.phone), kind: BannerKind.success);
       });
 
   @override
@@ -72,25 +73,25 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                 child: CupertinoButton(
                   padding: EdgeInsets.zero,
                   onPressed: () => context.pop(),
-                  child: Text('Plus tard', style: AppText.bodyEmphasized.tint(context.colors.secondaryLabel)),
+                  child: Text(context.l10n.loginLater, style: AppText.bodyEmphasized.tint(context.colors.secondaryLabel)),
                 ),
               ),
               const SizedBox(height: 40),
               const Align(alignment: Alignment.centerLeft, child: BrandLogo.horizontal(width: 168)),
               const SizedBox(height: 32),
-              const Text('Écoutez la Parole, où que vous soyez.', maxLines: 2, overflow: TextOverflow.ellipsis, style: AppText.largeTitle),
+              Text(context.l10n.loginTagline, maxLines: 2, overflow: TextOverflow.ellipsis, style: AppText.largeTitle),
               const SizedBox(height: 12),
-              Text('Connectez-vous pour suivre vos églises, télécharger les enseignements et semer.',
+              Text(context.l10n.loginIntro,
                   style: AppText.subheadline.tint(context.colors.secondaryLabel).copyWith(height: 1.5)),
               const SizedBox(height: 36),
               if (_sentTo == null) ...[
-                Text('Numéro de téléphone', style: AppText.footnoteEmphasized.tint(context.colors.secondaryLabel)),
+                Text(context.l10n.loginPhoneLabel, style: AppText.footnoteEmphasized.tint(context.colors.secondaryLabel)),
                 const SizedBox(height: 10),
                 PhoneField(country: _country, onCountry: (c) => setState(() => _country = c), controller: _phone),
                 if (_error != null) ...[const SizedBox(height: 10), Text(_error!, style: AppText.footnote.tint(context.colors.accentText))],
                 const SizedBox(height: 20),
                 PrimaryButton(
-                  label: 'Recevoir un code',
+                  label: context.l10n.loginGetCode,
                   loading: _busy,
                   onPressed: () => _run(() async {
                     final sent = await auth.requestCode(_country, _phone.text);
@@ -100,13 +101,13 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                 Center(
                   child: CupertinoButton(
                     onPressed: () => context.pop(),
-                    child: Text('Continuer sans compte', style: AppText.bodyEmphasized),
+                    child: Text(context.l10n.loginContinueWithoutAccount, style: AppText.bodyEmphasized),
                   ),
                 ),
               ] else ...[
                 Text.rich(
                   TextSpan(children: [
-                    const TextSpan(text: 'Code envoyé par SMS au '),
+                    TextSpan(text: context.l10n.loginCodeSentTo),
                     TextSpan(text: _sentTo, style: AppText.subheadlineEmphasized.tabular),
                   ]),
                   style: AppText.subheadline.tint(context.colors.secondaryLabel),
@@ -118,7 +119,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                   onCompleted: (code) => _run(() async {
                     final cancelled = await auth.verifyCode(_country, _phone.text, code);
                     if (cancelled) {
-                      showBanner(null, 'Bon retour ! La suppression de votre compte a été annulée.',
+                      showBanner(null, AppLanguage.l10n.authDeletionCancelledWelcome,
                           kind: BannerKind.success, duration: const Duration(seconds: 5));
                     }
                     if (context.mounted) context.pop();
@@ -134,7 +135,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                     alignment: Alignment.centerLeft,
                     onPressed: left > 0 || _busy ? null : _resend,
                     child: Text(
-                      left > 0 ? 'Renvoyer le code dans ${formatCountdown(left)}' : 'Renvoyer le code',
+                      left > 0 ? context.l10n.loginResendIn(formatCountdown(left)) : context.l10n.loginResend,
                       style: AppText.subheadlineEmphasized
                           .tint(left > 0 ? context.colors.tertiaryLabel : context.colors.accentText)
                           .tabular,
@@ -149,7 +150,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                         _sent = null;
                         _error = null;
                       }),
-                      child: Text('Changer de numéro', style: AppText.subheadlineEmphasized),
+                      child: Text(context.l10n.loginChangeNumber, style: AppText.subheadlineEmphasized),
                     ),
                   ),
                   const SizedBox(width: 12),
@@ -161,14 +162,14 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                             extra: CodeHelpArgs(phone: _sentTo, resendAt: _sent?.resendAt));
                         if (result == codeHelpResend) await _resend();
                       },
-                      child: Text('Code non reçu ?', textAlign: TextAlign.end, style: AppText.subheadlineEmphasized.tint(context.colors.accentText)),
+                      child: Text(context.l10n.loginCodeNotReceived, textAlign: TextAlign.end, style: AppText.subheadlineEmphasized.tint(context.colors.accentText)),
                     ),
                   ),
                 ]),
               ],
               const SizedBox(height: 40),
               Text(
-                'En continuant, vous acceptez les conditions d’utilisation et la politique de confidentialité d’Eclesify.',
+                context.l10n.loginTerms,
                 textAlign: TextAlign.center,
                 style: AppText.caption1.tint(context.colors.tertiaryLabel).copyWith(height: 1.5),
               ),

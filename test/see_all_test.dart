@@ -1,3 +1,4 @@
+import 'package:eclesify/core/i18n/i18n.dart';
 import 'package:eclesify/core/api/api_client.dart';
 import 'package:eclesify/core/api/catalog.dart';
 import 'package:eclesify/core/api/engagement.dart';
@@ -78,7 +79,7 @@ Future<GoRouter> _pumpHome(WidgetTester tester,
   ]);
   await tester.pumpWidget(UncontrolledProviderScope(
     container: container,
-    child: MaterialApp.router(
+    child: MaterialApp.router(locale: const Locale('fr'), localizationsDelegates: AppLocalizations.localizationsDelegates, supportedLocales: AppLocalizations.supportedLocales, 
       theme: buildTheme(brightness),
       routerConfig: router,
       builder: (context, child) => MediaQuery(data: MediaQuery.of(context).copyWith(textScaler: TextScaler.linear(scale)), child: child!),
@@ -183,7 +184,7 @@ void main() {
     tester.view.devicePixelRatio = 3;
     addTearDown(tester.view.reset);
     final asked = <int>[];
-    await tester.pumpWidget(MaterialApp(
+    await tester.pumpWidget(MaterialApp(locale: const Locale('fr'), localizationsDelegates: AppLocalizations.localizationsDelegates, supportedLocales: AppLocalizations.supportedLocales, 
       theme: buildTheme(Brightness.light),
       home: PagedListScreen<int>(
         title: 'Courts messages',

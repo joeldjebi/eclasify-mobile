@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../ui/back_scaffold.dart';
 import '../../ui/countdown.dart';
 import '../../ui/tokens.dart';
+import '../../core/i18n/i18n.dart';
 
 /// Paramètres de « Code non reçu » : numéro concerné et moment où le renvoi redevient possible
 /// (délai `retryAfterSec` renvoyé par l'API).
@@ -38,61 +39,62 @@ class _CodeHelpScreenState extends State<CodeHelpScreen> {
     return Countdown(
       until: widget.resendAt,
       builder: (context, left) {
+        final l10n = context.l10n;
         final options = [
           (
             id: 'sms',
             tag: 'SMS',
-            title: 'Renvoyer le SMS',
+            title: l10n.codeHelpResendSms,
             desc: !canResendHere
-                ? 'Revenez à l’écran de connexion et demandez un nouveau code'
+                ? l10n.codeHelpResendFromLogin
                 : left > 0
-                    ? 'Disponible dans ${formatCountdown(left)}'
-                    : 'Recevoir un nouveau code au même numéro',
+                    ? l10n.codeHelpAvailableIn(formatCountdown(left))
+                    : l10n.codeHelpResendSameNumber,
             disabled: canResendHere && left > 0,
             done: '',
           ),
           (
             id: 'voice',
-            tag: 'TÉL',
-            title: 'Recevoir un appel vocal',
-            desc: 'Un appel automatique vous dicte le code',
+            tag: l10n.codeHelpVoiceTag,
+            title: l10n.codeHelpVoiceTitle,
+            desc: l10n.codeHelpVoiceDesc,
             disabled: false,
-            done: 'L’appel vocal n’est pas encore disponible. Renvoyez le SMS ou utilisez votre e-mail de secours.',
+            done: l10n.codeHelpVoiceUnavailable,
           ),
           (
             id: 'mail',
             tag: '@',
-            title: 'Recevoir un code par e-mail',
-            desc: 'Sur votre e-mail de secours, si vous en avez ajouté un',
+            title: l10n.codeHelpEmailTitle,
+            desc: l10n.codeHelpEmailDesc,
             disabled: false,
             done: '',
           ),
           (
             id: 'edit',
             tag: '07',
-            title: 'Vérifier le numéro saisi',
-            desc: 'Une erreur de chiffre est vite arrivée',
+            title: l10n.codeHelpCheckNumberTitle,
+            desc: l10n.codeHelpCheckNumberDesc,
             disabled: false,
             done: '',
           ),
         ];
         final picked = options.where((o) => o.id == _picked).firstOrNull;
         return BackScaffold(
-          title: 'Vous n’avez pas reçu le code ?',
+          title: l10n.codeHelpTitle,
           lead: widget.phone == null
-              ? 'Choisissez une autre façon de le recevoir.'
-              : 'Il a été envoyé au ${widget.phone}. Choisissez une autre façon de le recevoir.',
+              ? l10n.codeHelpLead
+              : l10n.codeHelpLeadWithPhone(widget.phone!),
           bottom: Container(
             width: double.infinity,
             padding: const EdgeInsets.all(14),
             decoration: BoxDecoration(color: context.colors.secondaryBackground, borderRadius: BorderRadius.circular(14)),
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text('Vous n’avez plus accès à ce numéro ?', style: AppText.subheadline.tint(context.colors.secondaryLabel)),
+              Text(l10n.codeHelpLostNumber, style: AppText.subheadline.tint(context.colors.secondaryLabel)),
               CupertinoButton(
                 padding: const EdgeInsets.only(top: 6),
                 minimumSize: const Size(0, 0),
                 onPressed: () => context.push('/recover'),
-                child: Text('J’ai changé de numéro', style: AppText.subheadlineEmphasized.tint(context.colors.accentText)),
+                child: Text(l10n.codeHelpChangedNumber, style: AppText.subheadlineEmphasized.tint(context.colors.accentText)),
               ),
             ]),
           ),

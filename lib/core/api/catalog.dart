@@ -7,6 +7,7 @@ import '../storage/playback_history.dart';
 
 import 'api_client.dart';
 import 'models.dart';
+import '../i18n/i18n.dart';
 
 /// Accès au catalogue public (aucune connexion requise).
 class CatalogRepository {
@@ -50,6 +51,7 @@ class CatalogRepository {
       OrgDetail.fromJson(await api.get<Map<String, dynamic>>('/catalog/organizations/$slug', query: {'seed': seed}));
 
   /// [seed] : ordre aléatoire stable (sans graine : les plus récents d'abord).
+  /// [language] (« fr », « en ») : messages de cette langue seulement (null : toutes les langues).
   /// [theme] (slug) et [preacherId] : filtres ajoutés avec la refonte (refusés par une API plus ancienne).
   Future<Paginated<Teaching>> teachings(
       {String? organizationId,
@@ -58,6 +60,7 @@ class CatalogRepository {
       String? theme,
       String? search,
       String? seed,
+      String? language,
       int page = 1,
       int limit = 20}) async {
     final data = await api.get<Map<String, dynamic>>('/catalog/teachings', query: {
@@ -68,6 +71,7 @@ class CatalogRepository {
       'theme': theme,
       'search': search,
       'seed': seed,
+      'language': language,
       'limit': limit,
     });
     return Paginated(
@@ -117,7 +121,10 @@ class CatalogRepository {
 
 final catalogProvider = Provider((ref) => CatalogRepository(ref.read(apiProvider)));
 
-final countriesProvider = FutureProvider((ref) => ref.read(catalogProvider).countries());
+final countriesProvider = FutureProvider((ref) {
+  ref.watch(appLanguageProvider); // noms des pays traduits par l'API
+  return ref.read(catalogProvider).countries();
+});
 
 /// Graine de l'ordre aléatoire des listes publiques (ministères, séries, enseignements sans recherche) :
 /// tirée au lancement de l'app et à chaque « tirer pour actualiser ». La même graine garde le même
@@ -138,6 +145,7 @@ final catalogSeedProvider = NotifierProvider<CatalogSeedNotifier, String>(Catalo
 
 /// Ministères vérifiés : ordre aléatoire sans recherche, alphabétique avec une recherche.
 final organizationsProvider = FutureProvider.family<Paginated<OrgSummary>, String?>((ref, search) async {
+  ref.watch(appLanguageProvider); // données traduites par l'API : rechargées au changement de langue
   final browsing = search == null || search.isEmpty;
   final seed = browsing ? ref.watch(catalogSeedProvider) : null;
   final page = await ref.read(catalogProvider).organizations(search: search, seed: seed);
@@ -146,6 +154,7 @@ final organizationsProvider = FutureProvider.family<Paginated<OrgSummary>, Strin
 });
 
 final organizationProvider = FutureProvider.family<OrgDetail, String>((ref, slug) async {
+  ref.watch(appLanguageProvider); // données traduites par l'API : rechargées au changement de langue
   final detail = await ref.read(catalogProvider).organization(slug, seed: ref.watch(catalogSeedProvider));
   ref.read(followsProvider.notifier).refreshFrom([detail.org]);
   return detail;
@@ -158,27 +167,51 @@ List<Teaching> _refreshHistory(Ref ref, List<Teaching> fresh) {
 }
 
 /// « À la une » : sélection de l'équipe Eclesify (vide si rien n'est mis en avant).
-final featuredTeachingsProvider = FutureProvider<List<Teaching>>(
-  (ref) async => _refreshHistory(ref, await ref.read(catalogProvider).featured()),
-);
+final featuredTeachingsProvider = FutureProvider<List<Teaching>>((ref) async {
+  ref.watch(appLanguageProvider); // données traduites par l'API : rechargées au changement de langue
+  return _refreshHistory(ref, await ref.read(catalogProvider).featured());
+});
 
-final recentTeachingsProvider = FutureProvider(
-  (ref) async => _refreshHistory(ref, (await ref.read(catalogProvider).teachings(limit: 10)).items),
-);
+final recentTeachingsProvider = FutureProvider((ref) async {
+  ref.watch(appLanguageProvider); // données traduites par l'API : rechargées au changement de langue
+  return _refreshHistory(ref, (await ref.read(catalogProvider).teachings(limit: 10)).items);
+});
 
-final orgTeachingsProvider = FutureProvider.family<List<Teaching>, String>(
-  (ref, orgId) async =>
-      _refreshHistory(ref, (await ref.read(catalogProvider).teachings(organizationId: orgId, limit: 30)).items),
-);
+final orgTeachingsProvider = FutureProvider.family<List<Teaching>, String>((ref, orgId) async {
+  ref.watch(appLanguageProvider); // données traduites par l'API : rechargées au changement de langue
+  return _refreshHistory(ref, (await ref.read(catalogProvider).teachings(organizationId: orgId, limit: 30)).items);
+});
 
 final seriesProvider = FutureProvider.family<SeriesDetail, String>((ref, id) async {
+  ref.watch(appLanguageProvider); // données traduites par l'API : rechargées au changement de langue
   final series = await ref.read(catalogProvider).series(id);
   _refreshHistory(ref, series.teachings);
   return series;
 });
 
+/// Filtre de langue des messages (Explorer, recherche) : null = toutes les langues.
+class ContentLanguageFilterNotifier extends Notifier<String?> {
+  static const _key = 'eclesify.contentLanguage';
+
+  @override
+  String? build() => switch (ref.read(prefsProvider).getString(_key)) { final v? when appLanguages.contains(v) => v, _ => null };
+
+  void set(String? language) {
+    state = language;
+    final prefs = ref.read(prefsProvider);
+    language == null ? prefs.remove(_key) : prefs.setString(_key, language);
+  }
+}
+
+final contentLanguageFilterProvider =
+    NotifierProvider<ContentLanguageFilterNotifier, String?>(ContentLanguageFilterNotifier.new);
+
 /// Recherche d'enseignements ; sans texte saisi, une sélection en ordre aléatoire.
+/// Filtrée par la langue choisie ([contentLanguageFilterProvider]).
 final searchTeachingsProvider = FutureProvider.family<List<Teaching>, String>((ref, q) async {
+  ref.watch(appLanguageProvider); // données traduites par l'API : rechargées au changement de langue
   final seed = q.isEmpty ? ref.watch(catalogSeedProvider) : null;
-  return _refreshHistory(ref, (await ref.read(catalogProvider).teachings(search: q, seed: seed, limit: 20)).items);
+  final language = ref.watch(contentLanguageFilterProvider);
+  return _refreshHistory(
+      ref, (await ref.read(catalogProvider).teachings(search: q, seed: seed, language: language, limit: 20)).items);
 });

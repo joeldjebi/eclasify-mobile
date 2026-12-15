@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/api/catalog.dart';
 import '../../core/api/impact.dart';
 import '../../core/api/models.dart';
+import '../../core/i18n/i18n.dart';
 import '../../core/storage/playback_history.dart';
 import '../../router.dart';
 import '../../ui/haptics.dart';
@@ -19,6 +20,7 @@ import '../impact/impact_widgets.dart' show needIcon;
 /// au plus ancien. Un de plus que la rangée n'en montre ([kShelfMax] + 1) et le total : la carte
 /// « Voir tout » n'apparaît que s'il y en a plus de [kShelfMax].
 final needTeachingsProvider = FutureProvider.family<Paginated<Teaching>, String>((ref, themeSlug) async {
+  ref.watch(appLanguageProvider); // données traduites par l'API : rechargées au changement de langue
   final page = await ref.read(catalogProvider).teachings(theme: themeSlug, limit: kShelfMax + 1);
   ref.read(playbackHistoryProvider.notifier).refreshFrom(page.items);
   return page;
@@ -57,13 +59,13 @@ class HomeNeedsSection extends ConsumerWidget {
         key: const ValueKey('home-needs'),
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Padding(
-            padding: EdgeInsets.symmetric(horizontal: 16),
-            child: SectionTitle('Pour ce que vous vivez', compact: true),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: SectionTitle(context.l10n.needsTitle, compact: true),
           ),
           Semantics(
             container: true,
-            label: 'Besoins',
+            label: context.l10n.needsTabsSemantics,
             explicitChildNodes: true,
             child: ChipsRow(
               key: const ValueKey('home-needs-tabs'),
@@ -100,14 +102,14 @@ class _NeedShelf extends ConsumerWidget {
     }
     if (page.hasError && !page.hasValue) {
       return _ShelfMessage(
-        text: 'Impossible de charger ces messages.',
-        action: 'Réessayer',
+        text: context.l10n.needsLoadError,
+        action: context.l10n.commonRetry,
         onAction: () => ref.invalidate(needTeachingsProvider(need.themeSlug)),
       );
     }
     final data = page.value!;
     final items = data.items;
-    if (items.isEmpty) return const _ShelfMessage(text: 'Pas encore de message pour ce besoin.');
+    if (items.isEmpty) return _ShelfMessage(text: context.l10n.needsEmpty);
     final row = capShelf(items);
     final more = row.seeAll || data.total > kShelfMax;
     return Shelf(

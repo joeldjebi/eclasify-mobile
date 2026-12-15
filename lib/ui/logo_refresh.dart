@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/cupertino.dart';
 
 import 'tokens.dart';
+import '../core/i18n/i18n.dart';
 
 /// « Tirer pour actualiser » avec le symbole Eclesify (le livre ouvert et ses deux ondes).
 ///
@@ -130,7 +131,7 @@ class _LogoRefreshIndicatorState extends State<LogoRefreshIndicator> with Single
 
     return Semantics(
       liveRegion: _refreshing,
-      label: _refreshing ? 'Actualisation en cours' : 'Tirer pour actualiser',
+      label: _refreshing ? context.l10n.uiRefreshing : context.l10n.uiPullToRefresh,
       child: ExcludeSemantics(
         child: ClipRect(
           child: OverflowBox(

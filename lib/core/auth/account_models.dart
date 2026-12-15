@@ -1,3 +1,5 @@
+import '../i18n/i18n.dart';
+
 /// Code envoyé par SMS : numéro (format international), délai avant de pouvoir en redemander un,
 /// nombre de chiffres du code (4 ou 6, fixé par le serveur).
 class CodeSent {
@@ -20,16 +22,27 @@ class CodeSent {
 
 /// Motif de suppression (facultatif) : code envoyé à l'API et libellé affiché.
 enum DeletionReason {
-  notUseful('NOT_USEFUL', 'Je n’utilise plus l’application'),
-  privacy('PRIVACY', 'Je m’inquiète pour mes données'),
-  notifications('TOO_MANY_NOTIFICATIONS', 'Trop de notifications'),
-  otherAccount('OTHER_ACCOUNT', 'J’ai un autre compte'),
-  technical('TECHNICAL_ISSUES', 'L’application ne fonctionne pas bien'),
-  other('OTHER', 'Autre raison');
+  notUseful('NOT_USEFUL'),
+  privacy('PRIVACY'),
+  notifications('TOO_MANY_NOTIFICATIONS'),
+  otherAccount('OTHER_ACCOUNT'),
+  technical('TECHNICAL_ISSUES'),
+  other('OTHER');
 
-  const DeletionReason(this.code, this.label);
+  const DeletionReason(this.code);
   final String code;
-  final String label;
+
+  /// Libellé dans la langue de l'app.
+  String get label => localizedLabel(AppLanguage.l10n);
+
+  String localizedLabel(AppLocalizations l10n) => switch (this) {
+        notUseful => l10n.deleteReasonNotUseful,
+        privacy => l10n.deleteReasonPrivacy,
+        notifications => l10n.deleteReasonNotifications,
+        otherAccount => l10n.deleteReasonOtherAccount,
+        technical => l10n.deleteReasonTechnical,
+        other => l10n.deleteReasonOther,
+      };
 }
 
 /// Étape 1 de la suppression : comment confirmer (code SMS ou mot de passe).

@@ -8,6 +8,7 @@ import '../../core/storage/playback_history.dart';
 import '../../ui/tokens.dart';
 import '../../ui/widgets.dart';
 import 'teaching_actions.dart';
+import '../../core/i18n/i18n.dart';
 
 /// Relance un enseignement de l'historique (le lecteur reprend à la position mémorisée).
 void openHistoryEntry(BuildContext context, WidgetRef ref, HistoryEntry e) => playAndOpen(context, ref, e.toTeaching());
@@ -23,18 +24,18 @@ Future<void> confirmClearHistory(BuildContext context, WidgetRef ref) async {
   final ok = await showCupertinoDialog<bool>(
     context: context,
     builder: (dialog) => CupertinoAlertDialog(
-      title: const Text('Effacer l’historique ?'),
-      content: const Text('Vos écoutes récentes et les positions de reprise seront effacées de cet appareil et de votre compte.'),
+      title: Text(context.l10n.historyClearTitle),
+      content: Text(context.l10n.historyClearBody),
       actions: [
-        CupertinoDialogAction(onPressed: () => Navigator.pop(dialog, false), child: const Text('Annuler')),
-        CupertinoDialogAction(isDestructiveAction: true, onPressed: () => Navigator.pop(dialog, true), child: const Text('Effacer')),
+        CupertinoDialogAction(onPressed: () => Navigator.pop(dialog, false), child: Text(context.l10n.commonCancel)),
+        CupertinoDialogAction(isDestructiveAction: true, onPressed: () => Navigator.pop(dialog, true), child: Text(context.l10n.historyClear)),
       ],
     ),
   );
   if (ok != true) return;
   ref.read(playbackHistoryProvider.notifier).clear();
   ref.read(playbackSyncProvider).cleared();
-  if (context.mounted) showToast(context, 'Historique effacé.');
+  if (context.mounted) showToast(context, context.l10n.historyCleared);
 }
 
 /// Fine barre bleue d'avancement d'un enseignement (rien s'il n'a jamais été écouté ou s'il est terminé).
@@ -85,12 +86,13 @@ class HistoryStatus extends StatelessWidget {
 /// Ligne de « Récents » / « Favoris » : pochette, titre, pasteur et église, état d'avancement ;
 /// glisser pour retirer (si [onRemove]).
 class HistoryRow extends ConsumerWidget {
-  const HistoryRow({super.key, required this.entry, this.onRemove, this.removeLabel = 'Retirer'});
+  const HistoryRow({super.key, required this.entry, this.onRemove, this.removeLabel});
   final HistoryEntry entry;
 
   /// Action du glissement vers la gauche ; par défaut : retirer de l'historique.
   final VoidCallback? onRemove;
-  final String removeLabel;
+  /// Libellé du glissement (par défaut « Retirer »).
+  final String? removeLabel;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -106,20 +108,20 @@ class HistoryRow extends ConsumerWidget {
         alignment: Alignment.centerRight,
         padding: const EdgeInsets.only(right: 20),
         color: c.danger,
-        child: Text(removeLabel, style: AppText.subheadlineEmphasized.tint(AppColors.onMedia)),
+        child: Text(removeLabel ?? context.l10n.historyRemove, style: AppText.subheadlineEmphasized.tint(AppColors.onMedia)),
       ),
       onDismissed: (_) {
         if (onRemove != null) {
           onRemove!();
         } else {
           removeFromHistory(ref, e.id);
-          showToast(context, 'Retiré de l’historique.');
+          showToast(context, context.l10n.historyRemoved);
         }
       },
       child: Semantics(
         button: true,
         label: '${e.title}, ${e.statusLabel}',
-        hint: 'Glisser vers la gauche pour retirer',
+        hint: context.l10n.historySwipeHint,
         excludeSemantics: true,
         child: Pressable(
           scale: 0.985,
@@ -151,7 +153,7 @@ class HistoryRow extends ConsumerWidget {
               ),
               if (e.isVideo) ...[
                 const SizedBox(width: 8),
-                Icon(CupertinoIcons.play_rectangle, size: 18, color: c.tertiaryLabel, semanticLabel: 'Vidéo'),
+                Icon(CupertinoIcons.play_rectangle, size: 18, color: c.tertiaryLabel, semanticLabel: context.l10n.uiVideo),
               ],
             ]),
           ),
@@ -178,7 +180,7 @@ class ResumeCard extends ConsumerWidget {
     final who = [e.preacher ?? '', (e.orgAcronym?.isNotEmpty ?? false) ? e.orgAcronym! : e.orgName].where((s) => s.isNotEmpty).join(' · ');
     return Semantics(
       button: true,
-      label: 'Reprendre ${e.title}, ${e.statusLabel}${e.isVideo ? ', vidéo' : ''}',
+      label: '${context.l10n.historyResumeLabel(e.title, e.statusLabel)}${e.isVideo ? context.l10n.uiVideoSuffix : ''}',
       excludeSemantics: true,
       child: Pressable(
         onTap: () => openHistoryEntry(context, ref, e),
@@ -244,7 +246,7 @@ class ResumeShelf extends ConsumerWidget {
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16),
-          child: SectionTitle('Reprendre la lecture', compact: true, onAction: () => openSeeAll(context, ref, const SeeAllRecents())),
+          child: SectionTitle(context.l10n.historyContinueTitle, compact: true, onAction: () => openSeeAll(context, ref, const SeeAllRecents())),
         ),
         SingleChildScrollView(
           scrollDirection: Axis.horizontal,

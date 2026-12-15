@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'logo_refresh.dart';
 import 'tab_reselect.dart';
 import 'tokens.dart';
+import '../core/i18n/i18n.dart';
 
 /// Page iOS à grand titre : le titre se replie dans la barre de navigation (translucide et
 /// floutée) en défilant ; retour par chevron ou glissement depuis le bord ; « tirer pour
@@ -176,7 +177,7 @@ class _ChannelPageState extends State<ChannelPage> {
                           padding: const EdgeInsets.only(left: 8, right: 4),
                           minimumSize: const Size(44, 44),
                           onPressed: () => Navigator.of(context).maybePop(),
-                          child: Icon(CupertinoIcons.chevron_back, size: 26, color: c.accentText, semanticLabel: 'Retour'),
+                          child: Icon(CupertinoIcons.chevron_back, size: 26, color: c.accentText, semanticLabel: context.l10n.commonBack),
                         )
                       else
                         const SizedBox(width: 52),

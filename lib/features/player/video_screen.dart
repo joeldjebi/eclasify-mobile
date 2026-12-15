@@ -27,6 +27,8 @@ import '../common/teaching_actions.dart';
 import '../common/teaching_tiles.dart' show PreacherAvatar, ChurchTag;
 import '../comments/comments_sheet.dart';
 import '../impact/impact_widgets.dart';
+import '../../core/i18n/i18n.dart';
+import '../../ui/language_badge.dart';
 
 /// Lecteur vidéo, dans l'esprit de YouTube : commandes posées sur l'image (une touche les affiche,
 /// elles s'effacent après 3 s), puis sous la vidéo le titre, le pasteur et son église, une rangée
@@ -132,7 +134,7 @@ class _VideoInfo extends ConsumerWidget {
     final following = ref.watch(followedPreachersProvider).any((p) => p.id == t.preacher.id);
     final meta = [
       // « 1,2 k écoutes · il y a 3 j », comme les vues sur YouTube (rien quand il n'y en a pas encore)
-      if (t.listenCount != null && t.listenCount! > 0) '${formatCount(t.listenCount!)} écoute${t.listenCount! > 1 ? 's' : ''}',
+      if (t.listenCount != null && t.listenCount! > 0) context.l10n.videoListens(t.listenCount!, formatCount(t.listenCount!)),
       formatAgo(t.publishedAt),
       ...t.themes.take(2).map((x) => x.name),
     ].where((s) => s.isNotEmpty).join(' · ');
@@ -151,6 +153,11 @@ class _VideoInfo extends ConsumerWidget {
                 overflow: TextOverflow.ellipsis,
                 style: AppText.headline.copyWith(fontSize: 18, fontWeight: FontWeight.w700),
               ),
+              // Langue du message, si elle diffère de celle de l'interface
+              if (ContentLanguageBadge.shows(t.language, context.l10n.localeName)) ...[
+                const SizedBox(height: 4),
+                Align(alignment: AlignmentDirectional.centerStart, child: ContentLanguageBadge(language: t.language, trailingGap: 0)),
+              ],
               if (meta.isNotEmpty) ...[
                 const SizedBox(height: 3),
                 Text(meta, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.caption1.tint(c.secondaryLabel)),
@@ -165,7 +172,7 @@ class _VideoInfo extends ConsumerWidget {
                       Expanded(
                         child: Semantics(
                           button: true,
-                          label: '${t.preacher.fullName}, voir le pasteur',
+                          label: context.l10n.playerViewPastor(t.preacher.fullName),
                           excludeSemantics: true,
                           child: GestureDetector(
                             behavior: HitTestBehavior.opaque,
@@ -211,7 +218,7 @@ class _VideoInfo extends ConsumerWidget {
                                 compact: true,
                                 following: following,
                                 onPressed: () async {
-                                  if (!following && !await requireLogin(context, ref, reason: 'suivre ${t.preacher.fullName}')) return;
+                                  if (!following && !await requireLogin(context, ref, reason: context.l10n.playerFollowReason(t.preacher.fullName))) return;
                                   togglePreacherFollow(ref, t.preacher);
                                 },
                               ),
@@ -257,7 +264,7 @@ Future<void> showDescriptionSheet(BuildContext context, Teaching t) => showAppSh
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('Description', style: AppText.title3.copyWith(fontWeight: FontWeight.w700)),
+              Text(context.l10n.videoDescription, style: AppText.title3.copyWith(fontWeight: FontWeight.w700)),
               const SizedBox(height: 4),
               Text(t.title, style: AppText.subheadlineEmphasized),
               if (t.bibleReferences.isNotEmpty) ...[
@@ -277,7 +284,7 @@ Future<void> showDescriptionSheet(BuildContext context, Teaching t) => showAppSh
               ],
               const SizedBox(height: 12),
               Text(
-                (t.description ?? '').isEmpty ? 'Aucune description.' : t.description!,
+                (t.description ?? '').isEmpty ? context.l10n.videoNoDescription : t.description!,
                 style: AppText.subheadline.tint(c.secondaryLabel).copyWith(height: 1.5),
               ),
               const SizedBox(height: 12),
@@ -367,7 +374,7 @@ class VideoPoster extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Semantics(
-    label: 'Affiche de « ${teaching.title} »',
+    label: context.l10n.videoPosterOf(teaching.title),
     image: true,
     excludeSemantics: true,
     child: Opacity(
@@ -386,9 +393,9 @@ class _AreaTopBar extends StatelessWidget {
     alignment: Alignment.topCenter,
     child: Row(
       children: [
-        _OverlayButton(icon: CupertinoIcons.chevron_down, label: 'Réduire le lecteur', onTap: () => reducePlayer(context)),
+        _OverlayButton(icon: CupertinoIcons.chevron_down, label: context.l10n.playerCollapse, onTap: () => reducePlayer(context)),
         const Spacer(),
-        _OverlayButton(icon: CupertinoIcons.gear_alt, label: 'Réglages', onTap: () => showPlaybackSettings(context, isVideo: true)),
+        _OverlayButton(icon: CupertinoIcons.gear_alt, label: context.l10n.videoSettings, onTap: () => showPlaybackSettings(context, isVideo: true)),
         const _CloseOverlayButton(),
       ],
     ),
@@ -514,7 +521,7 @@ class _VideoControlsState extends ConsumerState<VideoControls> {
                 children: [
                   _OverlayButton(
                     icon: CupertinoIcons.chevron_down,
-                    label: fullscreen ? 'Quitter le plein écran' : 'Réduire le lecteur',
+                    label: fullscreen ? context.l10n.videoExitFullscreen : context.l10n.playerCollapse,
                     onTap: fullscreen ? () => Navigator.of(context).pop() : () => reducePlayer(context),
                   ),
                   if (fullscreen)
@@ -527,13 +534,13 @@ class _VideoControlsState extends ConsumerState<VideoControls> {
                   if (fullscreen && lock != null)
                     _OverlayButton(
                       icon: lock.locked ? CupertinoIcons.lock_rotation : CupertinoIcons.lock_rotation_open,
-                      label: lock.locked ? 'Déverrouiller l’orientation' : 'Verrouiller l’orientation',
+                      label: lock.locked ? context.l10n.videoUnlockOrientation : context.l10n.videoLockOrientation,
                       color: lock.locked ? AppColors.mediaAccent : AppColors.onMedia,
                       onTap: () => _act(lock.toggle),
                     ),
                   _OverlayButton(
                     icon: CupertinoIcons.gear_alt,
-                    label: 'Réglages',
+                    label: context.l10n.videoSettings,
                     onTap: () => _act(
                       () => showPlaybackSettings(
                         context,
@@ -553,7 +560,7 @@ class _VideoControlsState extends ConsumerState<VideoControls> {
                   if (episodes != null) ...[
                     _OverlayButton(
                       icon: CupertinoIcons.backward_end_fill,
-                      label: 'Épisode précédent',
+                      label: context.l10n.playerPreviousEpisode,
                       size: 22,
                       onTap: previous == null ? null : () => _act(() => video.skipToNeighbor(-1)),
                     ),
@@ -561,7 +568,7 @@ class _VideoControlsState extends ConsumerState<VideoControls> {
                   ],
                   _OverlayButton(
                     icon: skipBackIcon(options.skipBack),
-                    label: 'Reculer de ${options.skipBack} secondes',
+                    label: context.l10n.playerSkipBack(options.skipBack),
                     size: 28,
                     onTap: () => _act(video.skipBackward),
                   ),
@@ -576,7 +583,7 @@ class _VideoControlsState extends ConsumerState<VideoControls> {
                   gap,
                   _OverlayButton(
                     icon: skipForwardIcon(options.skipForward),
-                    label: 'Avancer de ${options.skipForward} secondes',
+                    label: context.l10n.playerSkipForward(options.skipForward),
                     size: 28,
                     onTap: () => _act(video.skipForward),
                   ),
@@ -584,7 +591,7 @@ class _VideoControlsState extends ConsumerState<VideoControls> {
                     gap,
                     _OverlayButton(
                       icon: CupertinoIcons.forward_end_fill,
-                      label: 'Épisode suivant',
+                      label: context.l10n.playerNextEpisode,
                       size: 22,
                       onTap: next == null ? null : () => _act(() => video.skipToNeighbor(1)),
                     ),
@@ -613,7 +620,7 @@ class _VideoControlsState extends ConsumerState<VideoControls> {
                       const Spacer(),
                       _OverlayButton(
                         icon: fullscreen ? CupertinoIcons.fullscreen_exit : CupertinoIcons.fullscreen,
-                        label: fullscreen ? 'Quitter le plein écran' : 'Plein écran',
+                        label: fullscreen ? context.l10n.videoExitFullscreen : context.l10n.videoFullscreen,
                         size: 20,
                         onTap: _toggleFullscreen,
                       ),
@@ -736,7 +743,7 @@ class _CloseOverlayButton extends ConsumerWidget {
   const _CloseOverlayButton();
   @override
   Widget build(BuildContext context, WidgetRef ref) =>
-      _OverlayButton(icon: CupertinoIcons.xmark, label: 'Fermer la lecture', onTap: () => closePlayer(context, ref));
+      _OverlayButton(icon: CupertinoIcons.xmark, label: context.l10n.playerStop, onTap: () => closePlayer(context, ref));
 }
 
 /// Bouton icône posé sur l'image (44 pt de zone de touche au moins), ombré pour rester lisible.
@@ -774,7 +781,7 @@ class _PlayButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final label = completed ? 'Revoir' : (playing ? 'Pause' : 'Lecture');
+    final label = completed ? context.l10n.playerReplay : (playing ? context.l10n.playerPause : context.l10n.playerPlay);
     final icon = completed ? CupertinoIcons.arrow_counterclockwise : (playing ? CupertinoIcons.pause_fill : CupertinoIcons.play_fill);
     return Semantics(
       button: true,
@@ -806,7 +813,7 @@ class _SpeedBadge extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Semantics(
     button: true,
-    label: 'Vitesse de lecture : ${PlaybackSpeed.label(speed)}',
+    label: context.l10n.playerSpeedSemantics(PlaybackSpeed.label(speed)),
     excludeSemantics: true,
     child: CupertinoButton(
       padding: const EdgeInsets.symmetric(horizontal: 4),
@@ -847,8 +854,8 @@ class _SeekBar extends StatelessWidget {
       final played = scrub ?? _fraction(position);
       return Semantics(
         slider: true,
-        label: 'Position de lecture',
-        value: '${formatClock(duration * played)} sur ${formatClock(duration)}',
+        label: context.l10n.videoPosition,
+        value: context.l10n.videoPositionValue(formatClock(duration * played), formatClock(duration)),
         increasedValue: formatClock(duration * (played + 0.05).clamp(0.0, 1.0)),
         decreasedValue: formatClock(duration * (played - 0.05).clamp(0.0, 1.0)),
         onIncrease: () => onSeek((played + 0.05).clamp(0.0, 1.0)),
@@ -969,7 +976,7 @@ class _ActionPills extends ConsumerWidget {
         key: const ValueKey('pill-like'),
         icon: liked ? CupertinoIcons.heart_fill : CupertinoIcons.heart,
         count: likes,
-        semanticLabel: actionCountLabel(liked ? 'Je n’aime plus' : 'J’aime', likes, 'mention J’aime', 'mentions J’aime'),
+        semanticLabel: actionCountLabel(liked ? context.l10n.playerUnlike : context.l10n.playerLike, likes, context.l10n.playerLikeOne, context.l10n.playerLikeMany),
         active: liked,
         onPressed: () => toggleLike(context, ref, t),
       ),
@@ -977,17 +984,17 @@ class _ActionPills extends ConsumerWidget {
         key: const ValueKey('pill-share'),
         icon: CupertinoIcons.square_arrow_up,
         count: shares,
-        semanticLabel: actionCountLabel('Partager', shares, 'partage', 'partages'),
+        semanticLabel: actionCountLabel(context.l10n.commonShare, shares, context.l10n.playerShareOne, context.l10n.playerShareMany),
         onPressed: () => shareTeaching(context, ref, t),
       ),
       PlayerActionPill(
         key: const ValueKey('pill-audio'),
         icon: CupertinoIcons.headphones,
-        semanticLabel: audioOnly ? 'Audio seul activé : revenir à la vidéo' : 'Écouter en audio seul',
+        semanticLabel: audioOnly ? context.l10n.videoAudioOnlyOnBack : context.l10n.videoListenAudioOnly,
         active: audioOnly,
         onPressed: () {
           if (!audioOnly && t.streamUrl == null) {
-            showToast(context, 'Cette vidéo n’a pas de son à écouter seul.');
+            showToast(context, context.l10n.videoNoAudioTrack);
             return;
           }
           ref.read(videoProvider.notifier).setAudioOnly(!audioOnly);
@@ -999,7 +1006,7 @@ class _ActionPills extends ConsumerWidget {
           icon: downloaded ? CupertinoIcons.checkmark_circle : CupertinoIcons.arrow_down_circle,
           count: downloads,
           semanticLabel: actionCountLabel(
-              downloaded ? 'Téléchargé, disponible hors ligne' : 'Télécharger', downloads, 'téléchargement', 'téléchargements'),
+              downloaded ? context.l10n.playerDownloadedOffline : context.l10n.playerDownload, downloads, context.l10n.playerDownloadOne, context.l10n.playerDownloadMany),
           active: downloaded,
           onPressed: () => downloadTeaching(context, ref, t),
         ),
@@ -1007,7 +1014,7 @@ class _ActionPills extends ConsumerWidget {
         PlayerActionPill(
           key: const ValueKey('pill-description'),
           icon: CupertinoIcons.text_alignleft,
-          semanticLabel: 'Description',
+          semanticLabel: context.l10n.videoDescription,
           onPressed: () => showDescriptionSheet(context, t),
         ),
       if (sleep.active)
@@ -1015,7 +1022,7 @@ class _ActionPills extends ConsumerWidget {
           builder: (left) => PlayerActionPill(
             icon: CupertinoIcons.moon_fill,
             label: left == null ? null : formatClock(left),
-            semanticLabel: 'Minuteur de sommeil : ${sleepLabel(sleep, left)}',
+            semanticLabel: context.l10n.playerSleepSemantics(sleepLabel(sleep, left)),
             active: true,
             onPressed: () => showSleepSheet(context, ref),
           ),
@@ -1023,7 +1030,7 @@ class _ActionPills extends ConsumerWidget {
       else
         PlayerActionPill(
           icon: CupertinoIcons.moon,
-          semanticLabel: 'Minuteur de sommeil',
+          semanticLabel: context.l10n.videoSleepTimer,
           onPressed: () => showSleepSheet(context, ref),
         ),
     ];
@@ -1073,9 +1080,9 @@ class _AudioOnlyPanel extends ConsumerWidget {
                         mainAxisAlignment: MainAxisAlignment.center,
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text('Audio seul', maxLines: 1, style: AppText.callout.copyWith(fontWeight: FontWeight.w600)),
+                          Text(context.l10n.videoAudioOnly, maxLines: 1, style: AppText.callout.copyWith(fontWeight: FontWeight.w600)),
                           Text(
-                            'Vidéo coupée pour économiser vos données. L’écoute continue écran verrouillé.',
+                            context.l10n.videoAudioOnlyHint,
                             maxLines: 2,
                             overflow: TextOverflow.ellipsis,
                             style: AppText.caption1.tint(AppColors.onMediaSecondary),
@@ -1084,19 +1091,19 @@ class _AudioOnlyPanel extends ConsumerWidget {
                             children: [
                               _OverlayButton(
                                 icon: skipBackIcon(options.skipBack),
-                                label: 'Reculer de ${options.skipBack} secondes',
+                                label: context.l10n.playerSkipBack(options.skipBack),
                                 size: 22,
                                 onTap: player.skipBackward,
                               ),
                               _OverlayButton(
                                 icon: now.playing ? CupertinoIcons.pause_fill : CupertinoIcons.play_fill,
-                                label: now.playing ? 'Pause' : 'Lecture',
+                                label: now.playing ? context.l10n.playerPause : context.l10n.playerPlay,
                                 size: 26,
                                 onTap: player.toggle,
                               ),
                               _OverlayButton(
                                 icon: skipForwardIcon(options.skipForward),
-                                label: 'Avancer de ${options.skipForward} secondes',
+                                label: context.l10n.playerSkipForward(options.skipForward),
                                 size: 22,
                                 onTap: player.skipForward,
                               ),
@@ -1148,13 +1155,13 @@ class _EpisodePanel extends ConsumerWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'À suivre',
+                          context.l10n.videoUpNext,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: AppText.headline.copyWith(fontWeight: FontWeight.w700),
                         ),
                         Text(
-                          '${summary.title} · ${episodes.length} épisodes',
+                          context.l10n.videoSeriesEpisodes(summary.title, episodes.length),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: AppText.caption1.tint(c.secondaryLabel),
@@ -1169,7 +1176,7 @@ class _EpisodePanel extends ConsumerWidget {
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Text('Lecture auto', maxLines: 1, style: AppText.caption1Emphasized.tint(c.secondaryLabel)),
+                    Text(context.l10n.videoAutoplayShort, maxLines: 1, style: AppText.caption1Emphasized.tint(c.secondaryLabel)),
                     const SizedBox(width: 6),
                     CupertinoSwitch(
                       value: autoplay,
@@ -1211,7 +1218,7 @@ class _EpisodeRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = teaching;
-    final meta = [if (t.episodeNumber != null) 'Épisode ${t.episodeNumber}', t.isVideo ? 'Vidéo' : 'Audio'].join(' · ');
+    final meta = [if (t.episodeNumber != null) context.l10n.playerEpisodeNumber(t.episodeNumber!), t.isVideo ? context.l10n.playerVideo : context.l10n.playerAudio].join(' · ');
     return Semantics(
       button: onTap != null,
       selected: current,
@@ -1263,7 +1270,7 @@ class _EpisodeRow extends StatelessWidget {
                       style: current ? AppText.subheadlineEmphasized.tint(context.colors.accentText) : AppText.subheadlineEmphasized,
                     ),
                     Text(
-                      current ? 'En cours · $meta' : meta,
+                      current ? context.l10n.playerCurrentMeta(meta) : meta,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: AppText.caption1.tint(context.colors.secondaryLabel),
@@ -1324,7 +1331,7 @@ class _FullscreenVideoState extends State<_FullscreenVideo> {
     SystemChrome.setPreferredOrientations(
       _locked ? (portrait ? const [DeviceOrientation.portraitUp] : _landscape) : DeviceOrientation.values,
     );
-    showToast(context, _locked ? 'Orientation verrouillée.' : 'L’image suit la rotation du téléphone.');
+    showToast(context, _locked ? context.l10n.videoOrientationLocked : context.l10n.videoOrientationFollows);
   }
 
   @override

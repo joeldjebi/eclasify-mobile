@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/api/catalog.dart';
 import '../../core/api/engagement_state.dart';
 import '../../core/api/models.dart';
+import '../../core/i18n/i18n.dart';
 import '../../core/player/downloads.dart';
 import '../../core/storage/local_store.dart';
 import '../../core/storage/playback_history.dart';
@@ -31,6 +32,7 @@ class LibraryScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final c = context.colors;
+    final l10n = context.l10n;
     final tab = ref.watch(libraryTabProvider);
     final history = ref.watch(playbackHistoryProvider);
     final favorites = ref.watch(favoritesProvider);
@@ -42,46 +44,45 @@ class LibraryScreen extends ConsumerWidget {
 
     final List<Widget> body = switch (tab) {
       'favorites' => favorites.isEmpty
-          ? [const EmptyState(icon: CupertinoIcons.heart, title: 'Aucun favori', message: 'Touchez ♥ sur un message pour le retrouver ici.')]
+          ? [EmptyState(icon: CupertinoIcons.heart, title: l10n.libraryNoFavorites, message: l10n.libraryNoFavoritesMessage)]
           : [
-              _Summary('${favorites.length} message${favorites.length > 1 ? 's' : ''} aimé${favorites.length > 1 ? 's' : ''}'),
+              _Summary(l10n.libraryFavoritesCount(favorites.length)),
               for (final e in favorites)
                 HistoryRow(
                   key: ValueKey('fav-${e.id}'),
                   entry: e,
-                  removeLabel: 'Je n’aime plus',
+                  removeLabel: l10n.libraryUnlike,
                   onRemove: () => ref.read(likesProvider.notifier).toggle(e.toTeaching()),
                 ),
             ],
       'downloads' => downloads.isEmpty
           ? [
-              const EmptyState(
+              EmptyState(
                 icon: CupertinoIcons.arrow_down_circle,
-                title: 'Rien de téléchargé',
-                message: 'Téléchargez un message depuis le lecteur pour l’écouter sans connexion. La taille s’affiche avant.',
+                title: l10n.libraryNoDownloads,
+                message: l10n.libraryNoDownloadsMessage,
               ),
             ]
           : [
-              _Summary(
-                  '${downloads.length} message${downloads.length > 1 ? 's' : ''} · ${formatBytes(totalBytes)} sur le téléphone'),
+              _Summary(l10n.libraryDownloadsSummary(downloads.length, formatBytes(totalBytes))),
               for (final d in downloads.values) _DownloadRow(download: d),
               Padding(
                 padding: const EdgeInsets.fromLTRB(16, 10, 16, 0),
                 child: Text(
                   (ref.watch(settingsProvider)['wifiOnly'] ?? true)
-                      ? 'Téléchargements en Wi-Fi uniquement (réglable dans Profil). Glissez une ligne pour libérer de la place.'
-                      : 'Glissez une ligne pour libérer de la place.',
+                      ? l10n.libraryDownloadsWifiHint
+                      : l10n.libraryDownloadsHint,
                   style: AppText.caption1.tint(c.tertiaryLabel),
                 ),
               ),
             ],
       'subscriptions' => (follows.isEmpty && preachers.isEmpty && series.isEmpty)
-          ? [const EmptyState(icon: CupertinoIcons.person_2, title: 'Aucun abonnement', message: 'Suivez des pasteurs et des églises depuis Explorer.')]
+          ? [EmptyState(icon: CupertinoIcons.person_2, title: l10n.libraryNoSubscriptions, message: l10n.libraryNoSubscriptionsMessage)]
           : [
               if (preachers.isNotEmpty)
                 Padding(
                   padding: const EdgeInsets.only(bottom: 20),
-                  child: InsetGroup(header: 'Pasteurs', dividerIndent: 68, children: [
+                  child: InsetGroup(header: l10n.libraryPastors, dividerIndent: 68, children: [
                     for (final p in preachers)
                       InsetRow(
                         leading: PreacherAvatar(person: p, size: 40),
@@ -94,18 +95,18 @@ class LibraryScreen extends ConsumerWidget {
               if (follows.isNotEmpty)
                 Padding(
                   padding: const EdgeInsets.only(bottom: 20),
-                  child: InsetGroup(header: 'Églises', dividerIndent: 68, children: [
+                  child: InsetGroup(header: l10n.libraryChurches, dividerIndent: 68, children: [
                     for (final o in follows)
                       InsetRow(
                         leading: OrgAvatar(seed: o.id, name: o.name, acronym: o.acronym, imageUrl: o.logoUrl, size: 40),
                         title: o.name,
-                        subtitle: 'Ministère vérifié',
+                        subtitle: l10n.orgVerifiedMinistry,
                         onTap: () => context.openOrg(o.slug),
                       ),
                   ]),
                 ),
               if (series.isNotEmpty)
-                InsetGroup(header: 'Séries suivies', dividerIndent: 68, children: [
+                InsetGroup(header: l10n.libraryFollowedSeries, dividerIndent: 68, children: [
                   for (final s in series)
                     InsetRow(
                       leading: Cover(seed: s.seed ?? s.id, size: 40, radius: 6, label: null),
@@ -117,10 +118,10 @@ class LibraryScreen extends ConsumerWidget {
             ],
       _ => history.isEmpty
           ? [
-              const EmptyState(
+              EmptyState(
                 icon: CupertinoIcons.clock,
-                title: 'Rien d’écouté pour l’instant',
-                message: 'Les messages que vous écoutez apparaîtront ici. La lecture reprendra là où vous l’avez laissée.',
+                title: l10n.libraryNoHistory,
+                message: l10n.libraryNoHistoryMessage,
               ),
             ]
           : [
@@ -128,14 +129,14 @@ class LibraryScreen extends ConsumerWidget {
                 padding: const EdgeInsets.fromLTRB(16, 0, 4, 0),
                 child: Row(children: [
                   Expanded(
-                    child: Text('${history.length} message${history.length > 1 ? 's' : ''} écouté${history.length > 1 ? 's' : ''} récemment',
+                    child: Text(l10n.libraryHistoryCount(history.length),
                         style: AppText.footnote.tint(c.secondaryLabel).tabular),
                   ),
                   CupertinoButton(
                     padding: const EdgeInsets.symmetric(horizontal: 12),
                     minimumSize: const Size(0, 36),
                     onPressed: () => confirmClearHistory(context, ref),
-                    child: Text('Effacer', style: AppText.footnote.tint(c.accentText)),
+                    child: Text(l10n.libraryClear, style: AppText.footnote.tint(c.accentText)),
                   ),
                 ]),
               ),
@@ -145,11 +146,11 @@ class LibraryScreen extends ConsumerWidget {
 
     return LargeTitlePage(
       reselectTab: 3,
-      title: 'Bibliothèque',
+      title: l10n.libraryTitle,
       onRefresh: () => refreshLibrary(ref),
       trailing: Semantics(
         button: true,
-        label: 'Mon profil',
+        label: l10n.libraryMyProfile,
         child: GestureDetector(onTap: context.openProfile, child: const MyAvatar(size: 32)),
       ),
       slivers: [
@@ -158,7 +159,12 @@ class LibraryScreen extends ConsumerWidget {
             padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
             child: Segmented<String>(
               value: tab,
-              segments: const {'recent': 'Récents', 'favorites': 'Favoris', 'downloads': 'Téléchargés', 'subscriptions': 'Abonnements'},
+              segments: {
+                'recent': l10n.libraryTabRecent,
+                'favorites': l10n.libraryTabFavorites,
+                'downloads': l10n.libraryTabDownloads,
+                'subscriptions': l10n.libraryTabSubscriptions,
+              },
               onChanged: (v) => ref.read(libraryTabProvider.notifier).set(v),
             ),
           ),
@@ -196,11 +202,11 @@ class _DownloadRow extends ConsumerWidget {
         alignment: Alignment.centerRight,
         padding: const EdgeInsets.only(right: 20),
         color: c.danger,
-        child: Text('Supprimer', style: AppText.subheadlineEmphasized.tint(AppColors.onMedia)),
+        child: Text(context.l10n.libraryDelete, style: AppText.subheadlineEmphasized.tint(AppColors.onMedia)),
       ),
       onDismissed: (_) {
         ref.read(downloadsProvider.notifier).remove(d.id);
-        showToast(context, 'Retiré du téléphone.', kind: BannerKind.success);
+        showToast(context, context.l10n.libraryRemovedFromPhone, kind: BannerKind.success);
       },
       child: Pressable(
         scale: 0.985,
@@ -233,7 +239,7 @@ class _DownloadRow extends ConsumerWidget {
                 Text(d.title, maxLines: 2, overflow: TextOverflow.ellipsis, style: AppText.subheadlineEmphasized.copyWith(height: 1.25)),
                 Text('${d.preacher} · ${d.orgName}', maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.footnote.tint(c.secondaryLabel)),
                 Row(children: [
-                  Icon(CupertinoIcons.arrow_down_circle_fill, size: 13, color: c.accentText, semanticLabel: 'Disponible hors ligne'),
+                  Icon(CupertinoIcons.arrow_down_circle_fill, size: 13, color: c.accentText, semanticLabel: context.l10n.libraryAvailableOffline),
                   const SizedBox(width: 4),
                   Flexible(
                     child: Text('${formatBytes(d.sizeBytes)} · ${formatDuration(d.durationSec)}',

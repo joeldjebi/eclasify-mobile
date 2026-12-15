@@ -6,6 +6,7 @@ import '../../core/api/catalog.dart';
 import '../../core/api/engagement.dart';
 import '../../core/api/engagement_state.dart';
 import '../../core/api/models.dart';
+import '../../core/i18n/i18n.dart';
 import '../../core/lives/lives_state.dart';
 import '../../core/storage/local_store.dart';
 import '../../router.dart';
@@ -27,6 +28,7 @@ class ExploreScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final c = context.colors;
+    final l10n = context.l10n;
     final themes = ref.watch(themesProvider);
     final orgs = ref.watch(organizationsProvider(null));
     final preachers = ref.watch(preachersProvider);
@@ -37,7 +39,7 @@ class ExploreScreen extends ConsumerWidget {
 
     return LargeTitlePage(
       reselectTab: 1,
-      title: 'Explorer',
+      title: l10n.exploreTitle,
       onRefresh: () async {
         ref.read(catalogSeedProvider.notifier).reshuffle();
         ref.invalidate(themesProvider);
@@ -51,7 +53,7 @@ class ExploreScreen extends ConsumerWidget {
             padding: const EdgeInsets.fromLTRB(16, 0, 16, 18),
             child: Semantics(
               button: true,
-              label: 'Rechercher',
+              label: l10n.exploreSearch,
               child: GestureDetector(
                 onTap: () => context.push('/explore/search'),
                 child: Container(
@@ -62,7 +64,7 @@ class ExploreScreen extends ConsumerWidget {
                     Icon(CupertinoIcons.search, color: c.secondaryLabel, size: 19),
                     const SizedBox(width: 6),
                     Expanded(
-                      child: Text('Un besoin, un pasteur, une église…',
+                      child: Text(l10n.exploreSearchPlaceholder,
                           maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.body.tint(c.secondaryLabel)),
                     ),
                   ]),
@@ -75,7 +77,7 @@ class ExploreScreen extends ConsumerWidget {
         if (themes.isLoading && !themes.hasValue)
           SliverToBoxAdapter(child: ThemeGridSkeleton(tileWidth: tile))
         else if (exploreThemes.isNotEmpty) ...[
-          const SliverToBoxAdapter(child: Padding(padding: EdgeInsets.symmetric(horizontal: 16), child: SectionTitle('Par besoin', compact: true))),
+          SliverToBoxAdapter(child: Padding(padding: const EdgeInsets.symmetric(horizontal: 16), child: SectionTitle(l10n.exploreByNeed, compact: true))),
           SliverToBoxAdapter(
             child: Padding(
               key: const ValueKey('explore-themes'),
@@ -90,23 +92,23 @@ class ExploreScreen extends ConsumerWidget {
           child: Padding(
             padding: const EdgeInsets.only(bottom: 24),
             child: InsetGroup(
-              header: 'Par format',
+              header: l10n.exploreByFormat,
               children: [
-                InsetRow(icon: CupertinoIcons.headphones, title: 'Audio', onTap: () => context.push('/explore/format/audio')),
+                InsetRow(icon: CupertinoIcons.headphones, title: l10n.exploreFormatAudio, onTap: () => context.push('/explore/format/audio')),
                 InsetRow(
                     icon: CupertinoIcons.play_rectangle_fill,
                     iconColor: AppColors.pink,
-                    title: 'Vidéo',
+                    title: l10n.exploreFormatVideo,
                     onTap: () => context.push('/explore/format/video')),
                 InsetRow(
                     icon: CupertinoIcons.square_stack_fill,
                     iconColor: AppColors.indigo,
-                    title: 'Séries & podcasts',
+                    title: l10n.exploreFormatSeries,
                     onTap: () => context.push('/explore/format/series')),
                 InsetRow(
                     icon: CupertinoIcons.timer,
                     iconColor: AppColors.teal,
-                    title: 'Courts (< 10 min)',
+                    title: l10n.exploreFormatShort,
                     onTap: () => context.push('/explore/format/short')),
               ],
             ),
@@ -119,21 +121,21 @@ class ExploreScreen extends ConsumerWidget {
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 16),
-                child: SectionTitle('Pasteurs', compact: true, onAction: () => openSeeAll(context, ref, const SeeAllList(SeeAllKind.preachers))),
+                child: SectionTitle(l10n.explorePastors, compact: true, onAction: () => openSeeAll(context, ref, const SeeAllList(SeeAllKind.preachers))),
               ),
               preacherShelf(context, ref, preachers.value!),
             ]),
           ),
         // Classements (popularité) : ils ont quitté l'accueil, qui met en avant l'impact des messages
-        const SliverToBoxAdapter(
+        SliverToBoxAdapter(
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            RankingShelf(key: ValueKey('explore-most-liked'), title: 'Les plus aimés', type: RankingType.mostLiked),
-            RankingShelf(key: ValueKey('explore-most-shared'), title: 'Les plus partagés', type: RankingType.mostShared),
-            RankingShelf(key: ValueKey('explore-rising'), title: 'En progression', type: RankingType.rising),
+            RankingShelf(key: const ValueKey('explore-most-liked'), title: l10n.exploreMostLiked, type: RankingType.mostLiked),
+            RankingShelf(key: const ValueKey('explore-most-shared'), title: l10n.exploreMostShared, type: RankingType.mostShared),
+            RankingShelf(key: const ValueKey('explore-rising'), title: l10n.exploreRising, type: RankingType.rising),
           ]),
         ),
-        const SliverToBoxAdapter(
-            child: Padding(padding: EdgeInsets.symmetric(horizontal: 16), child: SectionTitle('Églises vérifiées', compact: true))),
+        SliverToBoxAdapter(
+            child: Padding(padding: const EdgeInsets.symmetric(horizontal: 16), child: SectionTitle(l10n.exploreVerifiedChurches, compact: true))),
         orgs.when(
           loading: () => SliverToBoxAdapter(child: OrgListSkeleton(announce: !(preachers.isLoading && !preachers.hasValue))),
           error: (e, _) => SliverToBoxAdapter(child: ErrorView(error: e, onRetry: () => ref.invalidate(organizationsProvider))),
@@ -158,7 +160,7 @@ class ThemeTile extends StatelessWidget {
     final tint = themeTint(theme.slug);
     return Semantics(
       button: true,
-      label: '${theme.name}${theme.count == null || theme.count == 0 ? '' : ', ${theme.count} messages'}',
+      label: context.l10n.exploreThemeSemantics(theme.name, theme.count ?? 0),
       excludeSemantics: true,
       child: Pressable(
         onTap: () => context.openTheme(theme.slug),
@@ -179,7 +181,7 @@ class ThemeTile extends StatelessWidget {
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
                 Text(theme.name, maxLines: 2, overflow: TextOverflow.ellipsis, style: AppText.subheadlineEmphasized.copyWith(fontWeight: FontWeight.w600, height: 1.2)),
                 if (theme.count != null)
-                  Text(theme.count == 0 ? 'Bientôt' : '${theme.count} message${theme.count! > 1 ? 's' : ''}',
+                  Text(theme.count == 0 ? context.l10n.exploreThemeSoon : context.l10n.exploreThemeCount(theme.count!),
                       maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.caption1.tint(c.secondaryLabel).tabular),
               ]),
             ),
@@ -224,8 +226,8 @@ class OrgListTile extends ConsumerWidget {
                   Text(
                     subtitle ??
                         [
-                          org.countryName ?? 'Ministère vérifié',
-                          if (org.followerCount != null) '${formatCount(org.followerCount!)} abonnés',
+                          org.countryName ?? context.l10n.orgVerifiedMinistry,
+                          if (org.followerCount != null) context.l10n.orgFollowers(formatCount(org.followerCount!)),
                         ].join(' · '),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
@@ -242,7 +244,7 @@ class OrgListTile extends ConsumerWidget {
           compact: true,
           following: following,
           onPressed: () async {
-            if (!following && !await requireLogin(context, ref, reason: 'suivre ${org.name}')) return;
+            if (!following && !await requireLogin(context, ref, reason: context.l10n.orgFollowLoginReason(org.name))) return;
             toggleOrgFollow(ref, org);
           },
         ),

@@ -28,6 +28,7 @@ import 'comments_demo.dart';
 
 import 'api_client.dart';
 import 'friendly_errors.dart';
+import '../i18n/i18n.dart';
 
 /// Longueur maximale d'un commentaire (même règle que le serveur).
 const commentMaxLength = 1000;
@@ -37,11 +38,13 @@ const commentEditWindow = Duration(minutes: 15);
 
 /// Badge de l'auteur : pasteur de l'enseignement ou équipe de l'église.
 enum CommentBadge {
-  preacher('Pasteur'),
-  churchStaff('Équipe de l’église');
+  preacher,
+  churchStaff;
 
-  const CommentBadge(this.label);
-  final String label;
+  String get label => switch (this) {
+        preacher => AppLanguage.l10n.commentsBadgePreacher,
+        churchStaff => AppLanguage.l10n.commentsBadgeChurchStaff,
+      };
 
   static CommentBadge? parse(Object? v) => switch (v) {
     'PREACHER' => CommentBadge.preacher,
@@ -52,25 +55,39 @@ enum CommentBadge {
 
 /// Tri de la liste : « Top » (épinglé, puis les plus aimés) ou « Récents ».
 enum CommentSort {
-  top('top', 'Top'),
-  recent('recent', 'Récents');
+  top('top'),
+  recent('recent');
 
-  const CommentSort(this.api, this.label);
+  const CommentSort(this.api);
   final String api;
-  final String label;
+
+  String get label => switch (this) {
+        top => AppLanguage.l10n.commentsSortTop,
+        recent => AppLanguage.l10n.commentsSortRecent,
+      };
 }
 
 /// Motif d'un signalement.
 enum CommentReportReason {
-  spam('SPAM', 'Spam ou publicité'),
-  abuse('ABUSE', 'Insulte ou harcèlement'),
-  hate('HATE', 'Propos haineux'),
-  offTopic('OFF_TOPIC', 'Hors sujet'),
-  other('OTHER', 'Autre raison');
+  spam('SPAM'),
+  abuse('ABUSE'),
+  hate('HATE'),
+  offTopic('OFF_TOPIC'),
+  other('OTHER');
 
-  const CommentReportReason(this.api, this.label);
+  const CommentReportReason(this.api);
   final String api;
-  final String label;
+
+  String get label {
+    final l = AppLanguage.l10n;
+    return switch (this) {
+      spam => l.commentsReportSpam,
+      abuse => l.commentsReportAbuse,
+      hate => l.commentsReportHate,
+      offTopic => l.commentsReportOffTopic,
+      other => l.commentsReportOther,
+    };
+  }
 }
 
 class CommentAuthor {
@@ -84,7 +101,7 @@ class CommentAuthor {
     final full = [j['firstName'], j['lastName']].whereType<String>().where((s) => s.trim().isNotEmpty).join(' ');
     return CommentAuthor(
       id: (j['id'] as String?) ?? '',
-      name: (j['name'] as String?) ?? (full.isEmpty ? 'Fidèle' : full),
+      name: (j['name'] as String?) ?? (full.isEmpty ? AppLanguage.l10n.commentsAuthorFallback : full),
       avatarUrl: j['avatarUrl'] as String?,
       badge: CommentBadge.parse(j['badge']),
     );
@@ -219,12 +236,13 @@ String commentErrorText(Object e) {
   if (e is ApiException) {
     final specific = !looksTechnical(e.message) && e.message != messageForStatus(e.status);
     if (specific) return e.message;
+    final l = AppLanguage.l10n;
     return switch (e.status) {
-      400 => 'Un commentaire compte jusqu’à $commentMaxLength caractères et 2 liens. Ajustez-le puis réessayez.',
-      403 => 'Les commentaires ne sont pas ouverts ici, mais vous pouvez toujours écouter et partager ce message.',
-      404 => 'Ce commentaire n’est plus disponible.',
-      409 => 'C’est noté : ce commentaire est déjà publié.',
-      429 => 'Doucement 🙂 Patientez quelques minutes avant de commenter à nouveau.',
+      400 => l.commentsErrorTooLong(commentMaxLength),
+      403 => l.commentsErrorClosed,
+      404 => l.commentsErrorGone,
+      409 => l.commentsErrorDuplicate,
+      429 => l.commentsErrorRateLimited,
       _ => friendlyMessage(e),
     };
   }

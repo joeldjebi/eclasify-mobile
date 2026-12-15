@@ -7,6 +7,7 @@ import 'package:just_audio_background/just_audio_background.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'core/api/engagement_state.dart';
+import 'core/i18n/i18n.dart';
 import 'core/lives/live_alerts.dart';
 import 'core/lives/live_models.dart';
 import 'core/lives/live_sync.dart';
@@ -21,20 +22,24 @@ import 'ui/tokens.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  final prefs = await SharedPreferences.getInstance();
+  // Langue de départ (choix enregistré, sinon celle du téléphone) : nom du canal de notification
+  final pref = LanguagePref.parse(prefs.getString(LanguagePrefNotifier.key));
+  final startL10n = lookupAppLocalizations(Locale(pref == LanguagePref.system ? deviceLanguage() : pref.name));
 
   // Lecture en arrière-plan : commandes sur l'écran verrouillé et dans les notifications
   await JustAudioBackground.init(
     androidNotificationChannelId: 'com.eclesify.audio',
-    androidNotificationChannelName: 'Lecture Eclesify',
+    androidNotificationChannelName: startL10n.audioNotificationChannelName,
     androidNotificationOngoing: true,
   );
   final session = await AudioSession.instance;
   await session.configure(const AudioSessionConfiguration.speech());
 
-  await initializeDateFormatting('fr_FR');
+  // Formats des dates dans les langues de l'app (français, anglais)
+  await initializeDateFormatting();
   // Rappels des directs : fuseau de la Côte d'Ivoire par défaut
   initLiveTimeZones();
-  final prefs = await SharedPreferences.getInstance();
 
   runApp(ProviderScope(
     overrides: [
@@ -42,8 +47,8 @@ Future<void> main() async {
       // Direct d'une église suivie qui commence pendant qu'on utilise l'app : bannière « Regarder »
       liveInAppNoticeProvider.overrideWith((ref) => (LivePublic live) => showBanner(
             null,
-            '${live.org.name} est en direct : ${live.title}',
-            action: 'Regarder',
+            ref.read(l10nProvider).liveInAppNotice(live.org.name, live.title),
+            action: ref.read(l10nProvider).liveInAppNoticeWatch,
             onAction: () => ref.read(routerProvider).push('/live/${live.id}'),
             duration: const Duration(seconds: 6),
           )),
@@ -59,15 +64,26 @@ class EclesifyApp extends ConsumerStatefulWidget {
   ConsumerState<EclesifyApp> createState() => _EclesifyAppState();
 }
 
-class _EclesifyAppState extends ConsumerState<EclesifyApp> {
+class _EclesifyAppState extends ConsumerState<EclesifyApp> with WidgetsBindingObserver {
   static final _light = buildTheme(Brightness.light);
   static final _dark = buildTheme(Brightness.dark);
 
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     _initLiveNotifications();
   }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  /// Langue du téléphone changée dans les réglages : suivie si le choix est « Automatique ».
+  @override
+  void didChangeLocales(List<Locale>? locales) => ref.read(deviceLanguageProvider.notifier).refresh();
 
   /// Notifications des directs : une notification touchée ouvre l'écran du direct, y compris
   /// quand elle a lancé l'app.
@@ -100,13 +116,16 @@ class _EclesifyAppState extends ConsumerState<EclesifyApp> {
       ref.read(resumeNoticeProvider.notifier).clear();
     });
     return MaterialApp.router(
-      title: 'Eclesify',
       debugShowCheckedModeBanner: false,
       theme: _light,
       darkTheme: _dark,
       // Automatique (réglage du téléphone) par défaut ; Clair ou Sombre au choix dans le profil
       themeMode: ref.watch(themeModeProvider),
-      locale: const Locale('fr', 'FR'),
+      // Langue choisie dans Profil → Langue (par défaut celle du téléphone : anglais ou français)
+      locale: Locale(ref.watch(appLanguageProvider)),
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
+      onGenerateTitle: (context) => context.l10n.appTitle,
       routerConfig: ref.watch(routerProvider),
       // Taille du texte des réglages du téléphone (Dynamic Type, taille de police Android) :
       // respectée, mais bornée pour garder des mises en page lisibles

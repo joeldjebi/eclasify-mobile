@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 
+import '../i18n/i18n.dart';
 import 'api_client.dart';
 
 /// Messages montrés aux fidèles quand quelque chose n'aboutit pas.
@@ -11,22 +12,23 @@ import 'api_client.dart';
 /// Règle d'Eclesify : jamais de message technique ni alarmant (pas de code HTTP, pas de
 /// « Error », pas de rouge). Toujours une phrase rassurante, avec une piste pour continuer.
 /// Le détail technique part dans les journaux (`debugPrint`), jamais à l'écran.
+/// Textes dans la langue de l'app (au moment de l'erreur).
 abstract final class FriendlyMessages {
-  static const offline = 'Vous semblez hors connexion. Vos messages téléchargés restent disponibles.';
-  static const slow = 'La connexion est un peu lente. Réessayez dans un instant.';
-  static const server = 'Petit contretemps de notre côté. Réessayez dans un instant.';
-  static const maintenance = 'Eclesify fait une courte pause. Réessayez dans un instant.';
-  static const generic = 'Ça n’a pas fonctionné cette fois-ci. Réessayez dans un instant.';
-  static const badRequest = 'Certaines informations sont à vérifier. Corrigez-les puis réessayez.';
-  static const session = 'Pour continuer, reconnectez-vous en un instant.';
-  static const forbidden = 'Cet espace ne vous est pas encore ouvert.';
-  static const notFound = 'Ce message n’est plus disponible, découvrez d’autres prédications.';
-  static const conflict = 'C’est déjà fait : rien à changer.';
-  static const tooLarge = 'Ce fichier est un peu lourd (max 300 Mo). Essayez une version plus légère.';
-  static const unsupported = 'Ce format n’est pas pris en charge. Essayez avec un autre fichier.';
-  static const rateLimited = 'Doucement 🙂 Patientez quelques secondes avant de réessayer.';
-  static const playback = 'La lecture n’a pas pu démarrer. Vérifiez votre connexion et réessayez.';
-  static const download = 'Le téléchargement n’a pas pu aboutir. Réessayez une fois connecté au Wi-Fi ou au réseau mobile.';
+  static String get offline => AppLanguage.l10n.errorOffline;
+  static String get slow => AppLanguage.l10n.errorSlow;
+  static String get server => AppLanguage.l10n.errorServer;
+  static String get maintenance => AppLanguage.l10n.errorMaintenance;
+  static String get generic => AppLanguage.l10n.errorGeneric;
+  static String get badRequest => AppLanguage.l10n.errorBadRequest;
+  static String get session => AppLanguage.l10n.errorSession;
+  static String get forbidden => AppLanguage.l10n.errorForbidden;
+  static String get notFound => AppLanguage.l10n.errorNotFound;
+  static String get conflict => AppLanguage.l10n.errorConflict;
+  static String get tooLarge => AppLanguage.l10n.errorTooLarge;
+  static String get unsupported => AppLanguage.l10n.errorUnsupported;
+  static String get rateLimited => AppLanguage.l10n.errorRateLimited;
+  static String get playback => AppLanguage.l10n.errorPlayback;
+  static String get download => AppLanguage.l10n.errorDownload;
 }
 
 /// Nature d'un problème, pour choisir l'illustration et l'action proposée.
@@ -55,10 +57,19 @@ final _technical = RegExp(
 );
 final _alwaysTechnical = RegExp(r'Exception|Error:|Prisma|SQL|ECONN|Dio|errno|HttpException|^Erreur \d+|^Une erreur est survenue');
 
-/// Vrai si un message n'est pas fait pour être lu par un fidèle (anglais, technique).
+/// Termes techniques d'un message en anglais (app en anglais : l'API rédige alors ses phrases
+/// en anglais, seules celles-ci sont écartées).
+final _technicalEnglish = RegExp(
+  r'\b(exception|unexpected|unauthorized|forbidden|bad request|not found|internal server|validation failed|json|property|token|socket|timeout|null|undefined|status code|entity)\b',
+  caseSensitive: false,
+);
+
+/// Vrai si un message n'est pas fait pour être lu par un fidèle (technique ; en français,
+/// aussi un message anglais).
 bool looksTechnical(String message) {
   if (_alwaysTechnical.hasMatch(message)) return true;
   final ascii = RegExp(r'^[\x20-\x7E]*$').hasMatch(message);
+  if (AppLanguage.current == 'en') return ascii && _technicalEnglish.hasMatch(message);
   return ascii && _technical.hasMatch(message);
 }
 
@@ -92,7 +103,7 @@ ApiException apiExceptionFromDio(DioException e) {
       DioExceptionType.receiveTimeout ||
       DioExceptionType.sendTimeout =>
         FriendlyMessages.slow,
-      DioExceptionType.cancel => 'Action annulée. Vous pouvez la relancer quand vous voulez.',
+      DioExceptionType.cancel => AppLanguage.l10n.errorCancelled,
       _ => FriendlyMessages.offline,
     };
     return ApiException(message, null, body);

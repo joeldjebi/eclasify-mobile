@@ -19,20 +19,28 @@
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../i18n/i18n.dart';
 import 'api_client.dart';
 import 'catalog.dart';
 import 'models.dart';
 
 /// Classements proposés.
 enum RankingType {
-  trending('trending', 'Tendances'),
-  mostLiked('most_liked', 'Plus aimés'),
-  mostShared('most_shared', 'Plus partagés'),
-  rising('rising', 'En progression');
+  trending('trending'),
+  mostLiked('most_liked'),
+  mostShared('most_shared'),
+  rising('rising');
 
-  const RankingType(this.api, this.label);
+  const RankingType(this.api);
   final String api;
-  final String label;
+
+  /// Libellé dans la langue de l'app.
+  String get label => switch (this) {
+        trending => AppLanguage.l10n.rankingTrending,
+        mostLiked => AppLanguage.l10n.rankingMostLiked,
+        mostShared => AppLanguage.l10n.rankingMostShared,
+        rising => AppLanguage.l10n.rankingRising,
+      };
 }
 
 /// Résultat d'un classement ; [provisional] : calculé par l'app faute de route de classement.
@@ -48,21 +56,25 @@ typedef RankingQuery = ({RankingType type, int days, String? theme, int limit});
 /// Canal d'un partage (statistiques des partages ouverts).
 enum ShareChannel { whatsapp, facebook, copy, other }
 
-/// Thèmes par défaut (mêmes slugs que l'API) si la route des thèmes n'est pas disponible.
-final defaultThemes = [
-  ThemeInfo(slug: 'foi', name: 'Foi', iconKey: 'faith'),
-  ThemeInfo(slug: 'priere', name: 'Prière', iconKey: 'prayer'),
-  ThemeInfo(slug: 'famille-couple', name: 'Famille & couple', iconKey: 'family'),
-  ThemeInfo(slug: 'guerison-delivrance', name: 'Guérison & délivrance', iconKey: 'healing'),
-  ThemeInfo(slug: 'finances-travail', name: 'Finances & travail', iconKey: 'finance'),
-  ThemeInfo(slug: 'jeunesse', name: 'Jeunesse', iconKey: 'youth'),
-  ThemeInfo(slug: 'louange-adoration', name: 'Louange & adoration', iconKey: 'worship'),
-  ThemeInfo(slug: 'evangelisation', name: 'Évangélisation', iconKey: 'evangelism'),
-  ThemeInfo(slug: 'saint-esprit', name: 'Saint-Esprit', iconKey: 'holy-spirit'),
-  ThemeInfo(slug: 'esperance-consolation', name: 'Espérance & consolation', iconKey: 'hope'),
-  ThemeInfo(slug: 'sagesse', name: 'Sagesse', iconKey: 'wisdom'),
-  ThemeInfo(slug: 'vie-chretienne', name: 'Vie chrétienne', iconKey: 'christian-life'),
-];
+/// Thèmes par défaut (mêmes slugs que l'API) si la route des thèmes n'est pas disponible,
+/// nommés dans la langue de l'app.
+List<ThemeInfo> get defaultThemes {
+  final l10n = AppLanguage.l10n;
+  return [
+    ThemeInfo(slug: 'foi', name: l10n.themeDefaultFaith, iconKey: 'faith'),
+    ThemeInfo(slug: 'priere', name: l10n.themeDefaultPrayer, iconKey: 'prayer'),
+    ThemeInfo(slug: 'famille-couple', name: l10n.themeDefaultFamily, iconKey: 'family'),
+    ThemeInfo(slug: 'guerison-delivrance', name: l10n.themeDefaultHealing, iconKey: 'healing'),
+    ThemeInfo(slug: 'finances-travail', name: l10n.themeDefaultFinance, iconKey: 'finance'),
+    ThemeInfo(slug: 'jeunesse', name: l10n.themeDefaultYouth, iconKey: 'youth'),
+    ThemeInfo(slug: 'louange-adoration', name: l10n.themeDefaultWorship, iconKey: 'worship'),
+    ThemeInfo(slug: 'evangelisation', name: l10n.themeDefaultEvangelism, iconKey: 'evangelism'),
+    ThemeInfo(slug: 'saint-esprit', name: l10n.themeDefaultHolySpirit, iconKey: 'holy-spirit'),
+    ThemeInfo(slug: 'esperance-consolation', name: l10n.themeDefaultHope, iconKey: 'hope'),
+    ThemeInfo(slug: 'sagesse', name: l10n.themeDefaultWisdom, iconKey: 'wisdom'),
+    ThemeInfo(slug: 'vie-chretienne', name: l10n.themeDefaultChristianLife, iconKey: 'christian-life'),
+  ];
+}
 
 /// Thèmes qui ont au moins un message (nombre inconnu : gardé).
 List<ThemeInfo> nonEmptyThemes(Iterable<ThemeInfo> themes) => [for (final t in themes) if ((t.count ?? 1) > 0) t];
@@ -234,7 +246,7 @@ class EngagementRepository {
     if (detail != null) return detail;
     final byFilter = await _try('preacherFilter', () async => (await catalog.teachings(preacherId: id, limit: 50)).items);
     final teachings = byFilter ?? (await _pool()).where((t) => t.preacher.id == id).toList();
-    if (teachings.isEmpty) throw ApiException('Pasteur introuvable.', 404);
+    if (teachings.isEmpty) throw ApiException(AppLanguage.l10n.errorPastorNotFound, 404);
     return PreacherDetail(preacher: Preacher.fromTeachings(teachings), teachings: teachings, series: _seriesOf(teachings));
   }
 

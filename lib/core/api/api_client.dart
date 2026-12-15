@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
 import '../config.dart';
+import '../i18n/i18n.dart';
 import 'friendly_errors.dart';
 
 /// Erreur lisible renvoyée par l'API.
@@ -48,10 +49,13 @@ class TokenStore {
 
 final tokenStoreProvider = Provider((_) => TokenStore());
 
-final apiProvider = Provider<ApiClient>((ref) => ApiClient(ref.read(tokenStoreProvider)));
+final apiProvider = Provider<ApiClient>(
+    (ref) => ApiClient(ref.read(tokenStoreProvider), languageOf: () => ref.read(appLanguageProvider)));
 
 class ApiClient {
-  ApiClient(this.tokens) {
+  /// [languageOf] : langue des réponses (en-tête `Accept-Language` de chaque requête : données
+  /// de référence et messages d'erreur traduits par l'API). Par défaut, la langue de l'app.
+  ApiClient(this.tokens, {String Function()? languageOf}) : language = languageOf ?? (() => AppLanguage.current) {
     _dio = Dio(BaseOptions(
       baseUrl: apiBaseUrl,
       connectTimeout: const Duration(seconds: 10),
@@ -60,6 +64,7 @@ class ApiClient {
     ));
     _dio.interceptors.add(InterceptorsWrapper(
       onRequest: (options, handler) async {
+        options.headers['Accept-Language'] = language();
         final token = await tokens.access;
         if (token != null) options.headers['Authorization'] = 'Bearer $token';
         handler.next(options);
@@ -81,7 +86,11 @@ class ApiClient {
   }
 
   final TokenStore tokens;
+  final String Function() language;
   late final Dio _dio;
+
+  /// Client HTTP (tests : adaptateur simulé).
+  Dio get dio => _dio;
   Future<bool>? _refreshing;
 
   /// Appelé quand la session ne peut plus être renouvelée.
@@ -92,7 +101,7 @@ class ApiClient {
       try {
         final refresh = await tokens.refresh;
         if (refresh == null) return false;
-        final res = await Dio(BaseOptions(baseUrl: apiBaseUrl))
+        final res = await Dio(BaseOptions(baseUrl: apiBaseUrl, headers: {'Accept-Language': language()}))
             .post<Map<String, dynamic>>('/auth/refresh', data: {'refreshToken': refresh});
         await tokens.save(res.data!['accessToken'] as String, res.data!['refreshToken'] as String);
         return true;

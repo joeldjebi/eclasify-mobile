@@ -1,5 +1,6 @@
 import 'api_client.dart';
 import 'comments.dart';
+import '../i18n/i18n.dart';
 
 /// Commentaires de démonstration, en mémoire (développement uniquement : captures d'écran sur le
 /// simulateur tant que l'API des commentaires n'est pas en production).
@@ -85,7 +86,7 @@ class DemoComments extends CommentsRepository {
       id: 'n-${_n++}',
       body: body,
       createdAt: DateTime.now(),
-      author: const CommentAuthor(id: 'me', name: 'Moi'),
+      author: CommentAuthor(id: 'me', name: AppLanguage.l10n.commentsMe),
       isMine: true,
       canDelete: true,
       parentId: parentId,

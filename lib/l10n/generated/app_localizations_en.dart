@@ -1,0 +1,3238 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for English (`en`).
+class AppLocalizationsEn extends AppLocalizations {
+  AppLocalizationsEn([String locale = 'en']) : super(locale);
+
+  @override
+  String get commonOk => 'OK';
+
+  @override
+  String get commonCancel => 'Cancel';
+
+  @override
+  String get commonClose => 'Close';
+
+  @override
+  String get commonRetry => 'Try again';
+
+  @override
+  String get commonSave => 'Save';
+
+  @override
+  String get commonDelete => 'Delete';
+
+  @override
+  String get commonContinue => 'Continue';
+
+  @override
+  String get commonShare => 'Share';
+
+  @override
+  String get commonCopy => 'Copy';
+
+  @override
+  String get commonSeeAll => 'See all';
+
+  @override
+  String get commonBack => 'Back';
+
+  @override
+  String get commonLoading => 'Loading…';
+
+  @override
+  String get languageTitle => 'Language';
+
+  @override
+  String get languageAutomatic => 'Automatic (phone language)';
+
+  @override
+  String get languageAutomaticShort => 'Automatic';
+
+  @override
+  String get languageFrench => 'Français';
+
+  @override
+  String get languageEnglish => 'English';
+
+  @override
+  String get languageSheetHint =>
+      'The app and its content are shown in this language. Messages published in another language stay visible.';
+
+  @override
+  String get languageSyncFailed =>
+      'Language changed on this phone. It will be saved to your account next time you’re online.';
+
+  @override
+  String contentLanguageBadgeSemantics(String language) {
+    String _temp0 = intl.Intl.selectLogic(language, {
+      'fr': 'Message in French',
+      'en': 'Message in English',
+      'other': 'Message in another language',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get contentLanguageFilterAll => 'All languages';
+
+  @override
+  String get contentLanguageFilterLabel => 'Message language';
+
+  @override
+  String get appTitle => 'Eclesify';
+
+  @override
+  String liveInAppNotice(String church, String title) {
+    return '$church is live: $title';
+  }
+
+  @override
+  String get liveInAppNoticeWatch => 'Watch';
+
+  @override
+  String loginNewCodeSent(String phone) {
+    return 'New code sent to $phone.';
+  }
+
+  @override
+  String get loginLater => 'Later';
+
+  @override
+  String get loginTagline => 'Hear the Word, wherever you are.';
+
+  @override
+  String get loginIntro =>
+      'Sign in to follow your churches, download teachings and give.';
+
+  @override
+  String get loginPhoneLabel => 'Phone number';
+
+  @override
+  String get loginGetCode => 'Get a code';
+
+  @override
+  String get loginContinueWithoutAccount => 'Continue without an account';
+
+  @override
+  String get loginCodeSentTo => 'Code sent by text to ';
+
+  @override
+  String get authDeletionCancelledWelcome =>
+      'Welcome back! Your account deletion has been cancelled.';
+
+  @override
+  String loginResendIn(String time) {
+    return 'Resend code in $time';
+  }
+
+  @override
+  String get loginResend => 'Resend code';
+
+  @override
+  String get loginChangeNumber => 'Change number';
+
+  @override
+  String get loginCodeNotReceived => 'Didn’t get the code?';
+
+  @override
+  String get loginTerms =>
+      'By continuing, you agree to Eclesify’s terms of use and privacy policy.';
+
+  @override
+  String get codeHelpResendSms => 'Resend the text';
+
+  @override
+  String get codeHelpResendFromLogin =>
+      'Go back to the sign-in screen and request a new code';
+
+  @override
+  String codeHelpAvailableIn(String time) {
+    return 'Available in $time';
+  }
+
+  @override
+  String get codeHelpResendSameNumber => 'Get a new code on the same number';
+
+  @override
+  String get codeHelpVoiceTag => 'CALL';
+
+  @override
+  String get codeHelpVoiceTitle => 'Get a voice call';
+
+  @override
+  String get codeHelpVoiceDesc => 'An automated call reads the code to you';
+
+  @override
+  String get codeHelpVoiceUnavailable =>
+      'Voice calls aren’t available yet. Resend the text or use your recovery email.';
+
+  @override
+  String get codeHelpEmailTitle => 'Get a code by email';
+
+  @override
+  String get codeHelpEmailDesc =>
+      'Sent to your recovery email, if you’ve added one';
+
+  @override
+  String get codeHelpCheckNumberTitle => 'Check the number you entered';
+
+  @override
+  String get codeHelpCheckNumberDesc => 'A wrong digit is easy to type';
+
+  @override
+  String get codeHelpTitle => 'Didn’t get the code?';
+
+  @override
+  String get codeHelpLead => 'Choose another way to receive it.';
+
+  @override
+  String codeHelpLeadWithPhone(String phone) {
+    return 'It was sent to $phone. Choose another way to receive it.';
+  }
+
+  @override
+  String get codeHelpLostNumber => 'No longer have access to this number?';
+
+  @override
+  String get codeHelpChangedNumber => 'I’ve changed my number';
+
+  @override
+  String get recoverInvalidEmail => 'Please enter a valid email address.';
+
+  @override
+  String get recoverEmailResent => 'New email sent.';
+
+  @override
+  String get recoverDone =>
+      'Account recovered: your new number has been saved.';
+
+  @override
+  String get recoverTitle => 'Recover my account';
+
+  @override
+  String get recoverEmailLead =>
+      'Enter the recovery email you added to your profile. We’ll send a code there.';
+
+  @override
+  String get recoverCheckEmailTitle => 'Check your email';
+
+  @override
+  String recoverCheckEmailLead(String email) {
+    return 'Enter the code sent to $email. It’s valid for 15 minutes.';
+  }
+
+  @override
+  String get recoverNewNumberTitle => 'Your new number';
+
+  @override
+  String get recoverNewNumberLead =>
+      'It will replace the old one for signing in.';
+
+  @override
+  String get recoverSmsTitle => 'Text message code';
+
+  @override
+  String recoverSmsLead(String phone) {
+    return 'Enter the code sent to $phone.';
+  }
+
+  @override
+  String get recoverSmsNewNumber => 'your new number';
+
+  @override
+  String recoverStep(int step, int total) {
+    return 'Step $step of $total';
+  }
+
+  @override
+  String get recoverEmailLabel => 'Recovery email';
+
+  @override
+  String get recoverEmailPlaceholder => 'awa@example.com';
+
+  @override
+  String get recoverNoEmail =>
+      'No recovery email? Contact support: we’ll confirm your identity with your church.';
+
+  @override
+  String recoverResendEmailIn(String time) {
+    return 'Resend email in $time';
+  }
+
+  @override
+  String get recoverResendEmail => 'Resend email';
+
+  @override
+  String get recoverNothingReceived =>
+      'Nothing yet? Check your spam folder, or double-check the address you entered.';
+
+  @override
+  String get recoverNewNumberLabel => 'New number';
+
+  @override
+  String get recoverNewNumberHint =>
+      'One last text code will confirm this number. You’ll then get back your churches, downloads and seeds.';
+
+  @override
+  String recoverResendSmsIn(String time) {
+    return 'Resend text in $time';
+  }
+
+  @override
+  String get recoverGetSmsCode => 'Get a text code';
+
+  @override
+  String get avatarUnsupportedFormat =>
+      'This format isn’t supported: please choose a JPEG, PNG or WebP photo.';
+
+  @override
+  String get avatarTooLarge => 'This photo is too large: 5 MB maximum.';
+
+  @override
+  String get avatarTitle => 'Profile photo';
+
+  @override
+  String get avatarTakePhoto => 'Take a photo';
+
+  @override
+  String get avatarChooseFromGallery => 'Choose from library';
+
+  @override
+  String get avatarRemovePhoto => 'Remove photo';
+
+  @override
+  String get avatarRemoved => 'Profile photo removed.';
+
+  @override
+  String get avatarPermissionDenied =>
+      'To choose a photo, allow Eclesify in your phone’s settings.';
+
+  @override
+  String get avatarCameraUnavailable =>
+      'The camera won’t open right now. Please try again in a moment.';
+
+  @override
+  String get avatarGalleryUnavailable =>
+      'Your photo library won’t open right now. Please try again in a moment.';
+
+  @override
+  String get avatarUpdated => 'Profile photo updated.';
+
+  @override
+  String get avatarInitialsSemantics => 'Profile photo: initials';
+
+  @override
+  String get avatarUploading => 'Uploading photo';
+
+  @override
+  String get avatarChange => 'Change profile photo';
+
+  @override
+  String get avatarMyProfile => 'My profile';
+
+  @override
+  String get editProfileSaved => 'Profile saved.';
+
+  @override
+  String get profileEdit => 'Edit profile';
+
+  @override
+  String get editProfileUploadingPhoto => 'Uploading photo…';
+
+  @override
+  String get editProfileAddPhoto => 'Add a photo';
+
+  @override
+  String get editProfileChangePhoto => 'Change photo';
+
+  @override
+  String get editProfileFirstName => 'First name';
+
+  @override
+  String get editProfileLastName => 'Last name';
+
+  @override
+  String get editProfileRecoveryEmail => 'Recovery email (optional)';
+
+  @override
+  String get editProfileRecoveryEmailHint =>
+      'If you lose your number, it lets you recover your account and your downloads.';
+
+  @override
+  String get profileNoPhone => 'None';
+
+  @override
+  String get editProfileChange => 'Change';
+
+  @override
+  String get deleteAccountTitle => 'Delete my account';
+
+  @override
+  String get phoneChangeLead =>
+      'The churches you follow, your downloads and your seeds stay on your account.';
+
+  @override
+  String get phoneChangeCurrent => 'Current number';
+
+  @override
+  String get phoneChangeHint =>
+      'We’ll text a code to this new number to confirm it’s yours.';
+
+  @override
+  String get phoneChangeCodeSentTo => 'Code sent to ';
+
+  @override
+  String get phoneChangeConfirmed => 'New number confirmed.';
+
+  @override
+  String get phoneChangeEditNumber => 'Edit number';
+
+  @override
+  String get deleteNewCodeSent => 'New code sent.';
+
+  @override
+  String get deleteImmediateConfirmTitle => 'Delete right away?';
+
+  @override
+  String get deleteImmediateConfirmBody =>
+      'Your account will be erased immediately. This can’t be undone.';
+
+  @override
+  String get deleteIntroLead =>
+      'This can’t be undone. You can still listen without an account.';
+
+  @override
+  String get deleteCodeWillBeSent => 'We’ll text you a confirmation code.';
+
+  @override
+  String get deleteWillBeDeleted => 'WILL BE DELETED';
+
+  @override
+  String get deleteItemProfile => 'Your profile, photo and phone number';
+
+  @override
+  String get deleteItemFollows =>
+      'The churches and preachers you follow, your likes';
+
+  @override
+  String get deleteItemHistory => 'Your listening history and resume points';
+
+  @override
+  String get deleteItemComments =>
+      'Your comments (replaced with “Comment deleted”)';
+
+  @override
+  String get deleteWillBeKept => 'WILL BE KEPT';
+
+  @override
+  String get deleteKeptReceipts =>
+      'Receipts for your seeds, without your name or number, for the churches’ accounts.';
+
+  @override
+  String get deleteWhyLeaving => 'Why are you leaving? (optional)';
+
+  @override
+  String get deleteUnderstand => 'I understand that deletion is permanent.';
+
+  @override
+  String get deleteConfirmTitle => 'Confirm deletion';
+
+  @override
+  String deleteEnterSmsCode(String phone) {
+    return 'Enter the code we texted to $phone.';
+  }
+
+  @override
+  String get deleteAccountNumber => 'your account’s number';
+
+  @override
+  String get deleteEnterPassword => 'Enter your account password.';
+
+  @override
+  String deleteInDays(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'Delete in $days days',
+      one: 'Delete in 1 day',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get deleteImmediately => 'Delete right away';
+
+  @override
+  String get deletePassword => 'Password';
+
+  @override
+  String deleteScheduledInfo(String date) {
+    return 'You’ll be signed out everywhere. Changed your mind? Sign back in before $date and the deletion will be cancelled.';
+  }
+
+  @override
+  String get deleteImmediateInfo =>
+      'Your account is erased immediately, with no way back.';
+
+  @override
+  String get deleteDoneDeleted => 'Your account has been deleted';
+
+  @override
+  String get deleteDoneScheduled => 'Deletion scheduled';
+
+  @override
+  String get deleteDoneDeletedBody =>
+      'Your personal data has been erased. Thank you for listening to the Word with Eclesify. You can keep listening without an account.';
+
+  @override
+  String deleteDoneScheduledBody(String date) {
+    return 'Your account will be deleted on $date. You’ve been signed out of all your devices. To cancel, simply sign back in with your number before that date.';
+  }
+
+  @override
+  String get deleteDoneScheduledBodyNoDate =>
+      'Your account will be deleted in 30 days. You’ve been signed out of all your devices. To cancel, simply sign back in with your number before then.';
+
+  @override
+  String get deleteFinish => 'Done';
+
+  @override
+  String get deleteBlockedTitle => 'One step before deleting your account';
+
+  @override
+  String deleteBlockedSoleAdmin(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'these ministries',
+      one: 'this ministry',
+    );
+    return 'You’re the only administrator of $_temp0. First appoint another administrator from the back office (Team), then try again.';
+  }
+
+  @override
+  String get deleteReasonNotUseful => 'I don’t use the app anymore';
+
+  @override
+  String get deleteReasonPrivacy => 'I’m worried about my data';
+
+  @override
+  String get deleteReasonNotifications => 'Too many notifications';
+
+  @override
+  String get deleteReasonOtherAccount => 'I have another account';
+
+  @override
+  String get deleteReasonTechnical => 'The app doesn’t work well';
+
+  @override
+  String get deleteReasonOther => 'Another reason';
+
+  @override
+  String get audioNotificationChannelName => 'Eclesify playback';
+
+  @override
+  String get profileTitle => 'Profile';
+
+  @override
+  String get profileBackHome => 'Home';
+
+  @override
+  String get profileWelcome => 'Welcome';
+
+  @override
+  String get profileListeningWithoutAccount => 'Listening without an account';
+
+  @override
+  String profileFollowedChurches(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count churches followed',
+      one: '1 church followed',
+      zero: 'No churches followed',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get profileSignInWithNumber => 'Sign in with my number';
+
+  @override
+  String get profileMyChurch => 'My church';
+
+  @override
+  String get profileAppearance => 'Appearance';
+
+  @override
+  String get profileAppearanceFooter =>
+      'Automatic follows your phone’s setting (light by day, dark in the evening if enabled).';
+
+  @override
+  String get profileAppearanceAutomatic => 'Automatic';
+
+  @override
+  String get profileAppearanceLight => 'Light';
+
+  @override
+  String get profileAppearanceDark => 'Dark';
+
+  @override
+  String get profileDownloads => 'Downloads';
+
+  @override
+  String profileDownloadsUsed(String size) {
+    return '$size used on this phone.';
+  }
+
+  @override
+  String get profileDownloadsFooter =>
+      'Each message’s size is shown before you download it.';
+
+  @override
+  String get profileWifiOnly => 'Wi-Fi only';
+
+  @override
+  String get profileWifiOnlySubtitle => 'Saves your mobile data';
+
+  @override
+  String get profileAutoDownload => 'Download new messages';
+
+  @override
+  String get profileAutoDownloadSubtitle =>
+      'The latest messages from your churches';
+
+  @override
+  String get profileNotifications => 'Notifications';
+
+  @override
+  String get profileNotificationsFooter =>
+      'A reminder 10 min before scheduled lives. On iPhone, the “live now” alert arrives when Eclesify is open or was just closed.';
+
+  @override
+  String get profileLiveAlerts => 'Lives and new messages';
+
+  @override
+  String get profileLiveAlertsSubtitle => 'When your churches go live';
+
+  @override
+  String get profileMySeeds => 'My seeds';
+
+  @override
+  String get profileReceipts => 'Receipts';
+
+  @override
+  String get profileHelp => 'Help & contact';
+
+  @override
+  String get profileAbout => 'About';
+
+  @override
+  String get profileSignOut => 'Sign out';
+
+  @override
+  String get profileSignOutConfirmTitle => 'Sign out?';
+
+  @override
+  String get profileSignOutConfirmBody => 'Your downloads stay on this phone.';
+
+  @override
+  String get exploreTitle => 'Explore';
+
+  @override
+  String get exploreSearch => 'Search';
+
+  @override
+  String get exploreSearchPlaceholder => 'A need, a pastor, a church…';
+
+  @override
+  String get exploreByNeed => 'By need';
+
+  @override
+  String get exploreByFormat => 'By format';
+
+  @override
+  String get exploreFormatAudio => 'Audio';
+
+  @override
+  String get exploreFormatVideo => 'Video';
+
+  @override
+  String get exploreFormatSeries => 'Series & podcasts';
+
+  @override
+  String get exploreFormatShort => 'Short (< 10 min)';
+
+  @override
+  String get explorePastors => 'Pastors';
+
+  @override
+  String get exploreMostLiked => 'Most loved';
+
+  @override
+  String get exploreMostShared => 'Most shared';
+
+  @override
+  String get exploreRising => 'Rising';
+
+  @override
+  String get exploreVerifiedChurches => 'Verified churches';
+
+  @override
+  String exploreThemeSemantics(String name, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: ', $count messages',
+      one: ', 1 message',
+      zero: '',
+    );
+    return '$name$_temp0';
+  }
+
+  @override
+  String get exploreThemeSoon => 'Coming soon';
+
+  @override
+  String exploreThemeCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count messages',
+      one: '1 message',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get orgVerifiedMinistry => 'Verified ministry';
+
+  @override
+  String orgFollowers(String count) {
+    return '$count followers';
+  }
+
+  @override
+  String orgFollowLoginReason(String name) {
+    return 'follow $name';
+  }
+
+  @override
+  String get searchPlaceholder => 'Search';
+
+  @override
+  String get searchTabAll => 'All';
+
+  @override
+  String get searchTabTeachings => 'Sermons';
+
+  @override
+  String get searchTabPreachers => 'Pastors';
+
+  @override
+  String get searchTabChurches => 'Churches';
+
+  @override
+  String get searchEmptyTitle => 'Search';
+
+  @override
+  String get searchEmptyMessage =>
+      'A need, a pastor, a church or the title of a message.';
+
+  @override
+  String get searchRecent => 'RECENT';
+
+  @override
+  String get searchClear => 'Clear';
+
+  @override
+  String get searchNoResults => 'No results';
+
+  @override
+  String searchNoResultsMessage(String query) {
+    return 'Nothing matches “$query”.';
+  }
+
+  @override
+  String searchResultCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count results',
+      one: '1 result',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String searchSeeAllTeachings(int count) {
+    return 'See all $count sermons';
+  }
+
+  @override
+  String get searchLanguageAll => 'All';
+
+  @override
+  String searchLanguageSemantics(String label, String value) {
+    return '$label: $value';
+  }
+
+  @override
+  String preacherTileFollowers(String count) {
+    return '$count followers';
+  }
+
+  @override
+  String preacherTileMessages(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count messages',
+      one: '1 message',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get libraryTitle => 'Library';
+
+  @override
+  String get libraryMyProfile => 'My profile';
+
+  @override
+  String get libraryTabRecent => 'Recent';
+
+  @override
+  String get libraryTabFavorites => 'Favorites';
+
+  @override
+  String get libraryTabDownloads => 'Downloads';
+
+  @override
+  String get libraryTabSubscriptions => 'Following';
+
+  @override
+  String get libraryNoFavorites => 'No favorites yet';
+
+  @override
+  String get libraryNoFavoritesMessage => 'Tap ♥ on a message to find it here.';
+
+  @override
+  String libraryFavoritesCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count loved messages',
+      one: '1 loved message',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get libraryUnlike => 'Unlike';
+
+  @override
+  String get libraryNoDownloads => 'No downloads yet';
+
+  @override
+  String get libraryNoDownloadsMessage =>
+      'Download a message from the player to listen offline. You’ll see its size first.';
+
+  @override
+  String libraryDownloadsSummary(int count, String size) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count messages',
+      one: '1 message',
+    );
+    return '$_temp0 · $size on this phone';
+  }
+
+  @override
+  String get libraryDownloadsWifiHint =>
+      'Downloads on Wi-Fi only (you can change this in Profile). Swipe a row to free up space.';
+
+  @override
+  String get libraryDownloadsHint => 'Swipe a row to free up space.';
+
+  @override
+  String get libraryNoSubscriptions => 'Not following anyone yet';
+
+  @override
+  String get libraryNoSubscriptionsMessage =>
+      'Follow pastors and churches from Explore.';
+
+  @override
+  String get libraryPastors => 'Pastors';
+
+  @override
+  String get libraryChurches => 'Churches';
+
+  @override
+  String get libraryFollowedSeries => 'Followed series';
+
+  @override
+  String get libraryNoHistory => 'Nothing played yet';
+
+  @override
+  String get libraryNoHistoryMessage =>
+      'Messages you listen to will show up here, and playback will pick up right where you left off.';
+
+  @override
+  String libraryHistoryCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count messages played recently',
+      one: '1 message played recently',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get libraryClear => 'Clear';
+
+  @override
+  String get libraryDelete => 'Delete';
+
+  @override
+  String get libraryRemovedFromPhone => 'Removed from this phone.';
+
+  @override
+  String get libraryAvailableOffline => 'Available offline';
+
+  @override
+  String rankingsMetricTrending(String count) {
+    return '$count qualified listeners';
+  }
+
+  @override
+  String rankingsMetricLikes(String count) {
+    return '♥ $count likes';
+  }
+
+  @override
+  String rankingsMetricShares(String count) {
+    return '↗ $count shares opened';
+  }
+
+  @override
+  String rankingsMetricRising(String count) {
+    return '▲ $count listeners this week';
+  }
+
+  @override
+  String get rankingsTheme => 'Theme';
+
+  @override
+  String get rankingsAllThemes => 'All themes';
+
+  @override
+  String get rankingsTitle => 'Charts';
+
+  @override
+  String get rankingsSubtitle =>
+      'Unique qualified listeners, likes and opened shares';
+
+  @override
+  String rankingsDays(int days) {
+    return '$days days';
+  }
+
+  @override
+  String get rankingsThemeAll => 'Theme: All ▾';
+
+  @override
+  String get rankingsMediaAll => 'Audio + video';
+
+  @override
+  String get rankingsMediaAudio => 'Audio';
+
+  @override
+  String get rankingsMediaVideo => 'Video';
+
+  @override
+  String get rankingsEmpty => 'No rankings yet';
+
+  @override
+  String get rankingsEmptyMessage =>
+      'No messages match these filters for this period.';
+
+  @override
+  String get rankingsProvisional =>
+      'Provisional ranking based on recent messages: listening stats will arrive with the next server update.';
+
+  @override
+  String get rankingsFootnote =>
+      'A listen counts once more than 25% of the message or 10 minutes has been played · one account = one listen per message · shares count when someone else opens them.';
+
+  @override
+  String get orgPageTitle => 'Church';
+
+  @override
+  String get orgTabMessages => 'Messages';
+
+  @override
+  String get orgTabSeries => 'Series';
+
+  @override
+  String get orgTabPastors => 'Pastors';
+
+  @override
+  String get orgTabAbout => 'About';
+
+  @override
+  String get orgNoMessages => 'No messages published yet';
+
+  @override
+  String orgChurchCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count churches',
+      one: '1 church',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String orgUpcomingLive(String date) {
+    return 'Live · $date';
+  }
+
+  @override
+  String get orgListen => 'Listen';
+
+  @override
+  String get orgMyChurch => 'My church';
+
+  @override
+  String get orgChoose => 'Choose';
+
+  @override
+  String orgChurchesHeader(int count) {
+    return 'Churches ($count)';
+  }
+
+  @override
+  String get orgSeedsFooter =>
+      'Seeds go to the church’s verified account, never to an individual.';
+
+  @override
+  String channelFollowers(int count, String formatted) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$formatted followers',
+      one: '$formatted follower',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String channelMessages(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count messages',
+      one: '1 message',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String channelSeries(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count series',
+      one: '1 series',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get preacherPageTitle => 'Pastor';
+
+  @override
+  String get preacherSow => 'Give a seed';
+
+  @override
+  String preacherSeedsNote(String church) {
+    return 'Seeds go to $church, never to the pastor personally.';
+  }
+
+  @override
+  String preacherChurches(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Churches',
+      one: 'Church',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get seriesPageTitle => 'Series';
+
+  @override
+  String get seriesKindPodcast => 'Podcast';
+
+  @override
+  String get seriesKindSeries => 'Series';
+
+  @override
+  String seriesEpisodeCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count episodes',
+      one: '1 episode',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get seriesResume => 'Resume';
+
+  @override
+  String get seriesPlay => 'Play';
+
+  @override
+  String get seriesFollowing => 'Following';
+
+  @override
+  String get seriesFollow => 'Follow';
+
+  @override
+  String get seriesFollowLoginReason => 'follow this series';
+
+  @override
+  String get seriesDownloadAll => 'Download all';
+
+  @override
+  String get seriesDownloadLoginReason => 'download this series';
+
+  @override
+  String seriesDownloading(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Downloading $count episodes…',
+      one: 'Downloading 1 episode…',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get seriesAvailableOffline => 'Series available offline.';
+
+  @override
+  String seriesEpisodeShort(int number) {
+    return 'Ep. $number';
+  }
+
+  @override
+  String get seriesEpisodeDone => 'finished';
+
+  @override
+  String get liveSoon => 'Soon';
+
+  @override
+  String get liveToday => 'Today';
+
+  @override
+  String get liveTomorrow => 'Tomorrow';
+
+  @override
+  String liveDateTime(String day, String time) {
+    return '$day · $time';
+  }
+
+  @override
+  String get liveOnAir => 'Live';
+
+  @override
+  String get liveUpcoming => 'Coming up';
+
+  @override
+  String get liveReminderSet => 'Reminder set';
+
+  @override
+  String get liveRemindMe => 'Remind me';
+
+  @override
+  String liveFollowingReminder(String church) {
+    return 'You follow $church, so you’ll get a reminder 10 minutes before the live.';
+  }
+
+  @override
+  String get liveReminderConfirmed =>
+      'Got it! We’ll remind you 10 minutes before the live.';
+
+  @override
+  String get liveReminderNeedsPermission =>
+      'Allow Eclesify notifications in your phone settings to get the reminder.';
+
+  @override
+  String liveNowSemantics(String title) {
+    return 'Live now: $title. Watch';
+  }
+
+  @override
+  String get liveNow => 'Live now';
+
+  @override
+  String get liveEnded => 'Ended';
+
+  @override
+  String get liveEndedTitle => 'This live has ended';
+
+  @override
+  String get liveEndedMessage =>
+      'Thanks for being there. It may be available as a replay.';
+
+  @override
+  String liveReplayOn(String platform) {
+    return 'Watch again on $platform';
+  }
+
+  @override
+  String get liveStartsSoon => 'The live starts soon';
+
+  @override
+  String get liveOnTikTok => 'This live is on TikTok';
+
+  @override
+  String get liveJoinTikTok => 'Join the live on TikTok';
+
+  @override
+  String get liveEmbedFailed => 'The player couldn’t start here';
+
+  @override
+  String liveWatchedOn(String platform) {
+    return 'This live is on $platform';
+  }
+
+  @override
+  String liveEmbedFailedMessage(String platform) {
+    return 'Don’t worry, it’s still going on $platform.';
+  }
+
+  @override
+  String liveWatchOn(String platform) {
+    return 'Watch on $platform';
+  }
+
+  @override
+  String liveOrgPageUnavailable(String church) {
+    return '$church’s page isn’t available yet.';
+  }
+
+  @override
+  String liveShareIsLive(String church) {
+    return '$church is live';
+  }
+
+  @override
+  String liveShareScheduled(String church, String when) {
+    return '$church live$when';
+  }
+
+  @override
+  String liveShareText(String lead, String title, String url) {
+    return '$lead: $title\n$url';
+  }
+
+  @override
+  String liveStarted(String ago) {
+    return 'Started $ago';
+  }
+
+  @override
+  String liveOnPlatform(String platform) {
+    return 'On $platform';
+  }
+
+  @override
+  String liveSeeChurch(String church) {
+    return '$church, view church';
+  }
+
+  @override
+  String liveOpenIn(String platform) {
+    return 'Open in $platform';
+  }
+
+  @override
+  String get liveChannelName => 'Church lives';
+
+  @override
+  String get liveChannelDescription =>
+      'When your churches go live, and 10 minutes before a scheduled live';
+
+  @override
+  String liveNotificationStarted(String church) {
+    return '$church is live';
+  }
+
+  @override
+  String liveNotificationReminder(String church) {
+    return '$church: live in 10 minutes';
+  }
+
+  @override
+  String formatSeconds(int seconds) {
+    return '$seconds sec';
+  }
+
+  @override
+  String formatHoursMinutes(int hours, String minutes) {
+    return '$hours hr $minutes min';
+  }
+
+  @override
+  String formatMinutes(int minutes) {
+    return '$minutes min';
+  }
+
+  @override
+  String formatThousands(String value) {
+    return '${value}K';
+  }
+
+  @override
+  String formatMillions(String value) {
+    return '${value}M';
+  }
+
+  @override
+  String formatKilobytes(String value) {
+    return '$value KB';
+  }
+
+  @override
+  String formatMegabytes(String value) {
+    return '$value MB';
+  }
+
+  @override
+  String formatGigabytes(String value) {
+    return '$value GB';
+  }
+
+  @override
+  String get timeJustNow => 'just now';
+
+  @override
+  String timeMinutesAgo(int count) {
+    return '$count min ago';
+  }
+
+  @override
+  String timeHoursAgo(int count) {
+    return '${count}h ago';
+  }
+
+  @override
+  String timeDaysAgo(int count) {
+    return '${count}d ago';
+  }
+
+  @override
+  String timeWeeksAgo(int count) {
+    return '${count}w ago';
+  }
+
+  @override
+  String get uiLogoOfPrefix => 'Logo of ';
+
+  @override
+  String get uiPhotoOfPrefix => 'Photo of ';
+
+  @override
+  String get uiVerified => 'Verified';
+
+  @override
+  String get uiVideo => 'Video';
+
+  @override
+  String get uiAudio => 'Audio';
+
+  @override
+  String get uiVideoSuffix => ', video';
+
+  @override
+  String get uiFollowing => 'Following';
+
+  @override
+  String get uiFollow => 'Follow';
+
+  @override
+  String get uiPause => 'Pause';
+
+  @override
+  String get uiPlay => 'Play';
+
+  @override
+  String get uiLoading => 'Loading';
+
+  @override
+  String get uiCountry => 'Country';
+
+  @override
+  String get uiPhoneNumber => 'Phone number';
+
+  @override
+  String uiPhoneDigits(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count digits',
+      one: '1 digit',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get uiRefreshing => 'Refreshing';
+
+  @override
+  String get uiPullToRefresh => 'Pull to refresh';
+
+  @override
+  String get uiPodcast => 'Podcast';
+
+  @override
+  String get uiSeries => 'Series';
+
+  @override
+  String get uiPodcastLower => 'podcast';
+
+  @override
+  String get uiSeriesLower => 'series';
+
+  @override
+  String get errorTitleOffline => 'No connection';
+
+  @override
+  String get errorTitleNotFound => 'This content has stepped away';
+
+  @override
+  String get errorTitleSession => 'Please sign in again';
+
+  @override
+  String get errorTitleWait => 'Just a moment';
+
+  @override
+  String get uiListenToDownloads => 'Listen to my downloads';
+
+  @override
+  String get shellPlaybackStopped => 'Playback stopped';
+
+  @override
+  String get shellUndo => 'Undo';
+
+  @override
+  String get shellTabHome => 'Home';
+
+  @override
+  String get shellTabExplore => 'Explore';
+
+  @override
+  String get shellTabTrending => 'Trending';
+
+  @override
+  String get shellTabLibrary => 'Library';
+
+  @override
+  String get shellClosePlayer => 'Close player';
+
+  @override
+  String get themeModeAutomatic => 'Automatic';
+
+  @override
+  String get themeModeLight => 'Light';
+
+  @override
+  String get themeModeDark => 'Dark';
+
+  @override
+  String get historyClearTitle => 'Clear your history?';
+
+  @override
+  String get historyClearBody =>
+      'Your recent listens and resume points will be cleared from this device and your account.';
+
+  @override
+  String get historyClear => 'Clear';
+
+  @override
+  String get historyCleared => 'History cleared.';
+
+  @override
+  String get historyRemove => 'Remove';
+
+  @override
+  String get historyRemoved => 'Removed from your history.';
+
+  @override
+  String get historySwipeHint => 'Swipe left to remove';
+
+  @override
+  String historyResumeLabel(String title, String status) {
+    return 'Resume $title, $status';
+  }
+
+  @override
+  String get historyContinueTitle => 'Continue listening';
+
+  @override
+  String get seeAllButton => 'See all';
+
+  @override
+  String seeAllButtonCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'See all, $count items',
+      one: 'See all, 1 item',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get seeAllPreachers => 'Pastors to discover';
+
+  @override
+  String get seeAllFollowed => 'New from your churches';
+
+  @override
+  String get seeAllSeries => 'Series & podcasts';
+
+  @override
+  String get seeAllShort => 'Short messages';
+
+  @override
+  String get seeAllShortTitle => 'Short messages (< 10 min)';
+
+  @override
+  String get seeAllEmptyDefault => 'Nothing here yet';
+
+  @override
+  String get seeAllEmptyPreachers => 'No pastors yet';
+
+  @override
+  String get seeAllEmptyFollowed =>
+      'Follow churches to see their latest messages';
+
+  @override
+  String get seeAllEmptyShort => 'No short messages yet';
+
+  @override
+  String get seeAllEmptySeries => 'No series yet';
+
+  @override
+  String sheetLoginTitle(String reason) {
+    return 'Sign in to $reason';
+  }
+
+  @override
+  String get sheetLoginBody =>
+      'With an account, you get new messages from your churches, can download them to listen offline, and can sow seeds.';
+
+  @override
+  String get sheetLoginPhoneOnly =>
+      'Just your phone number — no password to remember.';
+
+  @override
+  String get sheetLoginContinue => 'Continue with my number';
+
+  @override
+  String get sheetLater => 'Not now';
+
+  @override
+  String get sheetLocalChurchTitle => 'Your local church';
+
+  @override
+  String sheetLocalChurchBody(String org, int count) {
+    return '$org has $count churches. Pick the one you attend: its messages and announcements will come first.';
+  }
+
+  @override
+  String sheetAttachedTo(String name) {
+    return 'Part of $name';
+  }
+
+  @override
+  String get teachingLikeReason => 'like this message';
+
+  @override
+  String get teachingDownloadReason => 'download this message';
+
+  @override
+  String teachingQuotedTitle(String title) {
+    return '“$title”';
+  }
+
+  @override
+  String get teachingShareListen => 'Listen on Eclesify.';
+
+  @override
+  String teachingShareListenUrl(String url) {
+    return 'Listen on Eclesify: $url';
+  }
+
+  @override
+  String get teachingShareTitle => 'Share this message';
+
+  @override
+  String get teachingCopyLink => 'Copy link';
+
+  @override
+  String get teachingOtherApps => 'Other apps…';
+
+  @override
+  String get teachingTextCopied => 'Text copied.';
+
+  @override
+  String get teachingLinkCopied => 'Link copied.';
+
+  @override
+  String get teachingAlreadyOffline => 'Already available offline.';
+
+  @override
+  String get teachingWifiOnlyTitle => 'Wi-Fi only';
+
+  @override
+  String get teachingWifiOnlyBody =>
+      'Downloads only happen over Wi-Fi to save your mobile data. Connect to Wi-Fi, or change this setting in Profile.';
+
+  @override
+  String get teachingDownloadConfirm => 'Download this message?';
+
+  @override
+  String teachingDownloadConfirmSize(String size) {
+    return 'Download ($size)?';
+  }
+
+  @override
+  String teachingDownloadConfirmBody(String title) {
+    return '“$title” will be available offline.';
+  }
+
+  @override
+  String get teachingDownload => 'Download';
+
+  @override
+  String get teachingDownloading => 'Downloading…';
+
+  @override
+  String get teachingAvailableOffline => 'Available offline.';
+
+  @override
+  String get teachingPlay => 'Play';
+
+  @override
+  String get teachingLike => 'Like';
+
+  @override
+  String get teachingUnlike => 'Unlike';
+
+  @override
+  String get teachingLiked => 'Liked';
+
+  @override
+  String get teachingViewPastor => 'View pastor';
+
+  @override
+  String get teachingViewChurch => 'View church';
+
+  @override
+  String tileListens(int count, String formatted) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$formatted listens',
+      one: '$formatted listen',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get tileLongPressHint => 'Long press for more actions';
+
+  @override
+  String get tileMoreActions => 'More actions';
+
+  @override
+  String get tileFeatured => 'FEATURED';
+
+  @override
+  String get rankingTrending => 'Trending';
+
+  @override
+  String get rankingMostLiked => 'Most liked';
+
+  @override
+  String get rankingMostShared => 'Most shared';
+
+  @override
+  String get rankingRising => 'Rising';
+
+  @override
+  String get themeDefaultFaith => 'Faith';
+
+  @override
+  String get themeDefaultPrayer => 'Prayer';
+
+  @override
+  String get themeDefaultFamily => 'Family & marriage';
+
+  @override
+  String get themeDefaultHealing => 'Healing & deliverance';
+
+  @override
+  String get themeDefaultFinance => 'Money & work';
+
+  @override
+  String get themeDefaultYouth => 'Youth';
+
+  @override
+  String get themeDefaultWorship => 'Praise & worship';
+
+  @override
+  String get themeDefaultEvangelism => 'Evangelism';
+
+  @override
+  String get themeDefaultHolySpirit => 'Holy Spirit';
+
+  @override
+  String get themeDefaultHope => 'Hope & comfort';
+
+  @override
+  String get themeDefaultWisdom => 'Wisdom';
+
+  @override
+  String get themeDefaultChristianLife => 'Christian living';
+
+  @override
+  String get errorPastorNotFound => 'We couldn’t find this pastor.';
+
+  @override
+  String get modelPreacherFallback => 'Preacher';
+
+  @override
+  String get modelMyAccount => 'My account';
+
+  @override
+  String get errorOffline =>
+      'You seem to be offline. Your downloaded messages are still available.';
+
+  @override
+  String get errorSlow =>
+      'The connection is a little slow. Try again in a moment.';
+
+  @override
+  String get errorServer =>
+      'A small hiccup on our side. Try again in a moment.';
+
+  @override
+  String get errorMaintenance =>
+      'Eclesify is taking a short break. Try again in a moment.';
+
+  @override
+  String get errorGeneric =>
+      'That didn’t work this time. Try again in a moment.';
+
+  @override
+  String get errorBadRequest =>
+      'Some details need checking. Fix them and try again.';
+
+  @override
+  String get errorSession => 'To continue, just sign in again.';
+
+  @override
+  String get errorForbidden => 'This space isn’t open to you yet.';
+
+  @override
+  String get errorNotFound =>
+      'This message is no longer available. Discover other sermons.';
+
+  @override
+  String get errorConflict => 'Already done — nothing to change.';
+
+  @override
+  String get errorTooLarge =>
+      'This file is a bit large (300 MB max). Try a lighter version.';
+
+  @override
+  String get errorUnsupported =>
+      'This format isn’t supported. Try another file.';
+
+  @override
+  String get errorRateLimited =>
+      'Easy does it 🙂 Wait a few seconds before trying again.';
+
+  @override
+  String get errorPlayback =>
+      'Playback couldn’t start. Check your connection and try again.';
+
+  @override
+  String get errorDownload =>
+      'The download couldn’t finish. Try again once you’re on Wi-Fi or mobile data.';
+
+  @override
+  String get errorCancelled =>
+      'Action cancelled. You can try again whenever you like.';
+
+  @override
+  String get homeGreetingMorning => 'Good morning';
+
+  @override
+  String get homeGreetingAfternoon => 'Good afternoon';
+
+  @override
+  String get homeGreetingEvening => 'Good evening';
+
+  @override
+  String homeGreetingNamed(String greeting, String name) {
+    return '$greeting, $name';
+  }
+
+  @override
+  String homeGreetingLead(String greeting) {
+    return '$greeting,';
+  }
+
+  @override
+  String get homeSearch => 'Search';
+
+  @override
+  String homeVerseSemantics(String reference, String text) {
+    return 'Verse of the day, $reference: $text';
+  }
+
+  @override
+  String get homeVerseHint => 'Read the whole verse';
+
+  @override
+  String get homeFilterAll => 'All';
+
+  @override
+  String get homeFilterAudio => 'Audio';
+
+  @override
+  String get homeFilterVideo => 'Video';
+
+  @override
+  String get homeThemeEmptyTitle => 'No messages yet';
+
+  @override
+  String get homeThemeEmptyMessage =>
+      'No messages have been added to this topic yet.';
+
+  @override
+  String get homeFeatured => 'Featured';
+
+  @override
+  String homeFeaturedLabel(String kind) {
+    String _temp0 = intl.Intl.selectLogic(kind, {
+      'podcast': 'FEATURED · PODCAST',
+      'series': 'FEATURED · SERIES',
+      'other': 'FEATURED',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get homeTestimonies => 'Messages that touched lives';
+
+  @override
+  String get homeTestimoniesSubtitle => 'What believers say they’ve received';
+
+  @override
+  String get homeNewsFollowed => 'New from your churches';
+
+  @override
+  String get homeNews => 'Latest';
+
+  @override
+  String get homeSeries => 'Series & podcasts';
+
+  @override
+  String homeSeriesKind(String kind) {
+    String _temp0 = intl.Intl.selectLogic(kind, {
+      'podcast': 'Podcast',
+      'other': 'Series',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get homeShort => 'Short messages (under 10 min)';
+
+  @override
+  String get homeDiscoverChurches => 'Discover a church';
+
+  @override
+  String get homeDiscoverChurchesSubtitle => 'A fresh selection every day';
+
+  @override
+  String get homeTrending => 'Trending';
+
+  @override
+  String get homeTrendingSubtitle => 'Most listened to this week';
+
+  @override
+  String get homeMyProfile => 'My profile';
+
+  @override
+  String get homeBackToTop => 'Back to top';
+
+  @override
+  String get homeFollowTitle => 'Follow your churches';
+
+  @override
+  String get homeFollowMessage => 'Their new messages will show up here.';
+
+  @override
+  String get homeFollowAction => 'Choose';
+
+  @override
+  String get needsTitle => 'For what you’re going through';
+
+  @override
+  String get needsTabsSemantics => 'Needs';
+
+  @override
+  String get needsLoadError => 'We couldn’t load these messages.';
+
+  @override
+  String get needsEmpty => 'No messages for this need yet.';
+
+  @override
+  String get verseTitle => 'Verse of the day';
+
+  @override
+  String get verseTitleUpper => 'VERSE OF THE DAY';
+
+  @override
+  String verseQuoted(String text) {
+    return '“$text”';
+  }
+
+  @override
+  String get verseQuoteOpen => '“';
+
+  @override
+  String get verseQuoteClose => '”';
+
+  @override
+  String verseShareText(String text, String reference, String version) {
+    return '“$text” — $reference ($version)';
+  }
+
+  @override
+  String verseShareSubject(String reference) {
+    return 'Verse of the day — $reference';
+  }
+
+  @override
+  String get verseImageFailed =>
+      'We couldn’t prepare the image, so the verse is shared as text.';
+
+  @override
+  String get verseImageShareFailed =>
+      'We couldn’t share the image, so the verse is shared as text.';
+
+  @override
+  String get verseShareFailed =>
+      'Sharing couldn’t open. Try again or copy the verse.';
+
+  @override
+  String get verseCopied => 'Verse copied.';
+
+  @override
+  String get verseImageToShare => 'Image to share';
+
+  @override
+  String versePreviewSemantics(String format) {
+    return 'Preview of the image to share, $format format';
+  }
+
+  @override
+  String get versePreviewUnavailable =>
+      'Preview unavailable.\nThe verse will be shared as text.';
+
+  @override
+  String get verseFormatChat => 'Chat';
+
+  @override
+  String get verseFormatStatus => 'WhatsApp Status';
+
+  @override
+  String get storeTagline => 'Listen to sermons from your churches on Eclesify';
+
+  @override
+  String get storeComingSoon => 'Coming soon to the App Store and Google Play';
+
+  @override
+  String storeDownloadLine(String url) {
+    return 'Get the app: $url';
+  }
+
+  @override
+  String storeMeanwhileLine(String url) {
+    return 'In the meantime: $url';
+  }
+
+  @override
+  String storeShareComingSoon(String tagline, String url) {
+    return '$tagline — coming soon to the App Store and Google Play. In the meantime: $url';
+  }
+
+  @override
+  String storeShareAvailable(String tagline, String links) {
+    return '$tagline — get the app: $links';
+  }
+
+  @override
+  String get welcomeSkip => 'Skip';
+
+  @override
+  String get welcomeTitle => 'Which churches would you like to follow?';
+
+  @override
+  String get welcomeSubtitle =>
+      'Their new messages will appear on your Home screen. You can change this anytime.';
+
+  @override
+  String get welcomeSearch => 'Search for a church';
+
+  @override
+  String get welcomeNoResult => 'No churches found.';
+
+  @override
+  String get welcomeChooseOne => 'Choose at least one church';
+
+  @override
+  String welcomeFollowAndContinue(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Follow $count churches and continue',
+      one: 'Follow 1 church and continue',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get themeBackExplore => 'Explore';
+
+  @override
+  String themeStatsMessages(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count messages',
+      one: '1 message',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String themeStatsPastors(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count pastors',
+      one: '1 pastor',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String themeStatsSeries(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count series',
+      one: '1 series',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get themeEmptyMessage =>
+      'Churches haven’t added any messages to this topic yet.';
+
+  @override
+  String get themeFormatSeries => 'Series & podcasts';
+
+  @override
+  String get themeFormatShort => 'Short messages';
+
+  @override
+  String get themeFormatEmpty => 'No messages yet';
+
+  @override
+  String storeAppStoreLink(String url) {
+    return 'App Store: $url';
+  }
+
+  @override
+  String storePlayStoreLink(String url) {
+    return 'Google Play: $url';
+  }
+
+  @override
+  String get impactReasonConsoledLabel => 'Comforted me';
+
+  @override
+  String get impactReasonStrengthenedLabel => 'Strengthened me';
+
+  @override
+  String get impactReasonFreedLabel => 'Set me free';
+
+  @override
+  String get impactReasonMovedForwardLabel => 'Helped me move forward';
+
+  @override
+  String get impactReasonAnsweredLabel => 'Answered my question';
+
+  @override
+  String get impactReasonConsoledShort => 'Comforted';
+
+  @override
+  String get impactReasonStrengthenedShort => 'Strengthened';
+
+  @override
+  String get impactReasonFreedShort => 'Set free';
+
+  @override
+  String get impactReasonMovedForwardShort => 'Moved forward';
+
+  @override
+  String get impactReasonAnsweredShort => 'Found an answer';
+
+  @override
+  String impactReasonConsoledCount(int count) {
+    return '$count comforted';
+  }
+
+  @override
+  String impactReasonStrengthenedCount(int count) {
+    return '$count strengthened';
+  }
+
+  @override
+  String impactReasonFreedCount(int count) {
+    return '$count set free';
+  }
+
+  @override
+  String impactReasonMovedForwardCount(int count) {
+    return '$count moved forward';
+  }
+
+  @override
+  String impactReasonAnsweredCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count found answers',
+      one: '$count found an answer',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get impactProblemMinReasons => 'Choose at least one reason.';
+
+  @override
+  String impactProblemMaxReasons(int max) {
+    return 'Choose up to $max reasons.';
+  }
+
+  @override
+  String impactProblemTooShort(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Just $count more characters to share your testimony, or leave the box empty.',
+      one:
+          'Just $count more character to share your testimony, or leave the box empty.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String impactProblemTooLong(int max) {
+    return '$max characters maximum.';
+  }
+
+  @override
+  String get testimonyAnonymousName => 'A believer';
+
+  @override
+  String get impactHelpedLabelNone => 'This message helped me';
+
+  @override
+  String impactHelpedLabelCount(int count, String digits) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'This message helped me, $digits people',
+      one: 'This message helped me, $digits person',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String impactHelpedTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'This message helped $count people',
+      one: 'This message helped $count person',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get testimonyStatusHiddenTitle => 'Set aside';
+
+  @override
+  String get testimonyStatusHiddenDetail =>
+      'Your testimony isn’t showing for now. You can reword it or remove it.';
+
+  @override
+  String get testimonyStatusApprovedTitle => 'Published';
+
+  @override
+  String get testimonyStatusApprovedDetail =>
+      'Your testimony is showing under this message. Thank you for sharing it.';
+
+  @override
+  String get testimonyStatusRejectedTitle => 'Not published';
+
+  @override
+  String get testimonyStatusRejectedDetail =>
+      'The church didn’t publish it this time. You can reword it.';
+
+  @override
+  String testimonyStatusRejectedDetailReason(String reason) {
+    return 'The church didn’t publish it: $reason You can reword it.';
+  }
+
+  @override
+  String get testimonyStatusPendingTitle => 'Under review';
+
+  @override
+  String get testimonyStatusPendingDetail =>
+      'The church is reading your testimony before publishing it.';
+
+  @override
+  String get impactThanksTestimony =>
+      'Thank you! The church will read your testimony before it’s published.';
+
+  @override
+  String get impactThanksNoTestimony =>
+      'Thank you! Your feedback encourages the church and everyone who will listen to this message.';
+
+  @override
+  String get impactMessageLogin =>
+      'Sign in to share what this message did for you.';
+
+  @override
+  String get impactMessageStaff =>
+      'You’re part of this church’s team: this is where members share what the message did for them. Thank you for your service!';
+
+  @override
+  String get impactMessageRateLimited =>
+      'You’ve already shared a lot today, thank you! Try again a little later.';
+
+  @override
+  String get impactMessageReported =>
+      'Thank you, the church team will take a look at this testimony.';
+
+  @override
+  String get impactMessageRemoved =>
+      'It’s been removed. You can come back whenever you like.';
+
+  @override
+  String get testimonyCharterFallback =>
+      'Testimonies are here to encourage. Before you post, keep these few pointers in mind:\n• Share what the message did for you, simply, in your own words.\n• Respect people’s privacy: no names, phone numbers or details that could identify anyone.\n• No ads, links or hurtful words toward anyone.\n• The church reads every testimony before publishing it; it may decide not to, and will tell you why.\n• You can post anonymously: only “A believer” will appear.\n• You stay in control: edit or remove your testimony at any time.';
+
+  @override
+  String get testimonyCharterReminder =>
+      'Share what the message did for you, without names or details that could identify anyone. The church reads it before publishing.';
+
+  @override
+  String get impactLoginReason => 'share what this message did for you';
+
+  @override
+  String get impactSheetTitle => 'What did this message do for you?';
+
+  @override
+  String get impactReasonsMax => 'Three reasons at most.';
+
+  @override
+  String get impactReasonsChoose => 'Choose one to three reasons.';
+
+  @override
+  String get impactTestimonyPrompt => 'Tell us in a few words (optional)';
+
+  @override
+  String get impactTestimonyPlaceholder => 'What this message changed for you…';
+
+  @override
+  String impactTestimonyMinHint(int min) {
+    return 'At least $min characters';
+  }
+
+  @override
+  String impactTestimonyRangeHint(int min, int max) {
+    return 'Between $min and $max characters';
+  }
+
+  @override
+  String impactTestimonyCounterSemantics(int count, int max) {
+    return '$count of $max characters';
+  }
+
+  @override
+  String get impactAnonymous => 'Post anonymously';
+
+  @override
+  String get impactAnonymousHint => 'Only “A believer” will appear.';
+
+  @override
+  String get impactReadCharter => 'Read the guidelines';
+
+  @override
+  String get impactSend => 'Send';
+
+  @override
+  String get impactRemoveMine => 'Remove my “helped me”';
+
+  @override
+  String get impactRemoveConfirmTitle => 'Remove your “helped me”?';
+
+  @override
+  String get impactRemoveConfirmMessage =>
+      'Your testimony will be removed too. You can come back whenever you like.';
+
+  @override
+  String get impactRemove => 'Remove';
+
+  @override
+  String get testimonyCharterTitle => 'Testimony guidelines';
+
+  @override
+  String get testimonyReport => 'Report';
+
+  @override
+  String get testimonyReportLoginReason => 'report this testimony';
+
+  @override
+  String get testimonyReportReasonPrivacy =>
+      'It reveals someone’s private life';
+
+  @override
+  String get testimonyReportReasonHurtful => 'Hurtful words';
+
+  @override
+  String get testimonyReportReasonSpam => 'Advertising or spam';
+
+  @override
+  String get testimonyReportReasonOther => 'Another reason';
+
+  @override
+  String get testimonyReportTitle => 'Report this testimony';
+
+  @override
+  String get testimonyReportMessage => 'The church team will review it.';
+
+  @override
+  String get impactDidItHelpYou => 'Did this message help you?';
+
+  @override
+  String get impactHelpedMe => 'This message helped me';
+
+  @override
+  String get testimoniesTitle => 'Testimonies';
+
+  @override
+  String get testimoniesEmpty =>
+      'No testimonies yet. Yours could encourage someone.';
+
+  @override
+  String get testimoniesLoadFailed =>
+      'We couldn’t show the testimonies. Pull down or try again in a moment.';
+
+  @override
+  String get testimoniesSeeMore => 'See more';
+
+  @override
+  String get impactItHelpedYou => 'This message helped you';
+
+  @override
+  String get impactAddTestimony => 'Add a testimony';
+
+  @override
+  String get impactEdit => 'Edit';
+
+  @override
+  String testimonySemantics(String name, String text) {
+    return 'Testimony from $name: $text';
+  }
+
+  @override
+  String testimonySemanticsWhen(String name, String when, String text) {
+    return 'Testimony from $name, $when: $text';
+  }
+
+  @override
+  String testimonyMessageSemantics(String title, String preacher) {
+    return 'Message: $title, $preacher';
+  }
+
+  @override
+  String get testimonyMoreOptions => 'More options for this testimony';
+
+  @override
+  String get impactSeeTestimonies => 'See testimonies';
+
+  @override
+  String testimonyQuote(String text) {
+    return '“$text”';
+  }
+
+  @override
+  String get commentsBadgePreacher => 'Pastor';
+
+  @override
+  String get commentsBadgeChurchStaff => 'Church team';
+
+  @override
+  String get commentsSortTop => 'Top';
+
+  @override
+  String get commentsSortRecent => 'Recent';
+
+  @override
+  String get commentsReportSpam => 'Spam or advertising';
+
+  @override
+  String get commentsReportAbuse => 'Insults or harassment';
+
+  @override
+  String get commentsReportHate => 'Hate speech';
+
+  @override
+  String get commentsReportOffTopic => 'Off topic';
+
+  @override
+  String get commentsReportOther => 'Another reason';
+
+  @override
+  String get commentsAuthorFallback => 'Member';
+
+  @override
+  String commentsErrorTooLong(int max) {
+    return 'A comment can have up to $max characters and 2 links. Adjust it and try again.';
+  }
+
+  @override
+  String get commentsErrorClosed =>
+      'Comments aren’t open here, but you can still listen to and share this message.';
+
+  @override
+  String get commentsErrorGone => 'This comment is no longer available.';
+
+  @override
+  String get commentsErrorDuplicate =>
+      'Got it: this comment is already posted.';
+
+  @override
+  String get commentsErrorRateLimited =>
+      'Easy does it 🙂 Please wait a few minutes before commenting again.';
+
+  @override
+  String get commentsMe => 'Me';
+
+  @override
+  String get commentsGuest => 'Guest';
+
+  @override
+  String get commentsLoginReason => 'comment';
+
+  @override
+  String get commentsPosted => 'Comment posted.';
+
+  @override
+  String get commentsReplyPosted => 'Reply posted.';
+
+  @override
+  String get commentsEdited => 'Comment updated.';
+
+  @override
+  String get commentsLikeLoginReason => 'like this comment';
+
+  @override
+  String get commentsDeleteTitle => 'Delete this comment?';
+
+  @override
+  String get commentsDeleteMine => 'It will be removed for everyone.';
+
+  @override
+  String commentsDeleteOther(String name) {
+    return '$name’s comment will be removed for everyone.';
+  }
+
+  @override
+  String get commentsDeleted => 'Comment deleted.';
+
+  @override
+  String get commentsReportLoginReason => 'report a comment';
+
+  @override
+  String get commentsReportTitle => 'Report this comment';
+
+  @override
+  String get commentsReportMessage =>
+      'What’s wrong with this comment? The church team will be notified.';
+
+  @override
+  String get commentsReported => 'Thank you, the comment has been reported.';
+
+  @override
+  String get commentsEdit => 'Edit';
+
+  @override
+  String get commentsReport => 'Report';
+
+  @override
+  String get commentsTitle => 'Comments';
+
+  @override
+  String get commentsCloseSemantics => 'Close comments';
+
+  @override
+  String get commentsSoonTitle => 'Comments coming soon';
+
+  @override
+  String get commentsSoonMessage =>
+      'You’ll soon be able to respond to this message.';
+
+  @override
+  String get commentsLoadingTitle => 'Comments will be here in a moment';
+
+  @override
+  String get commentsDisabledTitle => 'Comments are turned off';
+
+  @override
+  String get commentsDisabledMessage =>
+      'The church has turned off comments for this message.';
+
+  @override
+  String get commentsEmptyTitle => 'Be the first to comment';
+
+  @override
+  String get commentsEmptyMessage => 'Share what this message meant to you.';
+
+  @override
+  String get commentsHideReplies => 'Hide replies';
+
+  @override
+  String commentsShowReplies(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'View $count replies',
+      one: 'View 1 reply',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get commentsEditing => 'Editing comment';
+
+  @override
+  String commentsReplyingTo(String name) {
+    return 'Replying to $name';
+  }
+
+  @override
+  String get commentsInputGuest => 'Sign in to comment';
+
+  @override
+  String get commentsInputPlaceholder => 'Add a comment…';
+
+  @override
+  String get commentsSaveEdit => 'Save changes';
+
+  @override
+  String get commentsPublish => 'Post comment';
+
+  @override
+  String get commentsDeletedBody => 'Comment deleted';
+
+  @override
+  String get commentsEditedTag => 'edited';
+
+  @override
+  String get commentsPinned => 'Pinned';
+
+  @override
+  String get commentsSending => 'Sending…';
+
+  @override
+  String get commentsLess => 'Less';
+
+  @override
+  String get commentsReadMore => 'Read more';
+
+  @override
+  String get commentsUnlike => 'Unlike this comment';
+
+  @override
+  String get commentsLike => 'Like this comment';
+
+  @override
+  String get commentsReply => 'Reply';
+
+  @override
+  String get commentsActions => 'Comment actions';
+
+  @override
+  String commentsCountSemantics(int count) {
+    return 'Comments, $count';
+  }
+
+  @override
+  String seedStepRequestSent(String method) {
+    return 'Request sent to $method';
+  }
+
+  @override
+  String get seedStepConfirmCode => 'Confirm with your PIN';
+
+  @override
+  String get seedStepReceiptSms => 'Receipt sent by text message';
+
+  @override
+  String get seedTitle => 'Seed';
+
+  @override
+  String seedStepOf(int step, int total) {
+    return 'Step $step of $total';
+  }
+
+  @override
+  String get seedSimulateConfirm => 'Simulate payment confirmation';
+
+  @override
+  String get seedValidateOnPhone => 'Approve the payment on your phone';
+
+  @override
+  String seedPendingRequestBefore(String method) {
+    return '$method is sending you a request for ';
+  }
+
+  @override
+  String get seedPendingRequestAfter => '. Enter your PIN to confirm.';
+
+  @override
+  String seedWaiting(String time) {
+    return 'Waiting for your confirmation · $time';
+  }
+
+  @override
+  String get seedResend => 'Nothing came through? Resend the request';
+
+  @override
+  String get seedDemoBanner =>
+      'Demo: no real payment. Tap the phone to simulate approval.';
+
+  @override
+  String get seedReceiptAmount => 'Amount';
+
+  @override
+  String get seedReceiptRecipient => 'Recipient';
+
+  @override
+  String get seedReceiptFor => 'For';
+
+  @override
+  String get seedReceiptMethod => 'Method';
+
+  @override
+  String get seedReceiptDate => 'Date';
+
+  @override
+  String get seedReceiptReference => 'Reference';
+
+  @override
+  String seedReceiptDateTime(String date, String time) {
+    return '$date at $time';
+  }
+
+  @override
+  String get seedSuccessTitle => 'Thank you, your seed has been received';
+
+  @override
+  String get seedSuccessBlessing =>
+      'God bless you. A receipt has been sent to you by text message.';
+
+  @override
+  String get seedSuccessDemo => '(Demo: no real payment.)';
+
+  @override
+  String get seedShareReceipt => 'Share receipt';
+
+  @override
+  String get seedShareReceiptSoon =>
+      'Receipt sharing is coming with real payments.';
+
+  @override
+  String get seedResumeListening => 'Back to listening';
+
+  @override
+  String get seedFailedTitle => 'Your seed hasn’t gone through yet';
+
+  @override
+  String seedFailedReason(String method) {
+    return 'The request expired or was declined by $method. ';
+  }
+
+  @override
+  String get seedFailedNoCharge => 'No money has been taken.';
+
+  @override
+  String get seedFailedAdvice =>
+      'Check your balance and that your phone is on, then try again. You can also choose another payment method.';
+
+  @override
+  String get seedChooseOtherMethod => 'Choose another method';
+
+  @override
+  String get seedDuringLive => 'Sow a seed during this live';
+
+  @override
+  String get seedForMessage => 'Sow a seed for this message';
+
+  @override
+  String get seedAmount => 'Amount';
+
+  @override
+  String get seedOtherAmount => 'Other amount';
+
+  @override
+  String seedAmountRange(String min, String max) {
+    return 'Between $min and $max.';
+  }
+
+  @override
+  String get seedPaymentMethod => 'Payment method';
+
+  @override
+  String get seedMessagePlaceholder => 'A word for the preacher (optional)';
+
+  @override
+  String seedSowAmount(String amount) {
+    return 'Sow $amount';
+  }
+
+  @override
+  String get seedLoginReason => 'sow a seed';
+
+  @override
+  String seedSecureFooter(String church) {
+    return 'Secure payment by FineoPay. A receipt will be sent to you.\nYour seed goes to: $church.';
+  }
+
+  @override
+  String get mySeedsTitle => 'My seeds';
+
+  @override
+  String mySeedsTotalYear(String year) {
+    return 'Total sown in $year';
+  }
+
+  @override
+  String mySeedsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count seeds',
+      one: '1 seed',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String mySeedsChurches(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count churches',
+      one: '1 church',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get mySeedsEmpty => 'Your seeds and their receipts will appear here.';
+
+  @override
+  String get mySeedsReceived => 'Received';
+
+  @override
+  String get mySeedsFailed => 'Didn’t go through';
+
+  @override
+  String get mySeedsDemo =>
+      'Demo: these seeds are saved on this phone, with no real payment.';
+
+  @override
+  String get playerHeaderNowPlaying => 'NOW PLAYING';
+
+  @override
+  String get playerHeaderPodcast => 'PODCAST';
+
+  @override
+  String get playerHeaderSeries => 'SERIES';
+
+  @override
+  String get playerCollapse => 'Minimize player';
+
+  @override
+  String get playerStop => 'Stop playback';
+
+  @override
+  String get playerPreviousEpisode => 'Previous episode';
+
+  @override
+  String get playerNextEpisode => 'Next episode';
+
+  @override
+  String playerSkipBack(int seconds) {
+    return 'Back $seconds seconds';
+  }
+
+  @override
+  String playerSkipForward(int seconds) {
+    return 'Forward $seconds seconds';
+  }
+
+  @override
+  String get playerPause => 'Pause';
+
+  @override
+  String get playerPlay => 'Play';
+
+  @override
+  String get playerReplay => 'Watch again';
+
+  @override
+  String get playerSpeedShort => 'Speed';
+
+  @override
+  String playerSpeedSemantics(String speed) {
+    return 'Playback speed: $speed';
+  }
+
+  @override
+  String playerSpeedValueSemantics(String speed) {
+    return 'Speed $speed';
+  }
+
+  @override
+  String get playerSleepEndShort => 'End of ep.';
+
+  @override
+  String playerSleepSemantics(String state) {
+    return 'Sleep timer: $state';
+  }
+
+  @override
+  String get playerSleepOffSemantics => 'Sleep timer: off';
+
+  @override
+  String get playerSleepShort => 'Timer';
+
+  @override
+  String get playerLoopShort => 'Repeat';
+
+  @override
+  String get playerLoopOnSemantics => 'Repeat: on';
+
+  @override
+  String get playerLoopOffSemantics => 'Repeat: off';
+
+  @override
+  String get playerUpNextShort => 'Up next';
+
+  @override
+  String get playerQueue => 'Queue';
+
+  @override
+  String get playerMoreShort => 'More';
+
+  @override
+  String get playerMoreOptions => 'More options';
+
+  @override
+  String get playerSow => 'Sow a seed';
+
+  @override
+  String get playerSowHint => 'This message touched me: give a gift';
+
+  @override
+  String get playerUnlike => 'Unlike';
+
+  @override
+  String get playerLike => 'Like';
+
+  @override
+  String get playerLikeOne => 'like';
+
+  @override
+  String get playerLikeMany => 'likes';
+
+  @override
+  String playerFollowReason(String name) {
+    return 'follow $name';
+  }
+
+  @override
+  String get playerShareOne => 'share';
+
+  @override
+  String get playerShareMany => 'shares';
+
+  @override
+  String get playerAvailableOffline => 'Available offline';
+
+  @override
+  String get playerDownload => 'Download';
+
+  @override
+  String playerDownloadWithSize(String size) {
+    return 'Download, $size';
+  }
+
+  @override
+  String get playerDownloadOne => 'download';
+
+  @override
+  String get playerDownloadMany => 'downloads';
+
+  @override
+  String get playerDownloadedOffline => 'Downloaded, available offline';
+
+  @override
+  String playerViewMinistry(String name) {
+    return '$name, view ministry';
+  }
+
+  @override
+  String playerViewPastor(String name) {
+    return '$name, view pastor';
+  }
+
+  @override
+  String get playerReadLess => 'Less';
+
+  @override
+  String get playerReadMore => 'More';
+
+  @override
+  String get playerUnavailable => 'This message is no longer available.';
+
+  @override
+  String playerEpisodeNumber(int number) {
+    return 'Episode $number';
+  }
+
+  @override
+  String get playerVideo => 'Video';
+
+  @override
+  String get playerAudio => 'Audio';
+
+  @override
+  String get playerCurrent => 'Now playing';
+
+  @override
+  String playerCurrentMeta(String meta) {
+    return 'Now playing · $meta';
+  }
+
+  @override
+  String get playbackSpeedTitle => 'Playback speed';
+
+  @override
+  String get playbackSpeedSubtitle => 'Remembered for audio and video';
+
+  @override
+  String get playbackSpeedSlower => 'Slower';
+
+  @override
+  String get playbackSpeedFaster => 'Faster';
+
+  @override
+  String get playbackSpeedNormal => 'Normal';
+
+  @override
+  String get playbackSkipTitle => 'Skip duration';
+
+  @override
+  String get playbackSkipSubtitle => 'Player buttons and double-tap on video';
+
+  @override
+  String get playbackSkipBackBy => 'Skip back';
+
+  @override
+  String get playbackSkipForwardBy => 'Skip forward';
+
+  @override
+  String get sleepTimerTitle => 'Sleep timer';
+
+  @override
+  String get sleepStopEndOfEpisode => 'Stops at the end of the episode';
+
+  @override
+  String sleepStopEndOfEpisodeIn(String time) {
+    return 'Stops at the end of the episode, in $time';
+  }
+
+  @override
+  String sleepStopIn(String time) {
+    return 'Stops in $time';
+  }
+
+  @override
+  String get sleepHint => 'Playback will pause on its own.';
+
+  @override
+  String sleepMinutes(int minutes) {
+    return '$minutes minutes';
+  }
+
+  @override
+  String get sleepEndOfEpisode => 'End of episode';
+
+  @override
+  String get sleepTurnOff => 'Turn off timer';
+
+  @override
+  String get sleepOff => 'Off';
+
+  @override
+  String get playbackAutoplay => 'Autoplay';
+
+  @override
+  String get playbackAutoplayDetail => 'Plays the next episode in the series';
+
+  @override
+  String get playbackQueueNoSeries =>
+      'This message isn’t part of a series, so there’s nothing to play next.';
+
+  @override
+  String get playbackQueueOffline =>
+      'Episodes will show up as soon as you’re back online.';
+
+  @override
+  String get playbackSettingsTitle => 'Playback settings';
+
+  @override
+  String get playbackQuality => 'Quality';
+
+  @override
+  String get playbackLoop => 'Repeat';
+
+  @override
+  String get playbackLoopDetail => 'Starts the message over when it ends';
+
+  @override
+  String get playbackCloseVideo => 'Close video';
+
+  @override
+  String get playbackStop => 'Stop playback';
+
+  @override
+  String playbackLabelValue(String label, String value) {
+    return '$label: $value';
+  }
+
+  @override
+  String get playbackQualityTitle => 'Video quality';
+
+  @override
+  String get playbackQualityMessage =>
+      'Sermons stream in 480p, a quality that’s easy on mobile data. No other quality is available for now.';
+
+  @override
+  String get playbackTestimonies => 'Testimonies';
+
+  @override
+  String playbackHelpedCount(int count, String formatted) {
+    return '$formatted helped';
+  }
+
+  @override
+  String get playbackRemoveFromPhone => 'Remove from phone';
+
+  @override
+  String get playbackOffline => 'Offline';
+
+  @override
+  String get playbackViewMinistry => 'View ministry';
+
+  @override
+  String get playbackViewSeries => 'View series';
+
+  @override
+  String get playbackRemovedFromPhone => 'Removed from your phone.';
+
+  @override
+  String videoListens(int count, String formatted) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$formatted listens',
+      one: '$formatted listen',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get videoDescription => 'Description';
+
+  @override
+  String get videoNoDescription => 'No description.';
+
+  @override
+  String videoPosterOf(String title) {
+    return 'Poster for “$title”';
+  }
+
+  @override
+  String get videoSettings => 'Settings';
+
+  @override
+  String get videoExitFullscreen => 'Exit full screen';
+
+  @override
+  String get videoFullscreen => 'Full screen';
+
+  @override
+  String get videoUnlockOrientation => 'Unlock orientation';
+
+  @override
+  String get videoLockOrientation => 'Lock orientation';
+
+  @override
+  String get videoPosition => 'Playback position';
+
+  @override
+  String videoPositionValue(String position, String duration) {
+    return '$position of $duration';
+  }
+
+  @override
+  String get videoAudioOnlyOnBack => 'Audio only is on: back to video';
+
+  @override
+  String get videoListenAudioOnly => 'Listen to audio only';
+
+  @override
+  String get videoNoAudioTrack => 'This video has no sound to play on its own.';
+
+  @override
+  String get videoSleepTimer => 'Sleep timer';
+
+  @override
+  String get videoAudioOnly => 'Audio only';
+
+  @override
+  String get videoAudioOnlyHint =>
+      'Video turned off to save your data. Listening continues with the screen locked.';
+
+  @override
+  String get videoUpNext => 'Up next';
+
+  @override
+  String videoSeriesEpisodes(String title, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$title · $count episodes',
+      one: '$title · 1 episode',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get videoAutoplayShort => 'Autoplay';
+
+  @override
+  String get videoOrientationLocked => 'Orientation locked.';
+
+  @override
+  String get videoOrientationFollows =>
+      'The picture follows your phone’s rotation.';
+
+  @override
+  String get historyCompleted => 'Finished';
+
+  @override
+  String get historyLessThanMinuteLeft => 'Less than a minute left';
+
+  @override
+  String historyTimeLeft(String duration) {
+    return '$duration left';
+  }
+
+  @override
+  String historyResumeAt(String time) {
+    return 'Resume at $time';
+  }
+
+  @override
+  String historyHoursMinutes(int hours, String minutes) {
+    return '$hours hr $minutes min';
+  }
+
+  @override
+  String historyMinutes(int minutes) {
+    return '$minutes min';
+  }
+
+  @override
+  String playbackResumedAt(String time) {
+    return 'Resuming at $time';
+  }
+
+  @override
+  String playbackShareText(String title) {
+    return '“$title”';
+  }
+
+  @override
+  String playbackShareTextBy(String title, String by) {
+    return '“$title” — $by';
+  }
+}

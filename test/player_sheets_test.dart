@@ -1,3 +1,4 @@
+import 'package:eclesify/core/i18n/i18n.dart';
 import 'package:eclesify/core/api/models.dart';
 import 'package:eclesify/core/player/playback_options.dart';
 import 'package:eclesify/core/storage/local_store.dart';
@@ -28,7 +29,7 @@ Future<WidgetRef> _pumpHost(WidgetTester tester) async {
   late WidgetRef captured;
   await tester.pumpWidget(ProviderScope(
     overrides: [prefsProvider.overrideWithValue(prefs)],
-    child: MaterialApp(
+    child: MaterialApp(locale: const Locale('fr'), localizationsDelegates: AppLocalizations.localizationsDelegates, supportedLocales: AppLocalizations.supportedLocales, 
       builder: (context, child) => MediaQuery(
         data: MediaQuery.of(context).copyWith(textScaler: const TextScaler.linear(1.6)),
         child: child!,

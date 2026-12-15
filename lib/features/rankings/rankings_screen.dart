@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/api/engagement.dart';
 import '../../core/api/engagement_state.dart';
 import '../../core/api/models.dart';
+import '../../core/i18n/i18n.dart';
 import '../../ui/haptics.dart';
 import '../../ui/page.dart';
 import '../../ui/tokens.dart';
@@ -24,11 +25,14 @@ final rankingTypeProvider = NotifierProvider<RankingTypeNotifier, RankingType>(R
 /// Mesure affichée sous un message classé, selon le classement.
 String rankingMetric(RankingType type, Teaching t) {
   String n(int? v) => formatCount(v ?? 0);
+  final l10n = AppLanguage.l10n;
   final parts = switch (type) {
-    RankingType.trending => [if ((t.periodListeners ?? 0) > 0) '${n(t.periodListeners)} auditeurs qualifiés'],
-    RankingType.mostLiked => [if ((t.likeCount ?? 0) > 0) '♥ ${n(t.likeCount)} J’aime'],
-    RankingType.mostShared => [if ((t.periodOpenedShares ?? t.shareCount ?? 0) > 0) '↗ ${n(t.periodOpenedShares ?? t.shareCount)} partages ouverts'],
-    RankingType.rising => [if ((t.periodListeners ?? 0) > 0) '▲ ${n(t.periodListeners)} auditeurs cette semaine'],
+    RankingType.trending => [if ((t.periodListeners ?? 0) > 0) l10n.rankingsMetricTrending(n(t.periodListeners))],
+    RankingType.mostLiked => [if ((t.likeCount ?? 0) > 0) l10n.rankingsMetricLikes(n(t.likeCount))],
+    RankingType.mostShared => [
+        if ((t.periodOpenedShares ?? t.shareCount ?? 0) > 0) l10n.rankingsMetricShares(n(t.periodOpenedShares ?? t.shareCount))
+      ],
+    RankingType.rising => [if ((t.periodListeners ?? 0) > 0) l10n.rankingsMetricRising(n(t.periodListeners))],
   };
   return [...parts, formatAgo(t.publishedAt)].where((s) => s.isNotEmpty).join(' · ');
 }
@@ -48,17 +52,18 @@ class _RankingsScreenState extends ConsumerState<RankingsScreen> {
 
   Future<void> _pickTheme(List<ThemeInfo> themes) async {
     Haptics.selection();
+    final l10n = context.l10n;
     final picked = await showCupertinoModalPopup<Object>(
       context: context,
       useRootNavigator: true,
       builder: (sheet) => CupertinoActionSheet(
-        title: const Text('Thème'),
+        title: Text(l10n.rankingsTheme),
         actions: [
-          CupertinoActionSheetAction(onPressed: () => Navigator.pop(sheet, 'all'), child: const Text('Tous les thèmes')),
+          CupertinoActionSheetAction(onPressed: () => Navigator.pop(sheet, 'all'), child: Text(l10n.rankingsAllThemes)),
           for (final t in themes)
             CupertinoActionSheetAction(onPressed: () => Navigator.pop(sheet, t), child: Text(t.name)),
         ],
-        cancelButton: CupertinoActionSheetAction(isDefaultAction: true, onPressed: () => Navigator.pop(sheet), child: const Text('Annuler')),
+        cancelButton: CupertinoActionSheetAction(isDefaultAction: true, onPressed: () => Navigator.pop(sheet), child: Text(l10n.commonCancel)),
       ),
     );
     if (picked == null) return;
@@ -68,6 +73,7 @@ class _RankingsScreenState extends ConsumerState<RankingsScreen> {
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
+    final l10n = context.l10n;
     final type = ref.watch(rankingTypeProvider);
     final themes = ref.watch(themesProvider).value ?? defaultThemes;
     final query = (type: type, days: _days, theme: _theme?.slug, limit: 50);
@@ -75,7 +81,7 @@ class _RankingsScreenState extends ConsumerState<RankingsScreen> {
 
     return LargeTitlePage(
       reselectTab: 2,
-      title: 'Classements',
+      title: l10n.rankingsTitle,
       onRefresh: () async {
         ref.invalidate(rankingProvider(query));
         await ref.read(rankingProvider(query).future).catchError((_) => RankingResult(const []));
@@ -85,7 +91,7 @@ class _RankingsScreenState extends ConsumerState<RankingsScreen> {
           child: Padding(
             padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
             child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-              Text('Auditeurs uniques qualifiés, J’aime et partages ouverts',
+              Text(l10n.rankingsSubtitle,
                   maxLines: 2, overflow: TextOverflow.ellipsis, style: AppText.footnote.tint(c.secondaryLabel)),
               const SizedBox(height: 12),
               Segmented<RankingType>(
@@ -100,15 +106,15 @@ class _RankingsScreenState extends ConsumerState<RankingsScreen> {
           child: Padding(
             padding: const EdgeInsets.only(bottom: 8),
             child: ChipsRow(children: [
-              FilterPill(label: '7 j', selected: _days == 7, onTap: () => setState(() => _days = 7)),
-              FilterPill(label: '30 j', selected: _days == 30, onTap: () => setState(() => _days = 30)),
+              FilterPill(label: l10n.rankingsDays(7), selected: _days == 7, onTap: () => setState(() => _days = 7)),
+              FilterPill(label: l10n.rankingsDays(30), selected: _days == 30, onTap: () => setState(() => _days = 30)),
               FilterPill(
-                label: _theme == null ? 'Thème : Tout ▾' : '${_theme!.name} ▾',
+                label: _theme == null ? l10n.rankingsThemeAll : '${_theme!.name} ▾',
                 icon: _theme == null ? null : themeIcon(_theme!.iconKey),
                 selected: _theme != null,
                 onTap: () => _pickTheme(themes),
               ),
-              for (final (k, l) in [('all', 'Audio + vidéo'), ('audio', 'Audio'), ('video', 'Vidéo')])
+              for (final (k, l) in [('all', l10n.rankingsMediaAll), ('audio', l10n.rankingsMediaAudio), ('video', l10n.rankingsMediaVideo)])
                 FilterPill(label: l, selected: _media == k, onTap: () => setState(() => _media = k)),
             ]),
           ),
@@ -122,11 +128,11 @@ class _RankingsScreenState extends ConsumerState<RankingsScreen> {
                 .toList();
             if (items.isEmpty) {
               return [
-                const SliverToBoxAdapter(
+                SliverToBoxAdapter(
                   child: EmptyState(
                     icon: CupertinoIcons.chart_bar_alt_fill,
-                    title: 'Pas encore de classement',
-                    message: 'Aucun message ne correspond à ces filtres pour cette période.',
+                    title: l10n.rankingsEmpty,
+                    message: l10n.rankingsEmptyMessage,
                   ),
                 ),
               ];
@@ -141,8 +147,8 @@ class _RankingsScreenState extends ConsumerState<RankingsScreen> {
                   padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
                   child: Text(
                     r.provisional
-                        ? 'Classement provisoire, établi sur les messages récents : les mesures d’écoute arrivent avec la prochaine mise à jour du serveur.'
-                        : 'Une écoute compte si plus de 25 % du message ou 10 min sont écoutés · un compte = une écoute par message · partages comptés s’ils sont ouverts par quelqu’un d’autre.',
+                        ? l10n.rankingsProvisional
+                        : l10n.rankingsFootnote,
                     style: AppText.caption1.tint(c.tertiaryLabel),
                   ),
                 ),

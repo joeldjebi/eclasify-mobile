@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../core/storage/local_store.dart';
 import 'tokens.dart';
+import '../core/i18n/i18n.dart';
 
 /// Thème de style Apple, clair ou sombre : police système (SF Pro sur iPhone), transitions iOS
 /// (avec retour par glissement) sur toutes les plateformes, action bleue, couleurs sémantiques.
@@ -101,7 +102,7 @@ final themeModeProvider = NotifierProvider<ThemeModeNotifier, ThemeMode>(ThemeMo
 
 /// Libellé d'une apparence.
 String themeModeLabel(ThemeMode m) => switch (m) {
-      ThemeMode.system => 'Automatique',
-      ThemeMode.light => 'Clair',
-      ThemeMode.dark => 'Sombre',
+      ThemeMode.system => AppLanguage.l10n.themeModeAutomatic,
+      ThemeMode.light => AppLanguage.l10n.themeModeLight,
+      ThemeMode.dark => AppLanguage.l10n.themeModeDark,
     };

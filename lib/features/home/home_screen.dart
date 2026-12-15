@@ -11,6 +11,7 @@ import '../../core/api/engagement_state.dart';
 import '../../core/api/impact.dart';
 import '../../core/api/models.dart';
 import '../../core/auth/auth_controller.dart';
+import '../../core/i18n/i18n.dart';
 import '../../core/storage/local_store.dart';
 import '../../router.dart';
 import '../../ui/brand.dart';
@@ -31,7 +32,14 @@ import 'verse_of_the_day.dart';
 import '../impact/impact_widgets.dart';
 import '../common/page_skeletons.dart';
 
-String greeting([DateTime? now]) => (now ?? DateTime.now()).hour < 18 ? 'Bonjour' : 'Bonsoir';
+/// Salutation selon l'heure (« Bonjour » avant 18 h, « Bonsoir » ensuite ; en anglais
+/// « Good morning », « Good afternoon », « Good evening »), dans la langue de l'app.
+String greeting([DateTime? now, AppLocalizations? l10n]) {
+  final t = l10n ?? AppLanguage.l10n;
+  final hour = (now ?? DateTime.now()).hour;
+  if (hour >= 18) return t.homeGreetingEvening;
+  return hour < 12 ? t.homeGreetingMorning : t.homeGreetingAfternoon;
+}
 
 /// Enseignements récents des églises suivies, du plus récent au plus ancien.
 final followedFeedProvider = FutureProvider<List<Teaching>>((ref) async {
@@ -131,12 +139,14 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
+    final l10n = context.l10n;
     final me = ref.watch(meProvider);
     final filter = ref.watch(homeFilterProvider);
     // Puces de thème : seulement les thèmes qui ont des messages
     final themes = nonEmptyThemes(ref.watch(themesProvider).value ?? const []);
-    final verse = verseOfTheDay();
-    final hello = '${greeting()}${me?.firstName != null ? ', ${me!.firstName}' : ''}';
+    final verse = verseOfTheDay().inLanguage(l10n.localeName);
+    final hi = greeting(null, l10n);
+    final hello = me?.firstName != null ? l10n.homeGreetingNamed(hi, me!.firstName!) : hi;
     final top = MediaQuery.paddingOf(context).top;
 
     List<Teaching> media(List<Teaching> list) => switch (filter) {
@@ -164,13 +174,13 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   if (me?.firstName != null) ...[
-                    Text('${greeting()},', maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.footnote.tint(c.secondaryLabel)),
+                    Text(l10n.homeGreetingLead(hi), maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.footnote.tint(c.secondaryLabel)),
                     Text(me!.firstName!,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: AppText.title2.copyWith(fontWeight: FontWeight.w800, letterSpacing: -0.4, height: 1.15)),
                   ] else
-                    Text(greeting(),
+                    Text(hi,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: AppText.title1.copyWith(fontWeight: FontWeight.w800, letterSpacing: -0.5)),
@@ -181,7 +191,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           const SizedBox(width: 8),
           RoundIconButton(
             icon: CupertinoIcons.search,
-            label: 'Rechercher',
+            label: l10n.homeSearch,
             size: 40,
             iconSize: 21,
             onPressed: () => context.go('/explore/search'),
@@ -193,8 +203,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         // Verset du jour, dans une carte fine (tronqué) : une touche l'ouvre en entier
         Semantics(
           button: true,
-          label: 'Verset du jour, ${verse.reference} : ${verse.text}',
-          hint: 'Lire le verset en entier',
+          label: l10n.homeVerseSemantics(verse.reference, verse.text),
+          hint: l10n.homeVerseHint,
           excludeSemantics: true,
           onTap: () => showVerseSheet(context, verse),
           child: Pressable(
@@ -215,7 +225,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                   child: Text.rich(
                     TextSpan(children: [
                       TextSpan(text: verse.shortRef, style: AppText.footnote.copyWith(fontWeight: FontWeight.w700, color: c.accentText)),
-                      TextSpan(text: '\u00A0 «\u00A0${verse.text}\u00A0»', style: AppText.footnote.tint(c.label)),
+                      TextSpan(text: '\u00A0 ${l10n.verseQuoted(verse.text)}', style: AppText.footnote.tint(c.label)),
                     ]),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
@@ -235,7 +245,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     final chips = Padding(
       padding: const EdgeInsets.only(bottom: 24),
       child: ChipsRow(children: [
-        for (final (key, label) in [('all', 'Tout'), ('audio', 'Audio'), ('video', 'Vidéo')])
+        for (final (key, label) in [('all', l10n.homeFilterAll), ('audio', l10n.homeFilterAudio), ('video', l10n.homeFilterVideo)])
           FilterPill(label: label, selected: filter == key, onTap: () => ref.read(homeFilterProvider.notifier).set(key)),
         for (final t in themes.take(10))
           FilterPill(
@@ -288,14 +298,18 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         loading: () => const SliverToBoxAdapter(child: TeachingListSkeleton()),
         error: (e, _) => SliverToBoxAdapter(child: ErrorView(error: e, onRetry: () => ref.invalidate(themeTeachingsProvider(slug)))),
         data: (items) => items.isEmpty
-            ? const SliverToBoxAdapter(
-                child: EmptyState(icon: CupertinoIcons.square_stack_3d_up, title: 'Pas encore de message', message: 'Aucun message n’est encore classé dans ce thème.'))
+            ? SliverToBoxAdapter(
+                child: EmptyState(
+                    icon: CupertinoIcons.square_stack_3d_up,
+                    title: context.l10n.homeThemeEmptyTitle,
+                    message: context.l10n.homeThemeEmptyMessage))
             : SliverList.list(children: [for (final t in items) TeachingRow(teaching: t)]),
       ),
     ];
   }
 
   List<Widget> _feed(BuildContext context, WidgetRef ref, List<Teaching> Function(List<Teaching>) media) {
+    final l10n = context.l10n;
     final me = ref.watch(meProvider);
     final follows = ref.watch(followsProvider);
     final trending = ref.watch(rankingProvider(homeRanking(RankingType.trending)));
@@ -348,12 +362,12 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     return [
       if (featured.isNotEmpty)
         section(
-          'À la une',
+          l10n.homeFeatured,
           featured.length == 1
               ? Padding(
                   key: const ValueKey('home-featured'),
                   padding: const EdgeInsets.symmetric(horizontal: 16),
-                  child: FeaturedCard(teaching: featured.first, label: _featuredLabel(featured.first)),
+                  child: FeaturedCard(teaching: featured.first, label: _featuredLabel(l10n, featured.first)),
                 )
               : SingleChildScrollView(
                   key: const ValueKey('home-featured'),
@@ -366,7 +380,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                         if (i > 0) const SizedBox(width: 12),
                         SizedBox(
                           width: (MediaQuery.sizeOf(context).width - 48).clamp(260.0, 420.0),
-                          child: FeaturedCard(teaching: t, label: _featuredLabel(t)),
+                          child: FeaturedCard(teaching: t, label: _featuredLabel(l10n, t)),
                         ),
                       ],
                     ]),
@@ -379,7 +393,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       // Ce message a touché des vies : témoignages publiés (rien tant qu'il n'y en a pas)
       if (testimonies.isNotEmpty)
         section(
-          'Ce message a touché des vies',
+          l10n.homeTestimonies,
           SingleChildScrollView(
             key: const ValueKey('home-testimonies'),
             scrollDirection: Axis.horizontal,
@@ -394,19 +408,19 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               ]),
             ),
           ),
-          subtitle: 'Ce que des fidèles disent avoir reçu',
+          subtitle: l10n.homeTestimoniesSubtitle,
         ),
       if (news.isNotEmpty)
         followed != null
             ? section(
-                'Nouveautés de vos églises',
+                l10n.homeNewsFollowed,
                 Column(children: [for (final t in news.take(4)) TeachingRow(teaching: t)]),
                 onAction: () => openSeeAll(context, ref, const SeeAllList(SeeAllKind.followed)),
               )
-            : section('Nouveautés', _cards(news, () {})),
+            : section(l10n.homeNews, _cards(news, () {})),
       if (series.isNotEmpty)
         section(
-          'Séries & podcasts',
+          l10n.homeSeries,
           Builder(builder: (_) {
             final row = capShelf(series.values.toList());
             return Shelf(
@@ -417,7 +431,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 for (final (s, t) in row.shown)
                   SeriesCard(
                     series: SeriesSummary(id: s.id, title: s.title, type: s.type, coverUrl: t.coverUrl),
-                    subtitle: '${t.preacher.fullName} · ${s.isPodcast ? 'Podcast' : 'Série'}',
+                    subtitle: '${t.preacher.fullName} · ${l10n.homeSeriesKind(s.isPodcast ? 'podcast' : 'series')}',
                   ),
               ],
             );
@@ -426,20 +440,20 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         ),
       if (short.isNotEmpty)
         section(
-          'Courts messages (< 10 min)',
+          l10n.homeShort,
           _cards(short, () => openSeeAll(context, ref, const SeeAllList(SeeAllKind.short))),
           onAction: () => openSeeAll(context, ref, const SeeAllList(SeeAllKind.short)),
         ),
       // Découvrir une église : sélection différente chaque jour, indépendante de la taille
       if (churches.isNotEmpty)
         section(
-          'Découvrir une église',
+          l10n.homeDiscoverChurches,
           Shelf(
             key: const ValueKey('home-discover-churches'),
             spacing: 8,
             children: [for (final o in churches) OrgCircle(org: o)],
           ),
-          subtitle: 'Une sélection différente chaque jour',
+          subtitle: l10n.homeDiscoverChurchesSubtitle,
         ),
       if (follows.isEmpty)
         SliverSection(
@@ -451,7 +465,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       // Tendances : une seule rangée, discrète, en bas (les classements vivent dans Explorer)
       if (trendItems.isNotEmpty)
         section(
-          'Tendances',
+          l10n.homeTrending,
           Builder(builder: (_) {
             // Même format pour toute la rangée (carré si audio et vidéo s'y mélangent)
             final row = capShelf(trendItems);
@@ -465,7 +479,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             );
           }),
           onAction: () => openSeeAll(context, ref, const SeeAllRanking(RankingType.trending)),
-          subtitle: 'Les plus écoutés cette semaine',
+          subtitle: l10n.homeTrendingSubtitle,
         ),
     ];
   }
@@ -526,7 +540,7 @@ class _ProfileButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Semantics(
         button: true,
-        label: 'Mon profil',
+        label: context.l10n.homeMyProfile,
         excludeSemantics: true,
         child: GestureDetector(
           behavior: HitTestBehavior.opaque,
@@ -574,7 +588,7 @@ class _CompactHomeBar extends StatelessWidget {
                       Expanded(
                         child: Semantics(
                           button: true,
-                          label: 'Revenir en haut',
+                          label: context.l10n.homeBackToTop,
                           child: GestureDetector(
                             behavior: HitTestBehavior.opaque,
                             onTap: onTop,
@@ -593,7 +607,7 @@ class _CompactHomeBar extends StatelessWidget {
                         padding: EdgeInsets.zero,
                         minimumSize: const Size(44, 44),
                         onPressed: () => context.go('/explore/search'),
-                        child: Icon(CupertinoIcons.search, size: 21, color: c.label, semanticLabel: 'Rechercher'),
+                        child: Icon(CupertinoIcons.search, size: 21, color: c.label, semanticLabel: context.l10n.homeSearch),
                       ),
                       const SizedBox(width: 10),
                     ]),
@@ -629,8 +643,8 @@ class _FollowPrompt extends StatelessWidget {
         const SizedBox(width: 12),
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            const Text('Suivez vos églises', maxLines: 2, overflow: TextOverflow.ellipsis, style: AppText.headline),
-            Text('Leurs nouveaux messages apparaîtront ici.', style: AppText.footnote.tint(c.secondaryLabel)),
+            Text(context.l10n.homeFollowTitle, maxLines: 2, overflow: TextOverflow.ellipsis, style: AppText.headline),
+            Text(context.l10n.homeFollowMessage, style: AppText.footnote.tint(c.secondaryLabel)),
           ]),
         ),
         CupertinoButton(
@@ -639,7 +653,7 @@ class _FollowPrompt extends StatelessWidget {
           color: c.accent,
           borderRadius: BorderRadius.circular(999),
           onPressed: onTap,
-          child: Text('Choisir', style: AppText.subheadlineEmphasized.tint(c.onAccent)),
+          child: Text(context.l10n.homeFollowAction, style: AppText.subheadlineEmphasized.tint(c.onAccent)),
         ),
       ]),
     );
@@ -647,5 +661,5 @@ class _FollowPrompt extends StatelessWidget {
 }
 
 /// Étiquette de la carte « À la une » (avec le type de série s'il y en a une).
-String _featuredLabel(Teaching t) =>
-    t.series == null ? 'À LA UNE' : 'À LA UNE · ${t.series!.isPodcast ? 'PODCAST' : 'SÉRIE'}';
+String _featuredLabel(AppLocalizations l10n, Teaching t) =>
+    l10n.homeFeaturedLabel(t.series == null ? 'none' : (t.series!.isPodcast ? 'podcast' : 'series'));

@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
+import '../../core/i18n/i18n.dart';
 import '../../core/lives/live_alerts.dart';
 import '../../core/lives/live_models.dart';
 import '../../core/lives/lives_state.dart';
@@ -15,17 +16,19 @@ void openLive(BuildContext context, String id) => context.push('/live/$id');
 
 /// Date d'un direct à venir : « Aujourd'hui · 19:00 », « Demain · 10:00 », « sam. 20 déc. · 10:00 ».
 String formatLiveDate(DateTime? at, {DateTime? now}) {
-  if (at == null) return 'Bientôt';
+  final l10n = AppLanguage.l10n;
+  if (at == null) return l10n.liveSoon;
   final local = at.toLocal();
   final today = now ?? DateTime.now();
   final days = DateTime(local.year, local.month, local.day).difference(DateTime(today.year, today.month, today.day)).inDays;
-  final time = DateFormat('HH:mm', 'fr_FR').format(local);
+  final locale = AppLanguage.intlLocale;
+  final time = (AppLanguage.current == 'en' ? DateFormat.jm(locale) : DateFormat('HH:mm', locale)).format(local);
   final day = switch (days) {
-    0 => 'Aujourd’hui',
-    1 => 'Demain',
-    _ => DateFormat('EEE d MMM', 'fr_FR').format(local),
+    0 => l10n.liveToday,
+    1 => l10n.liveTomorrow,
+    _ => DateFormat(AppLanguage.current == 'en' ? 'EEE, MMM d' : 'EEE d MMM', locale).format(local),
   };
-  return '$day · $time';
+  return l10n.liveDateTime(day, time);
 }
 
 /// Badge « LIVE » rouge ; son point blanc pulse doucement (immobile si « Réduire les animations »).
@@ -65,7 +68,7 @@ class _LiveBadgeState extends State<LiveBadge> with SingleTickerProviderStateMix
     return MediaQuery.withClampedTextScaling(
       maxScaleFactor: 1.15,
       child: Semantics(
-        label: 'En direct',
+        label: context.l10n.liveOnAir,
         excludeSemantics: true,
         child: Container(
           key: const ValueKey('live-badge'),
@@ -152,7 +155,7 @@ class HomeLiveSections extends ConsumerWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         if (live.isNotEmpty) ...[
-          const Padding(padding: EdgeInsets.symmetric(horizontal: 16), child: SectionTitle('En direct', compact: true)),
+          Padding(padding: const EdgeInsets.symmetric(horizontal: 16), child: SectionTitle(context.l10n.liveOnAir, compact: true)),
           SingleChildScrollView(
             key: const ValueKey('home-live-row'),
             scrollDirection: Axis.horizontal,
@@ -167,7 +170,7 @@ class HomeLiveSections extends ConsumerWidget {
           const SizedBox(height: 18),
         ],
         if (upcoming.isNotEmpty) ...[
-          const Padding(padding: EdgeInsets.symmetric(horizontal: 16), child: SectionTitle('À venir', compact: true)),
+          Padding(padding: const EdgeInsets.symmetric(horizontal: 16), child: SectionTitle(context.l10n.liveUpcoming, compact: true)),
           for (final l in upcoming.take(3)) UpcomingLiveRow(live: l),
           const SizedBox(height: 14),
         ],
@@ -187,7 +190,7 @@ class LiveCard extends StatelessWidget {
     final c = context.colors;
     return Semantics(
       button: true,
-      label: '${live.org.name} est en direct : ${live.title}',
+      label: context.l10n.liveInAppNotice(live.org.name, live.title),
       excludeSemantics: true,
       child: Pressable(
         scale: 0.97,
@@ -309,12 +312,13 @@ class RemindButton extends ConsumerWidget {
     ref.watch(settingsProvider);
     final alerts = ref.read(liveAlertsProvider);
     final on = alerts.willRemind(live);
-    final label = on ? 'Rappel prévu' : 'Me prévenir';
+    final l10n = context.l10n;
+    final label = on ? l10n.liveReminderSet : l10n.liveRemindMe;
 
     Future<void> tap() async {
       final explicit = ref.read(liveRemindersProvider).contains(live.id);
       if (on && !explicit) {
-        showBanner(context, 'Vous suivez ${live.org.shortName} : un rappel est prévu 10 min avant le direct.');
+        showBanner(context, l10n.liveFollowingReminder(live.org.shortName));
         return;
       }
       final overlay = Overlay.maybeOf(context, rootOverlay: true);
@@ -323,8 +327,8 @@ class RemindButton extends ConsumerWidget {
       showBanner(
         null,
         granted
-            ? 'C’est noté : rappel 10 min avant le direct.'
-            : 'Autorisez les notifications d’Eclesify dans les réglages du téléphone pour recevoir le rappel.',
+            ? l10n.liveReminderConfirmed
+            : l10n.liveReminderNeedsPermission,
         kind: granted ? BannerKind.success : BannerKind.notice,
         overlay: overlay,
       );
@@ -378,7 +382,7 @@ class OrgLiveBanner extends StatelessWidget {
     final c = context.colors;
     return Semantics(
       button: true,
-      label: 'En direct maintenant : ${live.title}. Regarder',
+      label: context.l10n.liveNowSemantics(live.title),
       excludeSemantics: true,
       child: Pressable(
         scale: 0.98,
@@ -399,7 +403,7 @@ class OrgLiveBanner extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'En direct maintenant',
+                      context.l10n.liveNow,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: AppText.caption1.tint(c.secondaryLabel),

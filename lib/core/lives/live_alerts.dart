@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:timezone/data/latest.dart' as tzdata;
 import 'package:timezone/timezone.dart' as tz;
 
+import '../i18n/i18n.dart';
 import '../storage/account_scope.dart';
 import '../storage/local_store.dart';
 import 'live_models.dart';
@@ -74,18 +75,19 @@ class SystemLiveNotifications implements LiveNotificationsBackend {
   final FlutterLocalNotificationsPlugin _plugin;
   bool _ready = false;
 
-  static const _channel = AndroidNotificationDetails(
-    'com.eclesify.lives',
-    'Directs des églises',
-    channelDescription: 'Quand vos églises passent en direct, et 10 min avant un direct prévu',
-    importance: Importance.high,
-    priority: Priority.high,
-    category: AndroidNotificationCategory.event,
-  );
-  static const _details = NotificationDetails(
-    android: _channel,
-    iOS: DarwinNotificationDetails(presentAlert: true, presentBanner: true, presentList: true, presentSound: true),
-  );
+  /// Canal Android : nom et description dans la langue de l'app.
+  static AndroidNotificationDetails get _channel => AndroidNotificationDetails(
+        'com.eclesify.lives',
+        AppLanguage.l10n.liveChannelName,
+        channelDescription: AppLanguage.l10n.liveChannelDescription,
+        importance: Importance.high,
+        priority: Priority.high,
+        category: AndroidNotificationCategory.event,
+      );
+  static NotificationDetails get _details => NotificationDetails(
+        android: _channel,
+        iOS: const DarwinNotificationDetails(presentAlert: true, presentBanner: true, presentList: true, presentSound: true),
+      );
 
   @override
   Future<void> init(void Function(String location) onOpen) async {
@@ -273,7 +275,7 @@ class LiveAlerts {
     }
     await _backend.show(
       id: startedNotificationId(live.id),
-      title: '${live.org.name} est en direct',
+      title: AppLanguage.l10n.liveNotificationStarted(live.org.name),
       body: live.title,
       payload: livePayload(live.id),
     );
@@ -313,7 +315,7 @@ class LiveAlerts {
       if (next.containsKey(id)) continue;
       await _backend.schedule(
         id: reminderNotificationId(id),
-        title: '${live.org.name} : direct dans 10 min',
+        title: AppLanguage.l10n.liveNotificationReminder(live.org.name),
         body: live.title,
         at: fire,
         payload: livePayload(id),

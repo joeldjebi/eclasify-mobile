@@ -8,6 +8,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../core/api/catalog.dart';
 import '../../core/api/models.dart';
 import '../../core/api/payments.dart';
+import '../../core/i18n/i18n.dart';
 import '../../core/player/player_controller.dart';
 import '../../ui/tokens.dart';
 import '../../ui/widgets.dart';
@@ -99,7 +100,7 @@ class _SeedScreenState extends ConsumerState<SeedScreen> {
         Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(t.id.startsWith('live-') ? 'Semer pendant ce direct' : 'Semer pour ce message', maxLines: 2, overflow: TextOverflow.ellipsis, style: AppText.title2),
+              Text(t.id.startsWith('live-') ? context.l10n.seedDuringLive : context.l10n.seedForMessage, maxLines: 2, overflow: TextOverflow.ellipsis, style: AppText.title2),
               const SizedBox(height: 4),
               Text(t.title, maxLines: 2, overflow: TextOverflow.ellipsis, style: AppText.footnote.tint(context.colors.secondaryLabel).copyWith(height: 1.4)),
               Text('${t.org.name} · ${t.branchName}',
@@ -108,7 +109,7 @@ class _SeedScreenState extends ConsumerState<SeedScreen> {
           ),
           RoundIconButton(
             icon: CupertinoIcons.xmark,
-            label: 'Fermer',
+            label: context.l10n.commonClose,
             size: 32,
             iconSize: 16,
             background: context.colors.fill,
@@ -116,7 +117,7 @@ class _SeedScreenState extends ConsumerState<SeedScreen> {
           ),
         ]),
         const SizedBox(height: 16),
-        const _Label('Montant'),
+        _Label(context.l10n.seedAmount),
         GridView.count(
           padding: EdgeInsets.zero,
           crossAxisCount: 2,
@@ -150,7 +151,7 @@ class _SeedScreenState extends ConsumerState<SeedScreen> {
         const SizedBox(height: 8),
         CupertinoTextField(
           controller: _custom,
-          placeholder: 'Autre montant',
+          placeholder: context.l10n.seedOtherAmount,
           keyboardType: TextInputType.number,
           inputFormatters: [FilteringTextInputFormatter.digitsOnly],
           onChanged: (_) => setState(() {}),
@@ -163,11 +164,11 @@ class _SeedScreenState extends ConsumerState<SeedScreen> {
         if (customValue != null && (customValue < c.minAmount || customValue > c.maxAmount))
           Padding(
             padding: const EdgeInsets.only(top: 6),
-            child: Text('Entre ${formatAmount(c.minAmount, c.currencySymbol)} et ${formatAmount(c.maxAmount, c.currencySymbol)}.',
+            child: Text(context.l10n.seedAmountRange(formatAmount(c.minAmount, c.currencySymbol), formatAmount(c.maxAmount, c.currencySymbol)),
                 style: AppText.caption1.tint(context.colors.accentText).tabular),
           ),
         const SizedBox(height: 16),
-        const _Label('Moyen de paiement'),
+        _Label(context.l10n.seedPaymentMethod),
         GridView.count(
           padding: EdgeInsets.zero,
           crossAxisCount: 2,
@@ -193,7 +194,7 @@ class _SeedScreenState extends ConsumerState<SeedScreen> {
         const SizedBox(height: 16),
         CupertinoTextField(
           controller: _message,
-          placeholder: 'Un mot pour le prédicateur (facultatif)',
+          placeholder: context.l10n.seedMessagePlaceholder,
           maxLength: 200,
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
           style: AppText.subheadline,
@@ -202,11 +203,11 @@ class _SeedScreenState extends ConsumerState<SeedScreen> {
         ),
         const SizedBox(height: 20),
         PrimaryButton(
-          label: 'Semer ${formatAmount(total, c.currencySymbol)}',
+          label: context.l10n.seedSowAmount(formatAmount(total, c.currencySymbol)),
           onPressed: !valid
               ? null
               : () async {
-                  if (!await requireLogin(context, ref, reason: 'semer')) return;
+                  if (!await requireLogin(context, ref, reason: context.l10n.seedLoginReason)) return;
                   if (!context.mounted) return;
                   final method = c.paymentMethods.firstWhere((m) => m.code == _method);
                   // Page de paiement fournie par l'API : ouverte dans Safari (obligatoire sur iOS)
@@ -233,7 +234,7 @@ class _SeedScreenState extends ConsumerState<SeedScreen> {
         ),
         const SizedBox(height: 10),
         Text(
-          'Paiement sécurisé par FineoPay. Un reçu vous est envoyé.\nVotre semence va à : ${t.org.name} · ${t.branchName}.',
+          context.l10n.seedSecureFooter('${t.org.name} · ${t.branchName}'),
           textAlign: TextAlign.center,
           style: AppText.caption1.tint(context.colors.secondaryLabel).copyWith(height: 1.5),
         ),

@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../api/models.dart';
 import '../storage/local_store.dart';
+import '../i18n/i18n.dart';
 
 /// Réglages de lecture mémorisés sur le téléphone (audio et vidéo).
 class PlaybackOptions {
@@ -88,12 +89,12 @@ abstract final class PlaybackSpeed {
     return clamp(next / 10);
   }
 
-  /// « 1× », « 1,25× », « 0,5× ».
+  /// « 1× », « 1,25× », « 0,5× » (en anglais : « 1.25× »).
   static String label(double s) {
     final v = clamp(s);
     var text = v.toStringAsFixed(2);
     text = text.replaceFirst(RegExp(r'0+$'), '').replaceFirst(RegExp(r'\.$'), '');
-    return '${text.replaceAll('.', ',')}×';
+    return '${AppLanguage.current == 'en' ? text : text.replaceAll('.', ',')}×';
   }
 }
 
@@ -148,5 +149,6 @@ String shareLinkFor(String teachingId) => 'eclesify://app/t/$teachingId';
 /// Texte de partage : titre, prédicateur, ministère et lien.
 String shareTextFor(Teaching t) {
   final by = [t.preacher.fullName, t.org.name].where((s) => s.isNotEmpty).join(' · ');
-  return '« ${t.title} »${by.isEmpty ? '' : ' — $by'}\n${shareLinkFor(t.id)}';
+  final l10n = AppLanguage.l10n;
+  return '${by.isEmpty ? l10n.playbackShareText(t.title) : l10n.playbackShareTextBy(t.title, by)}\n${shareLinkFor(t.id)}';
 }

@@ -7,6 +7,7 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
 import '../../core/auth/auth_controller.dart';
+import '../../core/i18n/i18n.dart';
 import '../../ui/tokens.dart';
 import '../../ui/widgets.dart';
 import 'seed_models.dart';
@@ -49,15 +50,20 @@ class _SeedResultScreenState extends ConsumerState<SeedResultScreen> {
       );
 
   Widget _success(BuildContext context) {
+    final l10n = context.l10n;
     final phone = ref.watch(meProvider)?.phone;
     final masked = phone == null || phone.length < 6 ? '' : ' · ${phone.substring(0, phone.length - 8)} •• ${phone.substring(phone.length - 4)}';
     final rows = [
-      ('Montant', formatAmount(_record.amount, _record.symbol)),
-      ('Bénéficiaire', _record.orgName),
-      ('Pour', _record.title),
-      ('Moyen', '${_record.method}$masked'),
-      ('Date', DateFormat("d MMM y 'à' HH:mm", 'fr_FR').format(_record.at)),
-      ('Référence', _record.reference),
+      (l10n.seedReceiptAmount, formatAmount(_record.amount, _record.symbol)),
+      (l10n.seedReceiptRecipient, _record.orgName),
+      (l10n.seedReceiptFor, _record.title),
+      (l10n.seedReceiptMethod, '${_record.method}$masked'),
+      (
+        l10n.seedReceiptDate,
+        l10n.seedReceiptDateTime(
+            DateFormat.yMMMd(context.intlLocale).format(_record.at), DateFormat.jm(context.intlLocale).format(_record.at)),
+      ),
+      (l10n.seedReceiptReference, _record.reference),
     ];
     return Stack(children: [
       Container(
@@ -83,13 +89,13 @@ class _SeedResultScreenState extends ConsumerState<SeedResultScreen> {
               ),
             ),
             const SizedBox(height: 24),
-            const Text('Merci, votre semence est reçue',
+            Text(context.l10n.seedSuccessTitle,
                 textAlign: TextAlign.center, maxLines: 2, overflow: TextOverflow.ellipsis, style: AppText.title1),
             const SizedBox(height: 8),
-            Text('Que Dieu vous bénisse. Un reçu vous a été envoyé par SMS.',
+            Text(context.l10n.seedSuccessBlessing,
                 textAlign: TextAlign.center, style: AppText.subheadline.tint(context.colors.secondaryLabel).copyWith(height: 1.5)),
             const SizedBox(height: 4),
-            Text('(Démonstration : aucun paiement réel.)', textAlign: TextAlign.center, style: AppText.caption1.tint(context.colors.accentText)),
+            Text(context.l10n.seedSuccessDemo, textAlign: TextAlign.center, style: AppText.caption1.tint(context.colors.accentText)),
             const SizedBox(height: 22),
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
@@ -115,12 +121,12 @@ class _SeedResultScreenState extends ConsumerState<SeedResultScreen> {
             ),
             const Spacer(),
             SecondaryButton(
-              label: 'Partager le reçu',
+              label: context.l10n.seedShareReceipt,
               icon: CupertinoIcons.share,
-              onPressed: () => showToast(context, 'Le partage du reçu arrive avec les paiements réels.'),
+              onPressed: () => showToast(context, context.l10n.seedShareReceiptSoon),
             ),
             const SizedBox(height: 10),
-            PrimaryButton(label: 'Reprendre l’écoute', onPressed: () => context.pop()),
+            PrimaryButton(label: context.l10n.seedResumeListening, onPressed: () => context.pop()),
           ],
         ),
       ),
@@ -142,13 +148,13 @@ class _SeedResultScreenState extends ConsumerState<SeedResultScreen> {
             ),
           ),
           const SizedBox(height: 24),
-          const Text('Votre semence n’est pas encore partie',
+          Text(context.l10n.seedFailedTitle,
               textAlign: TextAlign.center, maxLines: 2, overflow: TextOverflow.ellipsis, style: AppText.title1),
           const SizedBox(height: 10),
           Text.rich(
             TextSpan(children: [
-              TextSpan(text: 'La demande a expiré ou a été refusée par ${a.methodName}. '),
-              TextSpan(text: 'Aucun montant n’a été débité.', style: AppText.subheadlineEmphasized),
+              TextSpan(text: context.l10n.seedFailedReason(a.methodName)),
+              TextSpan(text: context.l10n.seedFailedNoCharge, style: AppText.subheadlineEmphasized),
             ]),
             textAlign: TextAlign.center,
             style: AppText.subheadline.tint(context.colors.secondaryLabel).copyWith(height: 1.5),
@@ -158,14 +164,14 @@ class _SeedResultScreenState extends ConsumerState<SeedResultScreen> {
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(color: context.colors.secondaryBackground, borderRadius: BorderRadius.circular(14)),
             child: Text(
-              'Vérifiez votre solde et que votre téléphone est allumé, puis réessayez. Vous pouvez aussi choisir un autre moyen de paiement.',
+              context.l10n.seedFailedAdvice,
               style: AppText.subheadline.tint(context.colors.secondaryLabel).copyWith(height: 1.5),
             ),
           ),
           const Spacer(),
-          SecondaryButton(label: 'Choisir un autre moyen', onPressed: () => context.pushReplacement('/seed/${a.teaching.id}')),
+          SecondaryButton(label: context.l10n.seedChooseOtherMethod, onPressed: () => context.pushReplacement('/seed/${a.teaching.id}')),
           const SizedBox(height: 10),
-          PrimaryButton(label: 'Réessayer', onPressed: () => context.pushReplacement('/seed-pending', extra: a)),
+          PrimaryButton(label: context.l10n.commonRetry, onPressed: () => context.pushReplacement('/seed-pending', extra: a)),
         ],
       ),
     );

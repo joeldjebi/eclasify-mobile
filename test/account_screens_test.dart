@@ -1,3 +1,4 @@
+import 'package:eclesify/core/i18n/i18n.dart';
 import 'package:eclesify/core/api/api_client.dart';
 import 'package:eclesify/core/api/catalog.dart';
 import 'package:eclesify/core/api/models.dart';
@@ -115,7 +116,7 @@ Future<GoRouter> _pump(
       authProvider.overrideWith(() => auth),
       countriesProvider.overrideWith((ref) async => [_ci]),
     ],
-    child: MaterialApp.router(
+    child: MaterialApp.router(locale: const Locale('fr'), localizationsDelegates: AppLocalizations.localizationsDelegates, supportedLocales: AppLocalizations.supportedLocales, 
       theme: buildTheme(brightness),
       routerConfig: router,
       builder: (context, child) => MediaQuery(
@@ -328,7 +329,7 @@ void main() {
       ),
       GoRoute(path: '/recover', builder: (_, _) => const Scaffold(body: Text('Récupération'))),
     ]);
-    await tester.pumpWidget(MaterialApp.router(theme: buildTheme(Brightness.light), routerConfig: helpRouter));
+    await tester.pumpWidget(MaterialApp.router(locale: const Locale('fr'), localizationsDelegates: AppLocalizations.localizationsDelegates, supportedLocales: AppLocalizations.supportedLocales, theme: buildTheme(Brightness.light), routerConfig: helpRouter));
     await tester.tap(find.text('Ouvrir'));
     await tester.pumpAndSettle();
     expect(find.text('Disponible dans 0:42'), findsOneWidget);

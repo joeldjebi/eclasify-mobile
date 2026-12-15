@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import '../../core/api/models.dart';
 import '../../ui/tokens.dart';
 import '../../ui/widgets.dart';
+import '../../core/i18n/i18n.dart';
 
 // Éléments partagés par les lecteurs audio et vidéo.
 
@@ -31,7 +32,7 @@ class MinistryRow extends StatelessWidget {
         Expanded(
           child: Semantics(
             button: true,
-            label: '${org.name}, voir le ministère',
+            label: context.l10n.playerViewMinistry(org.name),
             excludeSemantics: true,
             child: GestureDetector(
               behavior: HitTestBehavior.opaque,
@@ -93,7 +94,7 @@ class _ExpandableDescriptionState extends State<ExpandableDescription> {
                   overflow: _open ? null : TextOverflow.ellipsis,
                   style: AppText.footnote.tint(context.colors.secondaryLabel).copyWith(height: 1.45)),
               const SizedBox(height: 4),
-              Text(_open ? 'Moins' : 'Plus', style: AppText.footnoteEmphasized.tint(context.colors.accentText)),
+              Text(_open ? context.l10n.playerReadLess : context.l10n.playerReadMore, style: AppText.footnoteEmphasized.tint(context.colors.accentText)),
             ]),
           ),
         ),

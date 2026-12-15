@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../api/models.dart';
 import '../storage/playback_history.dart';
 import 'playback_sync.dart';
+import '../i18n/i18n.dart';
 
 /// Enregistre la position d'écoute d'un lecteur (audio ou vidéo) dans l'historique du téléphone,
 /// au plus toutes les 5 s pendant la lecture, et tout de suite sur pause, saut, arrêt, changement
@@ -55,7 +56,7 @@ class ResumeNoticeNotifier extends Notifier<String?> {
   @override
   String? build() => null;
 
-  void show(Duration at) => state = 'Reprise à ${_clock(at)}';
+  void show(Duration at) => state = AppLanguage.l10n.playbackResumedAt(_clock(at));
   void clear() => state = null;
 }
 

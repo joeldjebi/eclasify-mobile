@@ -1,6 +1,7 @@
 import 'package:flutter/cupertino.dart';
 
 import 'tokens.dart';
+import '../core/i18n/i18n.dart';
 
 /// Squelettes de chargement (« shimmer ») : des boîtes arrondies aux dimensions des vrais
 /// éléments, balayées par un reflet lumineux, à la place d'une roue qui tourne.
@@ -13,10 +14,14 @@ import 'tokens.dart';
 /// Couleurs dérivées de [AppPalette] (surface + reflet plus clair), en clair comme en sombre.
 /// « Réduire les animations » (MediaQuery.disableAnimations) : boîtes immobiles, sans reflet.
 class Skeleton extends StatefulWidget {
-  const Skeleton({super.key, required this.child, this.semanticLabel = 'Chargement'});
+  const Skeleton({super.key, required this.child, this.semanticLabel = loading});
   final Widget child;
   /// Annonce aux lecteurs d'écran ; null : rien (un autre squelette de la page l'annonce déjà).
+  /// Par défaut [loading] : « Chargement », dans la langue de l'app.
   final String? semanticLabel;
+
+  /// Libellé par défaut : « Chargement » traduit au moment de l'affichage.
+  static const loading = '\u0000chargement';
 
   /// Durée d'un passage du reflet.
   static const period = Duration(milliseconds: 1400);
@@ -52,7 +57,7 @@ class _SkeletonState extends State<Skeleton> with SingleTickerProviderStateMixin
     final colors = SkeletonColors.of(context);
     final still = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
     final content = _SkeletonScope(child: widget.child);
-    final label = widget.semanticLabel;
+    final label = widget.semanticLabel == Skeleton.loading ? context.l10n.uiLoading : widget.semanticLabel;
     return Semantics(
       key: const ValueKey('skeleton'),
       label: label,

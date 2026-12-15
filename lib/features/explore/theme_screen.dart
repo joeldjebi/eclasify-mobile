@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/api/catalog.dart';
 import '../../core/api/engagement_state.dart';
 import '../../core/api/models.dart';
+import '../../core/i18n/i18n.dart';
 import '../../ui/page.dart';
 import '../../ui/tokens.dart';
 import '../../ui/widgets.dart';
@@ -26,11 +27,12 @@ class _ThemeScreenState extends ConsumerState<ThemeScreen> {
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
+    final l10n = context.l10n;
     final theme = ref.watch(themeBySlugProvider(widget.slug)).value;
     final list = ref.watch(themeTeachingsProvider(widget.slug));
     return LargeTitlePage(
       title: theme?.name ?? '',
-      previousPageTitle: 'Explorer',
+      previousPageTitle: context.l10n.themeBackExplore,
       onRefresh: () async {
         ref.invalidate(themeTeachingsProvider(widget.slug));
         await ref.read(themeTeachingsProvider(widget.slug).future).catchError((_) => <Teaching>[]);
@@ -58,9 +60,9 @@ class _ThemeScreenState extends ConsumerState<ThemeScreen> {
                     Expanded(
                       child: Text(
                         [
-                          '${all.length} message${all.length > 1 ? 's' : ''}',
-                          '$preachers pasteur${preachers > 1 ? 's' : ''}',
-                          if (series > 0) '$series série${series > 1 ? 's' : ''}',
+                          l10n.themeStatsMessages(all.length),
+                          l10n.themeStatsPastors(preachers),
+                          if (series > 0) l10n.themeStatsSeries(series),
                         ].join(' · '),
                         style: AppText.footnote.tint(c.secondaryLabel).tabular,
                       ),
@@ -72,17 +74,17 @@ class _ThemeScreenState extends ConsumerState<ThemeScreen> {
                 child: Padding(
                   padding: const EdgeInsets.only(bottom: 8),
                   child: ChipsRow(children: [
-                    for (final (k, l) in [('all', 'Tout'), ('audio', 'Audio'), ('video', 'Vidéo')])
+                    for (final (k, l) in [('all', l10n.homeFilterAll), ('audio', l10n.homeFilterAudio), ('video', l10n.homeFilterVideo)])
                       FilterPill(label: l, selected: _media == k, onTap: () => setState(() => _media = k)),
                   ]),
                 ),
               ),
               if (items.isEmpty)
-                const SliverToBoxAdapter(
+                SliverToBoxAdapter(
                   child: EmptyState(
                     icon: CupertinoIcons.square_stack_3d_up,
-                    title: 'Pas encore de message',
-                    message: 'Les églises n’ont pas encore classé de message dans ce thème.',
+                    title: l10n.homeThemeEmptyTitle,
+                    message: l10n.themeEmptyMessage,
                   ),
                 )
               else
@@ -97,19 +99,28 @@ class _ThemeScreenState extends ConsumerState<ThemeScreen> {
 
 /// Formats : audio, vidéo, séries & podcasts, courts messages (< 10 min).
 enum CatalogFormat {
-  audio('Audio'),
-  video('Vidéo'),
-  series('Séries & podcasts'),
-  short('Courts messages');
+  audio,
+  video,
+  series,
+  short;
 
-  const CatalogFormat(this.label);
-  final String label;
+  /// Nom du format (langue de l'app).
+  String get label {
+    final l10n = AppLanguage.l10n;
+    return switch (this) {
+      audio => l10n.homeFilterAudio,
+      video => l10n.homeFilterVideo,
+      series => l10n.themeFormatSeries,
+      short => l10n.themeFormatShort,
+    };
+  }
 
   static CatalogFormat parse(String v) => values.firstWhere((f) => f.name == v, orElse: () => audio);
 }
 
 /// Messages récents du catalogue pour un format.
 final formatTeachingsProvider = FutureProvider.family<List<Teaching>, CatalogFormat>((ref, f) async {
+  ref.watch(appLanguageProvider); // données traduites par l'API : rechargées au changement de langue
   final list = (await ref.read(catalogProvider).teachings(limit: 100)).items;
   return switch (f) {
     CatalogFormat.audio => list.where((t) => !t.isVideo).toList(),
@@ -129,7 +140,7 @@ class FormatScreen extends ConsumerWidget {
     final width = MediaQuery.sizeOf(context).width;
     return LargeTitlePage(
       title: format.label,
-      previousPageTitle: 'Explorer',
+      previousPageTitle: context.l10n.themeBackExplore,
       onRefresh: () async {
         ref.invalidate(formatTeachingsProvider(format));
         await ref.read(formatTeachingsProvider(format).future).catchError((_) => <Teaching>[]);
@@ -140,7 +151,8 @@ class FormatScreen extends ConsumerWidget {
           error: (e, _) => SliverToBoxAdapter(child: ErrorView(error: e, onRetry: () => ref.invalidate(formatTeachingsProvider(format)))),
           data: (items) {
             if (items.isEmpty) {
-              return const SliverToBoxAdapter(child: EmptyState(icon: CupertinoIcons.square_stack_3d_up, title: 'Aucun message pour le moment'));
+              return SliverToBoxAdapter(
+                  child: EmptyState(icon: CupertinoIcons.square_stack_3d_up, title: context.l10n.themeFormatEmpty));
             }
             if (format == CatalogFormat.series) {
               final series = <String, (SeriesSummary, Teaching)>{};
@@ -155,7 +167,7 @@ class FormatScreen extends ConsumerWidget {
                       SeriesCard(
                         width: (width - 44) / 2,
                         series: SeriesSummary(id: s.id, title: s.title, type: s.type, coverUrl: t.coverUrl),
-                        subtitle: '${t.preacher.fullName} · ${s.isPodcast ? 'Podcast' : 'Série'}',
+                        subtitle: '${t.preacher.fullName} · ${context.l10n.homeSeriesKind(s.isPodcast ? 'podcast' : 'series')}',
                       ),
                   ]),
                 ),

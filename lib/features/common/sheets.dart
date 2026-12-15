@@ -8,6 +8,7 @@ import '../../core/auth/auth_controller.dart';
 import '../../core/storage/local_store.dart';
 import '../../ui/tokens.dart';
 import '../../ui/widgets.dart';
+import '../../core/i18n/i18n.dart';
 
 /// Panneau sombre arrondi, glissé depuis le bas (style des feuilles iOS).
 Future<T?> showAppSheet<T>(BuildContext context, Widget child) => showModalBottomSheet<T>(
@@ -38,6 +39,7 @@ Future<T?> showAppSheet<T>(BuildContext context, Widget child) => showModalBotto
 
 /// Vérifie la connexion avant une action réservée (suivre, télécharger, semer).
 /// Sans compte : panneau « Connectez-vous pour … » ; renvoie true si l'utilisateur est connecté.
+/// [reason] : fin de la phrase, traduite par l'appelant (« aimer ce message » / « like this message »).
 Future<bool> requireLogin(BuildContext context, WidgetRef ref, {required String reason}) async {
   if (ref.read(meProvider) != null) return true;
   final go = await showAppSheet<bool>(
@@ -51,25 +53,25 @@ Future<bool> requireLogin(BuildContext context, WidgetRef ref, {required String 
           child: Icon(CupertinoIcons.heart, color: context.colors.accentText, size: 28),
         ),
         const SizedBox(height: 16),
-        Text('Connectez-vous pour $reason',
+        Text(context.l10n.sheetLoginTitle(reason),
             maxLines: 2, overflow: TextOverflow.ellipsis, style: AppText.title2),
         const SizedBox(height: 8),
         Text(
-          'Avec un compte, vous recevez les nouveaux messages de vos églises, vous téléchargez pour écouter hors ligne et vous pouvez semer.',
+          context.l10n.sheetLoginBody,
           style: AppText.subheadline.tint(context.colors.secondaryLabel).copyWith(height: 1.5),
         ),
         const SizedBox(height: 16),
         Row(children: [
           Icon(CupertinoIcons.device_phone_portrait, size: 16, color: context.colors.secondaryLabel),
           const SizedBox(width: 8),
-          Expanded(child: Text('Juste votre numéro : pas de mot de passe à retenir.', style: AppText.footnote.tint(context.colors.secondaryLabel))),
+          Expanded(child: Text(context.l10n.sheetLoginPhoneOnly, style: AppText.footnote.tint(context.colors.secondaryLabel))),
         ]),
         const SizedBox(height: 20),
-        PrimaryButton(label: 'Continuer avec mon numéro', onPressed: () => Navigator.of(sheet).pop(true)),
+        PrimaryButton(label: context.l10n.sheetLoginContinue, onPressed: () => Navigator.of(sheet).pop(true)),
         Center(
           child: CupertinoButton(
             onPressed: () => Navigator.of(sheet).pop(false),
-            child: Text('Plus tard', style: AppText.subheadlineEmphasized.tint(context.colors.secondaryLabel)),
+            child: Text(context.l10n.sheetLater, style: AppText.subheadlineEmphasized.tint(context.colors.secondaryLabel)),
           ),
         ),
       ]),
@@ -100,12 +102,12 @@ Future<void> showChurchChoice(BuildContext context, WidgetRef ref, OrgDetail det
     StatefulBuilder(
       builder: (sheet, setState) => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          const Expanded(
-            child: Text('Votre église locale', maxLines: 2, overflow: TextOverflow.ellipsis, style: AppText.title2),
+          Expanded(
+            child: Text(context.l10n.sheetLocalChurchTitle, maxLines: 2, overflow: TextOverflow.ellipsis, style: AppText.title2),
           ),
           RoundIconButton(
             icon: CupertinoIcons.xmark,
-            label: 'Fermer',
+            label: context.l10n.commonClose,
             size: 32,
             iconSize: 16,
             background: context.colors.fill,
@@ -114,7 +116,7 @@ Future<void> showChurchChoice(BuildContext context, WidgetRef ref, OrgDetail det
         ]),
         const SizedBox(height: 6),
         Text(
-          '${detail.org.name} compte ${detail.branches.length} églises. Choisissez celle que vous fréquentez : ses messages et annonces passeront en premier.',
+          context.l10n.sheetLocalChurchBody(detail.org.name, detail.branches.length),
           style: AppText.subheadline.tint(context.colors.secondaryLabel).copyWith(height: 1.5),
         ),
         const SizedBox(height: 14),
@@ -140,7 +142,7 @@ Future<void> showChurchChoice(BuildContext context, WidgetRef ref, OrgDetail det
                           Text(b.name, maxLines: 2, overflow: TextOverflow.ellipsis, style: AppText.subheadlineEmphasized),
                           if (b.city != null || b.parentId != null)
                             Text(
-                              b.parentId == null ? b.city ?? '' : 'Rattachée à ${detail.branches.firstWhere((x) => x.id == b.parentId).name}',
+                              b.parentId == null ? b.city ?? '' : context.l10n.sheetAttachedTo(detail.branches.firstWhere((x) => x.id == b.parentId).name),
                               style: AppText.caption1.tint(context.colors.secondaryLabel),
                             ),
                         ]),
@@ -158,7 +160,7 @@ Future<void> showChurchChoice(BuildContext context, WidgetRef ref, OrgDetail det
         ),
         const SizedBox(height: 12),
         PrimaryButton(
-          label: 'Enregistrer',
+          label: context.l10n.commonSave,
           onPressed: picked == null
               ? null
               : () {

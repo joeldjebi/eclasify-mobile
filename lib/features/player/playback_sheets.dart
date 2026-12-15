@@ -17,6 +17,7 @@ import '../../ui/widgets.dart';
 import '../../core/api/impact.dart';
 import '../common/teaching_actions.dart';
 import '../impact/impact_widgets.dart';
+import '../../core/i18n/i18n.dart';
 
 // Feuilles d'options du lecteur (audio et vidéo), dans le style des feuilles iOS.
 
@@ -55,7 +56,7 @@ class _SheetFrame extends StatelessWidget {
                   padding: const EdgeInsets.symmetric(horizontal: 8),
                   minimumSize: const Size(44, 44),
                   onPressed: () => Navigator.of(context).pop(),
-                  child: Text('OK', style: AppText.headline.tint(context.colors.accentText)),
+                  child: Text(context.l10n.commonOk, style: AppText.headline.tint(context.colors.accentText)),
                 ),
               ]),
             ),
@@ -86,16 +87,16 @@ class _SpeedSheet extends ConsumerWidget {
     final speed = ref.watch(playbackOptionsProvider.select((o) => o.speed));
     final options = ref.read(playbackOptionsProvider.notifier);
     return _SheetFrame(
-      title: 'Vitesse de lecture',
-      subtitle: 'Mémorisée pour l’audio et la vidéo',
+      title: context.l10n.playbackSpeedTitle,
+      subtitle: context.l10n.playbackSpeedSubtitle,
       child: Column(children: [
         Text(PlaybackSpeed.label(speed),
-            semanticsLabel: 'Vitesse ${PlaybackSpeed.label(speed)}', style: AppText.largeTitle.tint(context.colors.accentText).tabular),
+            semanticsLabel: context.l10n.playerSpeedValueSemantics(PlaybackSpeed.label(speed)), style: AppText.largeTitle.tint(context.colors.accentText).tabular),
         const SizedBox(height: 8),
         Row(children: [
           _StepButton(
             icon: CupertinoIcons.tortoise,
-            label: 'Plus lent',
+            label: context.l10n.playbackSpeedSlower,
             onPressed: speed <= PlaybackSpeed.min ? null : () => options.setSpeed(PlaybackSpeed.stepFrom(speed, -1)),
           ),
           Expanded(
@@ -110,7 +111,7 @@ class _SpeedSheet extends ConsumerWidget {
           ),
           _StepButton(
             icon: CupertinoIcons.hare,
-            label: 'Plus rapide',
+            label: context.l10n.playbackSpeedFaster,
             onPressed: speed >= PlaybackSpeed.max ? null : () => options.setSpeed(PlaybackSpeed.stepFrom(speed, 1)),
           ),
         ]),
@@ -156,12 +157,12 @@ class _SkipSheet extends ConsumerWidget {
     final o = ref.watch(playbackOptionsProvider);
     final n = ref.read(playbackOptionsProvider.notifier);
     return _SheetFrame(
-      title: 'Durée des sauts',
-      subtitle: 'Boutons du lecteur et double-touche sur la vidéo',
+      title: context.l10n.playbackSkipTitle,
+      subtitle: context.l10n.playbackSkipSubtitle,
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        _SkipRow(label: 'Reculer de', icon: skipBackIcon(o.skipBack), value: o.skipBack, onChanged: n.setSkipBack),
+        _SkipRow(label: context.l10n.playbackSkipBackBy, icon: skipBackIcon(o.skipBack), value: o.skipBack, onChanged: n.setSkipBack),
         const SizedBox(height: 16),
-        _SkipRow(label: 'Avancer de', icon: skipForwardIcon(o.skipForward), value: o.skipForward, onChanged: n.setSkipForward),
+        _SkipRow(label: context.l10n.playbackSkipForwardBy, icon: skipForwardIcon(o.skipForward), value: o.skipForward, onChanged: n.setSkipForward),
       ]),
     );
   }
@@ -235,18 +236,18 @@ Future<void> showSleepSheet(BuildContext context, WidgetRef ref) {
             ]),
           );
       return CupertinoActionSheet(
-        title: Text('Minuteur de sommeil', style: AppText.footnoteEmphasized.tint(context.colors.secondaryLabel)),
+        title: Text(context.l10n.sleepTimerTitle, style: AppText.footnoteEmphasized.tint(context.colors.secondaryLabel)),
         message: s.active
             ? SleepCountdown(builder: (left) => Text(
                   s.endOfEpisode
-                      ? 'Arrêt à la fin de l’épisode${left == null ? '' : ', dans ${formatClock(left)}'}'
-                      : 'Arrêt dans ${formatClock(left ?? Duration.zero)}',
+                      ? (left == null ? context.l10n.sleepStopEndOfEpisode : context.l10n.sleepStopEndOfEpisodeIn(formatClock(left)))
+                      : context.l10n.sleepStopIn(formatClock(left ?? Duration.zero)),
                   style: AppText.footnote.tint(context.colors.secondaryLabel).tabular,
                 ))
-            : Text('La lecture se mettra en pause toute seule.', style: AppText.footnote.tint(context.colors.secondaryLabel)),
+            : Text(context.l10n.sleepHint, style: AppText.footnote.tint(context.colors.secondaryLabel)),
         actions: [
-          for (final m in [5, 10, 15, 30, 45, 60]) choice('$m minutes', () => timer.setDuration(Duration(minutes: m))),
-          choice('Fin de l’épisode', timer.setEndOfEpisode, selected: s.endOfEpisode),
+          for (final m in [5, 10, 15, 30, 45, 60]) choice(context.l10n.sleepMinutes(m), () => timer.setDuration(Duration(minutes: m))),
+          choice(context.l10n.sleepEndOfEpisode, timer.setEndOfEpisode, selected: s.endOfEpisode),
           if (s.active)
             CupertinoActionSheetAction(
               isDestructiveAction: true,
@@ -254,12 +255,12 @@ Future<void> showSleepSheet(BuildContext context, WidgetRef ref) {
                 timer.cancel();
                 Navigator.pop(sheet);
               },
-              child: Text('Désactiver le minuteur', style: AppText.body.tint(context.colors.danger)),
+              child: Text(context.l10n.sleepTurnOff, style: AppText.body.tint(context.colors.danger)),
             ),
         ],
         cancelButton: CupertinoActionSheetAction(
           onPressed: () => Navigator.pop(sheet),
-          child: Text('Annuler', style: AppText.headline.tint(context.colors.accentText)),
+          child: Text(context.l10n.commonCancel, style: AppText.headline.tint(context.colors.accentText)),
         ),
       );
     }),
@@ -328,13 +329,13 @@ class _QueueSheet extends ConsumerWidget {
     final seriesId = current.series?.id;
     final series = seriesId == null ? null : ref.watch(seriesProvider(seriesId));
     return _SheetFrame(
-      title: 'File d’attente',
+      title: context.l10n.playerQueue,
       subtitle: current.series?.title,
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         _SwitchRow(
           icon: CupertinoIcons.forward_end_alt,
-          label: 'Lecture automatique',
-          detail: 'Enchaîne l’épisode suivant de la série',
+          label: context.l10n.playbackAutoplay,
+          detail: context.l10n.playbackAutoplayDetail,
           value: o.autoplayNext,
           onChanged: n.setAutoplayNext,
         ),
@@ -342,12 +343,12 @@ class _QueueSheet extends ConsumerWidget {
         if (seriesId == null)
           Padding(
             padding: const EdgeInsets.symmetric(vertical: 12),
-            child: Text('Ce message ne fait pas partie d’une série : rien à enchaîner.', style: AppText.footnote.tint(context.colors.secondaryLabel)),
+            child: Text(context.l10n.playbackQueueNoSeries, style: AppText.footnote.tint(context.colors.secondaryLabel)),
           )
         else
           series!.when(
             loading: () => const LoadingView(),
-            error: (_, _) => Text('Les épisodes s’afficheront dès le retour de la connexion.', style: AppText.footnote.tint(context.colors.secondaryLabel)),
+            error: (_, _) => Text(context.l10n.playbackQueueOffline, style: AppText.footnote.tint(context.colors.secondaryLabel)),
             data: (s) => Column(children: [
               for (final t in s.teachings)
                 _QueueRow(
@@ -408,8 +409,8 @@ class _QueueRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = teaching;
     final meta = [
-      if (t.episodeNumber != null) 'Épisode ${t.episodeNumber}',
-      if (t.isVideo) 'Vidéo',
+      if (t.episodeNumber != null) context.l10n.playerEpisodeNumber(t.episodeNumber!),
+      if (t.isVideo) context.l10n.playerVideo,
       formatDuration(t.durationSec),
     ].where((s) => s.isNotEmpty).join(' · ');
     return Semantics(
@@ -425,7 +426,7 @@ class _QueueRow extends StatelessWidget {
             SizedBox(
               width: 28,
               child: current
-                  ? Icon(CupertinoIcons.speaker_2_fill, size: 18, color: context.colors.accentText, semanticLabel: 'En cours')
+                  ? Icon(CupertinoIcons.speaker_2_fill, size: 18, color: context.colors.accentText, semanticLabel: context.l10n.playerCurrent)
                   : Text(t.episodeNumber?.toString() ?? '•', textAlign: TextAlign.center, style: AppText.footnote.tint(context.colors.secondaryLabel).tabular),
             ),
             const SizedBox(width: 8),
@@ -567,8 +568,8 @@ class SeedPill extends StatelessWidget {
     final c = context.colors;
     return Semantics(
       button: true,
-      label: 'Semer',
-      hint: 'Ce message m’a touché : faire un don',
+      label: context.l10n.playerSow,
+      hint: context.l10n.playerSowHint,
       excludeSemantics: true,
       child: CupertinoButton(
         key: const ValueKey('seed-button'),
@@ -586,7 +587,7 @@ class SeedPill extends StatelessWidget {
             Icon(CupertinoIcons.leaf_arrow_circlepath, size: 16, color: c.onAccent),
             if (!iconOnly) ...[
               const SizedBox(width: 5),
-              Text('Semer', maxLines: 1, style: AppText.footnote.copyWith(fontWeight: FontWeight.w800, color: c.onAccent)),
+              Text(context.l10n.playerSow, maxLines: 1, style: AppText.footnote.copyWith(fontWeight: FontWeight.w800, color: c.onAccent)),
             ],
           ]),
         ),
@@ -628,48 +629,48 @@ class _SettingsSheet extends ConsumerWidget {
     final n = ref.read(playbackOptionsProvider.notifier);
     final sleep = ref.watch(sleepTimerProvider);
     return _SheetFrame(
-      title: 'Réglages de lecture',
+      title: context.l10n.playbackSettingsTitle,
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         if (isVideo)
-          _SettingRow(icon: CupertinoIcons.slider_horizontal_3, label: 'Qualité', value: '480p', onTap: () => open(showQualitySheet)),
+          _SettingRow(icon: CupertinoIcons.slider_horizontal_3, label: context.l10n.playbackQuality, value: '480p', onTap: () => open(showQualitySheet)),
         _SettingRow(
           icon: CupertinoIcons.speedometer,
-          label: 'Vitesse de lecture',
-          value: o.speed == 1.0 ? 'Normale' : PlaybackSpeed.label(o.speed),
+          label: context.l10n.playbackSpeedTitle,
+          value: o.speed == 1.0 ? context.l10n.playbackSpeedNormal : PlaybackSpeed.label(o.speed),
           onTap: () => open(showSpeedSheet),
         ),
         _SettingRow(
           icon: skipForwardIcon(o.skipForward),
-          label: 'Durée des sauts',
+          label: context.l10n.playbackSkipTitle,
           value: '${o.skipBack} s / ${o.skipForward} s',
           onTap: () => open(showSkipSheet),
         ),
         SleepCountdown(
           builder: (left) => _SettingRow(
             icon: sleep.active ? CupertinoIcons.moon_fill : CupertinoIcons.moon,
-            label: 'Minuteur de sommeil',
+            label: context.l10n.sleepTimerTitle,
             value: sleepLabel(sleep, left),
             onTap: () => open((c) => showSleepSheet(c, ref)),
           ),
         ),
         _SwitchRow(
           icon: CupertinoIcons.repeat_1,
-          label: 'Lecture en boucle',
-          detail: 'Reprend le message au début à la fin',
+          label: context.l10n.playbackLoop,
+          detail: context.l10n.playbackLoopDetail,
           value: o.repeatOne,
           onChanged: n.setRepeatOne,
         ),
         _SwitchRow(
           icon: CupertinoIcons.forward_end_alt,
-          label: 'Lecture automatique',
-          detail: 'Enchaîne l’épisode suivant de la série',
+          label: context.l10n.playbackAutoplay,
+          detail: context.l10n.playbackAutoplayDetail,
           value: o.autoplayNext,
           onChanged: n.setAutoplayNext,
         ),
         if (onClose != null)
           _SettingRow(
             icon: CupertinoIcons.xmark_circle,
-            label: isVideo ? 'Fermer la vidéo' : 'Arrêter la lecture',
+            label: isVideo ? context.l10n.playbackCloseVideo : context.l10n.playbackStop,
             destructive: true,
             onTap: () {
               Navigator.pop(context);
@@ -693,7 +694,7 @@ class _SettingRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Semantics(
         button: true,
-        label: value == null ? label : '$label : $value',
+        label: value == null ? label : context.l10n.playbackLabelValue(label, value!),
         excludeSemantics: true,
         child: GestureDetector(
           behavior: HitTestBehavior.opaque,
@@ -735,9 +736,9 @@ Future<void> showQualitySheet(BuildContext context) => showCupertinoModalPopup<v
       context: context,
       useRootNavigator: true,
       builder: (sheet) => CupertinoActionSheet(
-        title: Text('Qualité de la vidéo', style: AppText.footnoteEmphasized.tint(context.colors.secondaryLabel)),
+        title: Text(context.l10n.playbackQualityTitle, style: AppText.footnoteEmphasized.tint(context.colors.secondaryLabel)),
         message: Text(
-          'Les prédications sont diffusées en 480p, une qualité adaptée aux données mobiles. Aucune autre qualité n’est proposée pour l’instant.',
+          context.l10n.playbackQualityMessage,
           style: AppText.footnote.tint(context.colors.secondaryLabel),
         ),
         actions: [
@@ -752,7 +753,7 @@ Future<void> showQualitySheet(BuildContext context) => showCupertinoModalPopup<v
         ],
         cancelButton: CupertinoActionSheetAction(
           onPressed: () => Navigator.pop(sheet),
-          child: Text('OK', style: AppText.headline.tint(context.colors.accentText)),
+          child: Text(context.l10n.commonOk, style: AppText.headline.tint(context.colors.accentText)),
         ),
       ),
     );
@@ -793,9 +794,9 @@ class OptionAction extends StatelessWidget {
 
 /// Libellé court de l'état du minuteur pour la feuille d'options.
 String sleepLabel(SleepTimerState s, Duration? left) {
-  if (s.endOfEpisode) return 'Fin de l’épisode';
+  if (s.endOfEpisode) return AppLanguage.l10n.sleepEndOfEpisode;
   if (s.endsAt != null) return formatClock(left ?? Duration.zero);
-  return 'Désactivé';
+  return AppLanguage.l10n.sleepOff;
 }
 
 /// Feuille « Plus d'options » (bouton « … » du lecteur audio) : ce qui n'a pas sa place sur le
@@ -841,25 +842,25 @@ Future<void> showPlayerOptions(
         actions: [
           OptionAction(
             icon: CupertinoIcons.quote_bubble,
-            label: 'Témoignages',
-            value: helped > 0 ? '${formatCount(helped)} aidé${helped > 1 ? 's' : ''}' : null,
+            label: context.l10n.playbackTestimonies,
+            value: helped > 0 ? context.l10n.playbackHelpedCount(helped, formatCount(helped)) : null,
             onPressed: () => then(() => showTestimoniesSheet(context, t)),
           ),
           OptionAction(
             icon: CupertinoIcons.share,
-            label: 'Partager',
+            label: context.l10n.commonShare,
             onPressed: () => then(() => shareTeaching(context, ref, t)),
           ),
           if (!isVideo)
             OptionAction(
               icon: downloaded ? CupertinoIcons.trash : CupertinoIcons.arrow_down_circle,
-              label: downloaded ? 'Retirer du téléphone' : 'Télécharger',
-              value: downloaded ? 'Hors ligne' : null,
+              label: downloaded ? context.l10n.playbackRemoveFromPhone : context.l10n.playerDownload,
+              value: downloaded ? context.l10n.playbackOffline : null,
               onPressed: () => then(() => downloaded ? _removeDownload(context, ref, t) : downloadTeaching(context, ref, t)),
             ),
           OptionAction(
             icon: CupertinoIcons.building_2_fill,
-            label: 'Voir le ministère',
+            label: context.l10n.playbackViewMinistry,
             // Colonne de valeur étroite : le sigle s'il existe
             value: (t.org.acronym ?? '').isNotEmpty ? t.org.acronym : t.org.name,
             onPressed: () => then(onOpenOrg),
@@ -867,26 +868,26 @@ Future<void> showPlayerOptions(
           if (t.series != null)
             OptionAction(
               icon: CupertinoIcons.square_stack,
-              label: 'Voir la série',
+              label: context.l10n.playbackViewSeries,
               value: t.series!.title,
               onPressed: () => then(onOpenSeries),
             ),
           OptionAction(
             icon: skipForwardIcon(o.skipForward),
-            label: 'Durée des sauts',
+            label: context.l10n.playbackSkipTitle,
             value: '${o.skipBack} s / ${o.skipForward} s',
             onPressed: () => then(() => showSkipSheet(context)),
           ),
           OptionAction(
             icon: CupertinoIcons.stop_circle,
-            label: isVideo ? 'Fermer la vidéo' : 'Arrêter la lecture',
+            label: isVideo ? context.l10n.playbackCloseVideo : context.l10n.playbackStop,
             destructive: true,
             onPressed: () => then(onStop),
           ),
         ],
         cancelButton: CupertinoActionSheetAction(
           onPressed: () => Navigator.pop(sheet),
-          child: Text('Annuler', style: AppText.headline.tint(context.colors.accentText)),
+          child: Text(context.l10n.commonCancel, style: AppText.headline.tint(context.colors.accentText)),
         ),
       );
     }),
@@ -895,5 +896,5 @@ Future<void> showPlayerOptions(
 
 Future<void> _removeDownload(BuildContext context, WidgetRef ref, Teaching t) async {
   await ref.read(downloadsProvider.notifier).remove(t.id);
-  if (context.mounted) showToast(context, 'Retiré du téléphone.');
+  if (context.mounted) showToast(context, context.l10n.playbackRemovedFromPhone);
 }

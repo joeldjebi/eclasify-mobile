@@ -11,6 +11,7 @@ import 'haptics.dart';
 import 'tab_reselect.dart';
 import 'tokens.dart';
 import 'widgets.dart';
+import '../core/i18n/i18n.dart';
 
 /// Arrête la lecture (audio ou vidéo) en gardant la position de reprise ; si elle jouait,
 /// bannière « Lecture arrêtée · Annuler » qui la rétablit au même endroit.
@@ -32,9 +33,9 @@ void stopPlaybackIn(ProviderContainer container, {OverlayState? overlay}) {
   if (undo == null || !undo.wasPlaying) return;
   showBanner(
     null,
-    'Lecture arrêtée',
+    AppLanguage.l10n.shellPlaybackStopped,
     overlay: overlay,
-    action: 'Annuler',
+    action: AppLanguage.l10n.shellUndo,
     duration: const Duration(seconds: 4),
     onAction: () => restorePlayback(container, undo),
   );
@@ -46,11 +47,15 @@ class AppShell extends ConsumerWidget {
   final StatefulNavigationShell shell;
 
   static const tabs = [
-    (label: 'Accueil', icon: CupertinoIcons.house, active: CupertinoIcons.house_fill),
-    (label: 'Explorer', icon: CupertinoIcons.compass, active: CupertinoIcons.compass_fill),
-    (label: 'Tendances', icon: CupertinoIcons.chart_bar, active: CupertinoIcons.chart_bar_fill),
-    (label: 'Bibliothèque', icon: CupertinoIcons.collections, active: CupertinoIcons.collections_solid),
+    (icon: CupertinoIcons.house, active: CupertinoIcons.house_fill),
+    (icon: CupertinoIcons.compass, active: CupertinoIcons.compass_fill),
+    (icon: CupertinoIcons.chart_bar, active: CupertinoIcons.chart_bar_fill),
+    (icon: CupertinoIcons.collections, active: CupertinoIcons.collections_solid),
   ];
+
+  /// Libellé de l'onglet [i] (Accueil, Explorer, Tendances, Bibliothèque), dans la langue de l'app.
+  static String tabLabel(AppLocalizations l10n, int i) =>
+      [l10n.shellTabHome, l10n.shellTabExplore, l10n.shellTabTrending, l10n.shellTabLibrary][i];
 
   /// Toucher un onglet : l'ouvrir ; déjà ouvert sur une sous-page : revenir à sa racine ; déjà à
   /// sa racine : remonter la page en haut, en douceur (comme sur iOS).
@@ -129,7 +134,7 @@ class AppShell extends ConsumerWidget {
                         child: Semantics(
                           button: true,
                           selected: shell.currentIndex == i,
-                          label: tabs[i].label,
+                          label: tabLabel(context.l10n, i),
                           excludeSemantics: true,
                           child: GestureDetector(
                             behavior: HitTestBehavior.opaque,
@@ -145,7 +150,7 @@ class AppShell extends ConsumerWidget {
                               MediaQuery.withClampedTextScaling(
                                 maxScaleFactor: 1.0,
                                 child: Text(
-                                  tabs[i].label,
+                                  tabLabel(context.l10n, i),
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
                                   style: AppText.caption2Emphasized.copyWith(
@@ -229,7 +234,7 @@ class _CloseButton extends ConsumerWidget {
         padding: EdgeInsets.zero,
         minimumSize: const Size(44, 44),
         onPressed: () => stopPlaybackWithUndo(context, ref),
-        child: Icon(CupertinoIcons.xmark, color: context.colors.secondaryLabel, size: 20, semanticLabel: 'Fermer la lecture'),
+        child: Icon(CupertinoIcons.xmark, color: context.colors.secondaryLabel, size: 20, semanticLabel: context.l10n.shellClosePlayer),
       );
 }
 
@@ -271,7 +276,7 @@ class MiniPlayer extends ConsumerWidget {
             child: now.loading
                 ? const CupertinoActivityIndicator()
                 : Icon(now.playing ? CupertinoIcons.pause_fill : CupertinoIcons.play_fill,
-                    color: c.label, size: 26, semanticLabel: now.playing ? 'Pause' : 'Lecture'),
+                    color: c.label, size: 26, semanticLabel: now.playing ? context.l10n.uiPause : context.l10n.uiPlay),
           ),
           const _CloseButton(),
           const SizedBox(width: 2),
@@ -332,7 +337,7 @@ class MiniVideoPlayer extends ConsumerWidget {
                 video.toggle();
               },
               child: Icon(v.isPlaying ? CupertinoIcons.pause_fill : CupertinoIcons.play_fill,
-                  color: c.label, size: 24, semanticLabel: v.isPlaying ? 'Pause' : 'Lecture'),
+                  color: c.label, size: 24, semanticLabel: v.isPlaying ? context.l10n.uiPause : context.l10n.uiPlay),
             ),
             const _CloseButton(),
             const SizedBox(width: 2),

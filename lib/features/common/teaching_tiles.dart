@@ -9,6 +9,8 @@ import '../../ui/tokens.dart';
 import '../../ui/widgets.dart';
 import 'history_widgets.dart';
 import 'teaching_actions.dart';
+import '../../core/i18n/i18n.dart';
+import '../../ui/language_badge.dart';
 
 export 'teaching_actions.dart' show playAndOpen;
 
@@ -37,7 +39,7 @@ class PreacherAvatar extends StatelessWidget {
         name: person.fullName,
         imageUrl: person.avatarUrl,
         size: size,
-        semanticPrefix: 'Photo de ',
+        semanticPrefix: context.l10n.uiPhotoOfPrefix,
       );
 }
 
@@ -84,7 +86,7 @@ class PreacherChurchLine extends StatelessWidget {
 /// Métadonnées : « 1,2 k écoutes · il y a 3 j » (écoutes connues) ou « il y a 3 j · 4 min ».
 String teachingMeta(Teaching t) {
   final parts = <String>[
-    if (t.listenCount != null && t.listenCount! > 0) '${formatCount(t.listenCount!)} écoute${t.listenCount! > 1 ? 's' : ''}',
+    if (t.listenCount != null && t.listenCount! > 0) AppLanguage.l10n.tileListens(t.listenCount!, formatCount(t.listenCount!)),
     formatAgo(t.publishedAt),
     if (t.listenCount == null) formatDuration(t.durationSec),
   ];
@@ -107,7 +109,7 @@ class LikeCount extends ConsumerWidget {
     final s = style ?? AppText.caption1.tint(c.tertiaryLabel);
     return Row(mainAxisSize: MainAxisSize.min, children: [
       Icon(liked ? CupertinoIcons.heart_fill : CupertinoIcons.heart,
-          size: (s.fontSize ?? 12) + 1, color: liked ? c.accentText : s.color, semanticLabel: liked ? 'Aimé' : 'J’aime'),
+          size: (s.fontSize ?? 12) + 1, color: liked ? c.accentText : s.color, semanticLabel: liked ? context.l10n.teachingLiked : context.l10n.teachingLike),
       if (count != null && count > 0) ...[const SizedBox(width: 3), Text(formatCount(count), style: s.tabular)],
     ]);
   }
@@ -176,6 +178,7 @@ class TeachingCard extends ConsumerWidget {
             ]),
           const SizedBox(height: 2),
           Row(children: [
+            ContentLanguageBadge(language: t.language),
             Flexible(child: ChurchTag(org: t.org, style: AppText.caption1.tint(c.tertiaryLabel), badgeSize: 11)),
             const SizedBox(width: 6),
             LikeCount(teaching: t),
@@ -185,8 +188,8 @@ class TeachingCard extends ConsumerWidget {
     );
     return Semantics(
       button: true,
-      label: '${t.title}, ${t.preacher.fullName}, ${t.org.shortName}${t.isVideo ? ', vidéo' : ''}',
-      hint: 'Appui long pour plus d’actions',
+      label: '${t.title}, ${t.preacher.fullName}, ${t.org.shortName}${t.isVideo ? context.l10n.uiVideoSuffix : ''}',
+      hint: context.l10n.tileLongPressHint,
       child: TeachingContextMenu(teaching: t, child: card),
     );
   }
@@ -194,9 +197,11 @@ class TeachingCard extends ConsumerWidget {
 
 /// Carte « À la une » : une seule, large, en 16:9, avec le visage du pasteur.
 class FeaturedCard extends ConsumerWidget {
-  const FeaturedCard({super.key, required this.teaching, this.label = 'À LA UNE'});
+  const FeaturedCard({super.key, required this.teaching, this.label});
   final Teaching teaching;
-  final String label;
+
+  /// Étiquette (par défaut « À LA UNE »).
+  final String? label;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -225,7 +230,7 @@ class FeaturedCard extends ConsumerWidget {
                   decoration: ShapeDecoration(color: c.accent, shape: AppRadius.shape(6)),
                   child: MediaQuery.withClampedTextScaling(
                     maxScaleFactor: 1.2,
-                    child: Text(label, style: AppText.caption2.copyWith(fontWeight: FontWeight.w700, letterSpacing: 0.5, color: c.onAccent)),
+                    child: Text(label ?? context.l10n.tileFeatured, style: AppText.caption2.copyWith(fontWeight: FontWeight.w700, letterSpacing: 0.5, color: c.onAccent)),
                   ),
                 ),
               ),
@@ -242,6 +247,7 @@ class FeaturedCard extends ConsumerWidget {
                     PreacherChurchLine(teaching: t),
                     const SizedBox(height: 1),
                     Row(children: [
+                      ContentLanguageBadge(language: t.language),
                       Flexible(
                         child: Text(teachingMeta(t),
                             maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.caption1.tint(c.tertiaryLabel).tabular),
@@ -271,7 +277,7 @@ class MoreButton extends ConsumerWidget {
         padding: EdgeInsets.zero,
         minimumSize: const Size(36, 36),
         onPressed: () => showTeachingActions(context, ref, teaching),
-        child: Icon(CupertinoIcons.ellipsis, size: 20, color: context.colors.tertiaryLabel, semanticLabel: 'Plus d’actions'),
+        child: Icon(CupertinoIcons.ellipsis, size: 20, color: context.colors.tertiaryLabel, semanticLabel: context.l10n.tileMoreActions),
       );
 }
 
@@ -354,6 +360,7 @@ class TeachingRow extends ConsumerWidget {
                 const SizedBox(height: 2),
                 PreacherChurchLine(teaching: t, style: AppText.footnote.tint(c.secondaryLabel)),
                 Row(children: [
+                  ContentLanguageBadge(language: t.language),
                   Flexible(
                     child: Text(subtitle ?? teachingMeta(t),
                         maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.caption1.tint(c.tertiaryLabel).tabular),
@@ -513,8 +520,13 @@ class SeriesCard extends StatelessWidget {
           Cover(seed: series.id, imageUrl: series.coverUrl, label: series.title, size: width, fontSize: 15),
           const SizedBox(height: 7),
           ReservedLinesText(series.title, style: AppText.footnoteEmphasized.copyWith(fontSize: 14, height: 1.25)),
-          Text(subtitle ?? (series.isPodcast ? 'Podcast' : 'Série'),
-              maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.caption1.tint(c.secondaryLabel)),
+          Row(children: [
+            ContentLanguageBadge(language: series.language),
+            Flexible(
+              child: Text(subtitle ?? (series.isPodcast ? context.l10n.uiPodcast : context.l10n.uiSeries),
+                  maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.caption1.tint(c.secondaryLabel)),
+            ),
+          ]),
         ]),
       ),
     );

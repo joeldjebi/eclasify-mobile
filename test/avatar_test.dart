@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:eclesify/core/i18n/i18n.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:eclesify/core/api/models.dart';
 import 'package:eclesify/core/auth/auth_controller.dart';
@@ -102,7 +103,7 @@ void main() {
     await container.read(authProvider.future);
     await tester.pumpWidget(UncontrolledProviderScope(
       container: container,
-      child: MaterialApp(
+      child: MaterialApp(locale: const Locale('fr'), localizationsDelegates: AppLocalizations.localizationsDelegates, supportedLocales: AppLocalizations.supportedLocales, 
         theme: ThemeData.dark(),
         builder: (context, child) => MediaQuery(
           data: MediaQuery.of(context).copyWith(textScaler: TextScaler.linear(textScale)),

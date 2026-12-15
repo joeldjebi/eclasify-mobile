@@ -14,6 +14,7 @@ import '../../ui/code_fields.dart';
 import '../../ui/countdown.dart';
 import '../../ui/tokens.dart';
 import '../../ui/widgets.dart';
+import '../../core/i18n/i18n.dart';
 
 enum _Step { intro, confirm, done }
 
@@ -94,7 +95,7 @@ class _DeleteAccountScreenState extends ConsumerState<DeleteAccountScreen> {
   Future<void> _resend() => _run(() async {
         final challenge = await _auth.requestDeletion();
         setState(() => _challenge = challenge);
-        if (mounted) showToast(context, 'Nouveau code envoyé.', kind: BannerKind.success);
+        if (mounted) showToast(context, context.l10n.deleteNewCodeSent, kind: BannerKind.success);
       });
 
   bool get _proofReady =>
@@ -117,11 +118,11 @@ class _DeleteAccountScreenState extends ConsumerState<DeleteAccountScreen> {
     final ok = await showCupertinoDialog<bool>(
       context: context,
       builder: (d) => CupertinoAlertDialog(
-        title: const Text('Supprimer immédiatement ?'),
-        content: const Text('Votre compte sera effacé tout de suite, sans possibilité de retour.'),
+        title: Text(context.l10n.deleteImmediateConfirmTitle),
+        content: Text(context.l10n.deleteImmediateConfirmBody),
         actions: [
-          CupertinoDialogAction(onPressed: () => Navigator.pop(d, false), child: const Text('Annuler')),
-          CupertinoDialogAction(isDestructiveAction: true, onPressed: () => Navigator.pop(d, true), child: const Text('Supprimer')),
+          CupertinoDialogAction(onPressed: () => Navigator.pop(d, false), child: Text(context.l10n.commonCancel)),
+          CupertinoDialogAction(isDestructiveAction: true, onPressed: () => Navigator.pop(d, true), child: Text(context.l10n.commonDelete)),
         ],
       ),
     );
@@ -141,17 +142,17 @@ class _DeleteAccountScreenState extends ConsumerState<DeleteAccountScreen> {
         // Clé par étape : chaque étape repart du haut de la page
         key: const ValueKey(_Step.intro),
         controller: _scroll,
-        title: 'Supprimer mon compte',
-        lead: 'Cette action est définitive. Vous pourrez toujours écouter sans compte.',
+        title: context.l10n.deleteAccountTitle,
+        lead: context.l10n.deleteIntroLead,
         bottom: Column(children: [
           PrimaryButton(
-            label: 'Supprimer mon compte',
+            label: context.l10n.deleteAccountTitle,
             color: context.colors.danger,
             loading: _busy,
             onPressed: _checked ? _request : null,
           ),
           const SizedBox(height: 8),
-          Text('Un code de confirmation vous sera envoyé par SMS.',
+          Text(context.l10n.deleteCodeWillBeSent,
               textAlign: TextAlign.center, style: AppText.caption1.tint(context.colors.tertiaryLabel)),
         ]),
         children: [
@@ -160,13 +161,13 @@ class _DeleteAccountScreenState extends ConsumerState<DeleteAccountScreen> {
             padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
             decoration: BoxDecoration(color: context.colors.secondaryBackground, borderRadius: BorderRadius.circular(14)),
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text('SERA SUPPRIMÉ', style: AppText.footnoteEmphasized.tint(context.colors.danger)),
+              Text(context.l10n.deleteWillBeDeleted, style: AppText.footnoteEmphasized.tint(context.colors.danger)),
               const SizedBox(height: 6),
-              for (final item in const [
-                'Votre profil, votre photo et votre numéro',
-                'Vos églises et prédicateurs suivis, vos J’aime',
-                'Votre historique et vos reprises de lecture',
-                'Vos commentaires (remplacés par « Commentaire supprimé »)',
+              for (final item in [
+                context.l10n.deleteItemProfile,
+                context.l10n.deleteItemFollows,
+                context.l10n.deleteItemHistory,
+                context.l10n.deleteItemComments,
               ])
                 ConstrainedBox(
                   constraints: const BoxConstraints(minHeight: 30),
@@ -177,14 +178,14 @@ class _DeleteAccountScreenState extends ConsumerState<DeleteAccountScreen> {
                   ]),
                 ),
               const SizedBox(height: 12),
-              Text('SERA CONSERVÉ', style: AppText.footnoteEmphasized.tint(context.colors.secondaryLabel)),
+              Text(context.l10n.deleteWillBeKept, style: AppText.footnoteEmphasized.tint(context.colors.secondaryLabel)),
               const SizedBox(height: 6),
-              Text('Les reçus de vos semences, sans votre nom ni votre numéro, pour la comptabilité des églises.',
+              Text(context.l10n.deleteKeptReceipts,
                   style: AppText.subheadline.tint(context.colors.secondaryLabel).copyWith(height: 1.5)),
             ]),
           ),
           const SizedBox(height: 22),
-          Text('Pourquoi partez-vous ? (facultatif)', style: AppText.footnoteEmphasized.tint(context.colors.secondaryLabel)),
+          Text(context.l10n.deleteWhyLeaving, style: AppText.footnoteEmphasized.tint(context.colors.secondaryLabel)),
           const SizedBox(height: 8),
           Container(
             decoration: BoxDecoration(color: context.colors.secondaryBackground, borderRadius: BorderRadius.circular(14)),
@@ -201,7 +202,7 @@ class _DeleteAccountScreenState extends ConsumerState<DeleteAccountScreen> {
                       child: Padding(
                         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
                         child: Row(children: [
-                          Expanded(child: Text(r.label, style: AppText.subheadline)),
+                          Expanded(child: Text(r.localizedLabel(context.l10n), style: AppText.subheadline)),
                           const SizedBox(width: 10),
                           Icon(
                             _reason == r ? CupertinoIcons.checkmark_circle_fill : CupertinoIcons.circle,
@@ -225,7 +226,7 @@ class _DeleteAccountScreenState extends ConsumerState<DeleteAccountScreen> {
                 Icon(_checked ? CupertinoIcons.checkmark_square_fill : CupertinoIcons.square,
                     color: _checked ? context.colors.danger : context.colors.opaqueSeparator, size: 26),
                 const SizedBox(width: 12),
-                const Expanded(child: Text('Je comprends que la suppression est définitive.', style: AppText.subheadline)),
+                Expanded(child: Text(context.l10n.deleteUnderstand, style: AppText.subheadline)),
               ]),
             ),
           ),
@@ -238,18 +239,19 @@ class _DeleteAccountScreenState extends ConsumerState<DeleteAccountScreen> {
     final challenge = _challenge!;
     final sent = challenge.code;
     final days = challenge.graceDays;
-    final until = DateFormat('d MMMM y', 'fr_FR').format(DateTime.now().add(Duration(days: days)));
+    final l10n = context.l10n;
+    final until = DateFormat.yMMMMd(context.intlLocale).format(DateTime.now().add(Duration(days: days)));
     return BackScaffold(
       key: const ValueKey(_Step.confirm),
       controller: _scroll,
       onBack: _busy ? () {} : () => setState(() => _step = _Step.intro),
-      title: 'Confirmez la suppression',
+      title: l10n.deleteConfirmTitle,
       lead: challenge.bySms
-          ? 'Saisissez le code envoyé par SMS au ${sent?.phone ?? 'numéro de votre compte'}.'
-          : 'Saisissez le mot de passe de votre compte.',
+          ? l10n.deleteEnterSmsCode(sent?.phone ?? l10n.deleteAccountNumber)
+          : l10n.deleteEnterPassword,
       bottom: Column(children: [
         PrimaryButton(
-          label: 'Supprimer dans $days jours',
+          label: l10n.deleteInDays(days),
           color: context.colors.danger,
           loading: _busy,
           onPressed: _proofReady && !_busy ? () => _confirm(immediate: false) : null,
@@ -257,7 +259,7 @@ class _DeleteAccountScreenState extends ConsumerState<DeleteAccountScreen> {
         const SizedBox(height: 6),
         CupertinoButton(
           onPressed: _proofReady && !_busy ? _confirmImmediate : null,
-          child: Text('Supprimer immédiatement',
+          child: Text(l10n.deleteImmediately,
               textAlign: TextAlign.center,
               style: AppText.bodyEmphasized.tint(_proofReady ? context.colors.danger : context.colors.tertiaryLabel)),
         ),
@@ -281,7 +283,7 @@ class _DeleteAccountScreenState extends ConsumerState<DeleteAccountScreen> {
               alignment: Alignment.centerLeft,
               onPressed: left > 0 || _busy ? null : _resend,
               child: Text(
-                left > 0 ? 'Renvoyer le code dans ${formatCountdown(left)}' : 'Renvoyer le code',
+                left > 0 ? l10n.loginResendIn(formatCountdown(left)) : l10n.loginResend,
                 style: AppText.subheadlineEmphasized.tint(left > 0 ? context.colors.tertiaryLabel : context.colors.accentText).tabular,
               ),
             ),
@@ -292,7 +294,7 @@ class _DeleteAccountScreenState extends ConsumerState<DeleteAccountScreen> {
             obscureText: true,
             autofocus: true,
             autofillHints: const [AutofillHints.password],
-            placeholder: 'Mot de passe',
+            placeholder: l10n.deletePassword,
             onChanged: (_) => setState(() => _error = null),
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 15),
             style: AppText.calloutEmphasized,
@@ -306,14 +308,14 @@ class _DeleteAccountScreenState extends ConsumerState<DeleteAccountScreen> {
         const SizedBox(height: 18),
         _ChoiceInfo(
           icon: CupertinoIcons.clock,
-          title: 'Supprimer dans $days jours',
-          text: 'Vous êtes déconnecté partout. Changé d’avis ? Reconnectez-vous avant le $until : la suppression sera annulée.',
+          title: l10n.deleteInDays(days),
+          text: l10n.deleteScheduledInfo(until),
         ),
         const SizedBox(height: 10),
         _ChoiceInfo(
           icon: CupertinoIcons.trash,
-          title: 'Supprimer immédiatement',
-          text: 'Votre compte est effacé tout de suite, sans retour possible.',
+          title: l10n.deleteImmediately,
+          text: l10n.deleteImmediateInfo,
           danger: true,
         ),
       ],
@@ -324,7 +326,8 @@ class _DeleteAccountScreenState extends ConsumerState<DeleteAccountScreen> {
 
   Widget _done(BuildContext context) {
     final result = _result!;
-    final date = result.scheduledAt == null ? null : DateFormat('d MMMM y', 'fr_FR').format(result.scheduledAt!);
+    final l10n = context.l10n;
+    final date = result.scheduledAt == null ? null : DateFormat.yMMMMd(context.intlLocale).format(result.scheduledAt!);
     return PopScope(
       canPop: false,
       child: Scaffold(
@@ -343,20 +346,22 @@ class _DeleteAccountScreenState extends ConsumerState<DeleteAccountScreen> {
                   ),
                 ),
                 const SizedBox(height: 24),
-                Text(result.deleted ? 'Votre compte a été supprimé' : 'Suppression programmée',
+                Text(result.deleted ? l10n.deleteDoneDeleted : l10n.deleteDoneScheduled,
                     maxLines: 3, overflow: TextOverflow.ellipsis, style: AppText.largeTitle.copyWith(height: 1.15)),
                 const SizedBox(height: 12),
                 Text(
                   result.deleted
-                      ? 'Vos données personnelles ont été effacées. Merci d’avoir écouté la Parole avec Eclesify. Vous pouvez continuer à écouter sans compte.'
-                      : 'Votre compte sera supprimé le ${date ?? 'dans 30 jours'}. Vous avez été déconnecté de tous vos appareils. Pour annuler, reconnectez-vous simplement avec votre numéro avant cette date.',
+                      ? l10n.deleteDoneDeletedBody
+                      : date == null
+                          ? l10n.deleteDoneScheduledBodyNoDate
+                          : l10n.deleteDoneScheduledBody(date),
                   style: AppText.body.tint(context.colors.secondaryLabel).copyWith(height: 1.5),
                 ),
               ]),
             ),
             Padding(
               padding: const EdgeInsets.fromLTRB(24, 0, 24, 16),
-              child: PrimaryButton(label: 'Terminer', onPressed: () => context.go('/welcome')),
+              child: PrimaryButton(label: l10n.deleteFinish, onPressed: () => context.go('/welcome')),
             ),
           ]),
         ),
@@ -410,14 +415,13 @@ class _BlockedCard extends StatelessWidget {
           Row(children: [
             Icon(CupertinoIcons.info_circle_fill, size: 20, color: context.colors.accentText),
             const SizedBox(width: 8),
-            Expanded(child: Text('Une étape avant de supprimer votre compte', style: AppText.subheadlineEmphasized.tint(context.colors.accentText))),
+            Expanded(child: Text(context.l10n.deleteBlockedTitle, style: AppText.subheadlineEmphasized.tint(context.colors.accentText))),
           ]),
           const SizedBox(height: 8),
           Text(
             organizations.isEmpty
                 ? message
-                : 'Vous êtes le seul administrateur de ${organizations.length > 1 ? 'ces ministères' : 'ce ministère'}. '
-                    'Nommez d’abord un autre administrateur depuis le back-office (Équipe), puis réessayez.',
+                : context.l10n.deleteBlockedSoleAdmin(organizations.length),
             style: AppText.footnote.tint(context.colors.label).copyWith(height: 1.45),
           ),
           if (organizations.isNotEmpty) ...[

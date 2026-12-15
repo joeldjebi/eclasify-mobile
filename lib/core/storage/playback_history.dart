@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../api/models.dart';
 import 'account_scope.dart';
 import 'local_store.dart';
+import '../i18n/i18n.dart';
 
 // ── Règles de reprise ──
 
@@ -100,13 +101,14 @@ class HistoryEntry {
 
   /// « Terminé », « Il reste 8 min », « Reprendre à 12:34 »…
   String get statusLabel {
-    if (completed) return 'Terminé';
+    final l10n = AppLanguage.l10n;
+    if (completed) return l10n.historyCompleted;
     final r = remainingSec;
     if (r != null && positionSec > 0) {
-      if (r < 60) return 'Il reste moins d’une minute';
-      return 'Il reste ${formatRemaining(r)}';
+      if (r < 60) return l10n.historyLessThanMinuteLeft;
+      return l10n.historyTimeLeft(formatRemaining(r));
     }
-    return positionSec > 0 ? 'Reprendre à ${_clock(positionSec)}' : '';
+    return positionSec > 0 ? l10n.historyResumeAt(_clock(positionSec)) : '';
   }
 
   factory HistoryEntry.fromTeaching(Teaching t,
@@ -262,8 +264,8 @@ class HistoryEntry {
 String formatRemaining(int seconds) {
   final h = seconds ~/ 3600;
   final m = ((seconds % 3600) / 60).ceil();
-  if (h > 0) return '$h h ${m.toString().padLeft(2, '0')} min';
-  return '$m min';
+  if (h > 0) return AppLanguage.l10n.historyHoursMinutes(h, m.toString().padLeft(2, '0'));
+  return AppLanguage.l10n.historyMinutes(m);
 }
 
 String _clock(int seconds) {

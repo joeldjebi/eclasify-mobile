@@ -30,29 +30,56 @@ import 'api_client.dart';
 import 'catalog.dart';
 import 'friendly_errors.dart';
 import 'models.dart';
+import '../i18n/i18n.dart';
 
 /// Ce qu'un message a fait pour le fidèle.
 enum ImpactReason {
-  consoled('CONSOLED', 'M’a consolé', 'Consolé', 'consolé', 'consolés'),
-  strengthened('STRENGTHENED', 'M’a fortifié', 'Fortifié', 'fortifié', 'fortifiés'),
-  freed('FREED', 'M’a libéré', 'Libéré', 'libéré', 'libérés'),
-  movedForward('MOVED_FORWARD', 'M’a fait avancer', 'A avancé', 'a avancé', 'ont avancé'),
-  answered('ANSWERED', 'A répondu à ma question', 'Réponse trouvée', 'réponse trouvée', 'réponses trouvées');
+  consoled('CONSOLED'),
+  strengthened('STRENGTHENED'),
+  freed('FREED'),
+  movedForward('MOVED_FORWARD'),
+  answered('ANSWERED');
 
-  const ImpactReason(this.api, this.label, this.short, this.one, this.many);
+  const ImpactReason(this.api);
 
   /// Code de l'API.
   final String api;
 
   /// Pastille du formulaire : « M'a consolé ».
-  final String label;
+  String get label {
+    final l = AppLanguage.l10n;
+    return switch (this) {
+      consoled => l.impactReasonConsoledLabel,
+      strengthened => l.impactReasonStrengthenedLabel,
+      freed => l.impactReasonFreedLabel,
+      movedForward => l.impactReasonMovedForwardLabel,
+      answered => l.impactReasonAnsweredLabel,
+    };
+  }
 
   /// Carte témoignage : « Consolé ».
-  final String short;
+  String get short {
+    final l = AppLanguage.l10n;
+    return switch (this) {
+      consoled => l.impactReasonConsoledShort,
+      strengthened => l.impactReasonStrengthenedShort,
+      freed => l.impactReasonFreedShort,
+      movedForward => l.impactReasonMovedForwardShort,
+      answered => l.impactReasonAnsweredShort,
+    };
+  }
 
   /// Répartition : « 1 consolé », « 12 consolés ».
-  final String one;
-  final String many;
+  String countText(int count) {
+    final l = AppLanguage.l10n;
+    return switch (this) {
+      consoled => l.impactReasonConsoledCount(count),
+      strengthened => l.impactReasonStrengthenedCount(count),
+      freed => l.impactReasonFreedCount(count),
+      movedForward => l.impactReasonMovedForwardCount(count),
+      answered => l.impactReasonAnsweredCount(count),
+    };
+  }
 
   static ImpactReason? parse(Object? v) => values.where((r) => r.api == v).firstOrNull;
 
@@ -200,14 +227,12 @@ class ImpactDraft {
 
   /// Phrase d'aide si le formulaire n'est pas prêt, sinon null.
   String? get problem {
-    if (reasons.length < impactMinReasons) return 'Choisissez au moins une raison.';
-    if (reasons.length > impactMaxReasons) return 'Choisissez $impactMaxReasons raisons au plus.';
+    final l = AppLanguage.l10n;
+    if (reasons.length < impactMinReasons) return l.impactProblemMinReasons;
+    if (reasons.length > impactMaxReasons) return l.impactProblemMaxReasons(impactMaxReasons);
     final n = testimony.trim().length;
-    if (n > 0 && n < testimonyMinLength) {
-      final left = testimonyMinLength - n;
-      return 'Encore $left caractère${left > 1 ? 's' : ''} pour partager votre témoignage, ou laissez la zone vide.';
-    }
-    if (n > testimonyMaxLength) return '$testimonyMaxLength caractères au plus.';
+    if (n > 0 && n < testimonyMinLength) return l.impactProblemTooShort(testimonyMinLength - n);
+    if (n > testimonyMaxLength) return l.impactProblemTooLong(testimonyMaxLength);
     return null;
   }
 }
@@ -231,7 +256,7 @@ class TestimonyPublic {
   final DateTime? createdAt;
   final Teaching? teaching;
 
-  String get displayName => (authorName ?? '').trim().isEmpty ? 'Un fidèle' : authorName!.trim();
+  String get displayName => (authorName ?? '').trim().isEmpty ? AppLanguage.l10n.testimonyAnonymousName : authorName!.trim();
 
   factory TestimonyPublic.fromJson(Map<String, dynamic> j) {
     Teaching? teaching;
@@ -309,13 +334,15 @@ class Need {
 /// Nom accessible du bouton : « Ce message m'a aidé, 14 personnes ».
 String helpedLabel(int? n) {
   final v = n ?? 0;
-  if (v <= 0) return 'Ce message m’a aidé';
-  final digits = v.toString().replaceAllMapped(RegExp(r'\B(?=(\d{3})+(?!\d))'), (_) => ' ');
-  return 'Ce message m’a aidé, $digits personne${v > 1 ? 's' : ''}';
+  final l = AppLanguage.l10n;
+  if (v <= 0) return l.impactHelpedLabelNone;
+  final separator = AppLanguage.current == 'en' ? ',' : '\u202f';
+  final digits = v.toString().replaceAllMapped(RegExp(r'\B(?=(\d{3})+(?!\d))'), (_) => separator);
+  return l.impactHelpedLabelCount(v, digits);
 }
 
 /// Titre de la section : « Ce message a aidé 14 personnes ».
-String helpedTitle(int n) => 'Ce message a aidé $n personne${n > 1 ? 's' : ''}';
+String helpedTitle(int n) => AppLanguage.l10n.impactHelpedTitle(n);
 
 /// Répartition, par nombre décroissant (raisons à 0 omises) : « 12 consolés », « 8 fortifiés ».
 List<({ImpactReason reason, int count, String text})> reasonBreakdown(Map<ImpactReason, int> reasons) {
@@ -323,27 +350,27 @@ List<({ImpactReason reason, int count, String text})> reasonBreakdown(Map<Impact
     for (final r in ImpactReason.values)
       if ((reasons[r] ?? 0) > 0) (reason: r, count: reasons[r]!),
   ]..sort((a, b) => b.count.compareTo(a.count));
-  return [for (final x in list) (reason: x.reason, count: x.count, text: '${x.count} ${x.count > 1 ? x.reason.many : x.reason.one}')];
+  return [for (final x in list) (reason: x.reason, count: x.count, text: x.reason.countText(x.count))];
 }
 
 /// « Consolé · Fortifié ».
 String reasonsShort(List<ImpactReason> reasons) => reasons.map((r) => r.short).join(' · ');
 
 /// Statut de mon témoignage, en mots doux.
-({String title, String detail}) testimonyStatusText(MyTestimony t) => switch (t.status) {
-      TestimonyStatus.approved when t.hidden => (
-          title: 'Mis en retrait',
-          detail: 'Votre témoignage n’est plus affiché pour le moment. Vous pouvez le reformuler ou le retirer.',
-        ),
-      TestimonyStatus.approved => (title: 'Publié', detail: 'Votre témoignage est visible sous ce message. Merci de l’avoir partagé.'),
-      TestimonyStatus.rejected => (
-          title: 'Non retenu',
-          detail: (t.rejectionReason ?? '').trim().isEmpty
-              ? 'L’église ne l’a pas publié cette fois. Vous pouvez le reformuler.'
-              : 'L’église ne l’a pas publié : ${_sentence(t.rejectionReason!)} Vous pouvez le reformuler.',
-        ),
-      TestimonyStatus.pending => (title: 'En relecture', detail: 'L’église relit votre témoignage avant de le publier.'),
-    };
+({String title, String detail}) testimonyStatusText(MyTestimony t) {
+  final l = AppLanguage.l10n;
+  return switch (t.status) {
+    TestimonyStatus.approved when t.hidden => (title: l.testimonyStatusHiddenTitle, detail: l.testimonyStatusHiddenDetail),
+    TestimonyStatus.approved => (title: l.testimonyStatusApprovedTitle, detail: l.testimonyStatusApprovedDetail),
+    TestimonyStatus.rejected => (
+        title: l.testimonyStatusRejectedTitle,
+        detail: (t.rejectionReason ?? '').trim().isEmpty
+            ? l.testimonyStatusRejectedDetail
+            : l.testimonyStatusRejectedDetailReason(_sentence(t.rejectionReason!)),
+      ),
+    TestimonyStatus.pending => (title: l.testimonyStatusPendingTitle, detail: l.testimonyStatusPendingDetail),
+  };
+}
 
 String _sentence(String s) {
   final v = s.trim();
@@ -351,17 +378,16 @@ String _sentence(String s) {
 }
 
 /// Remerciement après l'envoi.
-String impactThanks(ImpactResult r) => r.testimony != null
-    ? 'Merci ! Votre témoignage sera relu par l’église avant d’être publié.'
-    : 'Merci ! Votre retour encourage l’église et ceux qui écouteront ce message.';
+String impactThanks(ImpactResult r) =>
+    r.testimony != null ? AppLanguage.l10n.impactThanksTestimony : AppLanguage.l10n.impactThanksNoTestimony;
 
+/// Messages de l'impact, dans la langue de l'app.
 abstract final class ImpactMessages {
-  static const login = 'Connectez-vous pour dire ce que ce message a fait pour vous.';
-  static const staff =
-      'Vous faites partie de l’équipe de cette église : ce sont les fidèles qui disent ici ce que le message a fait pour eux. Merci pour votre service !';
-  static const rateLimited = 'Vous avez déjà beaucoup partagé aujourd’hui, merci ! Réessayez un peu plus tard.';
-  static const reported = 'Merci, l’équipe de l’église va regarder ce témoignage.';
-  static const removed = 'C’est retiré. Vous pourrez revenir quand vous voulez.';
+  static String get login => AppLanguage.l10n.impactMessageLogin;
+  static String get staff => AppLanguage.l10n.impactMessageStaff;
+  static String get rateLimited => AppLanguage.l10n.impactMessageRateLimited;
+  static String get reported => AppLanguage.l10n.impactMessageReported;
+  static String get removed => AppLanguage.l10n.impactMessageRemoved;
 }
 
 /// Message bienveillant pour une erreur de l'impact (401, 403 équipe, 429, sinon le message habituel).
@@ -380,17 +406,10 @@ String impactErrorText(Object e) {
 }
 
 /// Charte des témoignages, si l'API ne répond pas.
-const testimonyCharterFallback = '''Les témoignages sont là pour encourager. Avant de publier, gardez en tête ces quelques repères :
-• Parlez de ce que le message a fait pour vous, avec vos mots, simplement.
-• Respectez la vie privée : pas de nom, de numéro ni de détail qui permettrait de reconnaître quelqu’un.
-• Pas de publicité, de lien, ni de propos blessants envers qui que ce soit.
-• L’église relit chaque témoignage avant de le publier ; elle peut ne pas le retenir et vous en dira la raison.
-• Vous pouvez publier anonymement : seul « Un fidèle » apparaîtra.
-• Vous gardez la main : modifiez ou retirez votre témoignage à tout moment.''';
+String get testimonyCharterFallback => AppLanguage.l10n.testimonyCharterFallback;
 
 /// Rappel court de la charte, au-dessus du bouton « Envoyer ».
-const testimonyCharterReminder =
-    'Parlez de ce que le message a fait pour vous, sans nom ni détail qui permettrait de reconnaître quelqu’un. L’église relit avant de publier.';
+String get testimonyCharterReminder => AppLanguage.l10n.testimonyCharterReminder;
 
 // ── Mélange du jour ─────────────────────────
 
@@ -508,6 +527,7 @@ final teachingTestimoniesProvider = FutureProvider.autoDispose.family<TestimonyP
 
 /// « Ce message a touché des vies » (accueil) ; vide si indisponible : la section se cache.
 final featuredTestimoniesProvider = FutureProvider<List<TestimonyPublic>>((ref) async {
+  ref.watch(appLanguageProvider); // données traduites par l'API : rechargées au changement de langue
   try {
     return await ref.read(impactRepositoryProvider).featured();
   } catch (e) {
@@ -518,6 +538,7 @@ final featuredTestimoniesProvider = FutureProvider<List<TestimonyPublic>>((ref) 
 
 /// « Pour ce que vous vivez » (accueil) ; vide si indisponible : la section se cache.
 final needsProvider = FutureProvider<List<Need>>((ref) async {
+  ref.watch(appLanguageProvider); // données traduites par l'API : rechargées au changement de langue
   try {
     return await ref.read(impactRepositoryProvider).needs();
   } catch (e) {
@@ -528,6 +549,7 @@ final needsProvider = FutureProvider<List<Need>>((ref) async {
 
 /// Charte des témoignages (texte de repli si l'API ne répond pas).
 final testimonyCharterProvider = FutureProvider<String>((ref) async {
+  ref.watch(appLanguageProvider); // données traduites par l'API : rechargées au changement de langue
   try {
     return await ref.read(impactRepositoryProvider).charter();
   } catch (_) {
@@ -538,6 +560,7 @@ final testimonyCharterProvider = FutureProvider<String>((ref) async {
 /// « Découvrir une église » : un large échantillon du catalogue, mélangé selon la date du jour
 /// (indépendant de la taille des églises), 12 au plus.
 final discoverChurchesProvider = FutureProvider<List<OrgSummary>>((ref) async {
+  ref.watch(appLanguageProvider); // données traduites par l'API : rechargées au changement de langue
   final page = await ref.read(catalogProvider).organizations(limit: 60);
   return dailyShuffle(page.items, 'eglises-${dayKey(DateTime.now())}', (o) => o.id).take(12).toList();
 });

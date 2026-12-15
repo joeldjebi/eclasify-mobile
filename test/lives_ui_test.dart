@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:eclesify/core/i18n/i18n.dart';
 import 'package:eclesify/core/api/api_client.dart';
 import 'package:eclesify/core/api/catalog.dart';
 import 'package:eclesify/core/api/engagement.dart';
@@ -144,7 +145,7 @@ Future<ProviderContainer> _pump(
     UncontrolledProviderScope(
       container: container,
       child: router
-          ? MaterialApp.router(
+          ? MaterialApp.router(locale: const Locale('fr'), localizationsDelegates: AppLocalizations.localizationsDelegates, supportedLocales: AppLocalizations.supportedLocales, 
               theme: theme,
               builder: scaled,
               routerConfig: GoRouter(
@@ -158,7 +159,7 @@ Future<ProviderContainer> _pump(
                 ],
               ),
             )
-          : MaterialApp(theme: theme, builder: scaled, home: home),
+          : MaterialApp(locale: const Locale('fr'), localizationsDelegates: AppLocalizations.localizationsDelegates, supportedLocales: AppLocalizations.supportedLocales, theme: theme, builder: scaled, home: home),
     ),
   );
   await tester.pump();

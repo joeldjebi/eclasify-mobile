@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:eclesify/core/i18n/i18n.dart';
 import 'package:eclesify/core/api/models.dart';
 import 'package:eclesify/features/player/playback_sheets.dart';
 import 'package:eclesify/ui/logo_refresh.dart';
@@ -15,7 +16,7 @@ import 'package:flutter_test/flutter_test.dart';
 // « Tirer pour actualiser » avec le logo, pastilles de durée lisibles en clair, pilules
 // d'action « icône + nombre ».
 
-Widget _app(Widget child, {Brightness brightness = Brightness.light, bool reduceMotion = false}) => MaterialApp(
+Widget _app(Widget child, {Brightness brightness = Brightness.light, bool reduceMotion = false}) => MaterialApp(locale: const Locale('fr'), localizationsDelegates: AppLocalizations.localizationsDelegates, supportedLocales: AppLocalizations.supportedLocales, 
       theme: buildTheme(brightness),
       home: Builder(
         builder: (context) => MediaQuery(

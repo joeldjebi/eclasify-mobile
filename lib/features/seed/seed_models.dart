@@ -4,11 +4,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
 import '../../core/api/models.dart';
+import '../../core/i18n/i18n.dart';
 import '../../core/storage/local_store.dart';
 
-/// Montant au format « 2 000 FCFA ».
+/// Montant au format « 2 000 FCFA » (« 2,000 FCFA » en anglais).
 String formatAmount(int amount, [String symbol = 'FCFA']) =>
-    '${NumberFormat.decimalPattern('fr_FR').format(amount).replaceAll(' ', ' ').replaceAll(' ', ' ')} $symbol';
+    '${NumberFormat.decimalPattern(AppLanguage.intlLocale).format(amount).replaceAll(' ', ' ').replaceAll(' ', ' ')} $symbol';
 
 class SeedArgs {
   SeedArgs({required this.teaching, required this.amount, required this.methodName, required this.symbol, this.message});

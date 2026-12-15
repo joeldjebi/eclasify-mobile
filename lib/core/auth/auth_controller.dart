@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../api/api_client.dart';
 import '../api/models.dart';
+import '../i18n/i18n.dart';
 import '../player/downloads.dart';
 import '../player/player_controller.dart';
 import '../player/video_controller.dart';
@@ -47,7 +48,18 @@ class AuthController extends AsyncNotifier<Me?> {
     await Future.wait(stops.map((f) => f.timeout(const Duration(seconds: 4)).catchError((Object _) {})));
   }
 
-  Future<Me> _fetchMe() async => Me.fromJson(await _api.get<Map<String, dynamic>>('/auth/me'));
+  /// Compte du fidèle ; sa langue (si elle est choisie) devient celle de l'app.
+  Future<Me> _fetchMe() async {
+    final me = Me.fromJson(await _api.get<Map<String, dynamic>>('/auth/me'));
+    ref.read(languagePrefProvider.notifier).adoptAccount(me.locale);
+    return me;
+  }
+
+  /// Enregistre la langue du compte (null = automatique) : `PATCH /auth/me { locale }`.
+  Future<void> setLocale(String? locale) async {
+    final data = await _api.patch<Map<String, dynamic>>('/auth/me', {'locale': locale});
+    state = AsyncData(Me.fromJson(data));
+  }
 
   /// Étape 1 : envoie le code ; renvoie le numéro (format international) et le délai avant renvoi.
   Future<CodeSent> requestCode(String country, String phone) async {

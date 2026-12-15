@@ -11,6 +11,7 @@ import '../../ui/tokens.dart';
 import '../comments/comments_sheet.dart';
 import '../common/page_skeletons.dart';
 import '../../ui/widgets.dart';
+import '../../core/i18n/i18n.dart';
 
 /// Lien partagé vers un enseignement (eclesify://app/t/ID) : lance la lecture et ouvre le lecteur.
 class OpenTeachingScreen extends ConsumerStatefulWidget {
@@ -63,10 +64,10 @@ class _OpenTeachingScreenState extends ConsumerState<OpenTeachingScreen> {
                     alignment: Alignment.centerLeft,
                     child: CupertinoButton(
                       onPressed: () => context.go('/home'),
-                      child: Icon(CupertinoIcons.xmark, color: context.colors.label, semanticLabel: 'Fermer'),
+                      child: Icon(CupertinoIcons.xmark, color: context.colors.label, semanticLabel: context.l10n.commonClose),
                     ),
                   ),
-                  Expanded(child: ErrorView(error: 'Ce message n’est plus disponible.')),
+                  Expanded(child: ErrorView(error: context.l10n.playerUnavailable)),
                 ]),
         ),
       );

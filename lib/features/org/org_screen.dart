@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/api/catalog.dart';
 import '../../core/api/engagement_state.dart';
 import '../../core/api/models.dart';
+import '../../core/i18n/i18n.dart';
 import '../../core/lives/lives_state.dart';
 import '../../core/storage/local_store.dart';
 import '../../router.dart';
@@ -31,10 +32,11 @@ class _OrgScreenState extends ConsumerState<OrgScreen> {
   @override
   Widget build(BuildContext context) {
     final detail = ref.watch(organizationProvider(widget.slug));
+    final l10n = context.l10n;
     return detail.when(
-      loading: () => const ChannelPage(title: 'Église', header: ChannelSkeleton(kind: ChannelKind.org), slivers: []),
+      loading: () => ChannelPage(title: l10n.orgPageTitle, header: const ChannelSkeleton(kind: ChannelKind.org), slivers: const []),
       error: (e, _) => ChannelPage(
-        title: 'Église',
+        title: l10n.orgPageTitle,
         header: ErrorView(error: e, onRetry: () => ref.invalidate(organizationProvider(widget.slug))),
         slivers: const [],
       ),
@@ -45,10 +47,10 @@ class _OrgScreenState extends ConsumerState<OrgScreen> {
         // Pasteurs : fournis par l'API, sinon déduits des messages
         final preachers = d.preachers.isNotEmpty ? d.preachers : {for (final t in list) t.preacher.id: t.preacher}.values.toList();
         final tabs = {
-          'messages': 'Messages',
-          if (d.series.isNotEmpty) 'series': 'Séries',
-          if (preachers.isNotEmpty) 'preachers': 'Pasteurs',
-          'about': 'À propos',
+          'messages': l10n.orgTabMessages,
+          if (d.series.isNotEmpty) 'series': l10n.orgTabSeries,
+          if (preachers.isNotEmpty) 'preachers': l10n.orgTabPastors,
+          'about': l10n.orgTabAbout,
         };
         final tab = tabs.containsKey(_tab) ? _tab : 'messages';
         return ChannelPage(
@@ -71,7 +73,7 @@ class _OrgScreenState extends ConsumerState<OrgScreen> {
                   loading: () => [const SliverToBoxAdapter(child: TeachingListSkeleton())],
                   error: (e, _) => [SliverToBoxAdapter(child: ErrorView(error: e))],
                   data: (l) => l.isEmpty
-                      ? [const SliverToBoxAdapter(child: EmptyState(icon: CupertinoIcons.mic, title: 'Aucun message publié pour le moment'))]
+                      ? [SliverToBoxAdapter(child: EmptyState(icon: CupertinoIcons.mic, title: l10n.orgNoMessages))]
                       : [SliverList.list(children: [for (final t in l) TeachingRow(teaching: t)])],
                 ),
               'series' => [
@@ -114,6 +116,7 @@ class _OrgHeader extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final c = context.colors;
+    final l10n = context.l10n;
     final org = detail.org;
     final following = ref.watch(followsProvider).any((o) => o.id == org.id);
     // Direct en cours (temps réel) ; avant sa réponse, l'indication du catalogue
@@ -151,7 +154,7 @@ class _OrgHeader extends ConsumerWidget {
                   const VerifiedBadge(size: 13),
                   const SizedBox(width: 4),
                   Flexible(
-                    child: Text('Ministère vérifié',
+                    child: Text(l10n.orgVerifiedMinistry,
                         maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.caption1.copyWith(fontWeight: FontWeight.w700, color: c.accentText)),
                   ),
                 ]),
@@ -164,7 +167,7 @@ class _OrgHeader extends ConsumerWidget {
           [
             if (org.acronym != null && org.acronym!.isNotEmpty) org.acronym!,
             if (org.countryName != null) org.countryName!,
-            '${detail.branches.length} ${detail.branches.length > 1 ? 'églises' : 'église'}',
+            l10n.orgChurchCount(detail.branches.length),
             if (channelStats(followers: followers).isNotEmpty) channelStats(followers: followers),
           ].join(' · '),
           style: AppText.footnote.tint(c.secondaryLabel).tabular,
@@ -194,7 +197,7 @@ class _OrgHeader extends ConsumerWidget {
                         behavior: HitTestBehavior.opaque,
                         onTap: () => openLive(context, l.id),
                         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                          Text('Direct · ${formatLiveDate(l.scheduledAt)}',
+                          Text(l10n.orgUpcomingLive(formatLiveDate(l.scheduledAt)),
                               maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.caption1.tint(c.secondaryLabel).tabular),
                           Text(l.title, maxLines: 2, overflow: TextOverflow.ellipsis, style: AppText.footnoteEmphasized),
                         ]),
@@ -212,7 +215,7 @@ class _OrgHeader extends ConsumerWidget {
             child: FollowButton(
               following: following,
               onPressed: () async {
-                if (!following && !await requireLogin(context, ref, reason: 'suivre ${org.name}')) return;
+                if (!following && !await requireLogin(context, ref, reason: l10n.orgFollowLoginReason(org.name))) return;
                 toggleOrgFollow(ref, org);
               },
             ),
@@ -229,7 +232,7 @@ class _OrgHeader extends ConsumerWidget {
                 child: Row(mainAxisSize: MainAxisSize.min, children: [
                   Icon(CupertinoIcons.play_fill, size: 16, color: c.label),
                   const SizedBox(width: 6),
-                  Flexible(child: Text('Écouter', maxLines: 1, style: AppText.subheadline.copyWith(fontWeight: FontWeight.w700, color: c.label))),
+                  Flexible(child: Text(l10n.orgListen, maxLines: 1, style: AppText.subheadline.copyWith(fontWeight: FontWeight.w700, color: c.label))),
                 ]),
               ),
             ),
@@ -242,8 +245,8 @@ class _OrgHeader extends ConsumerWidget {
             children: [
               InsetRow(
                 icon: CupertinoIcons.location_solid,
-                title: 'Mon église',
-                value: local?.name ?? 'Choisir',
+                title: l10n.orgMyChurch,
+                value: local?.name ?? l10n.orgChoose,
                 onTap: () => showChurchChoice(context, ref, detail),
               ),
             ],
@@ -279,8 +282,8 @@ class _OrgAbout extends StatelessWidget {
         ),
       if (ordered.isNotEmpty)
         InsetGroup(
-          header: 'Églises (${ordered.length})',
-          footer: 'Les semences vont au compte vérifié de l’église, jamais à une personne.',
+          header: context.l10n.orgChurchesHeader(ordered.length),
+          footer: context.l10n.orgSeedsFooter,
           children: [
             for (final (b, depth) in ordered)
               Padding(

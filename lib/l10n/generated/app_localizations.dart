@@ -1,0 +1,5276 @@
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:intl/intl.dart' as intl;
+
+import 'app_localizations_en.dart';
+import 'app_localizations_fr.dart';
+
+// ignore_for_file: type=lint
+
+/// Callers can lookup localized strings with an instance of AppLocalizations
+/// returned by `AppLocalizations.of(context)`.
+///
+/// Applications need to include `AppLocalizations.delegate()` in their app's
+/// `localizationDelegates` list, and the locales they support in the app's
+/// `supportedLocales` list. For example:
+///
+/// ```dart
+/// import 'generated/app_localizations.dart';
+///
+/// return MaterialApp(
+///   localizationsDelegates: AppLocalizations.localizationsDelegates,
+///   supportedLocales: AppLocalizations.supportedLocales,
+///   home: MyApplicationHome(),
+/// );
+/// ```
+///
+/// ## Update pubspec.yaml
+///
+/// Please make sure to update your pubspec.yaml to include the following
+/// packages:
+///
+/// ```yaml
+/// dependencies:
+///   # Internationalization support.
+///   flutter_localizations:
+///     sdk: flutter
+///   intl: any # Use the pinned version from flutter_localizations
+///
+///   # Rest of dependencies
+/// ```
+///
+/// ## iOS Applications
+///
+/// iOS applications define key application metadata, including supported
+/// locales, in an Info.plist file that is built into the application bundle.
+/// To configure the locales supported by your app, you’ll need to edit this
+/// file.
+///
+/// First, open your project’s ios/Runner.xcworkspace Xcode workspace file.
+/// Then, in the Project Navigator, open the Info.plist file under the Runner
+/// project’s Runner folder.
+///
+/// Next, select the Information Property List item, select Add Item from the
+/// Editor menu, then select Localizations from the pop-up menu.
+///
+/// Select and expand the newly-created Localizations item then, for each
+/// locale your application supports, add a new item and select the locale
+/// you wish to add from the pop-up menu in the Value field. This list should
+/// be consistent with the languages listed in the AppLocalizations.supportedLocales
+/// property.
+abstract class AppLocalizations {
+  AppLocalizations(String locale)
+    : localeName = intl.Intl.canonicalizedLocale(locale.toString());
+
+  final String localeName;
+
+  static AppLocalizations of(BuildContext context) {
+    return Localizations.of<AppLocalizations>(context, AppLocalizations)!;
+  }
+
+  static const LocalizationsDelegate<AppLocalizations> delegate =
+      _AppLocalizationsDelegate();
+
+  /// A list of this localizations delegate along with the default localizations
+  /// delegates.
+  ///
+  /// Returns a list of localizations delegates containing this delegate along with
+  /// GlobalMaterialLocalizations.delegate, GlobalCupertinoLocalizations.delegate,
+  /// and GlobalWidgetsLocalizations.delegate.
+  ///
+  /// Additional delegates can be added by appending to this list in
+  /// MaterialApp. This list does not have to be used at all if a custom list
+  /// of delegates is preferred or required.
+  static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
+      <LocalizationsDelegate<dynamic>>[
+        delegate,
+        GlobalMaterialLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+      ];
+
+  /// A list of this localizations delegate's supported locales.
+  static const List<Locale> supportedLocales = <Locale>[
+    Locale('en'),
+    Locale('fr'),
+  ];
+
+  /// No description provided for @commonOk.
+  ///
+  /// In fr, this message translates to:
+  /// **'OK'**
+  String get commonOk;
+
+  /// No description provided for @commonCancel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Annuler'**
+  String get commonCancel;
+
+  /// No description provided for @commonClose.
+  ///
+  /// In fr, this message translates to:
+  /// **'Fermer'**
+  String get commonClose;
+
+  /// No description provided for @commonRetry.
+  ///
+  /// In fr, this message translates to:
+  /// **'Réessayer'**
+  String get commonRetry;
+
+  /// No description provided for @commonSave.
+  ///
+  /// In fr, this message translates to:
+  /// **'Enregistrer'**
+  String get commonSave;
+
+  /// No description provided for @commonDelete.
+  ///
+  /// In fr, this message translates to:
+  /// **'Supprimer'**
+  String get commonDelete;
+
+  /// No description provided for @commonContinue.
+  ///
+  /// In fr, this message translates to:
+  /// **'Continuer'**
+  String get commonContinue;
+
+  /// No description provided for @commonShare.
+  ///
+  /// In fr, this message translates to:
+  /// **'Partager'**
+  String get commonShare;
+
+  /// No description provided for @commonCopy.
+  ///
+  /// In fr, this message translates to:
+  /// **'Copier'**
+  String get commonCopy;
+
+  /// No description provided for @commonSeeAll.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tout voir'**
+  String get commonSeeAll;
+
+  /// No description provided for @commonBack.
+  ///
+  /// In fr, this message translates to:
+  /// **'Retour'**
+  String get commonBack;
+
+  /// No description provided for @commonLoading.
+  ///
+  /// In fr, this message translates to:
+  /// **'Chargement…'**
+  String get commonLoading;
+
+  /// No description provided for @languageTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Langue'**
+  String get languageTitle;
+
+  /// No description provided for @languageAutomatic.
+  ///
+  /// In fr, this message translates to:
+  /// **'Automatique (langue du téléphone)'**
+  String get languageAutomatic;
+
+  /// No description provided for @languageAutomaticShort.
+  ///
+  /// In fr, this message translates to:
+  /// **'Automatique'**
+  String get languageAutomaticShort;
+
+  /// No description provided for @languageFrench.
+  ///
+  /// In fr, this message translates to:
+  /// **'Français'**
+  String get languageFrench;
+
+  /// No description provided for @languageEnglish.
+  ///
+  /// In fr, this message translates to:
+  /// **'English'**
+  String get languageEnglish;
+
+  /// No description provided for @languageSheetHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'L’app et les données de l’app s’affichent dans cette langue. Les messages publiés dans une autre langue restent visibles.'**
+  String get languageSheetHint;
+
+  /// No description provided for @languageSyncFailed.
+  ///
+  /// In fr, this message translates to:
+  /// **'Langue changée sur ce téléphone. Elle sera enregistrée sur votre compte à la prochaine connexion.'**
+  String get languageSyncFailed;
+
+  /// No description provided for @contentLanguageBadgeSemantics.
+  ///
+  /// In fr, this message translates to:
+  /// **'{language, select, fr{Message en français} en{Message en anglais} other{Message dans une autre langue}}'**
+  String contentLanguageBadgeSemantics(String language);
+
+  /// No description provided for @contentLanguageFilterAll.
+  ///
+  /// In fr, this message translates to:
+  /// **'Toutes les langues'**
+  String get contentLanguageFilterAll;
+
+  /// No description provided for @contentLanguageFilterLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Langue des messages'**
+  String get contentLanguageFilterLabel;
+
+  /// No description provided for @appTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Eclesify'**
+  String get appTitle;
+
+  /// No description provided for @liveInAppNotice.
+  ///
+  /// In fr, this message translates to:
+  /// **'{church} est en direct : {title}'**
+  String liveInAppNotice(String church, String title);
+
+  /// No description provided for @liveInAppNoticeWatch.
+  ///
+  /// In fr, this message translates to:
+  /// **'Regarder'**
+  String get liveInAppNoticeWatch;
+
+  /// No description provided for @loginNewCodeSent.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nouveau code envoyé au {phone}.'**
+  String loginNewCodeSent(String phone);
+
+  /// No description provided for @loginLater.
+  ///
+  /// In fr, this message translates to:
+  /// **'Plus tard'**
+  String get loginLater;
+
+  /// No description provided for @loginTagline.
+  ///
+  /// In fr, this message translates to:
+  /// **'Écoutez la Parole, où que vous soyez.'**
+  String get loginTagline;
+
+  /// No description provided for @loginIntro.
+  ///
+  /// In fr, this message translates to:
+  /// **'Connectez-vous pour suivre vos églises, télécharger les enseignements et semer.'**
+  String get loginIntro;
+
+  /// No description provided for @loginPhoneLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Numéro de téléphone'**
+  String get loginPhoneLabel;
+
+  /// No description provided for @loginGetCode.
+  ///
+  /// In fr, this message translates to:
+  /// **'Recevoir un code'**
+  String get loginGetCode;
+
+  /// No description provided for @loginContinueWithoutAccount.
+  ///
+  /// In fr, this message translates to:
+  /// **'Continuer sans compte'**
+  String get loginContinueWithoutAccount;
+
+  /// No description provided for @loginCodeSentTo.
+  ///
+  /// In fr, this message translates to:
+  /// **'Code envoyé par SMS au '**
+  String get loginCodeSentTo;
+
+  /// No description provided for @authDeletionCancelledWelcome.
+  ///
+  /// In fr, this message translates to:
+  /// **'Bon retour ! La suppression de votre compte a été annulée.'**
+  String get authDeletionCancelledWelcome;
+
+  /// No description provided for @loginResendIn.
+  ///
+  /// In fr, this message translates to:
+  /// **'Renvoyer le code dans {time}'**
+  String loginResendIn(String time);
+
+  /// No description provided for @loginResend.
+  ///
+  /// In fr, this message translates to:
+  /// **'Renvoyer le code'**
+  String get loginResend;
+
+  /// No description provided for @loginChangeNumber.
+  ///
+  /// In fr, this message translates to:
+  /// **'Changer de numéro'**
+  String get loginChangeNumber;
+
+  /// No description provided for @loginCodeNotReceived.
+  ///
+  /// In fr, this message translates to:
+  /// **'Code non reçu ?'**
+  String get loginCodeNotReceived;
+
+  /// No description provided for @loginTerms.
+  ///
+  /// In fr, this message translates to:
+  /// **'En continuant, vous acceptez les conditions d’utilisation et la politique de confidentialité d’Eclesify.'**
+  String get loginTerms;
+
+  /// No description provided for @codeHelpResendSms.
+  ///
+  /// In fr, this message translates to:
+  /// **'Renvoyer le SMS'**
+  String get codeHelpResendSms;
+
+  /// No description provided for @codeHelpResendFromLogin.
+  ///
+  /// In fr, this message translates to:
+  /// **'Revenez à l’écran de connexion et demandez un nouveau code'**
+  String get codeHelpResendFromLogin;
+
+  /// No description provided for @codeHelpAvailableIn.
+  ///
+  /// In fr, this message translates to:
+  /// **'Disponible dans {time}'**
+  String codeHelpAvailableIn(String time);
+
+  /// No description provided for @codeHelpResendSameNumber.
+  ///
+  /// In fr, this message translates to:
+  /// **'Recevoir un nouveau code au même numéro'**
+  String get codeHelpResendSameNumber;
+
+  /// No description provided for @codeHelpVoiceTag.
+  ///
+  /// In fr, this message translates to:
+  /// **'TÉL'**
+  String get codeHelpVoiceTag;
+
+  /// No description provided for @codeHelpVoiceTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Recevoir un appel vocal'**
+  String get codeHelpVoiceTitle;
+
+  /// No description provided for @codeHelpVoiceDesc.
+  ///
+  /// In fr, this message translates to:
+  /// **'Un appel automatique vous dicte le code'**
+  String get codeHelpVoiceDesc;
+
+  /// No description provided for @codeHelpVoiceUnavailable.
+  ///
+  /// In fr, this message translates to:
+  /// **'L’appel vocal n’est pas encore disponible. Renvoyez le SMS ou utilisez votre e-mail de secours.'**
+  String get codeHelpVoiceUnavailable;
+
+  /// No description provided for @codeHelpEmailTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Recevoir un code par e-mail'**
+  String get codeHelpEmailTitle;
+
+  /// No description provided for @codeHelpEmailDesc.
+  ///
+  /// In fr, this message translates to:
+  /// **'Sur votre e-mail de secours, si vous en avez ajouté un'**
+  String get codeHelpEmailDesc;
+
+  /// No description provided for @codeHelpCheckNumberTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vérifier le numéro saisi'**
+  String get codeHelpCheckNumberTitle;
+
+  /// No description provided for @codeHelpCheckNumberDesc.
+  ///
+  /// In fr, this message translates to:
+  /// **'Une erreur de chiffre est vite arrivée'**
+  String get codeHelpCheckNumberDesc;
+
+  /// No description provided for @codeHelpTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous n’avez pas reçu le code ?'**
+  String get codeHelpTitle;
+
+  /// No description provided for @codeHelpLead.
+  ///
+  /// In fr, this message translates to:
+  /// **'Choisissez une autre façon de le recevoir.'**
+  String get codeHelpLead;
+
+  /// No description provided for @codeHelpLeadWithPhone.
+  ///
+  /// In fr, this message translates to:
+  /// **'Il a été envoyé au {phone}. Choisissez une autre façon de le recevoir.'**
+  String codeHelpLeadWithPhone(String phone);
+
+  /// No description provided for @codeHelpLostNumber.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous n’avez plus accès à ce numéro ?'**
+  String get codeHelpLostNumber;
+
+  /// No description provided for @codeHelpChangedNumber.
+  ///
+  /// In fr, this message translates to:
+  /// **'J’ai changé de numéro'**
+  String get codeHelpChangedNumber;
+
+  /// No description provided for @recoverInvalidEmail.
+  ///
+  /// In fr, this message translates to:
+  /// **'Saisissez une adresse e-mail valide.'**
+  String get recoverInvalidEmail;
+
+  /// No description provided for @recoverEmailResent.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nouvel e-mail envoyé.'**
+  String get recoverEmailResent;
+
+  /// No description provided for @recoverDone.
+  ///
+  /// In fr, this message translates to:
+  /// **'Compte récupéré : votre nouveau numéro est enregistré.'**
+  String get recoverDone;
+
+  /// No description provided for @recoverTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Récupérer mon compte'**
+  String get recoverTitle;
+
+  /// No description provided for @recoverEmailLead.
+  ///
+  /// In fr, this message translates to:
+  /// **'Saisissez l’e-mail de secours ajouté à votre profil. Nous y enverrons un code.'**
+  String get recoverEmailLead;
+
+  /// No description provided for @recoverCheckEmailTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vérifiez vos e-mails'**
+  String get recoverCheckEmailTitle;
+
+  /// No description provided for @recoverCheckEmailLead.
+  ///
+  /// In fr, this message translates to:
+  /// **'Saisissez le code envoyé à {email}. Il est valable 15 minutes.'**
+  String recoverCheckEmailLead(String email);
+
+  /// No description provided for @recoverNewNumberTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre nouveau numéro'**
+  String get recoverNewNumberTitle;
+
+  /// No description provided for @recoverNewNumberLead.
+  ///
+  /// In fr, this message translates to:
+  /// **'Il remplacera l’ancien pour vous connecter.'**
+  String get recoverNewNumberLead;
+
+  /// No description provided for @recoverSmsTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Code SMS'**
+  String get recoverSmsTitle;
+
+  /// No description provided for @recoverSmsLead.
+  ///
+  /// In fr, this message translates to:
+  /// **'Saisissez le code envoyé au {phone}.'**
+  String recoverSmsLead(String phone);
+
+  /// No description provided for @recoverSmsNewNumber.
+  ///
+  /// In fr, this message translates to:
+  /// **'nouveau numéro'**
+  String get recoverSmsNewNumber;
+
+  /// No description provided for @recoverStep.
+  ///
+  /// In fr, this message translates to:
+  /// **'Étape {step} sur {total}'**
+  String recoverStep(int step, int total);
+
+  /// No description provided for @recoverEmailLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'E-mail de secours'**
+  String get recoverEmailLabel;
+
+  /// No description provided for @recoverEmailPlaceholder.
+  ///
+  /// In fr, this message translates to:
+  /// **'awa@exemple.com'**
+  String get recoverEmailPlaceholder;
+
+  /// No description provided for @recoverNoEmail.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pas d’e-mail de secours ? Contactez le support : nous vérifierons votre identité avec votre église.'**
+  String get recoverNoEmail;
+
+  /// No description provided for @recoverResendEmailIn.
+  ///
+  /// In fr, this message translates to:
+  /// **'Renvoyer l’e-mail dans {time}'**
+  String recoverResendEmailIn(String time);
+
+  /// No description provided for @recoverResendEmail.
+  ///
+  /// In fr, this message translates to:
+  /// **'Renvoyer l’e-mail'**
+  String get recoverResendEmail;
+
+  /// No description provided for @recoverNothingReceived.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rien reçu ? Regardez dans les courriers indésirables, ou vérifiez l’adresse saisie.'**
+  String get recoverNothingReceived;
+
+  /// No description provided for @recoverNewNumberLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nouveau numéro'**
+  String get recoverNewNumberLabel;
+
+  /// No description provided for @recoverNewNumberHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Un dernier code SMS confirmera ce numéro. Vous retrouverez ensuite vos églises, téléchargements et semences.'**
+  String get recoverNewNumberHint;
+
+  /// No description provided for @recoverResendSmsIn.
+  ///
+  /// In fr, this message translates to:
+  /// **'Renvoyer le SMS dans {time}'**
+  String recoverResendSmsIn(String time);
+
+  /// No description provided for @recoverGetSmsCode.
+  ///
+  /// In fr, this message translates to:
+  /// **'Recevoir un code SMS'**
+  String get recoverGetSmsCode;
+
+  /// No description provided for @avatarUnsupportedFormat.
+  ///
+  /// In fr, this message translates to:
+  /// **'Format non pris en charge : choisissez une photo JPEG, PNG ou WebP.'**
+  String get avatarUnsupportedFormat;
+
+  /// No description provided for @avatarTooLarge.
+  ///
+  /// In fr, this message translates to:
+  /// **'Photo trop lourde : 5 Mo maximum.'**
+  String get avatarTooLarge;
+
+  /// No description provided for @avatarTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Photo de profil'**
+  String get avatarTitle;
+
+  /// No description provided for @avatarTakePhoto.
+  ///
+  /// In fr, this message translates to:
+  /// **'Prendre une photo'**
+  String get avatarTakePhoto;
+
+  /// No description provided for @avatarChooseFromGallery.
+  ///
+  /// In fr, this message translates to:
+  /// **'Choisir dans la galerie'**
+  String get avatarChooseFromGallery;
+
+  /// No description provided for @avatarRemovePhoto.
+  ///
+  /// In fr, this message translates to:
+  /// **'Supprimer la photo'**
+  String get avatarRemovePhoto;
+
+  /// No description provided for @avatarRemoved.
+  ///
+  /// In fr, this message translates to:
+  /// **'Photo de profil supprimée.'**
+  String get avatarRemoved;
+
+  /// No description provided for @avatarPermissionDenied.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pour choisir une photo, autorisez Eclesify dans les réglages du téléphone.'**
+  String get avatarPermissionDenied;
+
+  /// No description provided for @avatarCameraUnavailable.
+  ///
+  /// In fr, this message translates to:
+  /// **'L’appareil photo ne s’ouvre pas pour l’instant. Réessayez dans un instant.'**
+  String get avatarCameraUnavailable;
+
+  /// No description provided for @avatarGalleryUnavailable.
+  ///
+  /// In fr, this message translates to:
+  /// **'La galerie ne s’ouvre pas pour l’instant. Réessayez dans un instant.'**
+  String get avatarGalleryUnavailable;
+
+  /// No description provided for @avatarUpdated.
+  ///
+  /// In fr, this message translates to:
+  /// **'Photo de profil mise à jour.'**
+  String get avatarUpdated;
+
+  /// No description provided for @avatarInitialsSemantics.
+  ///
+  /// In fr, this message translates to:
+  /// **'Photo de profil : initiales'**
+  String get avatarInitialsSemantics;
+
+  /// No description provided for @avatarUploading.
+  ///
+  /// In fr, this message translates to:
+  /// **'Envoi de la photo'**
+  String get avatarUploading;
+
+  /// No description provided for @avatarChange.
+  ///
+  /// In fr, this message translates to:
+  /// **'Changer la photo de profil'**
+  String get avatarChange;
+
+  /// No description provided for @avatarMyProfile.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mon profil'**
+  String get avatarMyProfile;
+
+  /// No description provided for @editProfileSaved.
+  ///
+  /// In fr, this message translates to:
+  /// **'Profil enregistré.'**
+  String get editProfileSaved;
+
+  /// No description provided for @profileEdit.
+  ///
+  /// In fr, this message translates to:
+  /// **'Modifier le profil'**
+  String get profileEdit;
+
+  /// No description provided for @editProfileUploadingPhoto.
+  ///
+  /// In fr, this message translates to:
+  /// **'Envoi de la photo…'**
+  String get editProfileUploadingPhoto;
+
+  /// No description provided for @editProfileAddPhoto.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajouter une photo'**
+  String get editProfileAddPhoto;
+
+  /// No description provided for @editProfileChangePhoto.
+  ///
+  /// In fr, this message translates to:
+  /// **'Modifier la photo'**
+  String get editProfileChangePhoto;
+
+  /// No description provided for @editProfileFirstName.
+  ///
+  /// In fr, this message translates to:
+  /// **'Prénom'**
+  String get editProfileFirstName;
+
+  /// No description provided for @editProfileLastName.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nom'**
+  String get editProfileLastName;
+
+  /// No description provided for @editProfileRecoveryEmail.
+  ///
+  /// In fr, this message translates to:
+  /// **'E-mail de secours (facultatif)'**
+  String get editProfileRecoveryEmail;
+
+  /// No description provided for @editProfileRecoveryEmailHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Si vous perdez votre numéro, il permet de récupérer votre compte et vos téléchargements.'**
+  String get editProfileRecoveryEmailHint;
+
+  /// No description provided for @profileNoPhone.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun'**
+  String get profileNoPhone;
+
+  /// No description provided for @editProfileChange.
+  ///
+  /// In fr, this message translates to:
+  /// **'Changer'**
+  String get editProfileChange;
+
+  /// No description provided for @deleteAccountTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Supprimer mon compte'**
+  String get deleteAccountTitle;
+
+  /// No description provided for @phoneChangeLead.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vos églises suivies, vos téléchargements et vos semences restent sur votre compte.'**
+  String get phoneChangeLead;
+
+  /// No description provided for @phoneChangeCurrent.
+  ///
+  /// In fr, this message translates to:
+  /// **'Numéro actuel'**
+  String get phoneChangeCurrent;
+
+  /// No description provided for @phoneChangeHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Un code va être envoyé par SMS à ce nouveau numéro pour vérifier qu’il vous appartient.'**
+  String get phoneChangeHint;
+
+  /// No description provided for @phoneChangeCodeSentTo.
+  ///
+  /// In fr, this message translates to:
+  /// **'Code envoyé au '**
+  String get phoneChangeCodeSentTo;
+
+  /// No description provided for @phoneChangeConfirmed.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nouveau numéro confirmé.'**
+  String get phoneChangeConfirmed;
+
+  /// No description provided for @phoneChangeEditNumber.
+  ///
+  /// In fr, this message translates to:
+  /// **'Modifier le numéro'**
+  String get phoneChangeEditNumber;
+
+  /// No description provided for @deleteNewCodeSent.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nouveau code envoyé.'**
+  String get deleteNewCodeSent;
+
+  /// No description provided for @deleteImmediateConfirmTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Supprimer immédiatement ?'**
+  String get deleteImmediateConfirmTitle;
+
+  /// No description provided for @deleteImmediateConfirmBody.
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre compte sera effacé tout de suite, sans possibilité de retour.'**
+  String get deleteImmediateConfirmBody;
+
+  /// No description provided for @deleteIntroLead.
+  ///
+  /// In fr, this message translates to:
+  /// **'Cette action est définitive. Vous pourrez toujours écouter sans compte.'**
+  String get deleteIntroLead;
+
+  /// No description provided for @deleteCodeWillBeSent.
+  ///
+  /// In fr, this message translates to:
+  /// **'Un code de confirmation vous sera envoyé par SMS.'**
+  String get deleteCodeWillBeSent;
+
+  /// No description provided for @deleteWillBeDeleted.
+  ///
+  /// In fr, this message translates to:
+  /// **'SERA SUPPRIMÉ'**
+  String get deleteWillBeDeleted;
+
+  /// No description provided for @deleteItemProfile.
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre profil, votre photo et votre numéro'**
+  String get deleteItemProfile;
+
+  /// No description provided for @deleteItemFollows.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vos églises et prédicateurs suivis, vos J’aime'**
+  String get deleteItemFollows;
+
+  /// No description provided for @deleteItemHistory.
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre historique et vos reprises de lecture'**
+  String get deleteItemHistory;
+
+  /// No description provided for @deleteItemComments.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vos commentaires (remplacés par « Commentaire supprimé »)'**
+  String get deleteItemComments;
+
+  /// No description provided for @deleteWillBeKept.
+  ///
+  /// In fr, this message translates to:
+  /// **'SERA CONSERVÉ'**
+  String get deleteWillBeKept;
+
+  /// No description provided for @deleteKeptReceipts.
+  ///
+  /// In fr, this message translates to:
+  /// **'Les reçus de vos semences, sans votre nom ni votre numéro, pour la comptabilité des églises.'**
+  String get deleteKeptReceipts;
+
+  /// No description provided for @deleteWhyLeaving.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pourquoi partez-vous ? (facultatif)'**
+  String get deleteWhyLeaving;
+
+  /// No description provided for @deleteUnderstand.
+  ///
+  /// In fr, this message translates to:
+  /// **'Je comprends que la suppression est définitive.'**
+  String get deleteUnderstand;
+
+  /// No description provided for @deleteConfirmTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Confirmez la suppression'**
+  String get deleteConfirmTitle;
+
+  /// No description provided for @deleteEnterSmsCode.
+  ///
+  /// In fr, this message translates to:
+  /// **'Saisissez le code envoyé par SMS au {phone}.'**
+  String deleteEnterSmsCode(String phone);
+
+  /// No description provided for @deleteAccountNumber.
+  ///
+  /// In fr, this message translates to:
+  /// **'numéro de votre compte'**
+  String get deleteAccountNumber;
+
+  /// No description provided for @deleteEnterPassword.
+  ///
+  /// In fr, this message translates to:
+  /// **'Saisissez le mot de passe de votre compte.'**
+  String get deleteEnterPassword;
+
+  /// No description provided for @deleteInDays.
+  ///
+  /// In fr, this message translates to:
+  /// **'Supprimer dans {days} jours'**
+  String deleteInDays(int days);
+
+  /// No description provided for @deleteImmediately.
+  ///
+  /// In fr, this message translates to:
+  /// **'Supprimer immédiatement'**
+  String get deleteImmediately;
+
+  /// No description provided for @deletePassword.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mot de passe'**
+  String get deletePassword;
+
+  /// No description provided for @deleteScheduledInfo.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous êtes déconnecté partout. Changé d’avis ? Reconnectez-vous avant le {date} : la suppression sera annulée.'**
+  String deleteScheduledInfo(String date);
+
+  /// No description provided for @deleteImmediateInfo.
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre compte est effacé tout de suite, sans retour possible.'**
+  String get deleteImmediateInfo;
+
+  /// No description provided for @deleteDoneDeleted.
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre compte a été supprimé'**
+  String get deleteDoneDeleted;
+
+  /// No description provided for @deleteDoneScheduled.
+  ///
+  /// In fr, this message translates to:
+  /// **'Suppression programmée'**
+  String get deleteDoneScheduled;
+
+  /// No description provided for @deleteDoneDeletedBody.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vos données personnelles ont été effacées. Merci d’avoir écouté la Parole avec Eclesify. Vous pouvez continuer à écouter sans compte.'**
+  String get deleteDoneDeletedBody;
+
+  /// No description provided for @deleteDoneScheduledBody.
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre compte sera supprimé le {date}. Vous avez été déconnecté de tous vos appareils. Pour annuler, reconnectez-vous simplement avec votre numéro avant cette date.'**
+  String deleteDoneScheduledBody(String date);
+
+  /// No description provided for @deleteDoneScheduledBodyNoDate.
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre compte sera supprimé dans 30 jours. Vous avez été déconnecté de tous vos appareils. Pour annuler, reconnectez-vous simplement avec votre numéro avant cette date.'**
+  String get deleteDoneScheduledBodyNoDate;
+
+  /// No description provided for @deleteFinish.
+  ///
+  /// In fr, this message translates to:
+  /// **'Terminer'**
+  String get deleteFinish;
+
+  /// No description provided for @deleteBlockedTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Une étape avant de supprimer votre compte'**
+  String get deleteBlockedTitle;
+
+  /// No description provided for @deleteBlockedSoleAdmin.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous êtes le seul administrateur de {count, plural, =1{ce ministère} other{ces ministères}}. Nommez d’abord un autre administrateur depuis le back-office (Équipe), puis réessayez.'**
+  String deleteBlockedSoleAdmin(int count);
+
+  /// No description provided for @deleteReasonNotUseful.
+  ///
+  /// In fr, this message translates to:
+  /// **'Je n’utilise plus l’application'**
+  String get deleteReasonNotUseful;
+
+  /// No description provided for @deleteReasonPrivacy.
+  ///
+  /// In fr, this message translates to:
+  /// **'Je m’inquiète pour mes données'**
+  String get deleteReasonPrivacy;
+
+  /// No description provided for @deleteReasonNotifications.
+  ///
+  /// In fr, this message translates to:
+  /// **'Trop de notifications'**
+  String get deleteReasonNotifications;
+
+  /// No description provided for @deleteReasonOtherAccount.
+  ///
+  /// In fr, this message translates to:
+  /// **'J’ai un autre compte'**
+  String get deleteReasonOtherAccount;
+
+  /// No description provided for @deleteReasonTechnical.
+  ///
+  /// In fr, this message translates to:
+  /// **'L’application ne fonctionne pas bien'**
+  String get deleteReasonTechnical;
+
+  /// No description provided for @deleteReasonOther.
+  ///
+  /// In fr, this message translates to:
+  /// **'Autre raison'**
+  String get deleteReasonOther;
+
+  /// No description provided for @audioNotificationChannelName.
+  ///
+  /// In fr, this message translates to:
+  /// **'Lecture Eclesify'**
+  String get audioNotificationChannelName;
+
+  /// No description provided for @profileTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Profil'**
+  String get profileTitle;
+
+  /// No description provided for @profileBackHome.
+  ///
+  /// In fr, this message translates to:
+  /// **'Accueil'**
+  String get profileBackHome;
+
+  /// No description provided for @profileWelcome.
+  ///
+  /// In fr, this message translates to:
+  /// **'Bienvenue'**
+  String get profileWelcome;
+
+  /// No description provided for @profileListeningWithoutAccount.
+  ///
+  /// In fr, this message translates to:
+  /// **'Écoute sans compte'**
+  String get profileListeningWithoutAccount;
+
+  /// No description provided for @profileFollowedChurches.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =0{0 église suivie} =1{1 église suivie} other{{count} églises suivies}}'**
+  String profileFollowedChurches(int count);
+
+  /// No description provided for @profileSignInWithNumber.
+  ///
+  /// In fr, this message translates to:
+  /// **'Se connecter avec mon numéro'**
+  String get profileSignInWithNumber;
+
+  /// No description provided for @profileMyChurch.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mon église'**
+  String get profileMyChurch;
+
+  /// No description provided for @profileAppearance.
+  ///
+  /// In fr, this message translates to:
+  /// **'Apparence'**
+  String get profileAppearance;
+
+  /// No description provided for @profileAppearanceFooter.
+  ///
+  /// In fr, this message translates to:
+  /// **'Automatique suit le réglage du téléphone (clair le jour, sombre le soir si activé).'**
+  String get profileAppearanceFooter;
+
+  /// No description provided for @profileAppearanceAutomatic.
+  ///
+  /// In fr, this message translates to:
+  /// **'Automatique'**
+  String get profileAppearanceAutomatic;
+
+  /// No description provided for @profileAppearanceLight.
+  ///
+  /// In fr, this message translates to:
+  /// **'Clair'**
+  String get profileAppearanceLight;
+
+  /// No description provided for @profileAppearanceDark.
+  ///
+  /// In fr, this message translates to:
+  /// **'Sombre'**
+  String get profileAppearanceDark;
+
+  /// No description provided for @profileDownloads.
+  ///
+  /// In fr, this message translates to:
+  /// **'Téléchargements'**
+  String get profileDownloads;
+
+  /// No description provided for @profileDownloadsUsed.
+  ///
+  /// In fr, this message translates to:
+  /// **'{size} utilisés sur ce téléphone.'**
+  String profileDownloadsUsed(String size);
+
+  /// No description provided for @profileDownloadsFooter.
+  ///
+  /// In fr, this message translates to:
+  /// **'La taille de chaque message s’affiche avant le téléchargement.'**
+  String get profileDownloadsFooter;
+
+  /// No description provided for @profileWifiOnly.
+  ///
+  /// In fr, this message translates to:
+  /// **'Wi-Fi uniquement'**
+  String get profileWifiOnly;
+
+  /// No description provided for @profileWifiOnlySubtitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Préserve vos données mobiles'**
+  String get profileWifiOnlySubtitle;
+
+  /// No description provided for @profileAutoDownload.
+  ///
+  /// In fr, this message translates to:
+  /// **'Télécharger les nouveautés'**
+  String get profileAutoDownload;
+
+  /// No description provided for @profileAutoDownloadSubtitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Les derniers messages de vos églises'**
+  String get profileAutoDownloadSubtitle;
+
+  /// No description provided for @profileNotifications.
+  ///
+  /// In fr, this message translates to:
+  /// **'Notifications'**
+  String get profileNotifications;
+
+  /// No description provided for @profileNotificationsFooter.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rappel 10 min avant les directs prévus. Sur iPhone, l’annonce « en direct » arrive quand Eclesify est ouverte ou vient d’être quittée.'**
+  String get profileNotificationsFooter;
+
+  /// No description provided for @profileLiveAlerts.
+  ///
+  /// In fr, this message translates to:
+  /// **'Directs et nouveautés'**
+  String get profileLiveAlerts;
+
+  /// No description provided for @profileLiveAlertsSubtitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Quand vos églises passent en direct'**
+  String get profileLiveAlertsSubtitle;
+
+  /// No description provided for @profileMySeeds.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mes semences'**
+  String get profileMySeeds;
+
+  /// No description provided for @profileReceipts.
+  ///
+  /// In fr, this message translates to:
+  /// **'Reçus'**
+  String get profileReceipts;
+
+  /// No description provided for @profileHelp.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aide et contact'**
+  String get profileHelp;
+
+  /// No description provided for @profileAbout.
+  ///
+  /// In fr, this message translates to:
+  /// **'À propos'**
+  String get profileAbout;
+
+  /// No description provided for @profileSignOut.
+  ///
+  /// In fr, this message translates to:
+  /// **'Se déconnecter'**
+  String get profileSignOut;
+
+  /// No description provided for @profileSignOutConfirmTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Se déconnecter ?'**
+  String get profileSignOutConfirmTitle;
+
+  /// No description provided for @profileSignOutConfirmBody.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vos téléchargements restent sur ce téléphone.'**
+  String get profileSignOutConfirmBody;
+
+  /// No description provided for @exploreTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Explorer'**
+  String get exploreTitle;
+
+  /// No description provided for @exploreSearch.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rechercher'**
+  String get exploreSearch;
+
+  /// No description provided for @exploreSearchPlaceholder.
+  ///
+  /// In fr, this message translates to:
+  /// **'Un besoin, un pasteur, une église…'**
+  String get exploreSearchPlaceholder;
+
+  /// No description provided for @exploreByNeed.
+  ///
+  /// In fr, this message translates to:
+  /// **'Par besoin'**
+  String get exploreByNeed;
+
+  /// No description provided for @exploreByFormat.
+  ///
+  /// In fr, this message translates to:
+  /// **'Par format'**
+  String get exploreByFormat;
+
+  /// No description provided for @exploreFormatAudio.
+  ///
+  /// In fr, this message translates to:
+  /// **'Audio'**
+  String get exploreFormatAudio;
+
+  /// No description provided for @exploreFormatVideo.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vidéo'**
+  String get exploreFormatVideo;
+
+  /// No description provided for @exploreFormatSeries.
+  ///
+  /// In fr, this message translates to:
+  /// **'Séries & podcasts'**
+  String get exploreFormatSeries;
+
+  /// No description provided for @exploreFormatShort.
+  ///
+  /// In fr, this message translates to:
+  /// **'Courts (< 10 min)'**
+  String get exploreFormatShort;
+
+  /// No description provided for @explorePastors.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pasteurs'**
+  String get explorePastors;
+
+  /// No description provided for @exploreMostLiked.
+  ///
+  /// In fr, this message translates to:
+  /// **'Les plus aimés'**
+  String get exploreMostLiked;
+
+  /// No description provided for @exploreMostShared.
+  ///
+  /// In fr, this message translates to:
+  /// **'Les plus partagés'**
+  String get exploreMostShared;
+
+  /// No description provided for @exploreRising.
+  ///
+  /// In fr, this message translates to:
+  /// **'En progression'**
+  String get exploreRising;
+
+  /// No description provided for @exploreVerifiedChurches.
+  ///
+  /// In fr, this message translates to:
+  /// **'Églises vérifiées'**
+  String get exploreVerifiedChurches;
+
+  /// No description provided for @exploreThemeSemantics.
+  ///
+  /// In fr, this message translates to:
+  /// **'{name}{count, plural, =0{} =1{, 1 messages} other{, {count} messages}}'**
+  String exploreThemeSemantics(String name, int count);
+
+  /// No description provided for @exploreThemeSoon.
+  ///
+  /// In fr, this message translates to:
+  /// **'Bientôt'**
+  String get exploreThemeSoon;
+
+  /// No description provided for @exploreThemeCount.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =1{1 message} other{{count} messages}}'**
+  String exploreThemeCount(int count);
+
+  /// No description provided for @orgVerifiedMinistry.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ministère vérifié'**
+  String get orgVerifiedMinistry;
+
+  /// No description provided for @orgFollowers.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count} abonnés'**
+  String orgFollowers(String count);
+
+  /// No description provided for @orgFollowLoginReason.
+  ///
+  /// In fr, this message translates to:
+  /// **'suivre {name}'**
+  String orgFollowLoginReason(String name);
+
+  /// No description provided for @searchPlaceholder.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rechercher'**
+  String get searchPlaceholder;
+
+  /// No description provided for @searchTabAll.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tout'**
+  String get searchTabAll;
+
+  /// No description provided for @searchTabTeachings.
+  ///
+  /// In fr, this message translates to:
+  /// **'Prédications'**
+  String get searchTabTeachings;
+
+  /// No description provided for @searchTabPreachers.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pasteurs'**
+  String get searchTabPreachers;
+
+  /// No description provided for @searchTabChurches.
+  ///
+  /// In fr, this message translates to:
+  /// **'Églises'**
+  String get searchTabChurches;
+
+  /// No description provided for @searchEmptyTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rechercher'**
+  String get searchEmptyTitle;
+
+  /// No description provided for @searchEmptyMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Un besoin, un pasteur, une église ou le titre d’un message.'**
+  String get searchEmptyMessage;
+
+  /// No description provided for @searchRecent.
+  ///
+  /// In fr, this message translates to:
+  /// **'RÉCENTES'**
+  String get searchRecent;
+
+  /// No description provided for @searchClear.
+  ///
+  /// In fr, this message translates to:
+  /// **'Effacer'**
+  String get searchClear;
+
+  /// No description provided for @searchNoResults.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun résultat'**
+  String get searchNoResults;
+
+  /// No description provided for @searchNoResultsMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rien ne correspond à « {query} ».'**
+  String searchNoResultsMessage(String query);
+
+  /// No description provided for @searchResultCount.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =0{0 résultat} =1{1 résultat} other{{count} résultats}}'**
+  String searchResultCount(int count);
+
+  /// No description provided for @searchSeeAllTeachings.
+  ///
+  /// In fr, this message translates to:
+  /// **'Voir les {count} prédications'**
+  String searchSeeAllTeachings(int count);
+
+  /// No description provided for @searchLanguageAll.
+  ///
+  /// In fr, this message translates to:
+  /// **'Toutes'**
+  String get searchLanguageAll;
+
+  /// No description provided for @searchLanguageSemantics.
+  ///
+  /// In fr, this message translates to:
+  /// **'{label} : {value}'**
+  String searchLanguageSemantics(String label, String value);
+
+  /// No description provided for @preacherTileFollowers.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count} abonnés'**
+  String preacherTileFollowers(String count);
+
+  /// No description provided for @preacherTileMessages.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count} messages'**
+  String preacherTileMessages(int count);
+
+  /// No description provided for @libraryTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Bibliothèque'**
+  String get libraryTitle;
+
+  /// No description provided for @libraryMyProfile.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mon profil'**
+  String get libraryMyProfile;
+
+  /// No description provided for @libraryTabRecent.
+  ///
+  /// In fr, this message translates to:
+  /// **'Récents'**
+  String get libraryTabRecent;
+
+  /// No description provided for @libraryTabFavorites.
+  ///
+  /// In fr, this message translates to:
+  /// **'Favoris'**
+  String get libraryTabFavorites;
+
+  /// No description provided for @libraryTabDownloads.
+  ///
+  /// In fr, this message translates to:
+  /// **'Téléchargés'**
+  String get libraryTabDownloads;
+
+  /// No description provided for @libraryTabSubscriptions.
+  ///
+  /// In fr, this message translates to:
+  /// **'Abonnements'**
+  String get libraryTabSubscriptions;
+
+  /// No description provided for @libraryNoFavorites.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun favori'**
+  String get libraryNoFavorites;
+
+  /// No description provided for @libraryNoFavoritesMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Touchez ♥ sur un message pour le retrouver ici.'**
+  String get libraryNoFavoritesMessage;
+
+  /// No description provided for @libraryFavoritesCount.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =1{1 message aimé} other{{count} messages aimés}}'**
+  String libraryFavoritesCount(int count);
+
+  /// No description provided for @libraryUnlike.
+  ///
+  /// In fr, this message translates to:
+  /// **'Je n’aime plus'**
+  String get libraryUnlike;
+
+  /// No description provided for @libraryNoDownloads.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rien de téléchargé'**
+  String get libraryNoDownloads;
+
+  /// No description provided for @libraryNoDownloadsMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Téléchargez un message depuis le lecteur pour l’écouter sans connexion. La taille s’affiche avant.'**
+  String get libraryNoDownloadsMessage;
+
+  /// No description provided for @libraryDownloadsSummary.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =1{1 message} other{{count} messages}} · {size} sur le téléphone'**
+  String libraryDownloadsSummary(int count, String size);
+
+  /// No description provided for @libraryDownloadsWifiHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Téléchargements en Wi-Fi uniquement (réglable dans Profil). Glissez une ligne pour libérer de la place.'**
+  String get libraryDownloadsWifiHint;
+
+  /// No description provided for @libraryDownloadsHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Glissez une ligne pour libérer de la place.'**
+  String get libraryDownloadsHint;
+
+  /// No description provided for @libraryNoSubscriptions.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun abonnement'**
+  String get libraryNoSubscriptions;
+
+  /// No description provided for @libraryNoSubscriptionsMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Suivez des pasteurs et des églises depuis Explorer.'**
+  String get libraryNoSubscriptionsMessage;
+
+  /// No description provided for @libraryPastors.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pasteurs'**
+  String get libraryPastors;
+
+  /// No description provided for @libraryChurches.
+  ///
+  /// In fr, this message translates to:
+  /// **'Églises'**
+  String get libraryChurches;
+
+  /// No description provided for @libraryFollowedSeries.
+  ///
+  /// In fr, this message translates to:
+  /// **'Séries suivies'**
+  String get libraryFollowedSeries;
+
+  /// No description provided for @libraryNoHistory.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rien d’écouté pour l’instant'**
+  String get libraryNoHistory;
+
+  /// No description provided for @libraryNoHistoryMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Les messages que vous écoutez apparaîtront ici. La lecture reprendra là où vous l’avez laissée.'**
+  String get libraryNoHistoryMessage;
+
+  /// No description provided for @libraryHistoryCount.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =1{1 message écouté récemment} other{{count} messages écoutés récemment}}'**
+  String libraryHistoryCount(int count);
+
+  /// No description provided for @libraryClear.
+  ///
+  /// In fr, this message translates to:
+  /// **'Effacer'**
+  String get libraryClear;
+
+  /// No description provided for @libraryDelete.
+  ///
+  /// In fr, this message translates to:
+  /// **'Supprimer'**
+  String get libraryDelete;
+
+  /// No description provided for @libraryRemovedFromPhone.
+  ///
+  /// In fr, this message translates to:
+  /// **'Retiré du téléphone.'**
+  String get libraryRemovedFromPhone;
+
+  /// No description provided for @libraryAvailableOffline.
+  ///
+  /// In fr, this message translates to:
+  /// **'Disponible hors ligne'**
+  String get libraryAvailableOffline;
+
+  /// No description provided for @rankingsMetricTrending.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count} auditeurs qualifiés'**
+  String rankingsMetricTrending(String count);
+
+  /// No description provided for @rankingsMetricLikes.
+  ///
+  /// In fr, this message translates to:
+  /// **'♥ {count} J’aime'**
+  String rankingsMetricLikes(String count);
+
+  /// No description provided for @rankingsMetricShares.
+  ///
+  /// In fr, this message translates to:
+  /// **'↗ {count} partages ouverts'**
+  String rankingsMetricShares(String count);
+
+  /// No description provided for @rankingsMetricRising.
+  ///
+  /// In fr, this message translates to:
+  /// **'▲ {count} auditeurs cette semaine'**
+  String rankingsMetricRising(String count);
+
+  /// No description provided for @rankingsTheme.
+  ///
+  /// In fr, this message translates to:
+  /// **'Thème'**
+  String get rankingsTheme;
+
+  /// No description provided for @rankingsAllThemes.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tous les thèmes'**
+  String get rankingsAllThemes;
+
+  /// No description provided for @rankingsTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Classements'**
+  String get rankingsTitle;
+
+  /// No description provided for @rankingsSubtitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Auditeurs uniques qualifiés, J’aime et partages ouverts'**
+  String get rankingsSubtitle;
+
+  /// No description provided for @rankingsDays.
+  ///
+  /// In fr, this message translates to:
+  /// **'{days} j'**
+  String rankingsDays(int days);
+
+  /// No description provided for @rankingsThemeAll.
+  ///
+  /// In fr, this message translates to:
+  /// **'Thème : Tout ▾'**
+  String get rankingsThemeAll;
+
+  /// No description provided for @rankingsMediaAll.
+  ///
+  /// In fr, this message translates to:
+  /// **'Audio + vidéo'**
+  String get rankingsMediaAll;
+
+  /// No description provided for @rankingsMediaAudio.
+  ///
+  /// In fr, this message translates to:
+  /// **'Audio'**
+  String get rankingsMediaAudio;
+
+  /// No description provided for @rankingsMediaVideo.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vidéo'**
+  String get rankingsMediaVideo;
+
+  /// No description provided for @rankingsEmpty.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pas encore de classement'**
+  String get rankingsEmpty;
+
+  /// No description provided for @rankingsEmptyMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun message ne correspond à ces filtres pour cette période.'**
+  String get rankingsEmptyMessage;
+
+  /// No description provided for @rankingsProvisional.
+  ///
+  /// In fr, this message translates to:
+  /// **'Classement provisoire, établi sur les messages récents : les mesures d’écoute arrivent avec la prochaine mise à jour du serveur.'**
+  String get rankingsProvisional;
+
+  /// No description provided for @rankingsFootnote.
+  ///
+  /// In fr, this message translates to:
+  /// **'Une écoute compte si plus de 25 % du message ou 10 min sont écoutés · un compte = une écoute par message · partages comptés s’ils sont ouverts par quelqu’un d’autre.'**
+  String get rankingsFootnote;
+
+  /// No description provided for @orgPageTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Église'**
+  String get orgPageTitle;
+
+  /// No description provided for @orgTabMessages.
+  ///
+  /// In fr, this message translates to:
+  /// **'Messages'**
+  String get orgTabMessages;
+
+  /// No description provided for @orgTabSeries.
+  ///
+  /// In fr, this message translates to:
+  /// **'Séries'**
+  String get orgTabSeries;
+
+  /// No description provided for @orgTabPastors.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pasteurs'**
+  String get orgTabPastors;
+
+  /// No description provided for @orgTabAbout.
+  ///
+  /// In fr, this message translates to:
+  /// **'À propos'**
+  String get orgTabAbout;
+
+  /// No description provided for @orgNoMessages.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun message publié pour le moment'**
+  String get orgNoMessages;
+
+  /// No description provided for @orgChurchCount.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =0{0 église} =1{1 église} other{{count} églises}}'**
+  String orgChurchCount(int count);
+
+  /// No description provided for @orgUpcomingLive.
+  ///
+  /// In fr, this message translates to:
+  /// **'Direct · {date}'**
+  String orgUpcomingLive(String date);
+
+  /// No description provided for @orgListen.
+  ///
+  /// In fr, this message translates to:
+  /// **'Écouter'**
+  String get orgListen;
+
+  /// No description provided for @orgMyChurch.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mon église'**
+  String get orgMyChurch;
+
+  /// No description provided for @orgChoose.
+  ///
+  /// In fr, this message translates to:
+  /// **'Choisir'**
+  String get orgChoose;
+
+  /// No description provided for @orgChurchesHeader.
+  ///
+  /// In fr, this message translates to:
+  /// **'Églises ({count})'**
+  String orgChurchesHeader(int count);
+
+  /// No description provided for @orgSeedsFooter.
+  ///
+  /// In fr, this message translates to:
+  /// **'Les semences vont au compte vérifié de l’église, jamais à une personne.'**
+  String get orgSeedsFooter;
+
+  /// No description provided for @channelFollowers.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =0{{formatted} abonné} =1{{formatted} abonné} other{{formatted} abonnés}}'**
+  String channelFollowers(int count, String formatted);
+
+  /// No description provided for @channelMessages.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =0{0 message} =1{1 message} other{{count} messages}}'**
+  String channelMessages(int count);
+
+  /// No description provided for @channelSeries.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =1{1 série} other{{count} séries}}'**
+  String channelSeries(int count);
+
+  /// No description provided for @preacherPageTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pasteur'**
+  String get preacherPageTitle;
+
+  /// No description provided for @preacherSow.
+  ///
+  /// In fr, this message translates to:
+  /// **'Semer'**
+  String get preacherSow;
+
+  /// No description provided for @preacherSeedsNote.
+  ///
+  /// In fr, this message translates to:
+  /// **'Les semences vont à {church}, jamais au pasteur à titre personnel.'**
+  String preacherSeedsNote(String church);
+
+  /// No description provided for @preacherChurches.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =1{Église} other{Églises}}'**
+  String preacherChurches(int count);
+
+  /// No description provided for @seriesPageTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Série'**
+  String get seriesPageTitle;
+
+  /// No description provided for @seriesKindPodcast.
+  ///
+  /// In fr, this message translates to:
+  /// **'Podcast'**
+  String get seriesKindPodcast;
+
+  /// No description provided for @seriesKindSeries.
+  ///
+  /// In fr, this message translates to:
+  /// **'Série'**
+  String get seriesKindSeries;
+
+  /// No description provided for @seriesEpisodeCount.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =0{0 épisode} =1{1 épisode} other{{count} épisodes}}'**
+  String seriesEpisodeCount(int count);
+
+  /// No description provided for @seriesResume.
+  ///
+  /// In fr, this message translates to:
+  /// **'Reprendre'**
+  String get seriesResume;
+
+  /// No description provided for @seriesPlay.
+  ///
+  /// In fr, this message translates to:
+  /// **'Lire'**
+  String get seriesPlay;
+
+  /// No description provided for @seriesFollowing.
+  ///
+  /// In fr, this message translates to:
+  /// **'Suivie'**
+  String get seriesFollowing;
+
+  /// No description provided for @seriesFollow.
+  ///
+  /// In fr, this message translates to:
+  /// **'Suivre'**
+  String get seriesFollow;
+
+  /// No description provided for @seriesFollowLoginReason.
+  ///
+  /// In fr, this message translates to:
+  /// **'suivre cette série'**
+  String get seriesFollowLoginReason;
+
+  /// No description provided for @seriesDownloadAll.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tout télécharger'**
+  String get seriesDownloadAll;
+
+  /// No description provided for @seriesDownloadLoginReason.
+  ///
+  /// In fr, this message translates to:
+  /// **'télécharger cette série'**
+  String get seriesDownloadLoginReason;
+
+  /// No description provided for @seriesDownloading.
+  ///
+  /// In fr, this message translates to:
+  /// **'Téléchargement de {count} épisodes…'**
+  String seriesDownloading(int count);
+
+  /// No description provided for @seriesAvailableOffline.
+  ///
+  /// In fr, this message translates to:
+  /// **'Série disponible hors ligne.'**
+  String get seriesAvailableOffline;
+
+  /// No description provided for @seriesEpisodeShort.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ép. {number}'**
+  String seriesEpisodeShort(int number);
+
+  /// No description provided for @seriesEpisodeDone.
+  ///
+  /// In fr, this message translates to:
+  /// **'terminé'**
+  String get seriesEpisodeDone;
+
+  /// No description provided for @liveSoon.
+  ///
+  /// In fr, this message translates to:
+  /// **'Bientôt'**
+  String get liveSoon;
+
+  /// No description provided for @liveToday.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aujourd’hui'**
+  String get liveToday;
+
+  /// No description provided for @liveTomorrow.
+  ///
+  /// In fr, this message translates to:
+  /// **'Demain'**
+  String get liveTomorrow;
+
+  /// No description provided for @liveDateTime.
+  ///
+  /// In fr, this message translates to:
+  /// **'{day} · {time}'**
+  String liveDateTime(String day, String time);
+
+  /// No description provided for @liveOnAir.
+  ///
+  /// In fr, this message translates to:
+  /// **'En direct'**
+  String get liveOnAir;
+
+  /// No description provided for @liveUpcoming.
+  ///
+  /// In fr, this message translates to:
+  /// **'À venir'**
+  String get liveUpcoming;
+
+  /// No description provided for @liveReminderSet.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rappel prévu'**
+  String get liveReminderSet;
+
+  /// No description provided for @liveRemindMe.
+  ///
+  /// In fr, this message translates to:
+  /// **'Me prévenir'**
+  String get liveRemindMe;
+
+  /// No description provided for @liveFollowingReminder.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous suivez {church} : un rappel est prévu 10 min avant le direct.'**
+  String liveFollowingReminder(String church);
+
+  /// No description provided for @liveReminderConfirmed.
+  ///
+  /// In fr, this message translates to:
+  /// **'C’est noté : rappel 10 min avant le direct.'**
+  String get liveReminderConfirmed;
+
+  /// No description provided for @liveReminderNeedsPermission.
+  ///
+  /// In fr, this message translates to:
+  /// **'Autorisez les notifications d’Eclesify dans les réglages du téléphone pour recevoir le rappel.'**
+  String get liveReminderNeedsPermission;
+
+  /// No description provided for @liveNowSemantics.
+  ///
+  /// In fr, this message translates to:
+  /// **'En direct maintenant : {title}. Regarder'**
+  String liveNowSemantics(String title);
+
+  /// No description provided for @liveNow.
+  ///
+  /// In fr, this message translates to:
+  /// **'En direct maintenant'**
+  String get liveNow;
+
+  /// No description provided for @liveEnded.
+  ///
+  /// In fr, this message translates to:
+  /// **'Terminé'**
+  String get liveEnded;
+
+  /// No description provided for @liveEndedTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce direct est terminé'**
+  String get liveEndedTitle;
+
+  /// No description provided for @liveEndedMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Merci d’avoir été là. Il est peut-être disponible en rediffusion.'**
+  String get liveEndedMessage;
+
+  /// No description provided for @liveReplayOn.
+  ///
+  /// In fr, this message translates to:
+  /// **'Revoir sur {platform}'**
+  String liveReplayOn(String platform);
+
+  /// No description provided for @liveStartsSoon.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le direct commence bientôt'**
+  String get liveStartsSoon;
+
+  /// No description provided for @liveOnTikTok.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce direct se regarde sur TikTok'**
+  String get liveOnTikTok;
+
+  /// No description provided for @liveJoinTikTok.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rejoindre le live sur TikTok'**
+  String get liveJoinTikTok;
+
+  /// No description provided for @liveEmbedFailed.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le lecteur ne s’est pas lancé ici'**
+  String get liveEmbedFailed;
+
+  /// No description provided for @liveWatchedOn.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce direct se regarde sur {platform}'**
+  String liveWatchedOn(String platform);
+
+  /// No description provided for @liveEmbedFailedMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pas d’inquiétude : il continue sur {platform}.'**
+  String liveEmbedFailedMessage(String platform);
+
+  /// No description provided for @liveWatchOn.
+  ///
+  /// In fr, this message translates to:
+  /// **'Regarder sur {platform}'**
+  String liveWatchOn(String platform);
+
+  /// No description provided for @liveOrgPageUnavailable.
+  ///
+  /// In fr, this message translates to:
+  /// **'La page de {church} n’est pas encore disponible.'**
+  String liveOrgPageUnavailable(String church);
+
+  /// No description provided for @liveShareIsLive.
+  ///
+  /// In fr, this message translates to:
+  /// **'{church} est en direct'**
+  String liveShareIsLive(String church);
+
+  /// No description provided for @liveShareScheduled.
+  ///
+  /// In fr, this message translates to:
+  /// **'{church} en direct{when}'**
+  String liveShareScheduled(String church, String when);
+
+  /// No description provided for @liveShareText.
+  ///
+  /// In fr, this message translates to:
+  /// **'{lead} : {title}\n{url}'**
+  String liveShareText(String lead, String title, String url);
+
+  /// No description provided for @liveStarted.
+  ///
+  /// In fr, this message translates to:
+  /// **'Commencé {ago}'**
+  String liveStarted(String ago);
+
+  /// No description provided for @liveOnPlatform.
+  ///
+  /// In fr, this message translates to:
+  /// **'Sur {platform}'**
+  String liveOnPlatform(String platform);
+
+  /// No description provided for @liveSeeChurch.
+  ///
+  /// In fr, this message translates to:
+  /// **'{church}, voir l’église'**
+  String liveSeeChurch(String church);
+
+  /// No description provided for @liveOpenIn.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ouvrir dans {platform}'**
+  String liveOpenIn(String platform);
+
+  /// No description provided for @liveChannelName.
+  ///
+  /// In fr, this message translates to:
+  /// **'Directs des églises'**
+  String get liveChannelName;
+
+  /// No description provided for @liveChannelDescription.
+  ///
+  /// In fr, this message translates to:
+  /// **'Quand vos églises passent en direct, et 10 min avant un direct prévu'**
+  String get liveChannelDescription;
+
+  /// No description provided for @liveNotificationStarted.
+  ///
+  /// In fr, this message translates to:
+  /// **'{church} est en direct'**
+  String liveNotificationStarted(String church);
+
+  /// No description provided for @liveNotificationReminder.
+  ///
+  /// In fr, this message translates to:
+  /// **'{church} : direct dans 10 min'**
+  String liveNotificationReminder(String church);
+
+  /// No description provided for @formatSeconds.
+  ///
+  /// In fr, this message translates to:
+  /// **'{seconds} s'**
+  String formatSeconds(int seconds);
+
+  /// No description provided for @formatHoursMinutes.
+  ///
+  /// In fr, this message translates to:
+  /// **'{hours} h {minutes} min'**
+  String formatHoursMinutes(int hours, String minutes);
+
+  /// No description provided for @formatMinutes.
+  ///
+  /// In fr, this message translates to:
+  /// **'{minutes} min'**
+  String formatMinutes(int minutes);
+
+  /// No description provided for @formatThousands.
+  ///
+  /// In fr, this message translates to:
+  /// **'{value} k'**
+  String formatThousands(String value);
+
+  /// No description provided for @formatMillions.
+  ///
+  /// In fr, this message translates to:
+  /// **'{value} M'**
+  String formatMillions(String value);
+
+  /// No description provided for @formatKilobytes.
+  ///
+  /// In fr, this message translates to:
+  /// **'{value} Ko'**
+  String formatKilobytes(String value);
+
+  /// No description provided for @formatMegabytes.
+  ///
+  /// In fr, this message translates to:
+  /// **'{value} Mo'**
+  String formatMegabytes(String value);
+
+  /// No description provided for @formatGigabytes.
+  ///
+  /// In fr, this message translates to:
+  /// **'{value} Go'**
+  String formatGigabytes(String value);
+
+  /// No description provided for @timeJustNow.
+  ///
+  /// In fr, this message translates to:
+  /// **'à l’instant'**
+  String get timeJustNow;
+
+  /// No description provided for @timeMinutesAgo.
+  ///
+  /// In fr, this message translates to:
+  /// **'il y a {count} min'**
+  String timeMinutesAgo(int count);
+
+  /// No description provided for @timeHoursAgo.
+  ///
+  /// In fr, this message translates to:
+  /// **'il y a {count} h'**
+  String timeHoursAgo(int count);
+
+  /// No description provided for @timeDaysAgo.
+  ///
+  /// In fr, this message translates to:
+  /// **'il y a {count} j'**
+  String timeDaysAgo(int count);
+
+  /// No description provided for @timeWeeksAgo.
+  ///
+  /// In fr, this message translates to:
+  /// **'il y a {count} sem.'**
+  String timeWeeksAgo(int count);
+
+  /// No description provided for @uiLogoOfPrefix.
+  ///
+  /// In fr, this message translates to:
+  /// **'Logo de '**
+  String get uiLogoOfPrefix;
+
+  /// No description provided for @uiPhotoOfPrefix.
+  ///
+  /// In fr, this message translates to:
+  /// **'Photo de '**
+  String get uiPhotoOfPrefix;
+
+  /// No description provided for @uiVerified.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vérifié'**
+  String get uiVerified;
+
+  /// No description provided for @uiVideo.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vidéo'**
+  String get uiVideo;
+
+  /// No description provided for @uiAudio.
+  ///
+  /// In fr, this message translates to:
+  /// **'Audio'**
+  String get uiAudio;
+
+  /// No description provided for @uiVideoSuffix.
+  ///
+  /// In fr, this message translates to:
+  /// **', vidéo'**
+  String get uiVideoSuffix;
+
+  /// No description provided for @uiFollowing.
+  ///
+  /// In fr, this message translates to:
+  /// **'Abonné'**
+  String get uiFollowing;
+
+  /// No description provided for @uiFollow.
+  ///
+  /// In fr, this message translates to:
+  /// **'Suivre'**
+  String get uiFollow;
+
+  /// No description provided for @uiPause.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pause'**
+  String get uiPause;
+
+  /// No description provided for @uiPlay.
+  ///
+  /// In fr, this message translates to:
+  /// **'Lecture'**
+  String get uiPlay;
+
+  /// No description provided for @uiLoading.
+  ///
+  /// In fr, this message translates to:
+  /// **'Chargement'**
+  String get uiLoading;
+
+  /// No description provided for @uiCountry.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pays'**
+  String get uiCountry;
+
+  /// No description provided for @uiPhoneNumber.
+  ///
+  /// In fr, this message translates to:
+  /// **'Numéro'**
+  String get uiPhoneNumber;
+
+  /// No description provided for @uiPhoneDigits.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =1{1 chiffre} other{{count} chiffres}}'**
+  String uiPhoneDigits(int count);
+
+  /// No description provided for @uiRefreshing.
+  ///
+  /// In fr, this message translates to:
+  /// **'Actualisation en cours'**
+  String get uiRefreshing;
+
+  /// No description provided for @uiPullToRefresh.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tirer pour actualiser'**
+  String get uiPullToRefresh;
+
+  /// No description provided for @uiPodcast.
+  ///
+  /// In fr, this message translates to:
+  /// **'Podcast'**
+  String get uiPodcast;
+
+  /// No description provided for @uiSeries.
+  ///
+  /// In fr, this message translates to:
+  /// **'Série'**
+  String get uiSeries;
+
+  /// No description provided for @uiPodcastLower.
+  ///
+  /// In fr, this message translates to:
+  /// **'podcast'**
+  String get uiPodcastLower;
+
+  /// No description provided for @uiSeriesLower.
+  ///
+  /// In fr, this message translates to:
+  /// **'série'**
+  String get uiSeriesLower;
+
+  /// No description provided for @errorTitleOffline.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pas de connexion'**
+  String get errorTitleOffline;
+
+  /// No description provided for @errorTitleNotFound.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce contenu a pris congé'**
+  String get errorTitleNotFound;
+
+  /// No description provided for @errorTitleSession.
+  ///
+  /// In fr, this message translates to:
+  /// **'Reconnectez-vous'**
+  String get errorTitleSession;
+
+  /// No description provided for @errorTitleWait.
+  ///
+  /// In fr, this message translates to:
+  /// **'Un petit instant'**
+  String get errorTitleWait;
+
+  /// No description provided for @uiListenToDownloads.
+  ///
+  /// In fr, this message translates to:
+  /// **'Écouter mes téléchargements'**
+  String get uiListenToDownloads;
+
+  /// No description provided for @shellPlaybackStopped.
+  ///
+  /// In fr, this message translates to:
+  /// **'Lecture arrêtée'**
+  String get shellPlaybackStopped;
+
+  /// No description provided for @shellUndo.
+  ///
+  /// In fr, this message translates to:
+  /// **'Annuler'**
+  String get shellUndo;
+
+  /// No description provided for @shellTabHome.
+  ///
+  /// In fr, this message translates to:
+  /// **'Accueil'**
+  String get shellTabHome;
+
+  /// No description provided for @shellTabExplore.
+  ///
+  /// In fr, this message translates to:
+  /// **'Explorer'**
+  String get shellTabExplore;
+
+  /// No description provided for @shellTabTrending.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tendances'**
+  String get shellTabTrending;
+
+  /// No description provided for @shellTabLibrary.
+  ///
+  /// In fr, this message translates to:
+  /// **'Bibliothèque'**
+  String get shellTabLibrary;
+
+  /// No description provided for @shellClosePlayer.
+  ///
+  /// In fr, this message translates to:
+  /// **'Fermer la lecture'**
+  String get shellClosePlayer;
+
+  /// No description provided for @themeModeAutomatic.
+  ///
+  /// In fr, this message translates to:
+  /// **'Automatique'**
+  String get themeModeAutomatic;
+
+  /// No description provided for @themeModeLight.
+  ///
+  /// In fr, this message translates to:
+  /// **'Clair'**
+  String get themeModeLight;
+
+  /// No description provided for @themeModeDark.
+  ///
+  /// In fr, this message translates to:
+  /// **'Sombre'**
+  String get themeModeDark;
+
+  /// No description provided for @historyClearTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Effacer l’historique ?'**
+  String get historyClearTitle;
+
+  /// No description provided for @historyClearBody.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vos écoutes récentes et les positions de reprise seront effacées de cet appareil et de votre compte.'**
+  String get historyClearBody;
+
+  /// No description provided for @historyClear.
+  ///
+  /// In fr, this message translates to:
+  /// **'Effacer'**
+  String get historyClear;
+
+  /// No description provided for @historyCleared.
+  ///
+  /// In fr, this message translates to:
+  /// **'Historique effacé.'**
+  String get historyCleared;
+
+  /// No description provided for @historyRemove.
+  ///
+  /// In fr, this message translates to:
+  /// **'Retirer'**
+  String get historyRemove;
+
+  /// No description provided for @historyRemoved.
+  ///
+  /// In fr, this message translates to:
+  /// **'Retiré de l’historique.'**
+  String get historyRemoved;
+
+  /// No description provided for @historySwipeHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Glisser vers la gauche pour retirer'**
+  String get historySwipeHint;
+
+  /// No description provided for @historyResumeLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Reprendre {title}, {status}'**
+  String historyResumeLabel(String title, String status);
+
+  /// No description provided for @historyContinueTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Reprendre la lecture'**
+  String get historyContinueTitle;
+
+  /// No description provided for @seeAllButton.
+  ///
+  /// In fr, this message translates to:
+  /// **'Voir tout'**
+  String get seeAllButton;
+
+  /// No description provided for @seeAllButtonCount.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =1{Voir tout, 1 élément} other{Voir tout, {count} éléments}}'**
+  String seeAllButtonCount(int count);
+
+  /// No description provided for @seeAllPreachers.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pasteurs à découvrir'**
+  String get seeAllPreachers;
+
+  /// No description provided for @seeAllFollowed.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nouveautés de vos églises'**
+  String get seeAllFollowed;
+
+  /// No description provided for @seeAllSeries.
+  ///
+  /// In fr, this message translates to:
+  /// **'Séries & podcasts'**
+  String get seeAllSeries;
+
+  /// No description provided for @seeAllShort.
+  ///
+  /// In fr, this message translates to:
+  /// **'Courts messages'**
+  String get seeAllShort;
+
+  /// No description provided for @seeAllShortTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Courts messages (< 10 min)'**
+  String get seeAllShortTitle;
+
+  /// No description provided for @seeAllEmptyDefault.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rien pour le moment'**
+  String get seeAllEmptyDefault;
+
+  /// No description provided for @seeAllEmptyPreachers.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun pasteur pour le moment'**
+  String get seeAllEmptyPreachers;
+
+  /// No description provided for @seeAllEmptyFollowed.
+  ///
+  /// In fr, this message translates to:
+  /// **'Suivez des églises pour voir leurs nouveaux messages'**
+  String get seeAllEmptyFollowed;
+
+  /// No description provided for @seeAllEmptyShort.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun message court pour le moment'**
+  String get seeAllEmptyShort;
+
+  /// No description provided for @seeAllEmptySeries.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucune série pour le moment'**
+  String get seeAllEmptySeries;
+
+  /// No description provided for @sheetLoginTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Connectez-vous pour {reason}'**
+  String sheetLoginTitle(String reason);
+
+  /// No description provided for @sheetLoginBody.
+  ///
+  /// In fr, this message translates to:
+  /// **'Avec un compte, vous recevez les nouveaux messages de vos églises, vous téléchargez pour écouter hors ligne et vous pouvez semer.'**
+  String get sheetLoginBody;
+
+  /// No description provided for @sheetLoginPhoneOnly.
+  ///
+  /// In fr, this message translates to:
+  /// **'Juste votre numéro : pas de mot de passe à retenir.'**
+  String get sheetLoginPhoneOnly;
+
+  /// No description provided for @sheetLoginContinue.
+  ///
+  /// In fr, this message translates to:
+  /// **'Continuer avec mon numéro'**
+  String get sheetLoginContinue;
+
+  /// No description provided for @sheetLater.
+  ///
+  /// In fr, this message translates to:
+  /// **'Plus tard'**
+  String get sheetLater;
+
+  /// No description provided for @sheetLocalChurchTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre église locale'**
+  String get sheetLocalChurchTitle;
+
+  /// No description provided for @sheetLocalChurchBody.
+  ///
+  /// In fr, this message translates to:
+  /// **'{org} compte {count} églises. Choisissez celle que vous fréquentez : ses messages et annonces passeront en premier.'**
+  String sheetLocalChurchBody(String org, int count);
+
+  /// No description provided for @sheetAttachedTo.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rattachée à {name}'**
+  String sheetAttachedTo(String name);
+
+  /// No description provided for @teachingLikeReason.
+  ///
+  /// In fr, this message translates to:
+  /// **'aimer ce message'**
+  String get teachingLikeReason;
+
+  /// No description provided for @teachingDownloadReason.
+  ///
+  /// In fr, this message translates to:
+  /// **'télécharger ce message'**
+  String get teachingDownloadReason;
+
+  /// No description provided for @teachingQuotedTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'« {title} »'**
+  String teachingQuotedTitle(String title);
+
+  /// No description provided for @teachingShareListen.
+  ///
+  /// In fr, this message translates to:
+  /// **'À écouter sur Eclesify.'**
+  String get teachingShareListen;
+
+  /// No description provided for @teachingShareListenUrl.
+  ///
+  /// In fr, this message translates to:
+  /// **'À écouter sur Eclesify : {url}'**
+  String teachingShareListenUrl(String url);
+
+  /// No description provided for @teachingShareTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Partager ce message'**
+  String get teachingShareTitle;
+
+  /// No description provided for @teachingCopyLink.
+  ///
+  /// In fr, this message translates to:
+  /// **'Copier le lien'**
+  String get teachingCopyLink;
+
+  /// No description provided for @teachingOtherApps.
+  ///
+  /// In fr, this message translates to:
+  /// **'Autres applications…'**
+  String get teachingOtherApps;
+
+  /// No description provided for @teachingTextCopied.
+  ///
+  /// In fr, this message translates to:
+  /// **'Texte copié.'**
+  String get teachingTextCopied;
+
+  /// No description provided for @teachingLinkCopied.
+  ///
+  /// In fr, this message translates to:
+  /// **'Lien copié.'**
+  String get teachingLinkCopied;
+
+  /// No description provided for @teachingAlreadyOffline.
+  ///
+  /// In fr, this message translates to:
+  /// **'Déjà disponible hors ligne.'**
+  String get teachingAlreadyOffline;
+
+  /// No description provided for @teachingWifiOnlyTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Wi-Fi uniquement'**
+  String get teachingWifiOnlyTitle;
+
+  /// No description provided for @teachingWifiOnlyBody.
+  ///
+  /// In fr, this message translates to:
+  /// **'Les téléchargements se font en Wi-Fi pour préserver vos données mobiles. Connectez-vous à un Wi-Fi, ou changez ce réglage dans Profil.'**
+  String get teachingWifiOnlyBody;
+
+  /// No description provided for @teachingDownloadConfirm.
+  ///
+  /// In fr, this message translates to:
+  /// **'Télécharger ce message ?'**
+  String get teachingDownloadConfirm;
+
+  /// No description provided for @teachingDownloadConfirmSize.
+  ///
+  /// In fr, this message translates to:
+  /// **'Télécharger ({size}) ?'**
+  String teachingDownloadConfirmSize(String size);
+
+  /// No description provided for @teachingDownloadConfirmBody.
+  ///
+  /// In fr, this message translates to:
+  /// **'« {title} » sera disponible sans connexion.'**
+  String teachingDownloadConfirmBody(String title);
+
+  /// No description provided for @teachingDownload.
+  ///
+  /// In fr, this message translates to:
+  /// **'Télécharger'**
+  String get teachingDownload;
+
+  /// No description provided for @teachingDownloading.
+  ///
+  /// In fr, this message translates to:
+  /// **'Téléchargement en cours…'**
+  String get teachingDownloading;
+
+  /// No description provided for @teachingAvailableOffline.
+  ///
+  /// In fr, this message translates to:
+  /// **'Disponible hors ligne.'**
+  String get teachingAvailableOffline;
+
+  /// No description provided for @teachingPlay.
+  ///
+  /// In fr, this message translates to:
+  /// **'Lire'**
+  String get teachingPlay;
+
+  /// No description provided for @teachingLike.
+  ///
+  /// In fr, this message translates to:
+  /// **'J’aime'**
+  String get teachingLike;
+
+  /// No description provided for @teachingUnlike.
+  ///
+  /// In fr, this message translates to:
+  /// **'Je n’aime plus'**
+  String get teachingUnlike;
+
+  /// No description provided for @teachingLiked.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aimé'**
+  String get teachingLiked;
+
+  /// No description provided for @teachingViewPastor.
+  ///
+  /// In fr, this message translates to:
+  /// **'Voir le pasteur'**
+  String get teachingViewPastor;
+
+  /// No description provided for @teachingViewChurch.
+  ///
+  /// In fr, this message translates to:
+  /// **'Voir l’église'**
+  String get teachingViewChurch;
+
+  /// No description provided for @tileListens.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =1{{formatted} écoute} other{{formatted} écoutes}}'**
+  String tileListens(int count, String formatted);
+
+  /// No description provided for @tileLongPressHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Appui long pour plus d’actions'**
+  String get tileLongPressHint;
+
+  /// No description provided for @tileMoreActions.
+  ///
+  /// In fr, this message translates to:
+  /// **'Plus d’actions'**
+  String get tileMoreActions;
+
+  /// No description provided for @tileFeatured.
+  ///
+  /// In fr, this message translates to:
+  /// **'À LA UNE'**
+  String get tileFeatured;
+
+  /// No description provided for @rankingTrending.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tendances'**
+  String get rankingTrending;
+
+  /// No description provided for @rankingMostLiked.
+  ///
+  /// In fr, this message translates to:
+  /// **'Plus aimés'**
+  String get rankingMostLiked;
+
+  /// No description provided for @rankingMostShared.
+  ///
+  /// In fr, this message translates to:
+  /// **'Plus partagés'**
+  String get rankingMostShared;
+
+  /// No description provided for @rankingRising.
+  ///
+  /// In fr, this message translates to:
+  /// **'En progression'**
+  String get rankingRising;
+
+  /// No description provided for @themeDefaultFaith.
+  ///
+  /// In fr, this message translates to:
+  /// **'Foi'**
+  String get themeDefaultFaith;
+
+  /// No description provided for @themeDefaultPrayer.
+  ///
+  /// In fr, this message translates to:
+  /// **'Prière'**
+  String get themeDefaultPrayer;
+
+  /// No description provided for @themeDefaultFamily.
+  ///
+  /// In fr, this message translates to:
+  /// **'Famille & couple'**
+  String get themeDefaultFamily;
+
+  /// No description provided for @themeDefaultHealing.
+  ///
+  /// In fr, this message translates to:
+  /// **'Guérison & délivrance'**
+  String get themeDefaultHealing;
+
+  /// No description provided for @themeDefaultFinance.
+  ///
+  /// In fr, this message translates to:
+  /// **'Finances & travail'**
+  String get themeDefaultFinance;
+
+  /// No description provided for @themeDefaultYouth.
+  ///
+  /// In fr, this message translates to:
+  /// **'Jeunesse'**
+  String get themeDefaultYouth;
+
+  /// No description provided for @themeDefaultWorship.
+  ///
+  /// In fr, this message translates to:
+  /// **'Louange & adoration'**
+  String get themeDefaultWorship;
+
+  /// No description provided for @themeDefaultEvangelism.
+  ///
+  /// In fr, this message translates to:
+  /// **'Évangélisation'**
+  String get themeDefaultEvangelism;
+
+  /// No description provided for @themeDefaultHolySpirit.
+  ///
+  /// In fr, this message translates to:
+  /// **'Saint-Esprit'**
+  String get themeDefaultHolySpirit;
+
+  /// No description provided for @themeDefaultHope.
+  ///
+  /// In fr, this message translates to:
+  /// **'Espérance & consolation'**
+  String get themeDefaultHope;
+
+  /// No description provided for @themeDefaultWisdom.
+  ///
+  /// In fr, this message translates to:
+  /// **'Sagesse'**
+  String get themeDefaultWisdom;
+
+  /// No description provided for @themeDefaultChristianLife.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vie chrétienne'**
+  String get themeDefaultChristianLife;
+
+  /// No description provided for @errorPastorNotFound.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pasteur introuvable.'**
+  String get errorPastorNotFound;
+
+  /// No description provided for @modelPreacherFallback.
+  ///
+  /// In fr, this message translates to:
+  /// **'Prédicateur'**
+  String get modelPreacherFallback;
+
+  /// No description provided for @modelMyAccount.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mon compte'**
+  String get modelMyAccount;
+
+  /// No description provided for @errorOffline.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous semblez hors connexion. Vos messages téléchargés restent disponibles.'**
+  String get errorOffline;
+
+  /// No description provided for @errorSlow.
+  ///
+  /// In fr, this message translates to:
+  /// **'La connexion est un peu lente. Réessayez dans un instant.'**
+  String get errorSlow;
+
+  /// No description provided for @errorServer.
+  ///
+  /// In fr, this message translates to:
+  /// **'Petit contretemps de notre côté. Réessayez dans un instant.'**
+  String get errorServer;
+
+  /// No description provided for @errorMaintenance.
+  ///
+  /// In fr, this message translates to:
+  /// **'Eclesify fait une courte pause. Réessayez dans un instant.'**
+  String get errorMaintenance;
+
+  /// No description provided for @errorGeneric.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ça n’a pas fonctionné cette fois-ci. Réessayez dans un instant.'**
+  String get errorGeneric;
+
+  /// No description provided for @errorBadRequest.
+  ///
+  /// In fr, this message translates to:
+  /// **'Certaines informations sont à vérifier. Corrigez-les puis réessayez.'**
+  String get errorBadRequest;
+
+  /// No description provided for @errorSession.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pour continuer, reconnectez-vous en un instant.'**
+  String get errorSession;
+
+  /// No description provided for @errorForbidden.
+  ///
+  /// In fr, this message translates to:
+  /// **'Cet espace ne vous est pas encore ouvert.'**
+  String get errorForbidden;
+
+  /// No description provided for @errorNotFound.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce message n’est plus disponible, découvrez d’autres prédications.'**
+  String get errorNotFound;
+
+  /// No description provided for @errorConflict.
+  ///
+  /// In fr, this message translates to:
+  /// **'C’est déjà fait : rien à changer.'**
+  String get errorConflict;
+
+  /// No description provided for @errorTooLarge.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce fichier est un peu lourd (max 300 Mo). Essayez une version plus légère.'**
+  String get errorTooLarge;
+
+  /// No description provided for @errorUnsupported.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce format n’est pas pris en charge. Essayez avec un autre fichier.'**
+  String get errorUnsupported;
+
+  /// No description provided for @errorRateLimited.
+  ///
+  /// In fr, this message translates to:
+  /// **'Doucement 🙂 Patientez quelques secondes avant de réessayer.'**
+  String get errorRateLimited;
+
+  /// No description provided for @errorPlayback.
+  ///
+  /// In fr, this message translates to:
+  /// **'La lecture n’a pas pu démarrer. Vérifiez votre connexion et réessayez.'**
+  String get errorPlayback;
+
+  /// No description provided for @errorDownload.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le téléchargement n’a pas pu aboutir. Réessayez une fois connecté au Wi-Fi ou au réseau mobile.'**
+  String get errorDownload;
+
+  /// No description provided for @errorCancelled.
+  ///
+  /// In fr, this message translates to:
+  /// **'Action annulée. Vous pouvez la relancer quand vous voulez.'**
+  String get errorCancelled;
+
+  /// No description provided for @homeGreetingMorning.
+  ///
+  /// In fr, this message translates to:
+  /// **'Bonjour'**
+  String get homeGreetingMorning;
+
+  /// No description provided for @homeGreetingAfternoon.
+  ///
+  /// In fr, this message translates to:
+  /// **'Bonjour'**
+  String get homeGreetingAfternoon;
+
+  /// No description provided for @homeGreetingEvening.
+  ///
+  /// In fr, this message translates to:
+  /// **'Bonsoir'**
+  String get homeGreetingEvening;
+
+  /// No description provided for @homeGreetingNamed.
+  ///
+  /// In fr, this message translates to:
+  /// **'{greeting}, {name}'**
+  String homeGreetingNamed(String greeting, String name);
+
+  /// No description provided for @homeGreetingLead.
+  ///
+  /// In fr, this message translates to:
+  /// **'{greeting},'**
+  String homeGreetingLead(String greeting);
+
+  /// No description provided for @homeSearch.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rechercher'**
+  String get homeSearch;
+
+  /// No description provided for @homeVerseSemantics.
+  ///
+  /// In fr, this message translates to:
+  /// **'Verset du jour, {reference} : {text}'**
+  String homeVerseSemantics(String reference, String text);
+
+  /// No description provided for @homeVerseHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Lire le verset en entier'**
+  String get homeVerseHint;
+
+  /// No description provided for @homeFilterAll.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tout'**
+  String get homeFilterAll;
+
+  /// No description provided for @homeFilterAudio.
+  ///
+  /// In fr, this message translates to:
+  /// **'Audio'**
+  String get homeFilterAudio;
+
+  /// No description provided for @homeFilterVideo.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vidéo'**
+  String get homeFilterVideo;
+
+  /// No description provided for @homeThemeEmptyTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pas encore de message'**
+  String get homeThemeEmptyTitle;
+
+  /// No description provided for @homeThemeEmptyMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun message n’est encore classé dans ce thème.'**
+  String get homeThemeEmptyMessage;
+
+  /// No description provided for @homeFeatured.
+  ///
+  /// In fr, this message translates to:
+  /// **'À la une'**
+  String get homeFeatured;
+
+  /// No description provided for @homeFeaturedLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'{kind, select, podcast{À LA UNE · PODCAST} series{À LA UNE · SÉRIE} other{À LA UNE}}'**
+  String homeFeaturedLabel(String kind);
+
+  /// No description provided for @homeTestimonies.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce message a touché des vies'**
+  String get homeTestimonies;
+
+  /// No description provided for @homeTestimoniesSubtitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce que des fidèles disent avoir reçu'**
+  String get homeTestimoniesSubtitle;
+
+  /// No description provided for @homeNewsFollowed.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nouveautés de vos églises'**
+  String get homeNewsFollowed;
+
+  /// No description provided for @homeNews.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nouveautés'**
+  String get homeNews;
+
+  /// No description provided for @homeSeries.
+  ///
+  /// In fr, this message translates to:
+  /// **'Séries & podcasts'**
+  String get homeSeries;
+
+  /// No description provided for @homeSeriesKind.
+  ///
+  /// In fr, this message translates to:
+  /// **'{kind, select, podcast{Podcast} other{Série}}'**
+  String homeSeriesKind(String kind);
+
+  /// No description provided for @homeShort.
+  ///
+  /// In fr, this message translates to:
+  /// **'Courts messages (< 10 min)'**
+  String get homeShort;
+
+  /// No description provided for @homeDiscoverChurches.
+  ///
+  /// In fr, this message translates to:
+  /// **'Découvrir une église'**
+  String get homeDiscoverChurches;
+
+  /// No description provided for @homeDiscoverChurchesSubtitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Une sélection différente chaque jour'**
+  String get homeDiscoverChurchesSubtitle;
+
+  /// No description provided for @homeTrending.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tendances'**
+  String get homeTrending;
+
+  /// No description provided for @homeTrendingSubtitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Les plus écoutés cette semaine'**
+  String get homeTrendingSubtitle;
+
+  /// No description provided for @homeMyProfile.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mon profil'**
+  String get homeMyProfile;
+
+  /// No description provided for @homeBackToTop.
+  ///
+  /// In fr, this message translates to:
+  /// **'Revenir en haut'**
+  String get homeBackToTop;
+
+  /// No description provided for @homeFollowTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Suivez vos églises'**
+  String get homeFollowTitle;
+
+  /// No description provided for @homeFollowMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Leurs nouveaux messages apparaîtront ici.'**
+  String get homeFollowMessage;
+
+  /// No description provided for @homeFollowAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Choisir'**
+  String get homeFollowAction;
+
+  /// No description provided for @needsTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pour ce que vous vivez'**
+  String get needsTitle;
+
+  /// No description provided for @needsTabsSemantics.
+  ///
+  /// In fr, this message translates to:
+  /// **'Besoins'**
+  String get needsTabsSemantics;
+
+  /// No description provided for @needsLoadError.
+  ///
+  /// In fr, this message translates to:
+  /// **'Impossible de charger ces messages.'**
+  String get needsLoadError;
+
+  /// No description provided for @needsEmpty.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pas encore de message pour ce besoin.'**
+  String get needsEmpty;
+
+  /// No description provided for @verseTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Verset du jour'**
+  String get verseTitle;
+
+  /// No description provided for @verseTitleUpper.
+  ///
+  /// In fr, this message translates to:
+  /// **'VERSET DU JOUR'**
+  String get verseTitleUpper;
+
+  /// No description provided for @verseQuoted.
+  ///
+  /// In fr, this message translates to:
+  /// **'« {text} »'**
+  String verseQuoted(String text);
+
+  /// No description provided for @verseQuoteOpen.
+  ///
+  /// In fr, this message translates to:
+  /// **'« '**
+  String get verseQuoteOpen;
+
+  /// No description provided for @verseQuoteClose.
+  ///
+  /// In fr, this message translates to:
+  /// **' »'**
+  String get verseQuoteClose;
+
+  /// No description provided for @verseShareText.
+  ///
+  /// In fr, this message translates to:
+  /// **'« {text} » — {reference} ({version})'**
+  String verseShareText(String text, String reference, String version);
+
+  /// No description provided for @verseShareSubject.
+  ///
+  /// In fr, this message translates to:
+  /// **'Verset du jour — {reference}'**
+  String verseShareSubject(String reference);
+
+  /// No description provided for @verseImageFailed.
+  ///
+  /// In fr, this message translates to:
+  /// **'L’image n’a pas pu être préparée : le verset est partagé en texte.'**
+  String get verseImageFailed;
+
+  /// No description provided for @verseImageShareFailed.
+  ///
+  /// In fr, this message translates to:
+  /// **'L’image n’a pas pu être partagée : le verset est partagé en texte.'**
+  String get verseImageShareFailed;
+
+  /// No description provided for @verseShareFailed.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le partage n’a pas pu s’ouvrir. Réessayez ou copiez le verset.'**
+  String get verseShareFailed;
+
+  /// No description provided for @verseCopied.
+  ///
+  /// In fr, this message translates to:
+  /// **'Verset copié.'**
+  String get verseCopied;
+
+  /// No description provided for @verseImageToShare.
+  ///
+  /// In fr, this message translates to:
+  /// **'Image à partager'**
+  String get verseImageToShare;
+
+  /// No description provided for @versePreviewSemantics.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aperçu de l’image à partager, format {format}'**
+  String versePreviewSemantics(String format);
+
+  /// No description provided for @versePreviewUnavailable.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aperçu indisponible.\nLe verset sera partagé en texte.'**
+  String get versePreviewUnavailable;
+
+  /// No description provided for @verseFormatChat.
+  ///
+  /// In fr, this message translates to:
+  /// **'Discussion'**
+  String get verseFormatChat;
+
+  /// No description provided for @verseFormatStatus.
+  ///
+  /// In fr, this message translates to:
+  /// **'Statut WhatsApp'**
+  String get verseFormatStatus;
+
+  /// No description provided for @storeTagline.
+  ///
+  /// In fr, this message translates to:
+  /// **'Écoutez les prédications de vos églises sur Eclesify'**
+  String get storeTagline;
+
+  /// No description provided for @storeComingSoon.
+  ///
+  /// In fr, this message translates to:
+  /// **'Bientôt sur l’App Store et Google Play'**
+  String get storeComingSoon;
+
+  /// No description provided for @storeDownloadLine.
+  ///
+  /// In fr, this message translates to:
+  /// **'Téléchargez l’app : {url}'**
+  String storeDownloadLine(String url);
+
+  /// No description provided for @storeMeanwhileLine.
+  ///
+  /// In fr, this message translates to:
+  /// **'En attendant : {url}'**
+  String storeMeanwhileLine(String url);
+
+  /// No description provided for @storeShareComingSoon.
+  ///
+  /// In fr, this message translates to:
+  /// **'{tagline} — bientôt sur l’App Store et Google Play. En attendant : {url}'**
+  String storeShareComingSoon(String tagline, String url);
+
+  /// No description provided for @storeShareAvailable.
+  ///
+  /// In fr, this message translates to:
+  /// **'{tagline} — téléchargez l’app : {links}'**
+  String storeShareAvailable(String tagline, String links);
+
+  /// No description provided for @welcomeSkip.
+  ///
+  /// In fr, this message translates to:
+  /// **'Passer'**
+  String get welcomeSkip;
+
+  /// No description provided for @welcomeTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Quelles églises voulez-vous suivre ?'**
+  String get welcomeTitle;
+
+  /// No description provided for @welcomeSubtitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous recevrez leurs nouveaux messages sur votre accueil. Vous pourrez changer à tout moment.'**
+  String get welcomeSubtitle;
+
+  /// No description provided for @welcomeSearch.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rechercher une église'**
+  String get welcomeSearch;
+
+  /// No description provided for @welcomeNoResult.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucune église trouvée.'**
+  String get welcomeNoResult;
+
+  /// No description provided for @welcomeChooseOne.
+  ///
+  /// In fr, this message translates to:
+  /// **'Choisissez au moins une église'**
+  String get welcomeChooseOne;
+
+  /// No description provided for @welcomeFollowAndContinue.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =1{Suivre 1 église et continuer} other{Suivre {count} églises et continuer}}'**
+  String welcomeFollowAndContinue(int count);
+
+  /// No description provided for @themeBackExplore.
+  ///
+  /// In fr, this message translates to:
+  /// **'Explorer'**
+  String get themeBackExplore;
+
+  /// No description provided for @themeStatsMessages.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =0{0 message} =1{1 message} other{{count} messages}}'**
+  String themeStatsMessages(int count);
+
+  /// No description provided for @themeStatsPastors.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =0{0 pasteur} =1{1 pasteur} other{{count} pasteurs}}'**
+  String themeStatsPastors(int count);
+
+  /// No description provided for @themeStatsSeries.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =1{1 série} other{{count} séries}}'**
+  String themeStatsSeries(int count);
+
+  /// No description provided for @themeEmptyMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Les églises n’ont pas encore classé de message dans ce thème.'**
+  String get themeEmptyMessage;
+
+  /// No description provided for @themeFormatSeries.
+  ///
+  /// In fr, this message translates to:
+  /// **'Séries & podcasts'**
+  String get themeFormatSeries;
+
+  /// No description provided for @themeFormatShort.
+  ///
+  /// In fr, this message translates to:
+  /// **'Courts messages'**
+  String get themeFormatShort;
+
+  /// No description provided for @themeFormatEmpty.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun message pour le moment'**
+  String get themeFormatEmpty;
+
+  /// No description provided for @storeAppStoreLink.
+  ///
+  /// In fr, this message translates to:
+  /// **'App Store : {url}'**
+  String storeAppStoreLink(String url);
+
+  /// No description provided for @storePlayStoreLink.
+  ///
+  /// In fr, this message translates to:
+  /// **'Google Play : {url}'**
+  String storePlayStoreLink(String url);
+
+  /// No description provided for @impactReasonConsoledLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'M’a consolé'**
+  String get impactReasonConsoledLabel;
+
+  /// No description provided for @impactReasonStrengthenedLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'M’a fortifié'**
+  String get impactReasonStrengthenedLabel;
+
+  /// No description provided for @impactReasonFreedLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'M’a libéré'**
+  String get impactReasonFreedLabel;
+
+  /// No description provided for @impactReasonMovedForwardLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'M’a fait avancer'**
+  String get impactReasonMovedForwardLabel;
+
+  /// No description provided for @impactReasonAnsweredLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'A répondu à ma question'**
+  String get impactReasonAnsweredLabel;
+
+  /// No description provided for @impactReasonConsoledShort.
+  ///
+  /// In fr, this message translates to:
+  /// **'Consolé'**
+  String get impactReasonConsoledShort;
+
+  /// No description provided for @impactReasonStrengthenedShort.
+  ///
+  /// In fr, this message translates to:
+  /// **'Fortifié'**
+  String get impactReasonStrengthenedShort;
+
+  /// No description provided for @impactReasonFreedShort.
+  ///
+  /// In fr, this message translates to:
+  /// **'Libéré'**
+  String get impactReasonFreedShort;
+
+  /// No description provided for @impactReasonMovedForwardShort.
+  ///
+  /// In fr, this message translates to:
+  /// **'A avancé'**
+  String get impactReasonMovedForwardShort;
+
+  /// No description provided for @impactReasonAnsweredShort.
+  ///
+  /// In fr, this message translates to:
+  /// **'Réponse trouvée'**
+  String get impactReasonAnsweredShort;
+
+  /// No description provided for @impactReasonConsoledCount.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =1{{count} consolé} other{{count} consolés}}'**
+  String impactReasonConsoledCount(int count);
+
+  /// No description provided for @impactReasonStrengthenedCount.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =1{{count} fortifié} other{{count} fortifiés}}'**
+  String impactReasonStrengthenedCount(int count);
+
+  /// No description provided for @impactReasonFreedCount.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =1{{count} libéré} other{{count} libérés}}'**
+  String impactReasonFreedCount(int count);
+
+  /// No description provided for @impactReasonMovedForwardCount.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =1{{count} a avancé} other{{count} ont avancé}}'**
+  String impactReasonMovedForwardCount(int count);
+
+  /// No description provided for @impactReasonAnsweredCount.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =1{{count} réponse trouvée} other{{count} réponses trouvées}}'**
+  String impactReasonAnsweredCount(int count);
+
+  /// No description provided for @impactProblemMinReasons.
+  ///
+  /// In fr, this message translates to:
+  /// **'Choisissez au moins une raison.'**
+  String get impactProblemMinReasons;
+
+  /// No description provided for @impactProblemMaxReasons.
+  ///
+  /// In fr, this message translates to:
+  /// **'Choisissez {max} raisons au plus.'**
+  String impactProblemMaxReasons(int max);
+
+  /// No description provided for @impactProblemTooShort.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =1{Encore {count} caractère pour partager votre témoignage, ou laissez la zone vide.} other{Encore {count} caractères pour partager votre témoignage, ou laissez la zone vide.}}'**
+  String impactProblemTooShort(int count);
+
+  /// No description provided for @impactProblemTooLong.
+  ///
+  /// In fr, this message translates to:
+  /// **'{max} caractères au plus.'**
+  String impactProblemTooLong(int max);
+
+  /// No description provided for @testimonyAnonymousName.
+  ///
+  /// In fr, this message translates to:
+  /// **'Un fidèle'**
+  String get testimonyAnonymousName;
+
+  /// No description provided for @impactHelpedLabelNone.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce message m’a aidé'**
+  String get impactHelpedLabelNone;
+
+  /// No description provided for @impactHelpedLabelCount.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =1{Ce message m’a aidé, {digits} personne} other{Ce message m’a aidé, {digits} personnes}}'**
+  String impactHelpedLabelCount(int count, String digits);
+
+  /// No description provided for @impactHelpedTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =1{Ce message a aidé {count} personne} other{Ce message a aidé {count} personnes}}'**
+  String impactHelpedTitle(int count);
+
+  /// No description provided for @testimonyStatusHiddenTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mis en retrait'**
+  String get testimonyStatusHiddenTitle;
+
+  /// No description provided for @testimonyStatusHiddenDetail.
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre témoignage n’est plus affiché pour le moment. Vous pouvez le reformuler ou le retirer.'**
+  String get testimonyStatusHiddenDetail;
+
+  /// No description provided for @testimonyStatusApprovedTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Publié'**
+  String get testimonyStatusApprovedTitle;
+
+  /// No description provided for @testimonyStatusApprovedDetail.
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre témoignage est visible sous ce message. Merci de l’avoir partagé.'**
+  String get testimonyStatusApprovedDetail;
+
+  /// No description provided for @testimonyStatusRejectedTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Non retenu'**
+  String get testimonyStatusRejectedTitle;
+
+  /// No description provided for @testimonyStatusRejectedDetail.
+  ///
+  /// In fr, this message translates to:
+  /// **'L’église ne l’a pas publié cette fois. Vous pouvez le reformuler.'**
+  String get testimonyStatusRejectedDetail;
+
+  /// No description provided for @testimonyStatusRejectedDetailReason.
+  ///
+  /// In fr, this message translates to:
+  /// **'L’église ne l’a pas publié : {reason} Vous pouvez le reformuler.'**
+  String testimonyStatusRejectedDetailReason(String reason);
+
+  /// No description provided for @testimonyStatusPendingTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'En relecture'**
+  String get testimonyStatusPendingTitle;
+
+  /// No description provided for @testimonyStatusPendingDetail.
+  ///
+  /// In fr, this message translates to:
+  /// **'L’église relit votre témoignage avant de le publier.'**
+  String get testimonyStatusPendingDetail;
+
+  /// No description provided for @impactThanksTestimony.
+  ///
+  /// In fr, this message translates to:
+  /// **'Merci ! Votre témoignage sera relu par l’église avant d’être publié.'**
+  String get impactThanksTestimony;
+
+  /// No description provided for @impactThanksNoTestimony.
+  ///
+  /// In fr, this message translates to:
+  /// **'Merci ! Votre retour encourage l’église et ceux qui écouteront ce message.'**
+  String get impactThanksNoTestimony;
+
+  /// No description provided for @impactMessageLogin.
+  ///
+  /// In fr, this message translates to:
+  /// **'Connectez-vous pour dire ce que ce message a fait pour vous.'**
+  String get impactMessageLogin;
+
+  /// No description provided for @impactMessageStaff.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous faites partie de l’équipe de cette église : ce sont les fidèles qui disent ici ce que le message a fait pour eux. Merci pour votre service !'**
+  String get impactMessageStaff;
+
+  /// No description provided for @impactMessageRateLimited.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous avez déjà beaucoup partagé aujourd’hui, merci ! Réessayez un peu plus tard.'**
+  String get impactMessageRateLimited;
+
+  /// No description provided for @impactMessageReported.
+  ///
+  /// In fr, this message translates to:
+  /// **'Merci, l’équipe de l’église va regarder ce témoignage.'**
+  String get impactMessageReported;
+
+  /// No description provided for @impactMessageRemoved.
+  ///
+  /// In fr, this message translates to:
+  /// **'C’est retiré. Vous pourrez revenir quand vous voulez.'**
+  String get impactMessageRemoved;
+
+  /// No description provided for @testimonyCharterFallback.
+  ///
+  /// In fr, this message translates to:
+  /// **'Les témoignages sont là pour encourager. Avant de publier, gardez en tête ces quelques repères :\n• Parlez de ce que le message a fait pour vous, avec vos mots, simplement.\n• Respectez la vie privée : pas de nom, de numéro ni de détail qui permettrait de reconnaître quelqu’un.\n• Pas de publicité, de lien, ni de propos blessants envers qui que ce soit.\n• L’église relit chaque témoignage avant de le publier ; elle peut ne pas le retenir et vous en dira la raison.\n• Vous pouvez publier anonymement : seul « Un fidèle » apparaîtra.\n• Vous gardez la main : modifiez ou retirez votre témoignage à tout moment.'**
+  String get testimonyCharterFallback;
+
+  /// No description provided for @testimonyCharterReminder.
+  ///
+  /// In fr, this message translates to:
+  /// **'Parlez de ce que le message a fait pour vous, sans nom ni détail qui permettrait de reconnaître quelqu’un. L’église relit avant de publier.'**
+  String get testimonyCharterReminder;
+
+  /// No description provided for @impactLoginReason.
+  ///
+  /// In fr, this message translates to:
+  /// **'dire ce que ce message a fait pour vous'**
+  String get impactLoginReason;
+
+  /// No description provided for @impactSheetTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Qu’est-ce que ce message a fait pour vous ?'**
+  String get impactSheetTitle;
+
+  /// No description provided for @impactReasonsMax.
+  ///
+  /// In fr, this message translates to:
+  /// **'Trois raisons au plus.'**
+  String get impactReasonsMax;
+
+  /// No description provided for @impactReasonsChoose.
+  ///
+  /// In fr, this message translates to:
+  /// **'Choisissez une à trois raisons.'**
+  String get impactReasonsChoose;
+
+  /// No description provided for @impactTestimonyPrompt.
+  ///
+  /// In fr, this message translates to:
+  /// **'Racontez en quelques mots (facultatif)'**
+  String get impactTestimonyPrompt;
+
+  /// No description provided for @impactTestimonyPlaceholder.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce que ce message a changé pour vous…'**
+  String get impactTestimonyPlaceholder;
+
+  /// No description provided for @impactTestimonyMinHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Au moins {min} caractères'**
+  String impactTestimonyMinHint(int min);
+
+  /// No description provided for @impactTestimonyRangeHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Entre {min} et {max} caractères'**
+  String impactTestimonyRangeHint(int min, int max);
+
+  /// No description provided for @impactTestimonyCounterSemantics.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count} caractères sur {max}'**
+  String impactTestimonyCounterSemantics(int count, int max);
+
+  /// No description provided for @impactAnonymous.
+  ///
+  /// In fr, this message translates to:
+  /// **'Publier anonymement'**
+  String get impactAnonymous;
+
+  /// No description provided for @impactAnonymousHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Seul « Un fidèle » apparaîtra.'**
+  String get impactAnonymousHint;
+
+  /// No description provided for @impactReadCharter.
+  ///
+  /// In fr, this message translates to:
+  /// **'Lire la charte'**
+  String get impactReadCharter;
+
+  /// No description provided for @impactSend.
+  ///
+  /// In fr, this message translates to:
+  /// **'Envoyer'**
+  String get impactSend;
+
+  /// No description provided for @impactRemoveMine.
+  ///
+  /// In fr, this message translates to:
+  /// **'Retirer mon « m’a aidé »'**
+  String get impactRemoveMine;
+
+  /// No description provided for @impactRemoveConfirmTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Retirer votre « m’a aidé » ?'**
+  String get impactRemoveConfirmTitle;
+
+  /// No description provided for @impactRemoveConfirmMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre témoignage sera retiré lui aussi. Vous pourrez revenir quand vous voulez.'**
+  String get impactRemoveConfirmMessage;
+
+  /// No description provided for @impactRemove.
+  ///
+  /// In fr, this message translates to:
+  /// **'Retirer'**
+  String get impactRemove;
+
+  /// No description provided for @testimonyCharterTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Charte des témoignages'**
+  String get testimonyCharterTitle;
+
+  /// No description provided for @testimonyReport.
+  ///
+  /// In fr, this message translates to:
+  /// **'Signaler'**
+  String get testimonyReport;
+
+  /// No description provided for @testimonyReportLoginReason.
+  ///
+  /// In fr, this message translates to:
+  /// **'signaler ce témoignage'**
+  String get testimonyReportLoginReason;
+
+  /// No description provided for @testimonyReportReasonPrivacy.
+  ///
+  /// In fr, this message translates to:
+  /// **'Il dévoile la vie privée de quelqu’un'**
+  String get testimonyReportReasonPrivacy;
+
+  /// No description provided for @testimonyReportReasonHurtful.
+  ///
+  /// In fr, this message translates to:
+  /// **'Propos blessants'**
+  String get testimonyReportReasonHurtful;
+
+  /// No description provided for @testimonyReportReasonSpam.
+  ///
+  /// In fr, this message translates to:
+  /// **'Publicité ou spam'**
+  String get testimonyReportReasonSpam;
+
+  /// No description provided for @testimonyReportReasonOther.
+  ///
+  /// In fr, this message translates to:
+  /// **'Autre raison'**
+  String get testimonyReportReasonOther;
+
+  /// No description provided for @testimonyReportTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Signaler ce témoignage'**
+  String get testimonyReportTitle;
+
+  /// No description provided for @testimonyReportMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'L’équipe de l’église le relira.'**
+  String get testimonyReportMessage;
+
+  /// No description provided for @impactDidItHelpYou.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce message vous a aidé ?'**
+  String get impactDidItHelpYou;
+
+  /// No description provided for @impactHelpedMe.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce message m’a aidé'**
+  String get impactHelpedMe;
+
+  /// No description provided for @testimoniesTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Témoignages'**
+  String get testimoniesTitle;
+
+  /// No description provided for @testimoniesEmpty.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun témoignage publié pour l’instant. Le vôtre pourrait encourager quelqu’un.'**
+  String get testimoniesEmpty;
+
+  /// No description provided for @testimoniesLoadFailed.
+  ///
+  /// In fr, this message translates to:
+  /// **'Les témoignages n’ont pas pu s’afficher. Tirez vers le bas ou réessayez dans un instant.'**
+  String get testimoniesLoadFailed;
+
+  /// No description provided for @testimoniesSeeMore.
+  ///
+  /// In fr, this message translates to:
+  /// **'Voir plus'**
+  String get testimoniesSeeMore;
+
+  /// No description provided for @impactItHelpedYou.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce message vous a aidé'**
+  String get impactItHelpedYou;
+
+  /// No description provided for @impactAddTestimony.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajouter un témoignage'**
+  String get impactAddTestimony;
+
+  /// No description provided for @impactEdit.
+  ///
+  /// In fr, this message translates to:
+  /// **'Modifier'**
+  String get impactEdit;
+
+  /// No description provided for @testimonySemantics.
+  ///
+  /// In fr, this message translates to:
+  /// **'Témoignage de {name} : {text}'**
+  String testimonySemantics(String name, String text);
+
+  /// No description provided for @testimonySemanticsWhen.
+  ///
+  /// In fr, this message translates to:
+  /// **'Témoignage de {name}, {when} : {text}'**
+  String testimonySemanticsWhen(String name, String when, String text);
+
+  /// No description provided for @testimonyMessageSemantics.
+  ///
+  /// In fr, this message translates to:
+  /// **'Message : {title}, {preacher}'**
+  String testimonyMessageSemantics(String title, String preacher);
+
+  /// No description provided for @testimonyMoreOptions.
+  ///
+  /// In fr, this message translates to:
+  /// **'Plus d’options sur ce témoignage'**
+  String get testimonyMoreOptions;
+
+  /// No description provided for @impactSeeTestimonies.
+  ///
+  /// In fr, this message translates to:
+  /// **'Voir les témoignages'**
+  String get impactSeeTestimonies;
+
+  /// No description provided for @testimonyQuote.
+  ///
+  /// In fr, this message translates to:
+  /// **'« {text} »'**
+  String testimonyQuote(String text);
+
+  /// No description provided for @commentsBadgePreacher.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pasteur'**
+  String get commentsBadgePreacher;
+
+  /// No description provided for @commentsBadgeChurchStaff.
+  ///
+  /// In fr, this message translates to:
+  /// **'Équipe de l’église'**
+  String get commentsBadgeChurchStaff;
+
+  /// No description provided for @commentsSortTop.
+  ///
+  /// In fr, this message translates to:
+  /// **'Top'**
+  String get commentsSortTop;
+
+  /// No description provided for @commentsSortRecent.
+  ///
+  /// In fr, this message translates to:
+  /// **'Récents'**
+  String get commentsSortRecent;
+
+  /// No description provided for @commentsReportSpam.
+  ///
+  /// In fr, this message translates to:
+  /// **'Spam ou publicité'**
+  String get commentsReportSpam;
+
+  /// No description provided for @commentsReportAbuse.
+  ///
+  /// In fr, this message translates to:
+  /// **'Insulte ou harcèlement'**
+  String get commentsReportAbuse;
+
+  /// No description provided for @commentsReportHate.
+  ///
+  /// In fr, this message translates to:
+  /// **'Propos haineux'**
+  String get commentsReportHate;
+
+  /// No description provided for @commentsReportOffTopic.
+  ///
+  /// In fr, this message translates to:
+  /// **'Hors sujet'**
+  String get commentsReportOffTopic;
+
+  /// No description provided for @commentsReportOther.
+  ///
+  /// In fr, this message translates to:
+  /// **'Autre raison'**
+  String get commentsReportOther;
+
+  /// No description provided for @commentsAuthorFallback.
+  ///
+  /// In fr, this message translates to:
+  /// **'Fidèle'**
+  String get commentsAuthorFallback;
+
+  /// No description provided for @commentsErrorTooLong.
+  ///
+  /// In fr, this message translates to:
+  /// **'Un commentaire compte jusqu’à {max} caractères et 2 liens. Ajustez-le puis réessayez.'**
+  String commentsErrorTooLong(int max);
+
+  /// No description provided for @commentsErrorClosed.
+  ///
+  /// In fr, this message translates to:
+  /// **'Les commentaires ne sont pas ouverts ici, mais vous pouvez toujours écouter et partager ce message.'**
+  String get commentsErrorClosed;
+
+  /// No description provided for @commentsErrorGone.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce commentaire n’est plus disponible.'**
+  String get commentsErrorGone;
+
+  /// No description provided for @commentsErrorDuplicate.
+  ///
+  /// In fr, this message translates to:
+  /// **'C’est noté : ce commentaire est déjà publié.'**
+  String get commentsErrorDuplicate;
+
+  /// No description provided for @commentsErrorRateLimited.
+  ///
+  /// In fr, this message translates to:
+  /// **'Doucement 🙂 Patientez quelques minutes avant de commenter à nouveau.'**
+  String get commentsErrorRateLimited;
+
+  /// No description provided for @commentsMe.
+  ///
+  /// In fr, this message translates to:
+  /// **'Moi'**
+  String get commentsMe;
+
+  /// No description provided for @commentsGuest.
+  ///
+  /// In fr, this message translates to:
+  /// **'Invité'**
+  String get commentsGuest;
+
+  /// No description provided for @commentsLoginReason.
+  ///
+  /// In fr, this message translates to:
+  /// **'commenter'**
+  String get commentsLoginReason;
+
+  /// No description provided for @commentsPosted.
+  ///
+  /// In fr, this message translates to:
+  /// **'Commentaire publié.'**
+  String get commentsPosted;
+
+  /// No description provided for @commentsReplyPosted.
+  ///
+  /// In fr, this message translates to:
+  /// **'Réponse publiée.'**
+  String get commentsReplyPosted;
+
+  /// No description provided for @commentsEdited.
+  ///
+  /// In fr, this message translates to:
+  /// **'Commentaire modifié.'**
+  String get commentsEdited;
+
+  /// No description provided for @commentsLikeLoginReason.
+  ///
+  /// In fr, this message translates to:
+  /// **'aimer ce commentaire'**
+  String get commentsLikeLoginReason;
+
+  /// No description provided for @commentsDeleteTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Supprimer ce commentaire ?'**
+  String get commentsDeleteTitle;
+
+  /// No description provided for @commentsDeleteMine.
+  ///
+  /// In fr, this message translates to:
+  /// **'Il sera retiré pour tout le monde.'**
+  String get commentsDeleteMine;
+
+  /// No description provided for @commentsDeleteOther.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le commentaire de {name} sera retiré pour tout le monde.'**
+  String commentsDeleteOther(String name);
+
+  /// No description provided for @commentsDeleted.
+  ///
+  /// In fr, this message translates to:
+  /// **'Commentaire supprimé.'**
+  String get commentsDeleted;
+
+  /// No description provided for @commentsReportLoginReason.
+  ///
+  /// In fr, this message translates to:
+  /// **'signaler un commentaire'**
+  String get commentsReportLoginReason;
+
+  /// No description provided for @commentsReportTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Signaler ce commentaire'**
+  String get commentsReportTitle;
+
+  /// No description provided for @commentsReportMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pourquoi ce commentaire pose-t-il problème ? L’équipe de l’église sera prévenue.'**
+  String get commentsReportMessage;
+
+  /// No description provided for @commentsReported.
+  ///
+  /// In fr, this message translates to:
+  /// **'Merci, le commentaire a été signalé.'**
+  String get commentsReported;
+
+  /// No description provided for @commentsEdit.
+  ///
+  /// In fr, this message translates to:
+  /// **'Modifier'**
+  String get commentsEdit;
+
+  /// No description provided for @commentsReport.
+  ///
+  /// In fr, this message translates to:
+  /// **'Signaler'**
+  String get commentsReport;
+
+  /// No description provided for @commentsTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Commentaires'**
+  String get commentsTitle;
+
+  /// No description provided for @commentsCloseSemantics.
+  ///
+  /// In fr, this message translates to:
+  /// **'Fermer les commentaires'**
+  String get commentsCloseSemantics;
+
+  /// No description provided for @commentsSoonTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Commentaires bientôt disponibles'**
+  String get commentsSoonTitle;
+
+  /// No description provided for @commentsSoonMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous pourrez bientôt réagir à ce message.'**
+  String get commentsSoonMessage;
+
+  /// No description provided for @commentsLoadingTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Les commentaires arrivent dans un instant'**
+  String get commentsLoadingTitle;
+
+  /// No description provided for @commentsDisabledTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Les commentaires sont désactivés'**
+  String get commentsDisabledTitle;
+
+  /// No description provided for @commentsDisabledMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'L’église a désactivé les commentaires pour ce message.'**
+  String get commentsDisabledMessage;
+
+  /// No description provided for @commentsEmptyTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Soyez le premier à commenter'**
+  String get commentsEmptyTitle;
+
+  /// No description provided for @commentsEmptyMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Partagez ce que ce message vous a apporté.'**
+  String get commentsEmptyMessage;
+
+  /// No description provided for @commentsHideReplies.
+  ///
+  /// In fr, this message translates to:
+  /// **'Masquer les réponses'**
+  String get commentsHideReplies;
+
+  /// No description provided for @commentsShowReplies.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =1{Voir 1 réponse} other{Voir {count} réponses}}'**
+  String commentsShowReplies(int count);
+
+  /// No description provided for @commentsEditing.
+  ///
+  /// In fr, this message translates to:
+  /// **'Modification du commentaire'**
+  String get commentsEditing;
+
+  /// No description provided for @commentsReplyingTo.
+  ///
+  /// In fr, this message translates to:
+  /// **'Réponse à {name}'**
+  String commentsReplyingTo(String name);
+
+  /// No description provided for @commentsInputGuest.
+  ///
+  /// In fr, this message translates to:
+  /// **'Connectez-vous pour commenter'**
+  String get commentsInputGuest;
+
+  /// No description provided for @commentsInputPlaceholder.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajouter un commentaire…'**
+  String get commentsInputPlaceholder;
+
+  /// No description provided for @commentsSaveEdit.
+  ///
+  /// In fr, this message translates to:
+  /// **'Enregistrer la modification'**
+  String get commentsSaveEdit;
+
+  /// No description provided for @commentsPublish.
+  ///
+  /// In fr, this message translates to:
+  /// **'Publier le commentaire'**
+  String get commentsPublish;
+
+  /// No description provided for @commentsDeletedBody.
+  ///
+  /// In fr, this message translates to:
+  /// **'Commentaire supprimé'**
+  String get commentsDeletedBody;
+
+  /// No description provided for @commentsEditedTag.
+  ///
+  /// In fr, this message translates to:
+  /// **'modifié'**
+  String get commentsEditedTag;
+
+  /// No description provided for @commentsPinned.
+  ///
+  /// In fr, this message translates to:
+  /// **'Épinglé'**
+  String get commentsPinned;
+
+  /// No description provided for @commentsSending.
+  ///
+  /// In fr, this message translates to:
+  /// **'Envoi…'**
+  String get commentsSending;
+
+  /// No description provided for @commentsLess.
+  ///
+  /// In fr, this message translates to:
+  /// **'Moins'**
+  String get commentsLess;
+
+  /// No description provided for @commentsReadMore.
+  ///
+  /// In fr, this message translates to:
+  /// **'Lire la suite'**
+  String get commentsReadMore;
+
+  /// No description provided for @commentsUnlike.
+  ///
+  /// In fr, this message translates to:
+  /// **'Je n’aime plus ce commentaire'**
+  String get commentsUnlike;
+
+  /// No description provided for @commentsLike.
+  ///
+  /// In fr, this message translates to:
+  /// **'J’aime ce commentaire'**
+  String get commentsLike;
+
+  /// No description provided for @commentsReply.
+  ///
+  /// In fr, this message translates to:
+  /// **'Répondre'**
+  String get commentsReply;
+
+  /// No description provided for @commentsActions.
+  ///
+  /// In fr, this message translates to:
+  /// **'Actions du commentaire'**
+  String get commentsActions;
+
+  /// No description provided for @commentsCountSemantics.
+  ///
+  /// In fr, this message translates to:
+  /// **'Commentaires, {count}'**
+  String commentsCountSemantics(int count);
+
+  /// No description provided for @seedStepRequestSent.
+  ///
+  /// In fr, this message translates to:
+  /// **'Demande envoyée à {method}'**
+  String seedStepRequestSent(String method);
+
+  /// No description provided for @seedStepConfirmCode.
+  ///
+  /// In fr, this message translates to:
+  /// **'Confirmez avec votre code secret'**
+  String get seedStepConfirmCode;
+
+  /// No description provided for @seedStepReceiptSms.
+  ///
+  /// In fr, this message translates to:
+  /// **'Reçu envoyé par SMS'**
+  String get seedStepReceiptSms;
+
+  /// No description provided for @seedTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Semence'**
+  String get seedTitle;
+
+  /// No description provided for @seedStepOf.
+  ///
+  /// In fr, this message translates to:
+  /// **'Étape {step} sur {total}'**
+  String seedStepOf(int step, int total);
+
+  /// No description provided for @seedSimulateConfirm.
+  ///
+  /// In fr, this message translates to:
+  /// **'Simuler la confirmation du paiement'**
+  String get seedSimulateConfirm;
+
+  /// No description provided for @seedValidateOnPhone.
+  ///
+  /// In fr, this message translates to:
+  /// **'Validez le paiement sur votre téléphone'**
+  String get seedValidateOnPhone;
+
+  /// No description provided for @seedPendingRequestBefore.
+  ///
+  /// In fr, this message translates to:
+  /// **'{method} vous envoie une demande de '**
+  String seedPendingRequestBefore(String method);
+
+  /// No description provided for @seedPendingRequestAfter.
+  ///
+  /// In fr, this message translates to:
+  /// **'. Saisissez votre code secret pour confirmer.'**
+  String get seedPendingRequestAfter;
+
+  /// No description provided for @seedWaiting.
+  ///
+  /// In fr, this message translates to:
+  /// **'En attente de votre confirmation · {time}'**
+  String seedWaiting(String time);
+
+  /// No description provided for @seedResend.
+  ///
+  /// In fr, this message translates to:
+  /// **'Je n’ai rien reçu : renvoyer la demande'**
+  String get seedResend;
+
+  /// No description provided for @seedDemoBanner.
+  ///
+  /// In fr, this message translates to:
+  /// **'Démonstration : aucun paiement réel. Touchez le téléphone pour simuler la validation.'**
+  String get seedDemoBanner;
+
+  /// No description provided for @seedReceiptAmount.
+  ///
+  /// In fr, this message translates to:
+  /// **'Montant'**
+  String get seedReceiptAmount;
+
+  /// No description provided for @seedReceiptRecipient.
+  ///
+  /// In fr, this message translates to:
+  /// **'Bénéficiaire'**
+  String get seedReceiptRecipient;
+
+  /// No description provided for @seedReceiptFor.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pour'**
+  String get seedReceiptFor;
+
+  /// No description provided for @seedReceiptMethod.
+  ///
+  /// In fr, this message translates to:
+  /// **'Moyen'**
+  String get seedReceiptMethod;
+
+  /// No description provided for @seedReceiptDate.
+  ///
+  /// In fr, this message translates to:
+  /// **'Date'**
+  String get seedReceiptDate;
+
+  /// No description provided for @seedReceiptReference.
+  ///
+  /// In fr, this message translates to:
+  /// **'Référence'**
+  String get seedReceiptReference;
+
+  /// No description provided for @seedReceiptDateTime.
+  ///
+  /// In fr, this message translates to:
+  /// **'{date} à {time}'**
+  String seedReceiptDateTime(String date, String time);
+
+  /// No description provided for @seedSuccessTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Merci, votre semence est reçue'**
+  String get seedSuccessTitle;
+
+  /// No description provided for @seedSuccessBlessing.
+  ///
+  /// In fr, this message translates to:
+  /// **'Que Dieu vous bénisse. Un reçu vous a été envoyé par SMS.'**
+  String get seedSuccessBlessing;
+
+  /// No description provided for @seedSuccessDemo.
+  ///
+  /// In fr, this message translates to:
+  /// **'(Démonstration : aucun paiement réel.)'**
+  String get seedSuccessDemo;
+
+  /// No description provided for @seedShareReceipt.
+  ///
+  /// In fr, this message translates to:
+  /// **'Partager le reçu'**
+  String get seedShareReceipt;
+
+  /// No description provided for @seedShareReceiptSoon.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le partage du reçu arrive avec les paiements réels.'**
+  String get seedShareReceiptSoon;
+
+  /// No description provided for @seedResumeListening.
+  ///
+  /// In fr, this message translates to:
+  /// **'Reprendre l’écoute'**
+  String get seedResumeListening;
+
+  /// No description provided for @seedFailedTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre semence n’est pas encore partie'**
+  String get seedFailedTitle;
+
+  /// No description provided for @seedFailedReason.
+  ///
+  /// In fr, this message translates to:
+  /// **'La demande a expiré ou a été refusée par {method}. '**
+  String seedFailedReason(String method);
+
+  /// No description provided for @seedFailedNoCharge.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun montant n’a été débité.'**
+  String get seedFailedNoCharge;
+
+  /// No description provided for @seedFailedAdvice.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vérifiez votre solde et que votre téléphone est allumé, puis réessayez. Vous pouvez aussi choisir un autre moyen de paiement.'**
+  String get seedFailedAdvice;
+
+  /// No description provided for @seedChooseOtherMethod.
+  ///
+  /// In fr, this message translates to:
+  /// **'Choisir un autre moyen'**
+  String get seedChooseOtherMethod;
+
+  /// No description provided for @seedDuringLive.
+  ///
+  /// In fr, this message translates to:
+  /// **'Semer pendant ce direct'**
+  String get seedDuringLive;
+
+  /// No description provided for @seedForMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Semer pour ce message'**
+  String get seedForMessage;
+
+  /// No description provided for @seedAmount.
+  ///
+  /// In fr, this message translates to:
+  /// **'Montant'**
+  String get seedAmount;
+
+  /// No description provided for @seedOtherAmount.
+  ///
+  /// In fr, this message translates to:
+  /// **'Autre montant'**
+  String get seedOtherAmount;
+
+  /// No description provided for @seedAmountRange.
+  ///
+  /// In fr, this message translates to:
+  /// **'Entre {min} et {max}.'**
+  String seedAmountRange(String min, String max);
+
+  /// No description provided for @seedPaymentMethod.
+  ///
+  /// In fr, this message translates to:
+  /// **'Moyen de paiement'**
+  String get seedPaymentMethod;
+
+  /// No description provided for @seedMessagePlaceholder.
+  ///
+  /// In fr, this message translates to:
+  /// **'Un mot pour le prédicateur (facultatif)'**
+  String get seedMessagePlaceholder;
+
+  /// No description provided for @seedSowAmount.
+  ///
+  /// In fr, this message translates to:
+  /// **'Semer {amount}'**
+  String seedSowAmount(String amount);
+
+  /// No description provided for @seedLoginReason.
+  ///
+  /// In fr, this message translates to:
+  /// **'semer'**
+  String get seedLoginReason;
+
+  /// No description provided for @seedSecureFooter.
+  ///
+  /// In fr, this message translates to:
+  /// **'Paiement sécurisé par FineoPay. Un reçu vous est envoyé.\nVotre semence va à : {church}.'**
+  String seedSecureFooter(String church);
+
+  /// No description provided for @mySeedsTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mes semences'**
+  String get mySeedsTitle;
+
+  /// No description provided for @mySeedsTotalYear.
+  ///
+  /// In fr, this message translates to:
+  /// **'Total semé en {year}'**
+  String mySeedsTotalYear(String year);
+
+  /// No description provided for @mySeedsCount.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =0{0 semence} =1{1 semence} other{{count} semences}}'**
+  String mySeedsCount(int count);
+
+  /// No description provided for @mySeedsChurches.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =0{0 église} =1{1 église} other{{count} églises}}'**
+  String mySeedsChurches(int count);
+
+  /// No description provided for @mySeedsEmpty.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vos semences et leurs reçus apparaîtront ici.'**
+  String get mySeedsEmpty;
+
+  /// No description provided for @mySeedsReceived.
+  ///
+  /// In fr, this message translates to:
+  /// **'Reçue'**
+  String get mySeedsReceived;
+
+  /// No description provided for @mySeedsFailed.
+  ///
+  /// In fr, this message translates to:
+  /// **'Non aboutie'**
+  String get mySeedsFailed;
+
+  /// No description provided for @mySeedsDemo.
+  ///
+  /// In fr, this message translates to:
+  /// **'Démonstration : ces semences sont enregistrées sur ce téléphone, sans paiement réel.'**
+  String get mySeedsDemo;
+
+  /// No description provided for @playerHeaderNowPlaying.
+  ///
+  /// In fr, this message translates to:
+  /// **'EN LECTURE'**
+  String get playerHeaderNowPlaying;
+
+  /// No description provided for @playerHeaderPodcast.
+  ///
+  /// In fr, this message translates to:
+  /// **'PODCAST'**
+  String get playerHeaderPodcast;
+
+  /// No description provided for @playerHeaderSeries.
+  ///
+  /// In fr, this message translates to:
+  /// **'SÉRIE'**
+  String get playerHeaderSeries;
+
+  /// No description provided for @playerCollapse.
+  ///
+  /// In fr, this message translates to:
+  /// **'Réduire le lecteur'**
+  String get playerCollapse;
+
+  /// No description provided for @playerStop.
+  ///
+  /// In fr, this message translates to:
+  /// **'Fermer la lecture'**
+  String get playerStop;
+
+  /// No description provided for @playerPreviousEpisode.
+  ///
+  /// In fr, this message translates to:
+  /// **'Épisode précédent'**
+  String get playerPreviousEpisode;
+
+  /// No description provided for @playerNextEpisode.
+  ///
+  /// In fr, this message translates to:
+  /// **'Épisode suivant'**
+  String get playerNextEpisode;
+
+  /// No description provided for @playerSkipBack.
+  ///
+  /// In fr, this message translates to:
+  /// **'Reculer de {seconds} secondes'**
+  String playerSkipBack(int seconds);
+
+  /// No description provided for @playerSkipForward.
+  ///
+  /// In fr, this message translates to:
+  /// **'Avancer de {seconds} secondes'**
+  String playerSkipForward(int seconds);
+
+  /// No description provided for @playerPause.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pause'**
+  String get playerPause;
+
+  /// No description provided for @playerPlay.
+  ///
+  /// In fr, this message translates to:
+  /// **'Lecture'**
+  String get playerPlay;
+
+  /// No description provided for @playerReplay.
+  ///
+  /// In fr, this message translates to:
+  /// **'Revoir'**
+  String get playerReplay;
+
+  /// No description provided for @playerSpeedShort.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vitesse'**
+  String get playerSpeedShort;
+
+  /// No description provided for @playerSpeedSemantics.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vitesse de lecture : {speed}'**
+  String playerSpeedSemantics(String speed);
+
+  /// No description provided for @playerSpeedValueSemantics.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vitesse {speed}'**
+  String playerSpeedValueSemantics(String speed);
+
+  /// No description provided for @playerSleepEndShort.
+  ///
+  /// In fr, this message translates to:
+  /// **'Fin épisode'**
+  String get playerSleepEndShort;
+
+  /// No description provided for @playerSleepSemantics.
+  ///
+  /// In fr, this message translates to:
+  /// **'Minuteur de sommeil : {state}'**
+  String playerSleepSemantics(String state);
+
+  /// No description provided for @playerSleepOffSemantics.
+  ///
+  /// In fr, this message translates to:
+  /// **'Minuteur de sommeil : désactivé'**
+  String get playerSleepOffSemantics;
+
+  /// No description provided for @playerSleepShort.
+  ///
+  /// In fr, this message translates to:
+  /// **'Minuteur'**
+  String get playerSleepShort;
+
+  /// No description provided for @playerLoopShort.
+  ///
+  /// In fr, this message translates to:
+  /// **'Boucle'**
+  String get playerLoopShort;
+
+  /// No description provided for @playerLoopOnSemantics.
+  ///
+  /// In fr, this message translates to:
+  /// **'Lecture en boucle : activée'**
+  String get playerLoopOnSemantics;
+
+  /// No description provided for @playerLoopOffSemantics.
+  ///
+  /// In fr, this message translates to:
+  /// **'Lecture en boucle : désactivée'**
+  String get playerLoopOffSemantics;
+
+  /// No description provided for @playerUpNextShort.
+  ///
+  /// In fr, this message translates to:
+  /// **'À suivre'**
+  String get playerUpNextShort;
+
+  /// No description provided for @playerQueue.
+  ///
+  /// In fr, this message translates to:
+  /// **'File d’attente'**
+  String get playerQueue;
+
+  /// No description provided for @playerMoreShort.
+  ///
+  /// In fr, this message translates to:
+  /// **'Plus'**
+  String get playerMoreShort;
+
+  /// No description provided for @playerMoreOptions.
+  ///
+  /// In fr, this message translates to:
+  /// **'Plus d’options'**
+  String get playerMoreOptions;
+
+  /// No description provided for @playerSow.
+  ///
+  /// In fr, this message translates to:
+  /// **'Semer'**
+  String get playerSow;
+
+  /// No description provided for @playerSowHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce message m’a touché : faire un don'**
+  String get playerSowHint;
+
+  /// No description provided for @playerUnlike.
+  ///
+  /// In fr, this message translates to:
+  /// **'Je n’aime plus'**
+  String get playerUnlike;
+
+  /// No description provided for @playerLike.
+  ///
+  /// In fr, this message translates to:
+  /// **'J’aime'**
+  String get playerLike;
+
+  /// No description provided for @playerLikeOne.
+  ///
+  /// In fr, this message translates to:
+  /// **'mention J’aime'**
+  String get playerLikeOne;
+
+  /// No description provided for @playerLikeMany.
+  ///
+  /// In fr, this message translates to:
+  /// **'mentions J’aime'**
+  String get playerLikeMany;
+
+  /// No description provided for @playerFollowReason.
+  ///
+  /// In fr, this message translates to:
+  /// **'suivre {name}'**
+  String playerFollowReason(String name);
+
+  /// No description provided for @playerShareOne.
+  ///
+  /// In fr, this message translates to:
+  /// **'partage'**
+  String get playerShareOne;
+
+  /// No description provided for @playerShareMany.
+  ///
+  /// In fr, this message translates to:
+  /// **'partages'**
+  String get playerShareMany;
+
+  /// No description provided for @playerAvailableOffline.
+  ///
+  /// In fr, this message translates to:
+  /// **'Disponible hors ligne'**
+  String get playerAvailableOffline;
+
+  /// No description provided for @playerDownload.
+  ///
+  /// In fr, this message translates to:
+  /// **'Télécharger'**
+  String get playerDownload;
+
+  /// No description provided for @playerDownloadWithSize.
+  ///
+  /// In fr, this message translates to:
+  /// **'Télécharger, {size}'**
+  String playerDownloadWithSize(String size);
+
+  /// No description provided for @playerDownloadOne.
+  ///
+  /// In fr, this message translates to:
+  /// **'téléchargement'**
+  String get playerDownloadOne;
+
+  /// No description provided for @playerDownloadMany.
+  ///
+  /// In fr, this message translates to:
+  /// **'téléchargements'**
+  String get playerDownloadMany;
+
+  /// No description provided for @playerDownloadedOffline.
+  ///
+  /// In fr, this message translates to:
+  /// **'Téléchargé, disponible hors ligne'**
+  String get playerDownloadedOffline;
+
+  /// No description provided for @playerViewMinistry.
+  ///
+  /// In fr, this message translates to:
+  /// **'{name}, voir le ministère'**
+  String playerViewMinistry(String name);
+
+  /// No description provided for @playerViewPastor.
+  ///
+  /// In fr, this message translates to:
+  /// **'{name}, voir le pasteur'**
+  String playerViewPastor(String name);
+
+  /// No description provided for @playerReadLess.
+  ///
+  /// In fr, this message translates to:
+  /// **'Moins'**
+  String get playerReadLess;
+
+  /// No description provided for @playerReadMore.
+  ///
+  /// In fr, this message translates to:
+  /// **'Plus'**
+  String get playerReadMore;
+
+  /// No description provided for @playerUnavailable.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce message n’est plus disponible.'**
+  String get playerUnavailable;
+
+  /// No description provided for @playerEpisodeNumber.
+  ///
+  /// In fr, this message translates to:
+  /// **'Épisode {number}'**
+  String playerEpisodeNumber(int number);
+
+  /// No description provided for @playerVideo.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vidéo'**
+  String get playerVideo;
+
+  /// No description provided for @playerAudio.
+  ///
+  /// In fr, this message translates to:
+  /// **'Audio'**
+  String get playerAudio;
+
+  /// No description provided for @playerCurrent.
+  ///
+  /// In fr, this message translates to:
+  /// **'En cours'**
+  String get playerCurrent;
+
+  /// No description provided for @playerCurrentMeta.
+  ///
+  /// In fr, this message translates to:
+  /// **'En cours · {meta}'**
+  String playerCurrentMeta(String meta);
+
+  /// No description provided for @playbackSpeedTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vitesse de lecture'**
+  String get playbackSpeedTitle;
+
+  /// No description provided for @playbackSpeedSubtitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mémorisée pour l’audio et la vidéo'**
+  String get playbackSpeedSubtitle;
+
+  /// No description provided for @playbackSpeedSlower.
+  ///
+  /// In fr, this message translates to:
+  /// **'Plus lent'**
+  String get playbackSpeedSlower;
+
+  /// No description provided for @playbackSpeedFaster.
+  ///
+  /// In fr, this message translates to:
+  /// **'Plus rapide'**
+  String get playbackSpeedFaster;
+
+  /// No description provided for @playbackSpeedNormal.
+  ///
+  /// In fr, this message translates to:
+  /// **'Normale'**
+  String get playbackSpeedNormal;
+
+  /// No description provided for @playbackSkipTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Durée des sauts'**
+  String get playbackSkipTitle;
+
+  /// No description provided for @playbackSkipSubtitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Boutons du lecteur et double-touche sur la vidéo'**
+  String get playbackSkipSubtitle;
+
+  /// No description provided for @playbackSkipBackBy.
+  ///
+  /// In fr, this message translates to:
+  /// **'Reculer de'**
+  String get playbackSkipBackBy;
+
+  /// No description provided for @playbackSkipForwardBy.
+  ///
+  /// In fr, this message translates to:
+  /// **'Avancer de'**
+  String get playbackSkipForwardBy;
+
+  /// No description provided for @sleepTimerTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Minuteur de sommeil'**
+  String get sleepTimerTitle;
+
+  /// No description provided for @sleepStopEndOfEpisode.
+  ///
+  /// In fr, this message translates to:
+  /// **'Arrêt à la fin de l’épisode'**
+  String get sleepStopEndOfEpisode;
+
+  /// No description provided for @sleepStopEndOfEpisodeIn.
+  ///
+  /// In fr, this message translates to:
+  /// **'Arrêt à la fin de l’épisode, dans {time}'**
+  String sleepStopEndOfEpisodeIn(String time);
+
+  /// No description provided for @sleepStopIn.
+  ///
+  /// In fr, this message translates to:
+  /// **'Arrêt dans {time}'**
+  String sleepStopIn(String time);
+
+  /// No description provided for @sleepHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'La lecture se mettra en pause toute seule.'**
+  String get sleepHint;
+
+  /// No description provided for @sleepMinutes.
+  ///
+  /// In fr, this message translates to:
+  /// **'{minutes} minutes'**
+  String sleepMinutes(int minutes);
+
+  /// No description provided for @sleepEndOfEpisode.
+  ///
+  /// In fr, this message translates to:
+  /// **'Fin de l’épisode'**
+  String get sleepEndOfEpisode;
+
+  /// No description provided for @sleepTurnOff.
+  ///
+  /// In fr, this message translates to:
+  /// **'Désactiver le minuteur'**
+  String get sleepTurnOff;
+
+  /// No description provided for @sleepOff.
+  ///
+  /// In fr, this message translates to:
+  /// **'Désactivé'**
+  String get sleepOff;
+
+  /// No description provided for @playbackAutoplay.
+  ///
+  /// In fr, this message translates to:
+  /// **'Lecture automatique'**
+  String get playbackAutoplay;
+
+  /// No description provided for @playbackAutoplayDetail.
+  ///
+  /// In fr, this message translates to:
+  /// **'Enchaîne l’épisode suivant de la série'**
+  String get playbackAutoplayDetail;
+
+  /// No description provided for @playbackQueueNoSeries.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce message ne fait pas partie d’une série : rien à enchaîner.'**
+  String get playbackQueueNoSeries;
+
+  /// No description provided for @playbackQueueOffline.
+  ///
+  /// In fr, this message translates to:
+  /// **'Les épisodes s’afficheront dès le retour de la connexion.'**
+  String get playbackQueueOffline;
+
+  /// No description provided for @playbackSettingsTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Réglages de lecture'**
+  String get playbackSettingsTitle;
+
+  /// No description provided for @playbackQuality.
+  ///
+  /// In fr, this message translates to:
+  /// **'Qualité'**
+  String get playbackQuality;
+
+  /// No description provided for @playbackLoop.
+  ///
+  /// In fr, this message translates to:
+  /// **'Lecture en boucle'**
+  String get playbackLoop;
+
+  /// No description provided for @playbackLoopDetail.
+  ///
+  /// In fr, this message translates to:
+  /// **'Reprend le message au début à la fin'**
+  String get playbackLoopDetail;
+
+  /// No description provided for @playbackCloseVideo.
+  ///
+  /// In fr, this message translates to:
+  /// **'Fermer la vidéo'**
+  String get playbackCloseVideo;
+
+  /// No description provided for @playbackStop.
+  ///
+  /// In fr, this message translates to:
+  /// **'Arrêter la lecture'**
+  String get playbackStop;
+
+  /// No description provided for @playbackLabelValue.
+  ///
+  /// In fr, this message translates to:
+  /// **'{label} : {value}'**
+  String playbackLabelValue(String label, String value);
+
+  /// No description provided for @playbackQualityTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Qualité de la vidéo'**
+  String get playbackQualityTitle;
+
+  /// No description provided for @playbackQualityMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Les prédications sont diffusées en 480p, une qualité adaptée aux données mobiles. Aucune autre qualité n’est proposée pour l’instant.'**
+  String get playbackQualityMessage;
+
+  /// No description provided for @playbackTestimonies.
+  ///
+  /// In fr, this message translates to:
+  /// **'Témoignages'**
+  String get playbackTestimonies;
+
+  /// No description provided for @playbackHelpedCount.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =1{{formatted} aidé} other{{formatted} aidés}}'**
+  String playbackHelpedCount(int count, String formatted);
+
+  /// No description provided for @playbackRemoveFromPhone.
+  ///
+  /// In fr, this message translates to:
+  /// **'Retirer du téléphone'**
+  String get playbackRemoveFromPhone;
+
+  /// No description provided for @playbackOffline.
+  ///
+  /// In fr, this message translates to:
+  /// **'Hors ligne'**
+  String get playbackOffline;
+
+  /// No description provided for @playbackViewMinistry.
+  ///
+  /// In fr, this message translates to:
+  /// **'Voir le ministère'**
+  String get playbackViewMinistry;
+
+  /// No description provided for @playbackViewSeries.
+  ///
+  /// In fr, this message translates to:
+  /// **'Voir la série'**
+  String get playbackViewSeries;
+
+  /// No description provided for @playbackRemovedFromPhone.
+  ///
+  /// In fr, this message translates to:
+  /// **'Retiré du téléphone.'**
+  String get playbackRemovedFromPhone;
+
+  /// No description provided for @videoListens.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =1{{formatted} écoute} other{{formatted} écoutes}}'**
+  String videoListens(int count, String formatted);
+
+  /// No description provided for @videoDescription.
+  ///
+  /// In fr, this message translates to:
+  /// **'Description'**
+  String get videoDescription;
+
+  /// No description provided for @videoNoDescription.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucune description.'**
+  String get videoNoDescription;
+
+  /// No description provided for @videoPosterOf.
+  ///
+  /// In fr, this message translates to:
+  /// **'Affiche de « {title} »'**
+  String videoPosterOf(String title);
+
+  /// No description provided for @videoSettings.
+  ///
+  /// In fr, this message translates to:
+  /// **'Réglages'**
+  String get videoSettings;
+
+  /// No description provided for @videoExitFullscreen.
+  ///
+  /// In fr, this message translates to:
+  /// **'Quitter le plein écran'**
+  String get videoExitFullscreen;
+
+  /// No description provided for @videoFullscreen.
+  ///
+  /// In fr, this message translates to:
+  /// **'Plein écran'**
+  String get videoFullscreen;
+
+  /// No description provided for @videoUnlockOrientation.
+  ///
+  /// In fr, this message translates to:
+  /// **'Déverrouiller l’orientation'**
+  String get videoUnlockOrientation;
+
+  /// No description provided for @videoLockOrientation.
+  ///
+  /// In fr, this message translates to:
+  /// **'Verrouiller l’orientation'**
+  String get videoLockOrientation;
+
+  /// No description provided for @videoPosition.
+  ///
+  /// In fr, this message translates to:
+  /// **'Position de lecture'**
+  String get videoPosition;
+
+  /// No description provided for @videoPositionValue.
+  ///
+  /// In fr, this message translates to:
+  /// **'{position} sur {duration}'**
+  String videoPositionValue(String position, String duration);
+
+  /// No description provided for @videoAudioOnlyOnBack.
+  ///
+  /// In fr, this message translates to:
+  /// **'Audio seul activé : revenir à la vidéo'**
+  String get videoAudioOnlyOnBack;
+
+  /// No description provided for @videoListenAudioOnly.
+  ///
+  /// In fr, this message translates to:
+  /// **'Écouter en audio seul'**
+  String get videoListenAudioOnly;
+
+  /// No description provided for @videoNoAudioTrack.
+  ///
+  /// In fr, this message translates to:
+  /// **'Cette vidéo n’a pas de son à écouter seul.'**
+  String get videoNoAudioTrack;
+
+  /// No description provided for @videoSleepTimer.
+  ///
+  /// In fr, this message translates to:
+  /// **'Minuteur de sommeil'**
+  String get videoSleepTimer;
+
+  /// No description provided for @videoAudioOnly.
+  ///
+  /// In fr, this message translates to:
+  /// **'Audio seul'**
+  String get videoAudioOnly;
+
+  /// No description provided for @videoAudioOnlyHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vidéo coupée pour économiser vos données. L’écoute continue écran verrouillé.'**
+  String get videoAudioOnlyHint;
+
+  /// No description provided for @videoUpNext.
+  ///
+  /// In fr, this message translates to:
+  /// **'À suivre'**
+  String get videoUpNext;
+
+  /// No description provided for @videoSeriesEpisodes.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =1{{title} · 1 épisode} other{{title} · {count} épisodes}}'**
+  String videoSeriesEpisodes(String title, int count);
+
+  /// No description provided for @videoAutoplayShort.
+  ///
+  /// In fr, this message translates to:
+  /// **'Lecture auto'**
+  String get videoAutoplayShort;
+
+  /// No description provided for @videoOrientationLocked.
+  ///
+  /// In fr, this message translates to:
+  /// **'Orientation verrouillée.'**
+  String get videoOrientationLocked;
+
+  /// No description provided for @videoOrientationFollows.
+  ///
+  /// In fr, this message translates to:
+  /// **'L’image suit la rotation du téléphone.'**
+  String get videoOrientationFollows;
+
+  /// No description provided for @historyCompleted.
+  ///
+  /// In fr, this message translates to:
+  /// **'Terminé'**
+  String get historyCompleted;
+
+  /// No description provided for @historyLessThanMinuteLeft.
+  ///
+  /// In fr, this message translates to:
+  /// **'Il reste moins d’une minute'**
+  String get historyLessThanMinuteLeft;
+
+  /// No description provided for @historyTimeLeft.
+  ///
+  /// In fr, this message translates to:
+  /// **'Il reste {duration}'**
+  String historyTimeLeft(String duration);
+
+  /// No description provided for @historyResumeAt.
+  ///
+  /// In fr, this message translates to:
+  /// **'Reprendre à {time}'**
+  String historyResumeAt(String time);
+
+  /// No description provided for @historyHoursMinutes.
+  ///
+  /// In fr, this message translates to:
+  /// **'{hours} h {minutes} min'**
+  String historyHoursMinutes(int hours, String minutes);
+
+  /// No description provided for @historyMinutes.
+  ///
+  /// In fr, this message translates to:
+  /// **'{minutes} min'**
+  String historyMinutes(int minutes);
+
+  /// No description provided for @playbackResumedAt.
+  ///
+  /// In fr, this message translates to:
+  /// **'Reprise à {time}'**
+  String playbackResumedAt(String time);
+
+  /// No description provided for @playbackShareText.
+  ///
+  /// In fr, this message translates to:
+  /// **'« {title} »'**
+  String playbackShareText(String title);
+
+  /// No description provided for @playbackShareTextBy.
+  ///
+  /// In fr, this message translates to:
+  /// **'« {title} » — {by}'**
+  String playbackShareTextBy(String title, String by);
+}
+
+class _AppLocalizationsDelegate
+    extends LocalizationsDelegate<AppLocalizations> {
+  const _AppLocalizationsDelegate();
+
+  @override
+  Future<AppLocalizations> load(Locale locale) {
+    return SynchronousFuture<AppLocalizations>(lookupAppLocalizations(locale));
+  }
+
+  @override
+  bool isSupported(Locale locale) =>
+      <String>['en', 'fr'].contains(locale.languageCode);
+
+  @override
+  bool shouldReload(_AppLocalizationsDelegate old) => false;
+}
+
+AppLocalizations lookupAppLocalizations(Locale locale) {
+  // Lookup logic when only language code is specified.
+  switch (locale.languageCode) {
+    case 'en':
+      return AppLocalizationsEn();
+    case 'fr':
+      return AppLocalizationsFr();
+  }
+
+  throw FlutterError(
+    'AppLocalizations.delegate failed to load unsupported locale "$locale". This is likely '
+    'an issue with the localizations generation tool. Please file an issue '
+    'on GitHub with a reproducible sample app and the gen-l10n configuration '
+    'that was used.',
+  );
+}

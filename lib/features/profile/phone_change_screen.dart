@@ -10,6 +10,7 @@ import '../../ui/back_scaffold.dart';
 import '../../ui/code_fields.dart';
 import '../../ui/tokens.dart';
 import '../../ui/widgets.dart';
+import '../../core/i18n/i18n.dart';
 
 class PhoneChangeScreen extends ConsumerStatefulWidget {
   const PhoneChangeScreen({super.key});
@@ -50,11 +51,11 @@ class _PhoneChangeScreenState extends ConsumerState<PhoneChangeScreen> {
     final me = ref.watch(meProvider);
     final auth = ref.read(authProvider.notifier);
     return BackScaffold(
-      title: 'Changer de numéro',
-      lead: 'Vos églises suivies, vos téléchargements et vos semences restent sur votre compte.',
+      title: context.l10n.loginChangeNumber,
+      lead: context.l10n.phoneChangeLead,
       bottom: _sentTo == null
           ? PrimaryButton(
-              label: 'Recevoir un code',
+              label: context.l10n.loginGetCode,
               loading: _busy,
               onPressed: () => _run(() async {
                 final sent = await auth.requestPhoneChange(_country, _phone.text);
@@ -67,26 +68,26 @@ class _PhoneChangeScreenState extends ConsumerState<PhoneChangeScreen> {
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
           decoration: BoxDecoration(color: context.colors.secondaryBackground, borderRadius: BorderRadius.circular(12)),
           child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-            Text('Numéro actuel', style: AppText.footnote.tint(context.colors.secondaryLabel)),
+            Text(context.l10n.phoneChangeCurrent, style: AppText.footnote.tint(context.colors.secondaryLabel)),
             const SizedBox(width: 12),
             Flexible(
-              child: Text(me?.phone ?? 'Aucun',
+              child: Text(me?.phone ?? context.l10n.profileNoPhone,
                   maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.subheadlineEmphasized.tabular),
             ),
           ]),
         ),
         const SizedBox(height: 22),
         if (_sentTo == null) ...[
-          Text('Nouveau numéro', style: AppText.footnoteEmphasized.tint(context.colors.secondaryLabel)),
+          Text(context.l10n.recoverNewNumberLabel, style: AppText.footnoteEmphasized.tint(context.colors.secondaryLabel)),
           const SizedBox(height: 10),
           PhoneField(country: _country, onCountry: (c) => setState(() => _country = c), controller: _phone),
           const SizedBox(height: 10),
-          Text('Un code va être envoyé par SMS à ce nouveau numéro pour vérifier qu’il vous appartient.',
+          Text(context.l10n.phoneChangeHint,
               style: AppText.footnote.tint(context.colors.tertiaryLabel).copyWith(height: 1.45)),
         ] else ...[
           Text.rich(
             TextSpan(children: [
-              const TextSpan(text: 'Code envoyé au '),
+              TextSpan(text: context.l10n.phoneChangeCodeSentTo),
               TextSpan(text: _sentTo, style: AppText.subheadlineEmphasized.tabular),
             ]),
             style: AppText.subheadline.tint(context.colors.secondaryLabel),
@@ -98,7 +99,7 @@ class _PhoneChangeScreenState extends ConsumerState<PhoneChangeScreen> {
             onCompleted: (code) => _run(() async {
               await auth.confirmPhoneChange(_country, _phone.text, code);
               if (context.mounted) {
-                showToast(context, 'Nouveau numéro confirmé.');
+                showToast(context, context.l10n.phoneChangeConfirmed);
                 context.pop();
               }
             }),
@@ -109,7 +110,7 @@ class _PhoneChangeScreenState extends ConsumerState<PhoneChangeScreen> {
               child: CupertinoButton(
                 padding: EdgeInsets.zero,
                 onPressed: () => setState(() => _sent = null),
-                child: Text('Modifier le numéro', style: AppText.subheadlineEmphasized),
+                child: Text(context.l10n.phoneChangeEditNumber, style: AppText.subheadlineEmphasized),
               ),
             ),
             const SizedBox(width: 12),
@@ -125,7 +126,7 @@ class _PhoneChangeScreenState extends ConsumerState<PhoneChangeScreen> {
                     });
                   }
                 },
-                child: Text('Code non reçu ?', textAlign: TextAlign.end, style: AppText.subheadlineEmphasized.tint(context.colors.accentText)),
+                child: Text(context.l10n.loginCodeNotReceived, textAlign: TextAlign.end, style: AppText.subheadlineEmphasized.tint(context.colors.accentText)),
               ),
             ),
           ]),

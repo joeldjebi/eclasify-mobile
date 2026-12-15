@@ -7,6 +7,7 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
 import '../core/api/friendly_errors.dart';
+import '../core/i18n/i18n.dart';
 import '../core/api/models.dart' show imageCacheKey;
 export 'banner.dart' show showToast, showBanner, hideBanner, BannerKind;
 import 'haptics.dart';
@@ -17,11 +18,12 @@ import 'tokens.dart';
 /// « 2580 s » → « 43 min », « 4100 s » → « 1 h 08 min ».
 String formatDuration(int? seconds) {
   if (seconds == null || seconds <= 0) return '';
-  if (seconds < 60) return '$seconds s';
+  final l10n = AppLanguage.l10n;
+  if (seconds < 60) return l10n.formatSeconds(seconds);
   final h = seconds ~/ 3600;
   final m = (seconds % 3600) ~/ 60;
-  if (h > 0) return '$h h ${m.toString().padLeft(2, '0')} min';
-  return '$m min';
+  if (h > 0) return l10n.formatHoursMinutes(h, m.toString().padLeft(2, '0'));
+  return l10n.formatMinutes(m);
 }
 
 /// « 17:12 » pour la barre de lecture.
@@ -32,23 +34,27 @@ String formatClock(Duration d) {
   return h > 0 ? '$h:${m.toString().padLeft(2, '0')}:$s' : '$m:$s';
 }
 
-/// Compteur compact à la française : 950 → « 950 », 1 234 → « 1,2 k », 2 500 000 → « 2,5 M ».
+/// Compteur compact selon la langue : 950 → « 950 », 1 234 → « 1,2 k » (« 1.2K » en anglais),
+/// 2 500 000 → « 2,5 M » (« 2.5M »).
 String formatCount(int n) {
+  final l10n = AppLanguage.l10n;
+  final decimal = AppLanguage.current == 'en' ? '.' : ',';
   String one(double v) {
     final s = v >= 100 ? v.toStringAsFixed(0) : v.toStringAsFixed(1);
-    return (s.endsWith('.0') ? s.substring(0, s.length - 2) : s).replaceAll('.', ',');
+    return (s.endsWith('.0') ? s.substring(0, s.length - 2) : s).replaceAll('.', decimal);
   }
 
   if (n < 1000) return '$n';
-  if (n < 1000000) return '${one(n / 1000)} k';
-  return '${one(n / 1000000)} M';
+  if (n < 1000000) return l10n.formatThousands(one(n / 1000));
+  return l10n.formatMillions(one(n / 1000000));
 }
 
 /// Nom accessible d'un bouton sans libellé visible : « Partager, 12 partages » ; l'action seule
 /// quand le compteur est nul ou inconnu. Le nombre est dit en entier (« 1 234 »), pas abrégé.
 String actionCountLabel(String action, int? n, String one, String many) {
   if (n == null || n <= 0) return action;
-  final digits = n.toString().replaceAllMapped(RegExp(r'\B(?=(\d{3})+(?!\d))'), (_) => '\u202f');
+  final separator = AppLanguage.current == 'en' ? ',' : '\u202f';
+  final digits = n.toString().replaceAllMapped(RegExp(r'\B(?=(\d{3})+(?!\d))'), (_) => separator);
   return '$action, $digits ${n == 1 ? one : many}';
 }
 
@@ -57,19 +63,22 @@ String formatAgo(DateTime? at, {DateTime? now}) {
   if (at == null) return '';
   final ref = now ?? DateTime.now();
   final d = ref.difference(at);
-  if (d.isNegative || d.inMinutes < 1) return 'à l’instant';
-  if (d.inHours < 1) return 'il y a ${d.inMinutes} min';
-  if (d.inDays < 1) return 'il y a ${d.inHours} h';
-  if (d.inDays < 7) return 'il y a ${d.inDays} j';
-  if (d.inDays < 35) return 'il y a ${d.inDays ~/ 7} sem.';
-  return DateFormat('d MMM y', 'fr_FR').format(at);
+  final l10n = AppLanguage.l10n;
+  if (d.isNegative || d.inMinutes < 1) return l10n.timeJustNow;
+  if (d.inHours < 1) return l10n.timeMinutesAgo(d.inMinutes);
+  if (d.inDays < 1) return l10n.timeHoursAgo(d.inHours);
+  if (d.inDays < 7) return l10n.timeDaysAgo(d.inDays);
+  if (d.inDays < 35) return l10n.timeWeeksAgo(d.inDays ~/ 7);
+  return DateFormat('d MMM y', AppLanguage.intlLocale).format(at);
 }
 
-/// « 18 Mo », « 850 Ko », « 1,2 Go ».
+/// « 18 Mo », « 850 Ko », « 1,2 Go » (« 18 MB »… en anglais).
 String formatBytes(int bytes) {
-  if (bytes < 1024 * 1024) return '${(bytes / 1024).ceil()} Ko';
-  if (bytes < 1024 * 1024 * 1024) return '${(bytes / 1024 / 1024).round()} Mo';
-  return '${(bytes / 1024 / 1024 / 1024).toStringAsFixed(1).replaceAll('.', ',')} Go';
+  final l10n = AppLanguage.l10n;
+  if (bytes < 1024 * 1024) return l10n.formatKilobytes('${(bytes / 1024).ceil()}');
+  if (bytes < 1024 * 1024 * 1024) return l10n.formatMegabytes('${(bytes / 1024 / 1024).round()}');
+  final gb = (bytes / 1024 / 1024 / 1024).toStringAsFixed(1);
+  return l10n.formatGigabytes(AppLanguage.current == 'en' ? gb : gb.replaceAll('.', ','));
 }
 
 // ── Pochettes et avatars ──
@@ -282,7 +291,7 @@ class OrgAvatar extends StatelessWidget {
         label: acronym,
         imageUrl: imageUrl,
         size: size,
-        semanticPrefix: 'Logo de ',
+        semanticPrefix: context.l10n.uiLogoOfPrefix,
       );
 }
 
@@ -342,7 +351,7 @@ class VerifiedBadge extends StatelessWidget {
   final double size;
   @override
   Widget build(BuildContext context) =>
-      Icon(CupertinoIcons.checkmark_seal_fill, size: size, color: context.colors.accent, semanticLabel: 'Vérifié');
+      Icon(CupertinoIcons.checkmark_seal_fill, size: size, color: context.colors.accent, semanticLabel: context.l10n.uiVerified);
 }
 
 /// Pastille posée sur une image (durée, vitesse…) : TOUJOURS texte et icônes blancs sur fond
@@ -384,7 +393,7 @@ class DurationBadge extends StatelessWidget {
         child: Row(mainAxisSize: MainAxisSize.min, children: [
           if (showKind)
             Icon(isVideo ? CupertinoIcons.play_fill : CupertinoIcons.headphones,
-                size: 10, color: AppColors.onMedia, semanticLabel: isVideo ? 'Vidéo' : 'Audio'),
+                size: 10, color: AppColors.onMedia, semanticLabel: isVideo ? context.l10n.uiVideo : context.l10n.uiAudio),
           if (s > 0) ...[
             if (showKind) const SizedBox(width: 3),
             Text(formatClock(Duration(seconds: s)),
@@ -536,13 +545,14 @@ class FollowButton extends StatelessWidget {
       {super.key,
       required this.following,
       required this.onPressed,
-      this.labelOn = 'Abonné',
-      this.labelOff = 'Suivre',
+      this.labelOn,
+      this.labelOff,
       this.compact = false});
   final bool following;
   final VoidCallback onPressed;
-  final String labelOn;
-  final String labelOff;
+  /// Libellés (par défaut « Abonné » / « Suivre », dans la langue de l'app).
+  final String? labelOn;
+  final String? labelOff;
   final bool compact;
 
   @override
@@ -570,7 +580,7 @@ class FollowButton extends StatelessWidget {
             color: bg,
             shape: StadiumBorder(side: following ? BorderSide(color: c.separator) : BorderSide.none),
           ),
-          child: Text(following ? '$labelOn ✓' : labelOff,
+          child: Text(following ? '${labelOn ?? context.l10n.uiFollowing} ✓' : labelOff ?? context.l10n.uiFollow,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: (compact ? AppText.footnote : AppText.subheadline).copyWith(fontWeight: FontWeight.w700, color: fg)),
@@ -1046,12 +1056,13 @@ class ErrorView extends StatelessWidget {
     final c = context.colors;
     final kind = troubleKind(error);
     final message = friendlyMessage(error);
+    final l10n = context.l10n;
     final (icon, title) = switch (kind) {
-      TroubleKind.offline => (CupertinoIcons.wifi_slash, 'Pas de connexion'),
-      TroubleKind.notFound => (CupertinoIcons.book, 'Ce contenu a pris congé'),
-      TroubleKind.session => (CupertinoIcons.person_crop_circle, 'Reconnectez-vous'),
-      TroubleKind.rateLimited => (CupertinoIcons.hourglass, 'Un petit instant'),
-      _ => (CupertinoIcons.sparkles, 'Un petit instant'),
+      TroubleKind.offline => (CupertinoIcons.wifi_slash, l10n.errorTitleOffline),
+      TroubleKind.notFound => (CupertinoIcons.book, l10n.errorTitleNotFound),
+      TroubleKind.session => (CupertinoIcons.person_crop_circle, l10n.errorTitleSession),
+      TroubleKind.rateLimited => (CupertinoIcons.hourglass, l10n.errorTitleWait),
+      _ => (CupertinoIcons.sparkles, l10n.errorTitleWait),
     };
     final router = GoRouter.maybeOf(context);
     return Center(
@@ -1076,13 +1087,13 @@ class ErrorView extends StatelessWidget {
               color: c.fill,
               borderRadius: BorderRadius.circular(999),
               onPressed: onRetry,
-              child: Text('Réessayer', style: AppText.subheadlineEmphasized.tint(c.accentText)),
+              child: Text(l10n.commonRetry, style: AppText.subheadlineEmphasized.tint(c.accentText)),
             ),
           ],
           if (kind == TroubleKind.offline && router != null)
             CupertinoButton(
               onPressed: () => router.go('/library'),
-              child: Text('Écouter mes téléchargements', style: AppText.subheadline.tint(c.accentText)),
+              child: Text(l10n.uiListenToDownloads, style: AppText.subheadline.tint(c.accentText)),
             ),
         ]),
       ),

@@ -15,6 +15,7 @@ import '../home/home_screen.dart' show followedFeedProvider;
 import '../library/library_screen.dart' show libraryTabProvider;
 import 'teaching_tiles.dart';
 import 'page_skeletons.dart';
+import '../../core/i18n/i18n.dart';
 
 /// Nombre maximal d'éléments d'une rangée horizontale ; au-delà, une carte « Voir tout » les suit.
 const kShelfMax = 10;
@@ -52,13 +53,13 @@ class SeeAllCard extends StatelessWidget {
       decoration: BoxDecoration(color: c.background, shape: BoxShape.circle),
       child: Icon(CupertinoIcons.arrow_right, size: 20, color: c.accentText),
     );
-    final label = Text('Voir tout', maxLines: 1, overflow: TextOverflow.ellipsis, textAlign: TextAlign.center, style: AppText.footnoteEmphasized.tint(c.accentText));
+    final label = Text(context.l10n.seeAllButton, maxLines: 1, overflow: TextOverflow.ellipsis, textAlign: TextAlign.center, style: AppText.footnoteEmphasized.tint(c.accentText));
     final count = total == null
         ? null
         : Text(formatCount(total!), maxLines: 1, overflow: TextOverflow.ellipsis, textAlign: TextAlign.center, style: AppText.caption1.tint(c.secondaryLabel));
     return Semantics(
       button: true,
-      label: total == null ? 'Voir tout' : 'Voir tout, ${total!} éléments',
+      label: total == null ? context.l10n.seeAllButton : context.l10n.seeAllButtonCount(total!),
       excludeSemantics: true,
       child: Pressable(
         key: const ValueKey('see-all-card'),
@@ -103,13 +104,18 @@ class SeeAllCard extends StatelessWidget {
 /// Sections ouvrant une page « Voir tout » générique (les autres mènent aux Classements ou à la
 /// Bibliothèque, voir [openSeeAll]).
 enum SeeAllKind {
-  preachers('Pasteurs à découvrir'),
-  followed('Nouveautés de vos églises'),
-  series('Séries & podcasts'),
-  short('Courts messages');
+  preachers,
+  followed,
+  series,
+  short;
 
-  const SeeAllKind(this.title);
-  final String title;
+  /// Titre de la page, dans la langue de l'app.
+  String get title => switch (this) {
+        preachers => AppLanguage.l10n.seeAllPreachers,
+        followed => AppLanguage.l10n.seeAllFollowed,
+        series => AppLanguage.l10n.seeAllSeries,
+        short => AppLanguage.l10n.seeAllShort,
+      };
 
   static SeeAllKind? parse(String v) => values.where((k) => k.name == v).firstOrNull;
 }
@@ -155,11 +161,12 @@ typedef PageLoader<T> = Future<PageChunk<T>> Function(int page);
 /// Page « Voir tout » générique : grand titre, lignes compactes, défilement infini (la page
 /// suivante se charge à l'approche du bas) et tirer pour actualiser.
 class PagedListScreen<T> extends StatefulWidget {
-  const PagedListScreen({super.key, required this.title, required this.loader, required this.itemBuilder, this.emptyTitle = 'Rien pour le moment'});
+  const PagedListScreen({super.key, required this.title, required this.loader, required this.itemBuilder, this.emptyTitle});
   final String title;
   final PageLoader<T> loader;
   final Widget Function(BuildContext context, T item) itemBuilder;
-  final String emptyTitle;
+  /// Titre de l'état vide (par défaut « Rien pour le moment »).
+  final String? emptyTitle;
 
   @override
   State<PagedListScreen<T>> createState() => _PagedListScreenState<T>();
@@ -246,7 +253,7 @@ class _PagedListScreenState<T> extends State<PagedListScreen<T>> {
           ? const TeachingListSkeleton(count: 8)
           : const Padding(padding: EdgeInsets.only(top: 12, bottom: 12), child: LoadingView());
     } else if (_items.isEmpty) {
-      tail = EmptyState(icon: CupertinoIcons.square_stack_3d_up, title: widget.emptyTitle);
+      tail = EmptyState(icon: CupertinoIcons.square_stack_3d_up, title: widget.emptyTitle ?? context.l10n.seeAllEmptyDefault);
     } else {
       tail = const SizedBox(height: 12);
     }
@@ -306,7 +313,7 @@ class _SeeAllScreenState extends ConsumerState<SeeAllScreen> {
         final seed = ref.read(catalogSeedProvider);
         return PagedListScreen<Preacher>(
           title: widget.kind.title,
-          emptyTitle: 'Aucun pasteur pour le moment',
+          emptyTitle: context.l10n.seeAllEmptyPreachers,
           loader: (page) async {
             final p = await ref.read(engagementProvider).preachersPage(page: page, limit: _pageSize, seed: seed);
             return (items: p.items, hasMore: p.items.length == _pageSize && page * _pageSize < p.total);
@@ -316,7 +323,7 @@ class _SeeAllScreenState extends ConsumerState<SeeAllScreen> {
       case SeeAllKind.followed:
         return PagedListScreen<Teaching>(
           title: widget.kind.title,
-          emptyTitle: 'Suivez des églises pour voir leurs nouveaux messages',
+          emptyTitle: context.l10n.seeAllEmptyFollowed,
           loader: (page) async {
             if (page == 1) ref.invalidate(followedFeedProvider);
             final all = await ref.read(followedFeedProvider.future);
@@ -327,15 +334,15 @@ class _SeeAllScreenState extends ConsumerState<SeeAllScreen> {
         );
       case SeeAllKind.short:
         return PagedListScreen<Teaching>(
-          title: 'Courts messages (< 10 min)',
-          emptyTitle: 'Aucun message court pour le moment',
+          title: context.l10n.seeAllShortTitle,
+          emptyTitle: context.l10n.seeAllEmptyShort,
           loader: _catalogScan(ref, (page) => page.where(isShortTeaching)),
           itemBuilder: (_, t) => TeachingRow(teaching: t),
         );
       case SeeAllKind.series:
         return PagedListScreen<Teaching>(
           title: widget.kind.title,
-          emptyTitle: 'Aucune série pour le moment',
+          emptyTitle: context.l10n.seeAllEmptySeries,
           loader: (page) {
             if (page == 1) _seenSeries.clear();
             // Une ligne par série (son épisode le plus récent), sans doublon d'une page à l'autre
@@ -361,7 +368,7 @@ class _SeriesRow extends StatelessWidget {
     final s = teaching.series!;
     return Semantics(
       button: true,
-      label: '${s.title}, ${s.isPodcast ? 'podcast' : 'série'}',
+      label: '${s.title}, ${s.isPodcast ? context.l10n.uiPodcastLower : context.l10n.uiSeriesLower}',
       excludeSemantics: true,
       child: Pressable(
         scale: 0.98,
@@ -374,7 +381,7 @@ class _SeriesRow extends StatelessWidget {
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Text(s.title, maxLines: 2, overflow: TextOverflow.ellipsis, style: AppText.subheadlineEmphasized),
-                Text('${teaching.preacher.fullName} · ${s.isPodcast ? 'Podcast' : 'Série'}',
+                Text('${teaching.preacher.fullName} · ${s.isPodcast ? context.l10n.uiPodcast : context.l10n.uiSeries}',
                     maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.footnote.tint(c.secondaryLabel)),
               ]),
             ),

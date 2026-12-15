@@ -84,7 +84,7 @@ class OrgListSkeleton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Skeleton(
-        semanticLabel: announce ? 'Chargement' : null,
+        semanticLabel: announce ? Skeleton.loading : null,
         child: Column(children: [for (var i = 0; i < count; i++) const SkeletonListTile(trailing: true)]),
       );
 }

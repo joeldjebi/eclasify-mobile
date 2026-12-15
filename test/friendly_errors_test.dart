@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:eclesify/core/i18n/i18n.dart';
 import 'package:dio/dio.dart';
 import 'package:eclesify/core/api/api_client.dart';
 import 'package:eclesify/core/api/friendly_errors.dart';
@@ -86,7 +87,7 @@ void main() {
 
   testWidgets('ErrorView : état « oups » doux, jamais de texte technique', (tester) async {
     var retried = 0;
-    await tester.pumpWidget(MaterialApp(
+    await tester.pumpWidget(MaterialApp(locale: const Locale('fr'), localizationsDelegates: AppLocalizations.localizationsDelegates, supportedLocales: AppLocalizations.supportedLocales, 
       theme: buildTheme(Brightness.light),
       home: Scaffold(body: ErrorView(error: const SocketException('Failed host lookup'), onRetry: () => retried++)),
     ));

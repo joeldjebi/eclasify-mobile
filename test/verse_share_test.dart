@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:io';
 import 'dart:ui' as ui;
 
+import 'package:eclesify/core/i18n/i18n.dart';
 import 'package:eclesify/core/config.dart';
 import 'package:eclesify/features/home/verse_of_the_day.dart';
 import 'package:eclesify/features/home/verse_share_card.dart';
@@ -198,7 +199,7 @@ void main() {
       tester.view.physicalSize = size * 3;
       tester.view.devicePixelRatio = 3;
       addTearDown(tester.view.reset);
-      await tester.pumpWidget(MaterialApp(
+      await tester.pumpWidget(MaterialApp(locale: const Locale('fr'), localizationsDelegates: AppLocalizations.localizationsDelegates, supportedLocales: AppLocalizations.supportedLocales, 
         theme: buildTheme(Brightness.light),
         home: VerseSheet(verse: verse, renderer: renderer),
       ));

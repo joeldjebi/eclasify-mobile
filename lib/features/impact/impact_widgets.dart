@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/api/api_client.dart' show ApiException;
 import '../../core/api/impact.dart';
 import '../../core/api/models.dart';
+import '../../core/i18n/i18n.dart';
 import '../../ui/haptics.dart';
 import '../../ui/tokens.dart';
 import '../../ui/widgets.dart';
@@ -21,7 +22,7 @@ const helpedIcon = CupertinoIcons.sparkles;
 /// Touche « Ce message m'a aidé » : connexion demandée à l'invité (flux existant), puis la feuille.
 Future<void> openHelped(BuildContext context, WidgetRef ref, Teaching t) async {
   Haptics.light();
-  if (!await requireLogin(context, ref, reason: 'dire ce que ce message a fait pour vous')) return;
+  if (!await requireLogin(context, ref, reason: context.l10n.impactLoginReason)) return;
   if (!context.mounted) return;
   await showHelpedSheet(context, t);
 }
@@ -202,7 +203,7 @@ class _HelpedSheetState extends ConsumerState<HelpedSheet> {
 
   Widget _closeButton(BuildContext context) => RoundIconButton(
         icon: CupertinoIcons.xmark,
-        label: 'Fermer',
+        label: context.l10n.commonClose,
         size: 32,
         iconSize: 16,
         background: context.colors.fill,
@@ -219,14 +220,14 @@ class _HelpedSheetState extends ConsumerState<HelpedSheet> {
         Expanded(
           child: Semantics(
             header: true,
-            child: Text('Qu’est-ce que ce message a fait pour vous ?', style: AppText.title3.copyWith(fontWeight: FontWeight.w700)),
+            child: Text(context.l10n.impactSheetTitle, style: AppText.title3.copyWith(fontWeight: FontWeight.w700)),
           ),
         ),
         const SizedBox(width: 8),
         _closeButton(context),
       ]),
       const SizedBox(height: 4),
-      Text(full ? 'Trois raisons au plus.' : 'Choisissez une à trois raisons.', style: AppText.footnote.tint(c.secondaryLabel)),
+      Text(full ? context.l10n.impactReasonsMax : context.l10n.impactReasonsChoose, style: AppText.footnote.tint(c.secondaryLabel)),
       const SizedBox(height: 12),
       Wrap(spacing: 8, runSpacing: 8, children: [
         for (final r in ImpactReason.values)
@@ -239,12 +240,12 @@ class _HelpedSheetState extends ConsumerState<HelpedSheet> {
           ),
       ]),
       const SizedBox(height: 18),
-      Text('Racontez en quelques mots (facultatif)', style: AppText.subheadlineEmphasized),
+      Text(context.l10n.impactTestimonyPrompt, style: AppText.subheadlineEmphasized),
       const SizedBox(height: 8),
       CupertinoTextField(
         key: const ValueKey('testimony-field'),
         controller: _text,
-        placeholder: 'Ce que ce message a changé pour vous…',
+        placeholder: context.l10n.impactTestimonyPlaceholder,
         minLines: 3,
         maxLines: 6,
         textCapitalization: TextCapitalization.sentences,
@@ -258,13 +259,15 @@ class _HelpedSheetState extends ConsumerState<HelpedSheet> {
       Row(children: [
         Expanded(
           child: Text(
-            n > 0 && n < testimonyMinLength ? 'Au moins $testimonyMinLength caractères' : 'Entre $testimonyMinLength et $testimonyMaxLength caractères',
+            n > 0 && n < testimonyMinLength
+                ? context.l10n.impactTestimonyMinHint(testimonyMinLength)
+                : context.l10n.impactTestimonyRangeHint(testimonyMinLength, testimonyMaxLength),
             style: AppText.caption1.tint(c.secondaryLabel),
           ),
         ),
         Text('$n / $testimonyMaxLength',
             key: const ValueKey('testimony-counter'),
-            semanticsLabel: '$n caractères sur $testimonyMaxLength',
+            semanticsLabel: context.l10n.impactTestimonyCounterSemantics(n, testimonyMaxLength),
             style: AppText.caption1.tint(c.secondaryLabel).tabular),
       ]),
       const SizedBox(height: 10),
@@ -272,8 +275,8 @@ class _HelpedSheetState extends ConsumerState<HelpedSheet> {
         child: Row(children: [
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text('Publier anonymement', style: AppText.body),
-              Text('Seul « Un fidèle » apparaîtra.', style: AppText.footnote.tint(c.secondaryLabel)),
+              Text(context.l10n.impactAnonymous, style: AppText.body),
+              Text(context.l10n.impactAnonymousHint, style: AppText.footnote.tint(c.secondaryLabel)),
             ]),
           ),
           CupertinoSwitch(
@@ -295,7 +298,7 @@ class _HelpedSheetState extends ConsumerState<HelpedSheet> {
             padding: EdgeInsets.zero,
             minimumSize: const Size(0, 36),
             onPressed: () => showCharterSheet(context),
-            child: Text('Lire la charte', style: AppText.footnoteEmphasized.tint(c.accentText)),
+            child: Text(context.l10n.impactReadCharter, style: AppText.footnoteEmphasized.tint(c.accentText)),
           ),
         ]),
       ),
@@ -308,13 +311,13 @@ class _HelpedSheetState extends ConsumerState<HelpedSheet> {
         Text(problem, style: AppText.footnote.tint(c.secondaryLabel)),
       ],
       const SizedBox(height: 16),
-      PrimaryButton(key: const ValueKey('helped-send'), label: 'Envoyer', loading: _sending, onPressed: problem == null ? _send : null),
+      PrimaryButton(key: const ValueKey('helped-send'), label: context.l10n.impactSend, loading: _sending, onPressed: problem == null ? _send : null),
       if (_initial.helped)
         Center(
           child: CupertinoButton(
             key: const ValueKey('helped-remove'),
             onPressed: _sending ? null : _remove,
-            child: Text('Retirer mon « m’a aidé »', style: AppText.subheadlineEmphasized.tint(c.secondaryLabel)),
+            child: Text(context.l10n.impactRemoveMine, style: AppText.subheadlineEmphasized.tint(c.secondaryLabel)),
           ),
         ),
     ];
@@ -349,7 +352,7 @@ class _HelpedSheetState extends ConsumerState<HelpedSheet> {
         TestimonyStatusChip(testimony: mine),
       ],
       const SizedBox(height: 20),
-      PrimaryButton(label: 'Fermer', onPressed: () => Navigator.of(context).pop()),
+      PrimaryButton(label: context.l10n.commonClose, onPressed: () => Navigator.of(context).pop()),
     ]);
   }
 }
@@ -360,10 +363,10 @@ Future<bool> confirmRemoveHelped(BuildContext context) async {
     context: context,
     useRootNavigator: true,
     builder: (s) => CupertinoActionSheet(
-      title: const Text('Retirer votre « m’a aidé » ?'),
-      message: const Text('Votre témoignage sera retiré lui aussi. Vous pourrez revenir quand vous voulez.'),
-      actions: [CupertinoActionSheetAction(onPressed: () => Navigator.pop(s, true), child: const Text('Retirer'))],
-      cancelButton: CupertinoActionSheetAction(isDefaultAction: true, onPressed: () => Navigator.pop(s, false), child: const Text('Annuler')),
+      title: Text(context.l10n.impactRemoveConfirmTitle),
+      message: Text(context.l10n.impactRemoveConfirmMessage),
+      actions: [CupertinoActionSheetAction(onPressed: () => Navigator.pop(s, true), child: Text(context.l10n.impactRemove))],
+      cancelButton: CupertinoActionSheetAction(isDefaultAction: true, onPressed: () => Navigator.pop(s, false), child: Text(context.l10n.commonCancel)),
     ),
   );
   return ok == true;
@@ -394,10 +397,10 @@ Future<void> showCharterSheet(BuildContext context) => showAppSheet<void>(
           child: SingleChildScrollView(
             child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
               Row(children: [
-                Expanded(child: Semantics(header: true, child: Text('Charte des témoignages', style: AppText.title3.copyWith(fontWeight: FontWeight.w700)))),
+                Expanded(child: Semantics(header: true, child: Text(context.l10n.testimonyCharterTitle, style: AppText.title3.copyWith(fontWeight: FontWeight.w700)))),
                 RoundIconButton(
                   icon: CupertinoIcons.xmark,
-                  label: 'Fermer',
+                  label: context.l10n.commonClose,
                   size: 32,
                   iconSize: 16,
                   background: c.fill,
@@ -600,27 +603,31 @@ class _ImpactSectionState extends ConsumerState<ImpactSection> {
       context: context,
       useRootNavigator: true,
       builder: (s) => CupertinoActionSheet(
-        actions: [CupertinoActionSheetAction(onPressed: () => Navigator.pop(s, 'report'), child: const Text('Signaler'))],
-        cancelButton: CupertinoActionSheetAction(isDefaultAction: true, onPressed: () => Navigator.pop(s), child: const Text('Annuler')),
+        actions: [CupertinoActionSheetAction(onPressed: () => Navigator.pop(s, 'report'), child: Text(context.l10n.testimonyReport))],
+        cancelButton: CupertinoActionSheetAction(isDefaultAction: true, onPressed: () => Navigator.pop(s), child: Text(context.l10n.commonCancel)),
       ),
     );
     if (action != 'report' || !mounted) return;
-    if (!await requireLogin(context, ref, reason: 'signaler ce témoignage') || !mounted) return;
+    if (!await requireLogin(context, ref, reason: context.l10n.testimonyReportLoginReason) || !mounted) return;
     // Motif en texte libre (l'API le transmet tel quel à l'équipe de l'église)
-    const reasons = [
-      ('Il dévoile la vie privée de quelqu’un', 'Il dévoile la vie privée de quelqu’un'),
-      ('Propos blessants', 'Propos blessants'),
-      ('Publicité ou spam', 'Publicité ou spam'),
-      ('Autre raison', 'Autre raison'),
+    final l10n = context.l10n;
+    final reasons = [
+      for (final label in [
+        l10n.testimonyReportReasonPrivacy,
+        l10n.testimonyReportReasonHurtful,
+        l10n.testimonyReportReasonSpam,
+        l10n.testimonyReportReasonOther,
+      ])
+        (label, label),
     ];
     final reason = await showCupertinoModalPopup<String>(
       context: context,
       useRootNavigator: true,
       builder: (s) => CupertinoActionSheet(
-        title: const Text('Signaler ce témoignage'),
-        message: const Text('L’équipe de l’église le relira.'),
+        title: Text(l10n.testimonyReportTitle),
+        message: Text(l10n.testimonyReportMessage),
         actions: [for (final (code, label) in reasons) CupertinoActionSheetAction(onPressed: () => Navigator.pop(s, code), child: Text(label))],
-        cancelButton: CupertinoActionSheetAction(isDefaultAction: true, onPressed: () => Navigator.pop(s), child: const Text('Annuler')),
+        cancelButton: CupertinoActionSheetAction(isDefaultAction: true, onPressed: () => Navigator.pop(s), child: Text(context.l10n.commonCancel)),
       ),
     );
     if (reason == null || !mounted) return;
@@ -650,7 +657,7 @@ class _ImpactSectionState extends ConsumerState<ImpactSection> {
         Semantics(
           header: true,
           child: Text(
-            s.helpedCount > 0 ? helpedTitle(s.helpedCount) : 'Ce message vous a aidé ?',
+            s.helpedCount > 0 ? helpedTitle(s.helpedCount) : context.l10n.impactDidItHelpYou,
             key: const ValueKey('impact-title'),
             style: AppText.title3.copyWith(fontWeight: FontWeight.w700),
           ),
@@ -661,12 +668,12 @@ class _ImpactSectionState extends ConsumerState<ImpactSection> {
         ],
         const SizedBox(height: 14),
         if (mine == null)
-          PrimaryButton(label: 'Ce message m’a aidé', icon: helpedIcon, height: 48, onPressed: () => openHelped(context, ref, t))
+          PrimaryButton(label: context.l10n.impactHelpedMe, icon: helpedIcon, height: 48, onPressed: () => openHelped(context, ref, t))
         else
           _MyImpactCard(teaching: t, mine: mine),
         const SizedBox(height: 22),
         if (_items.isNotEmpty) ...[
-          Text('Témoignages', style: AppText.headline.copyWith(fontWeight: FontWeight.w700)),
+          Text(context.l10n.testimoniesTitle, style: AppText.headline.copyWith(fontWeight: FontWeight.w700)),
           const SizedBox(height: 10),
           for (final item in _items)
             Padding(
@@ -674,10 +681,10 @@ class _ImpactSectionState extends ConsumerState<ImpactSection> {
               child: TestimonyQuoteCard(testimony: item, now: widget.now, onMore: () => _report(item)),
             ),
         ] else if (!_loading && !_failed)
-          Text('Aucun témoignage publié pour l’instant. Le vôtre pourrait encourager quelqu’un.',
+          Text(context.l10n.testimoniesEmpty,
               style: AppText.subheadline.tint(c.secondaryLabel)),
         if (_failed)
-          GentleNotice(text: 'Les témoignages n’ont pas pu s’afficher. Tirez vers le bas ou réessayez dans un instant.'),
+          GentleNotice(text: context.l10n.testimoniesLoadFailed),
         if (_loading)
           const Padding(padding: EdgeInsets.all(12), child: Center(child: CupertinoActivityIndicator()))
         else if (_cursor != null || _failed)
@@ -685,7 +692,7 @@ class _ImpactSectionState extends ConsumerState<ImpactSection> {
             child: CupertinoButton(
               key: const ValueKey('testimonies-more'),
               onPressed: () => _load(more: !_failed || _items.isNotEmpty),
-              child: Text(_failed ? 'Réessayer' : 'Voir plus', style: AppText.subheadlineEmphasized.tint(c.accentText)),
+              child: Text(_failed ? context.l10n.commonRetry : context.l10n.testimoniesSeeMore, style: AppText.subheadlineEmphasized.tint(c.accentText)),
             ),
           ),
       ],
@@ -726,7 +733,7 @@ class _MyImpactCard extends ConsumerWidget {
         Row(children: [
           Icon(helpedIcon, size: 18, color: c.accentText),
           const SizedBox(width: 8),
-          Expanded(child: Text('Ce message vous a aidé', style: AppText.subheadlineEmphasized.copyWith(fontWeight: FontWeight.w700))),
+          Expanded(child: Text(context.l10n.impactItHelpedYou, style: AppText.subheadlineEmphasized.copyWith(fontWeight: FontWeight.w700))),
         ]),
         if (mine.reasons.isNotEmpty) ...[
           const SizedBox(height: 4),
@@ -734,7 +741,7 @@ class _MyImpactCard extends ConsumerWidget {
         ],
         if (testimony != null) ...[
           const SizedBox(height: 10),
-          Text('« ${testimony.text} »', maxLines: 4, overflow: TextOverflow.ellipsis, style: AppText.subheadline.copyWith(fontStyle: FontStyle.italic, height: 1.4)),
+          Text(context.l10n.testimonyQuote(testimony.text), maxLines: 4, overflow: TextOverflow.ellipsis, style: AppText.subheadline.copyWith(fontStyle: FontStyle.italic, height: 1.4)),
           const SizedBox(height: 10),
           TestimonyStatusChip(testimony: testimony),
         ],
@@ -745,7 +752,7 @@ class _MyImpactCard extends ConsumerWidget {
             padding: const EdgeInsets.symmetric(horizontal: 4),
             minimumSize: const Size(44, 44),
             onPressed: () => showHelpedSheet(context, teaching),
-            child: Text(testimony == null ? 'Ajouter un témoignage' : 'Modifier', style: AppText.subheadlineEmphasized.tint(c.accentText)),
+            child: Text(testimony == null ? context.l10n.impactAddTestimony : context.l10n.impactEdit, style: AppText.subheadlineEmphasized.tint(c.accentText)),
           ),
           CupertinoButton(
             key: const ValueKey('my-impact-remove'),
@@ -754,7 +761,7 @@ class _MyImpactCard extends ConsumerWidget {
             onPressed: () async {
               if (await confirmRemoveHelped(context) && context.mounted) await removeHelped(context, ref, teaching);
             },
-            child: Text('Retirer', style: AppText.subheadlineEmphasized.tint(c.secondaryLabel)),
+            child: Text(context.l10n.impactRemove, style: AppText.subheadlineEmphasized.tint(c.secondaryLabel)),
           ),
         ]),
       ]),
@@ -780,7 +787,9 @@ class TestimonyQuoteCard extends StatelessWidget {
       child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Expanded(
           child: Semantics(
-            label: 'Témoignage de ${t.displayName}${when.isEmpty ? '' : ', $when'} : ${t.text}',
+            label: when.isEmpty
+                ? context.l10n.testimonySemantics(t.displayName, t.text)
+                : context.l10n.testimonySemanticsWhen(t.displayName, when, t.text),
             excludeSemantics: true,
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Icon(CupertinoIcons.quote_bubble, size: 18, color: c.accentText),
@@ -800,7 +809,7 @@ class TestimonyQuoteCard extends StatelessWidget {
             padding: EdgeInsets.zero,
             minimumSize: const Size(44, 44),
             onPressed: onMore,
-            child: Icon(CupertinoIcons.ellipsis, size: 20, color: c.secondaryLabel, semanticLabel: 'Plus d’options sur ce témoignage'),
+            child: Icon(CupertinoIcons.ellipsis, size: 20, color: c.secondaryLabel, semanticLabel: context.l10n.testimonyMoreOptions),
           ),
       ]),
     );
@@ -821,7 +830,7 @@ class ImpactPreviewRow extends ConsumerWidget {
     final parts = reasonBreakdown(s.reasons).take(3).map((b) => b.text).join(' · ');
     return Semantics(
       button: true,
-      label: '${helpedTitle(s.helpedCount)}${parts.isEmpty ? '' : ', $parts'}. Voir les témoignages',
+      label: '${helpedTitle(s.helpedCount)}${parts.isEmpty ? '' : ', $parts'}. ${context.l10n.impactSeeTestimonies}',
       excludeSemantics: true,
       child: Pressable(
         scale: 0.98,
@@ -893,8 +902,8 @@ class FeaturedTestimonyCard extends ConsumerWidget {
 
     return Semantics(
       button: teaching != null,
-      label: 'Témoignage de ${t.displayName} : ${t.text}${t.reasons.isEmpty ? '' : '. ${reasonsShort(t.reasons)}'}'
-          '${teaching == null ? '' : '. Message : ${teaching.title}, ${teaching.preacher.fullName}'}',
+      label: '${context.l10n.testimonySemantics(t.displayName, t.text)}${t.reasons.isEmpty ? '' : '. ${reasonsShort(t.reasons)}'}'
+          '${teaching == null ? '' : '. ${context.l10n.testimonyMessageSemantics(teaching.title, teaching.preacher.fullName)}'}',
       excludeSemantics: true,
       child: Pressable(
         scale: 0.98,
@@ -908,7 +917,7 @@ class FeaturedTestimonyCard extends ConsumerWidget {
             const SizedBox(height: 8),
             Expanded(
               child: Text(
-                '« ${t.text} »',
+                context.l10n.testimonyQuote(t.text),
                 maxLines: 5,
                 overflow: TextOverflow.ellipsis,
                 style: AppText.callout.copyWith(fontWeight: FontWeight.w600, height: 1.35, letterSpacing: -0.2),

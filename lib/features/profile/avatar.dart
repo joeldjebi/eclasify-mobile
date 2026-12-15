@@ -12,6 +12,7 @@ import '../../core/api/models.dart';
 import '../../core/auth/auth_controller.dart';
 import '../../ui/tokens.dart';
 import '../../ui/widgets.dart';
+import '../../core/i18n/i18n.dart';
 
 /// Poids maximal accepté par le serveur pour une photo de profil.
 const avatarMaxBytes = 5 * 1024 * 1024;
@@ -48,10 +49,10 @@ class AvatarUploadController extends Notifier<AvatarUpload?> {
   Future<void> upload(String path) async {
     final contentType = avatarContentType(path);
     if (contentType == null) {
-      throw ApiException('Format non pris en charge : choisissez une photo JPEG, PNG ou WebP.');
+      throw ApiException(AppLanguage.l10n.avatarUnsupportedFormat);
     }
     if (await File(path).length() > avatarMaxBytes) {
-      throw ApiException('Photo trop lourde : 5 Mo maximum.');
+      throw ApiException(AppLanguage.l10n.avatarTooLarge);
     }
     state = AvatarUpload(path, 0);
     try {
@@ -87,24 +88,24 @@ Future<void> showAvatarActions(BuildContext context, WidgetRef ref) async {
   final choice = await showCupertinoModalPopup<String>(
     context: context,
     builder: (sheet) => CupertinoActionSheet(
-      title: const Text('Photo de profil'),
+      title: Text(context.l10n.avatarTitle),
       actions: [
         CupertinoActionSheetAction(
           onPressed: () => Navigator.pop(sheet, 'camera'),
-          child: const Text('Prendre une photo'),
+          child: Text(context.l10n.avatarTakePhoto),
         ),
         CupertinoActionSheetAction(
           onPressed: () => Navigator.pop(sheet, 'gallery'),
-          child: const Text('Choisir dans la galerie'),
+          child: Text(context.l10n.avatarChooseFromGallery),
         ),
         if (me.avatarUrl != null)
           CupertinoActionSheetAction(
             isDestructiveAction: true,
             onPressed: () => Navigator.pop(sheet, 'remove'),
-            child: const Text('Supprimer la photo'),
+            child: Text(context.l10n.avatarRemovePhoto),
           ),
       ],
-      cancelButton: CupertinoActionSheetAction(onPressed: () => Navigator.pop(sheet), child: const Text('Annuler')),
+      cancelButton: CupertinoActionSheetAction(onPressed: () => Navigator.pop(sheet), child: Text(context.l10n.commonCancel)),
     ),
   );
   if (choice == null || !context.mounted) return;
@@ -112,7 +113,7 @@ Future<void> showAvatarActions(BuildContext context, WidgetRef ref) async {
   try {
     if (choice == 'remove') {
       await ref.read(authProvider.notifier).removeAvatar();
-      if (context.mounted) showToast(context, 'Photo de profil supprimée.');
+      if (context.mounted) showToast(context, context.l10n.avatarRemoved);
       return;
     }
     final String? path;
@@ -123,15 +124,17 @@ Future<void> showAvatarActions(BuildContext context, WidgetRef ref) async {
         showToast(
           context,
           e.code.contains('access_denied')
-              ? 'Pour choisir une photo, autorisez Eclesify dans les réglages du téléphone.'
-              : '${choice == 'camera' ? 'L’appareil photo' : 'La galerie'} ne s’ouvre pas pour l’instant. Réessayez dans un instant.',
+              ? context.l10n.avatarPermissionDenied
+              : choice == 'camera'
+                  ? context.l10n.avatarCameraUnavailable
+                  : context.l10n.avatarGalleryUnavailable,
         );
       }
       return;
     }
     if (path == null) return;
     await ref.read(avatarUploadProvider.notifier).upload(path);
-    if (context.mounted) showToast(context, 'Photo de profil mise à jour.');
+    if (context.mounted) showToast(context, context.l10n.avatarUpdated);
   } on ApiException catch (e) {
     if (context.mounted) showToast(context, e.message);
   }
@@ -180,10 +183,10 @@ class UserAvatar extends StatelessWidget {
         errorWidget: (_, _, _) => initials,
       );
     } else {
-      return Semantics(label: 'Photo de profil : initiales', excludeSemantics: true, child: initials);
+      return Semantics(label: context.l10n.avatarInitialsSemantics, excludeSemantics: true, child: initials);
     }
     return Semantics(
-      label: 'Photo de profil',
+      label: context.l10n.avatarTitle,
       image: true,
       excludeSemantics: true,
       child: SizedBox(width: size, height: size, child: ClipOval(child: image)),
@@ -221,7 +224,7 @@ class MyAvatar extends ConsumerWidget {
             strokeWidth: 3,
             color: context.colors.accentText,
             backgroundColor: AppColors.mediaTrack,
-            semanticsLabel: 'Envoi de la photo',
+            semanticsLabel: context.l10n.avatarUploading,
           ),
         ),
       ]);
@@ -252,7 +255,7 @@ class MyAvatar extends ConsumerWidget {
     if (tap == null) return avatar;
     return Semantics(
       button: true,
-      label: editable ? 'Changer la photo de profil' : 'Mon profil',
+      label: editable ? context.l10n.avatarChange : context.l10n.avatarMyProfile,
       excludeSemantics: true,
       child: GestureDetector(behavior: HitTestBehavior.opaque, onTap: tap, child: avatar),
     );

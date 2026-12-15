@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/auth/auth_controller.dart';
+import '../../core/i18n/i18n.dart';
 import '../../core/lives/live_alerts.dart';
 import '../../core/player/downloads.dart';
 import '../../core/storage/local_store.dart';
@@ -14,6 +15,7 @@ import '../../ui/theme.dart';
 import '../../ui/tokens.dart';
 import '../../ui/widgets.dart';
 import 'avatar.dart';
+import 'language_sheet.dart';
 
 /// Profil (ouvert depuis l'avatar de l'accueil) : compte, église, apparence, téléchargements,
 /// notifications, semences, aide.
@@ -23,7 +25,9 @@ class ProfileScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final c = context.colors;
+    final l10n = context.l10n;
     final me = ref.watch(meProvider);
+    final language = ref.watch(languagePrefProvider);
     final follows = ref.watch(followsProvider);
     final settings = ref.watch(settingsProvider);
     final mode = ref.watch(themeModeProvider);
@@ -37,8 +41,8 @@ class ProfileScreen extends ConsumerWidget {
         );
 
     return LargeTitlePage(
-      title: 'Profil',
-      previousPageTitle: 'Accueil',
+      title: l10n.profileTitle,
+      previousPageTitle: l10n.profileBackHome,
       slivers: [
         SliverToBoxAdapter(
           child: Padding(
@@ -48,12 +52,12 @@ class ProfileScreen extends ConsumerWidget {
               const SizedBox(width: 14),
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text(me == null ? 'Bienvenue' : me.displayName,
+                  Text(me == null ? l10n.profileWelcome : me.displayName,
                       maxLines: 2, overflow: TextOverflow.ellipsis, style: AppText.title2.copyWith(fontWeight: FontWeight.w700)),
                   Text(
                     me == null
-                        ? 'Écoute sans compte'
-                        : '${me.phone ?? me.email ?? ''} · ${follows.length} église${follows.length > 1 ? 's' : ''} suivie${follows.length > 1 ? 's' : ''}',
+                        ? l10n.profileListeningWithoutAccount
+                        : '${me.phone ?? me.email ?? ''} · ${l10n.profileFollowedChurches(follows.length)}',
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                     style: AppText.footnote.tint(c.secondaryLabel).tabular,
@@ -67,14 +71,14 @@ class ProfileScreen extends ConsumerWidget {
           child: me == null
               ? Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 16),
-                  child: PrimaryButton(label: 'Se connecter avec mon numéro', onPressed: () => context.push('/login')),
+                  child: PrimaryButton(label: l10n.profileSignInWithNumber, onPressed: () => context.push('/login')),
                 )
               : InsetGroup(children: [
-                  InsetRow(icon: CupertinoIcons.person_crop_circle, title: 'Modifier le profil', onTap: () => context.push('/profile-edit')),
+                  InsetRow(icon: CupertinoIcons.person_crop_circle, title: l10n.profileEdit, onTap: () => context.push('/profile-edit')),
                   if (firstFollow != null)
                     InsetRow(
                       leading: OrgAvatar(seed: firstFollow.id, name: firstFollow.name, acronym: firstFollow.acronym, imageUrl: firstFollow.logoUrl, size: 29),
-                      title: 'Mon église',
+                      title: l10n.profileMyChurch,
                       value: firstFollow.shortName,
                       onTap: () => context.openOrg(firstFollow.slug),
                     ),
@@ -82,8 +86,8 @@ class ProfileScreen extends ConsumerWidget {
         ),
         SliverSection(
           child: InsetGroup(
-            header: 'Apparence',
-            footer: 'Automatique suit le réglage du téléphone (clair le jour, sombre le soir si activé).',
+            header: l10n.profileAppearance,
+            footer: l10n.profileAppearanceFooter,
             children: [
               Padding(
                 padding: const EdgeInsets.all(12),
@@ -91,7 +95,7 @@ class ProfileScreen extends ConsumerWidget {
                   width: double.infinity,
                   child: Segmented<ThemeMode>(
                     value: mode,
-                    segments: {for (final m in [ThemeMode.system, ThemeMode.light, ThemeMode.dark]) m: themeModeLabel(m)},
+                    segments: {for (final m in [ThemeMode.system, ThemeMode.light, ThemeMode.dark]) m: _themeModeLabel(l10n, m)},
                     onChanged: (m) => ref.read(themeModeProvider.notifier).set(m),
                   ),
                 ),
@@ -101,21 +105,21 @@ class ProfileScreen extends ConsumerWidget {
         ),
         SliverSection(
           child: InsetGroup(
-            header: 'Téléchargements',
-            footer: downloadsBytes > 0 ? '${formatBytes(downloadsBytes)} utilisés sur ce téléphone.' : 'La taille de chaque message s’affiche avant le téléchargement.',
+            header: l10n.profileDownloads,
+            footer: downloadsBytes > 0 ? l10n.profileDownloadsUsed(formatBytes(downloadsBytes)) : l10n.profileDownloadsFooter,
             children: [
               InsetRow(
                 icon: CupertinoIcons.wifi,
                 iconColor: AppColors.sky,
-                title: 'Wi-Fi uniquement',
-                subtitle: 'Préserve vos données mobiles',
+                title: l10n.profileWifiOnly,
+                subtitle: l10n.profileWifiOnlySubtitle,
                 trailing: toggle('wifiOnly'),
               ),
               InsetRow(
                 icon: CupertinoIcons.arrow_down_circle_fill,
                 iconColor: AppColors.green,
-                title: 'Télécharger les nouveautés',
-                subtitle: 'Les derniers messages de vos églises',
+                title: l10n.profileAutoDownload,
+                subtitle: l10n.profileAutoDownloadSubtitle,
                 trailing: toggle('autoDownload'),
               ),
             ],
@@ -123,14 +127,14 @@ class ProfileScreen extends ConsumerWidget {
         ),
         SliverSection(
           child: InsetGroup(
-            header: 'Notifications',
-            footer: 'Rappel 10 min avant les directs prévus. Sur iPhone, l’annonce « en direct » arrive quand Eclesify est ouverte ou vient d’être quittée.',
+            header: l10n.profileNotifications,
+            footer: l10n.profileNotificationsFooter,
             children: [
               InsetRow(
                 icon: CupertinoIcons.bell_fill,
                 iconColor: AppColors.pink,
-                title: 'Directs et nouveautés',
-                subtitle: 'Quand vos églises passent en direct',
+                title: l10n.profileLiveAlerts,
+                subtitle: l10n.profileLiveAlertsSubtitle,
                 trailing: CupertinoSwitch(
                   key: const ValueKey('notifications-switch'),
                   value: settings['notifications'] ?? false,
@@ -148,25 +152,32 @@ class ProfileScreen extends ConsumerWidget {
         SliverSection(
           child: InsetGroup(children: [
             InsetRow(
-                icon: CupertinoIcons.leaf_arrow_circlepath, title: 'Mes semences', value: 'Reçus', onTap: () => context.push('/home/profile/seeds')),
-            InsetRow(icon: CupertinoIcons.globe, iconColor: AppColors.indigo, title: 'Langue', value: 'Français', chevron: false),
+                icon: CupertinoIcons.leaf_arrow_circlepath, title: l10n.profileMySeeds, value: l10n.profileReceipts, onTap: () => context.push('/home/profile/seeds')),
+            InsetRow(
+              key: const Key('profile.language'),
+              icon: CupertinoIcons.globe,
+              iconColor: AppColors.indigo,
+              title: l10n.languageTitle,
+              value: languagePrefLabel(l10n, language),
+              onTap: () => showLanguageSheet(context),
+            ),
             InsetRow(
                 icon: CupertinoIcons.question_circle_fill,
                 iconColor: AppColors.slate,
-                title: 'Aide et contact',
+                title: l10n.profileHelp,
                 onTap: () => context.push('/login-help')),
           ]),
         ),
         SliverSection(
           child: InsetGroup(
-            header: 'À propos',
+            header: l10n.profileAbout,
             children: [
               Padding(
                 padding: const EdgeInsets.symmetric(vertical: 22, horizontal: 16),
                 child: Column(children: [
                   const BrandLogo.vertical(width: 96),
                   const SizedBox(height: 12),
-                  Text('Écoutez la Parole, où que vous soyez.',
+                  Text(l10n.loginTagline,
                       textAlign: TextAlign.center, style: AppText.footnote.tint(c.secondaryLabel)),
                 ]),
               ),
@@ -177,23 +188,23 @@ class ProfileScreen extends ConsumerWidget {
           SliverSection(
             child: InsetGroup(children: [
               InsetRow(
-                title: 'Se déconnecter',
+                title: l10n.profileSignOut,
                 destructive: true,
                 chevron: false,
                 onTap: () => showCupertinoDialog<void>(
                   context: context,
                   builder: (d) => CupertinoAlertDialog(
-                    title: const Text('Se déconnecter ?'),
-                    content: const Text('Vos téléchargements restent sur ce téléphone.'),
+                    title: Text(l10n.profileSignOutConfirmTitle),
+                    content: Text(l10n.profileSignOutConfirmBody),
                     actions: [
-                      CupertinoDialogAction(onPressed: () => Navigator.pop(d), child: const Text('Annuler')),
+                      CupertinoDialogAction(onPressed: () => Navigator.pop(d), child: Text(l10n.commonCancel)),
                       CupertinoDialogAction(
                         isDestructiveAction: true,
                         onPressed: () {
                           Navigator.pop(d);
                           ref.read(authProvider.notifier).logout();
                         },
-                        child: const Text('Se déconnecter'),
+                        child: Text(l10n.profileSignOut),
                       ),
                     ],
                   ),
@@ -205,3 +216,10 @@ class ProfileScreen extends ConsumerWidget {
     );
   }
 }
+
+/// Libellé d'une apparence (Automatique, Clair, Sombre).
+String _themeModeLabel(AppLocalizations l10n, ThemeMode m) => switch (m) {
+      ThemeMode.system => l10n.profileAppearanceAutomatic,
+      ThemeMode.light => l10n.profileAppearanceLight,
+      ThemeMode.dark => l10n.profileAppearanceDark,
+    };

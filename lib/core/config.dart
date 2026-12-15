@@ -2,6 +2,8 @@ import 'dart:io' show Platform;
 
 import 'package:flutter/foundation.dart' show immutable;
 
+import 'i18n/i18n.dart';
+
 /// API de production utilisée par défaut.
 const _prodApiUrl = 'https://api.3virgules.online/api/v1';
 
@@ -51,11 +53,12 @@ class StoreLinks {
   /// Site web d'Eclesify.
   final String webUrl;
 
-  /// Accroche publicitaire.
-  static const tagline = 'Écoutez les prédications de vos églises sur Eclesify';
+  /// Accroche publicitaire (langue de l'app).
+  static String get tagline => taglineIn(AppLanguage.l10n);
+  static String taglineIn(AppLocalizations l10n) => l10n.storeTagline;
 
-  /// Annonce de la sortie de l'app, à la place du lien de téléchargement.
-  static const comingSoon = 'Bientôt sur l’App Store et Google Play';
+  /// Annonce de la sortie de l'app, à la place du lien de téléchargement (langue de l'app).
+  static String get comingSoon => AppLanguage.l10n.storeComingSoon;
 
   /// Adresse sans « https:// » ni « / » final (« front.3virgules.online »).
   static String displayUrl(String url) => url.replaceFirst(RegExp(r'^https?://'), '').replaceFirst(RegExp(r'/$'), '');
@@ -64,22 +67,30 @@ class StoreLinks {
   String get imageUrl => displayUrl(available ? (downloadUrl ?? webUrl) : webUrl);
 
   /// Lignes du bandeau de l'image, sous l'accroche ; l'adresse ([imageUrl]) termine la dernière.
-  List<String> get imageLines =>
-      available ? ['Téléchargez l’app : $imageUrl'] : [comingSoon, 'En attendant : $imageUrl'];
+  List<String> get imageLines => imageLinesIn(AppLanguage.l10n);
+
+  /// Lignes du bandeau dans une langue donnée (celle du verset de l'image).
+  List<String> imageLinesIn(AppLocalizations l10n) => available
+      ? [l10n.storeDownloadLine(imageUrl)]
+      : [l10n.storeComingSoon, l10n.storeMeanwhileLine(imageUrl)];
 
   /// Bandeau de l'image sur une ligne.
   String get imageLine => imageLines.join(' · ');
 
-  /// Ligne ajoutée au texte partagé.
-  String get shareLine {
-    if (!available) return '$tagline — bientôt sur l’App Store et Google Play. En attendant : $webUrl';
+  /// Ligne ajoutée au texte partagé (langue de l'app).
+  String get shareLine => shareLineIn(AppLanguage.l10n);
+
+  /// Ligne ajoutée au texte partagé, dans une langue donnée.
+  String shareLineIn(AppLocalizations l10n) {
+    final tagline = taglineIn(l10n);
+    if (!available) return l10n.storeShareComingSoon(tagline, webUrl);
     final links = downloadUrl != null
         ? [downloadUrl!]
         : [
-            if (appStoreUrl != null) 'App Store : $appStoreUrl',
-            if (playStoreUrl != null) 'Google Play : $playStoreUrl',
+            if (appStoreUrl != null) l10n.storeAppStoreLink(appStoreUrl!),
+            if (playStoreUrl != null) l10n.storePlayStoreLink(playStoreUrl!),
           ];
-    return '$tagline — téléchargez l’app : ${links.join(' · ')}';
+    return l10n.storeShareAvailable(tagline, links.join(' · '));
   }
 }
 

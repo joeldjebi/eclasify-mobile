@@ -23,6 +23,8 @@ import '../comments/comments_sheet.dart';
 import '../impact/impact_widgets.dart';
 import 'playback_sheets.dart';
 import 'leave_player.dart';
+import '../../core/i18n/i18n.dart';
+import '../../ui/language_badge.dart';
 
 /// Lecteur audio plein écran, sans défilement : la pochette se dimensionne selon la hauteur
 /// disponible pour que les commandes, les options et « Semer » restent toujours visibles.
@@ -63,13 +65,13 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
         padding: EdgeInsets.zero,
         minimumSize: const Size(44, 44),
         onPressed: () => reducePlayer(context),
-        child: Icon(CupertinoIcons.chevron_down, color: c.label, size: 26, semanticLabel: 'Réduire le lecteur'),
+        child: Icon(CupertinoIcons.chevron_down, color: c.label, size: 26, semanticLabel: context.l10n.playerCollapse),
       ),
       Expanded(
         child: MediaQuery.withClampedTextScaling(
           maxScaleFactor: 1.2,
           child: Column(children: [
-            Text(t.series == null ? 'EN LECTURE' : (t.series!.isPodcast ? 'PODCAST' : 'SÉRIE'),
+            Text(t.series == null ? context.l10n.playerHeaderNowPlaying : (t.series!.isPodcast ? context.l10n.playerHeaderPodcast : context.l10n.playerHeaderSeries),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 textAlign: TextAlign.center,
@@ -83,7 +85,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
         padding: EdgeInsets.zero,
         minimumSize: const Size(44, 44),
         onPressed: () => closePlayer(context, ref),
-        child: Icon(CupertinoIcons.xmark, color: c.label, size: 22, semanticLabel: 'Fermer la lecture'),
+        child: Icon(CupertinoIcons.xmark, color: c.label, size: 22, semanticLabel: context.l10n.playerStop),
       ),
     ]);
 
@@ -101,6 +103,8 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
           ),
           const SizedBox(height: 16),
           Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            // Langue du message, si elle diffère de celle de l'interface
+            Padding(padding: const EdgeInsets.only(top: 6), child: ContentLanguageBadge(language: t.language, trailingGap: 8)),
             Expanded(child: Text(t.title, maxLines: 2, overflow: TextOverflow.ellipsis, style: AppText.title3.copyWith(fontWeight: FontWeight.w700))),
             // « Ce message m'a aidé » (étincelles + nombre), puis commentaires (masqués si le
             // serveur ne les propose pas encore)
@@ -144,19 +148,19 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
               if (episodes != null)
                 _ControlButton(
                   icon: CupertinoIcons.backward_end_fill,
-                  label: 'Épisode précédent',
+                  label: context.l10n.playerPreviousEpisode,
                   size: 24,
                   onPressed: previous == null ? null : () => player.play(previous),
                 ),
               _ControlButton(
                 icon: skipBackIcon(options.skipBack),
-                label: 'Reculer de ${options.skipBack} secondes',
+                label: context.l10n.playerSkipBack(options.skipBack),
                 onPressed: player.skipBackward,
                 onLongPress: () => showSkipSheet(context),
               ),
               Semantics(
                 button: true,
-                label: now.playing ? 'Pause' : 'Lecture',
+                label: now.playing ? context.l10n.playerPause : context.l10n.playerPlay,
                 excludeSemantics: true,
                 child: Pressable(
                   scale: 0.92,
@@ -178,14 +182,14 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
               ),
               _ControlButton(
                 icon: skipForwardIcon(options.skipForward),
-                label: 'Avancer de ${options.skipForward} secondes',
+                label: context.l10n.playerSkipForward(options.skipForward),
                 onPressed: player.skipForward,
                 onLongPress: () => showSkipSheet(context),
               ),
               if (episodes != null)
                 _ControlButton(
                   icon: CupertinoIcons.forward_end_fill,
-                  label: 'Épisode suivant',
+                  label: context.l10n.playerNextEpisode,
                   size: 24,
                   onPressed: next == null ? null : () => player.play(next),
                 ),
@@ -196,8 +200,8 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
           Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Expanded(
               child: PlayerShortcut(
-                label: 'Vitesse',
-                semanticLabel: 'Vitesse de lecture : ${PlaybackSpeed.label(options.speed)}',
+                label: context.l10n.playerSpeedShort,
+                semanticLabel: context.l10n.playerSpeedSemantics(PlaybackSpeed.label(options.speed)),
                 active: options.speed != 1.0,
                 onPressed: () => showSpeedSheet(context),
                 child: Text(PlaybackSpeed.label(options.speed),
@@ -209,24 +213,24 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
               child: sleep.active
                   ? SleepCountdown(
                       builder: (left) => PlayerShortcut(
-                        label: left == null ? 'Fin épisode' : formatClock(left),
-                        semanticLabel: 'Minuteur de sommeil : ${sleepLabel(sleep, left)}',
+                        label: left == null ? context.l10n.playerSleepEndShort : formatClock(left),
+                        semanticLabel: context.l10n.playerSleepSemantics(sleepLabel(sleep, left)),
                         active: true,
                         onPressed: () => showSleepSheet(context, ref),
                         child: const Icon(CupertinoIcons.moon_fill),
                       ),
                     )
                   : PlayerShortcut(
-                      label: 'Minuteur',
-                      semanticLabel: 'Minuteur de sommeil : désactivé',
+                      label: context.l10n.playerSleepShort,
+                      semanticLabel: context.l10n.playerSleepOffSemantics,
                       onPressed: () => showSleepSheet(context, ref),
                       child: const Icon(CupertinoIcons.moon),
                     ),
             ),
             Expanded(
               child: PlayerShortcut(
-                label: 'Boucle',
-                semanticLabel: options.repeatOne ? 'Lecture en boucle : activée' : 'Lecture en boucle : désactivée',
+                label: context.l10n.playerLoopShort,
+                semanticLabel: options.repeatOne ? context.l10n.playerLoopOnSemantics : context.l10n.playerLoopOffSemantics,
                 active: options.repeatOne,
                 onPressed: () => ref.read(playbackOptionsProvider.notifier).setRepeatOne(!options.repeatOne),
                 child: const Icon(CupertinoIcons.repeat_1),
@@ -234,8 +238,8 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
             ),
             Expanded(
               child: PlayerShortcut(
-                label: 'À suivre',
-                semanticLabel: 'File d’attente',
+                label: context.l10n.playerUpNextShort,
+                semanticLabel: context.l10n.playerQueue,
                 active: t.series != null && options.autoplayNext,
                 onPressed: () => showQueueSheet(context, t, onPick: player.play),
                 child: const Icon(CupertinoIcons.list_bullet),
@@ -243,8 +247,8 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
             ),
             Expanded(
               child: PlayerShortcut(
-                label: 'Plus',
-                semanticLabel: 'Plus d’options',
+                label: context.l10n.playerMoreShort,
+                semanticLabel: context.l10n.playerMoreOptions,
                 onPressed: () => _showOptions(context, t),
                 child: const Icon(CupertinoIcons.ellipsis),
               ),
@@ -260,7 +264,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
             const SizedBox(width: 10),
             Expanded(
               child: PrimaryButton(
-                label: 'Semer',
+                label: context.l10n.playerSow,
                 icon: CupertinoIcons.leaf_arrow_circlepath,
                 height: 48,
                 onPressed: () => context.push('/seed/${t.id}'),
@@ -335,7 +339,7 @@ class _LikeButton extends ConsumerWidget {
     return Semantics(
       button: true,
       toggled: liked,
-      label: liked ? 'Je n’aime plus' : 'J’aime',
+      label: liked ? context.l10n.playerUnlike : context.l10n.playerLike,
       value: count == null ? null : '$count',
       excludeSemantics: true,
       child: CupertinoButton(
@@ -402,7 +406,7 @@ class _PreacherRow extends ConsumerWidget {
           compact: true,
           following: following,
           onPressed: () async {
-            if (!following && !await requireLogin(context, ref, reason: 'suivre ${t.preacher.fullName}')) return;
+            if (!following && !await requireLogin(context, ref, reason: context.l10n.playerFollowReason(t.preacher.fullName))) return;
             togglePreacherFollow(ref, t.preacher);
           },
         ),
@@ -465,7 +469,7 @@ class _ShareAction extends ConsumerWidget {
       key: const ValueKey('audio-share'),
       icon: CupertinoIcons.square_arrow_up,
       count: n,
-      label: actionCountLabel('Partager', n, 'partage', 'partages'),
+      label: actionCountLabel(context.l10n.commonShare, n, context.l10n.playerShareOne, context.l10n.playerShareMany),
       onPressed: () => shareTeaching(context, ref, teaching),
     );
   }
@@ -495,12 +499,14 @@ class _DownloadActionState extends ConsumerState<_DownloadAction> {
   Widget build(BuildContext context) {
     final downloaded = ref.watch(downloadsProvider).containsKey(widget.teaching.id);
     final n = watchDownloadCount(ref, widget.teaching);
-    final action = downloaded ? 'Disponible hors ligne' : 'Télécharger${_size == null ? '' : ', ${formatBytes(_size!)}'}';
+    final action = downloaded
+        ? context.l10n.playerAvailableOffline
+        : (_size == null ? context.l10n.playerDownload : context.l10n.playerDownloadWithSize(formatBytes(_size!)));
     return _SquareAction(
       key: const ValueKey('audio-download'),
       icon: downloaded ? CupertinoIcons.checkmark_circle_fill : CupertinoIcons.arrow_down_circle,
       count: n,
-      label: actionCountLabel(action, n, 'téléchargement', 'téléchargements'),
+      label: actionCountLabel(action, n, context.l10n.playerDownloadOne, context.l10n.playerDownloadMany),
       active: downloaded,
       onPressed: () => downloadTeaching(context, ref, widget.teaching),
     );

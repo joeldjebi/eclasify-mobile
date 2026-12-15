@@ -4,6 +4,7 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../core/i18n/i18n.dart';
 import '../../ui/tokens.dart';
 import '../../ui/widgets.dart';
 import 'seed_models.dart';
@@ -45,10 +46,11 @@ class _SeedPendingScreenState extends State<SeedPendingScreen> {
   @override
   Widget build(BuildContext context) {
     final a = widget.args;
+    final l10n = context.l10n;
     final steps = [
-      ('Demande envoyée à ${a.methodName}', 'done'),
-      ('Confirmez avec votre code secret', 'current'),
-      ('Reçu envoyé par SMS', 'todo'),
+      (l10n.seedStepRequestSent(a.methodName), 'done'),
+      (l10n.seedStepConfirmCode, 'current'),
+      (l10n.seedStepReceiptSms, 'todo'),
     ];
     return Scaffold(
       backgroundColor: context.colors.background,
@@ -59,10 +61,10 @@ class _SeedPendingScreenState extends State<SeedPendingScreen> {
             ConstrainedBox(
               constraints: const BoxConstraints(minHeight: 40),
               child: Row(children: [
-                Expanded(child: Text('Semence', maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.subheadlineEmphasized)),
+                Expanded(child: Text(l10n.seedTitle, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.subheadlineEmphasized)),
                 const SizedBox(width: 12),
                 Flexible(
-                  child: Text('Étape 2 sur 2',
+                  child: Text(l10n.seedStepOf(2, 2),
                       maxLines: 1, overflow: TextOverflow.ellipsis, textAlign: TextAlign.end, style: AppText.footnote.tint(context.colors.secondaryLabel).tabular),
                 ),
               ]),
@@ -72,7 +74,7 @@ class _SeedPendingScreenState extends State<SeedPendingScreen> {
             Center(
               child: Semantics(
                 button: true,
-                label: 'Simuler la confirmation du paiement',
+                label: l10n.seedSimulateConfirm,
                 child: GestureDetector(
                   onTap: () => _finish(true),
                   child: Container(
@@ -97,14 +99,14 @@ class _SeedPendingScreenState extends State<SeedPendingScreen> {
               ),
             ),
             const SizedBox(height: 28),
-            const Text('Validez le paiement sur votre téléphone',
+            Text(l10n.seedValidateOnPhone,
                 textAlign: TextAlign.center, maxLines: 2, overflow: TextOverflow.ellipsis, style: AppText.title1),
             const SizedBox(height: 10),
             Text.rich(
               TextSpan(children: [
-                TextSpan(text: '${a.methodName} vous envoie une demande de '),
+                TextSpan(text: l10n.seedPendingRequestBefore(a.methodName)),
                 TextSpan(text: formatAmount(a.amount, a.symbol), style: AppText.subheadlineEmphasized.tabular),
-                const TextSpan(text: '. Saisissez votre code secret pour confirmer.'),
+                TextSpan(text: l10n.seedPendingRequestAfter),
               ]),
               textAlign: TextAlign.center,
               style: AppText.subheadline.tint(context.colors.secondaryLabel).copyWith(height: 1.5),
@@ -147,15 +149,15 @@ class _SeedPendingScreenState extends State<SeedPendingScreen> {
               Container(width: 8, height: 8, decoration: BoxDecoration(color: context.colors.accentText, shape: BoxShape.circle)),
               const SizedBox(width: 8),
               Flexible(
-                child: Text('En attente de votre confirmation · ${_left.inMinutes}:${(_left.inSeconds % 60).toString().padLeft(2, '0')}',
+                child: Text(l10n.seedWaiting('${_left.inMinutes}:${(_left.inSeconds % 60).toString().padLeft(2, '0')}'),
                     style: AppText.footnote.tint(context.colors.secondaryLabel).tabular),
               ),
             ]),
             const Spacer(),
-            SecondaryButton(label: 'Je n’ai rien reçu : renvoyer la demande', onPressed: () => setState(() => _left = _limit)),
+            SecondaryButton(label: l10n.seedResend, onPressed: () => setState(() => _left = _limit)),
             CupertinoButton(
               onPressed: () => context.pop(),
-              child: Text('Annuler', style: AppText.subheadlineEmphasized.tint(context.colors.secondaryLabel)),
+              child: Text(l10n.commonCancel, style: AppText.subheadlineEmphasized.tint(context.colors.secondaryLabel)),
             ),
           ],
         ),
@@ -172,7 +174,7 @@ class _DemoBanner extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
         decoration: BoxDecoration(color: context.colors.accentSoft, borderRadius: BorderRadius.circular(10)),
         child: Text(
-          'Démonstration : aucun paiement réel. Touchez le téléphone pour simuler la validation.',
+          context.l10n.seedDemoBanner,
           textAlign: TextAlign.center,
           style: AppText.caption1.tint(context.colors.accentText),
         ),
