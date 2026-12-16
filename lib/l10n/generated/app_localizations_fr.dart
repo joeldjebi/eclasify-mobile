@@ -603,6 +603,40 @@ class AppLocalizationsFr extends AppLocalizations {
   String get profileAutoDownload => 'Télécharger les nouveautés';
 
   @override
+  String get profilePlayback => 'Lecture';
+
+  @override
+  String get profileDataSaver => 'Économie de data';
+
+  @override
+  String get profileDataAuto => 'Auto';
+
+  @override
+  String get profileDataEco => 'Économie';
+
+  @override
+  String get profileDataMax => 'Max';
+
+  @override
+  String get profileDataAutoFooter =>
+      'Auto : la qualité s’adapte à votre réseau. Sur données mobiles, l’audio est léger et la vidéo plafonnée à 360p.';
+
+  @override
+  String get profileDataEcoFooter =>
+      'Économie : audio léger et vidéo en 240p, sur tous les réseaux. Pas de préchargement de l’épisode suivant.';
+
+  @override
+  String get profileDataMaxFooter =>
+      'Qualité max : meilleure qualité audio et vidéo, quel que soit le réseau. Consomme plus de données.';
+
+  @override
+  String get profileVideoAudioMobile => 'Vidéo en audio seul';
+
+  @override
+  String get profileVideoAudioMobileSubtitle =>
+      'Sur données mobiles, les vidéos démarrent sans image';
+
+  @override
   String get profileAutoDownloadSubtitle =>
       'Les derniers messages de vos églises';
 

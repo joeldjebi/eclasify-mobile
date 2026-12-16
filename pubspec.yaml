@@ -65,6 +65,8 @@ dev_dependencies:
     sdk: flutter
   # Lecteur vidéo factice (tests du cycle de vie du contrôleur vidéo)
   video_player_platform_interface: ^6.6.0
+  # Lecteur audio factice (choix de source HLS et repli du lecteur audio)
+  just_audio_platform_interface: ^4.6.0
 
   # The "flutter_lints" package below contains a set of recommended lints to
   # encourage good coding practices. The lint set provided by the package is

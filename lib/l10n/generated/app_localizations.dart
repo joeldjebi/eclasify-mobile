@@ -1106,6 +1106,66 @@ abstract class AppLocalizations {
   /// **'Télécharger les nouveautés'**
   String get profileAutoDownload;
 
+  /// No description provided for @profilePlayback.
+  ///
+  /// In fr, this message translates to:
+  /// **'Lecture'**
+  String get profilePlayback;
+
+  /// No description provided for @profileDataSaver.
+  ///
+  /// In fr, this message translates to:
+  /// **'Économie de data'**
+  String get profileDataSaver;
+
+  /// No description provided for @profileDataAuto.
+  ///
+  /// In fr, this message translates to:
+  /// **'Auto'**
+  String get profileDataAuto;
+
+  /// No description provided for @profileDataEco.
+  ///
+  /// In fr, this message translates to:
+  /// **'Économie'**
+  String get profileDataEco;
+
+  /// No description provided for @profileDataMax.
+  ///
+  /// In fr, this message translates to:
+  /// **'Max'**
+  String get profileDataMax;
+
+  /// No description provided for @profileDataAutoFooter.
+  ///
+  /// In fr, this message translates to:
+  /// **'Auto : la qualité s’adapte à votre réseau. Sur données mobiles, l’audio est léger et la vidéo plafonnée à 360p.'**
+  String get profileDataAutoFooter;
+
+  /// No description provided for @profileDataEcoFooter.
+  ///
+  /// In fr, this message translates to:
+  /// **'Économie : audio léger et vidéo en 240p, sur tous les réseaux. Pas de préchargement de l’épisode suivant.'**
+  String get profileDataEcoFooter;
+
+  /// No description provided for @profileDataMaxFooter.
+  ///
+  /// In fr, this message translates to:
+  /// **'Qualité max : meilleure qualité audio et vidéo, quel que soit le réseau. Consomme plus de données.'**
+  String get profileDataMaxFooter;
+
+  /// No description provided for @profileVideoAudioMobile.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vidéo en audio seul'**
+  String get profileVideoAudioMobile;
+
+  /// No description provided for @profileVideoAudioMobileSubtitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Sur données mobiles, les vidéos démarrent sans image'**
+  String get profileVideoAudioMobileSubtitle;
+
   /// No description provided for @profileAutoDownloadSubtitle.
   ///
   /// In fr, this message translates to:

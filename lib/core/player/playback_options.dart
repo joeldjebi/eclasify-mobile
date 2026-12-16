@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../api/models.dart';
 import '../storage/local_store.dart';
 import '../i18n/i18n.dart';
+import 'hls_playback.dart';
 
 /// Réglages de lecture mémorisés sur le téléphone (audio et vidéo).
 class PlaybackOptions {
@@ -14,6 +15,8 @@ class PlaybackOptions {
     this.skipForward = 15,
     this.autoplayNext = true,
     this.repeatOne = false,
+    this.dataMode = DataMode.auto,
+    this.videoAudioOnMobile = false,
   });
 
   /// Vitesse de lecture, de 0,5× à 2×.
@@ -29,13 +32,22 @@ class PlaybackOptions {
   /// Répéter l'épisode en cours.
   final bool repeatOne;
 
-  PlaybackOptions copyWith({double? speed, int? skipBack, int? skipForward, bool? autoplayNext, bool? repeatOne}) =>
+  /// Économie de data : Auto, Économie ou Qualité max.
+  final DataMode dataMode;
+
+  /// Les vidéos démarrent en « audio seul » quand le téléphone est sur données mobiles.
+  final bool videoAudioOnMobile;
+
+  PlaybackOptions copyWith(
+          {double? speed, int? skipBack, int? skipForward, bool? autoplayNext, bool? repeatOne, DataMode? dataMode, bool? videoAudioOnMobile}) =>
       PlaybackOptions(
         speed: speed ?? this.speed,
         skipBack: skipBack ?? this.skipBack,
         skipForward: skipForward ?? this.skipForward,
         autoplayNext: autoplayNext ?? this.autoplayNext,
         repeatOne: repeatOne ?? this.repeatOne,
+        dataMode: dataMode ?? this.dataMode,
+        videoAudioOnMobile: videoAudioOnMobile ?? this.videoAudioOnMobile,
       );
 
   Map<String, dynamic> toJson() => {
@@ -44,6 +56,8 @@ class PlaybackOptions {
         'skipForward': skipForward,
         'autoplayNext': autoplayNext,
         'repeatOne': repeatOne,
+        'dataMode': dataMode.name,
+        'videoAudioOnMobile': videoAudioOnMobile,
       };
 
   /// Lecture tolérante : une valeur absente ou hors limites reprend sa valeur par défaut.
@@ -58,6 +72,8 @@ class PlaybackOptions {
       skipForward: skipChoices.contains(forward) ? forward! : d.skipForward,
       autoplayNext: j['autoplayNext'] as bool? ?? d.autoplayNext,
       repeatOne: j['repeatOne'] as bool? ?? d.repeatOne,
+      dataMode: DataMode.values.asNameMap()[j['dataMode']] ?? d.dataMode,
+      videoAudioOnMobile: j['videoAudioOnMobile'] as bool? ?? d.videoAudioOnMobile,
     );
   }
 }
@@ -122,6 +138,8 @@ class PlaybackOptionsNotifier extends Notifier<PlaybackOptions> {
   void setSkipForward(int s) => _set(state.copyWith(skipForward: s));
   void setAutoplayNext(bool on) => _set(state.copyWith(autoplayNext: on));
   void setRepeatOne(bool on) => _set(state.copyWith(repeatOne: on));
+  void setDataMode(DataMode m) => _set(state.copyWith(dataMode: m));
+  void setVideoAudioOnMobile(bool on) => _set(state.copyWith(videoAudioOnMobile: on));
 }
 
 final playbackOptionsProvider =

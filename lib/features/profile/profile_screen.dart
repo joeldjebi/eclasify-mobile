@@ -7,6 +7,8 @@ import '../../core/auth/auth_controller.dart';
 import '../../core/i18n/i18n.dart';
 import '../../core/lives/live_alerts.dart';
 import '../../core/player/downloads.dart';
+import '../../core/player/hls_playback.dart';
+import '../../core/player/playback_options.dart';
 import '../../core/storage/local_store.dart';
 import '../../router.dart';
 import '../../ui/adaptive_blur.dart';
@@ -33,6 +35,7 @@ class ProfileScreen extends ConsumerWidget {
     final settings = ref.watch(settingsProvider);
     final mode = ref.watch(themeModeProvider);
     final firstFollow = follows.firstOrNull;
+    final playback = ref.watch(playbackOptionsProvider);
     final downloadsBytes = ref.watch(downloadsProvider).values.fold<int>(0, (a, d) => a + d.sizeBytes);
 
     Widget toggle(String key) => CupertinoSwitch(
@@ -99,6 +102,51 @@ class ProfileScreen extends ConsumerWidget {
                     segments: {for (final m in [ThemeMode.system, ThemeMode.light, ThemeMode.dark]) m: _themeModeLabel(l10n, m)},
                     onChanged: (m) => ref.read(themeModeProvider.notifier).set(m),
                   ),
+                ),
+              ),
+            ],
+          ),
+        ),
+        SliverSection(
+          child: InsetGroup(
+            header: l10n.profilePlayback,
+            footer: switch (playback.dataMode) {
+              DataMode.auto => l10n.profileDataAutoFooter,
+              DataMode.saver => l10n.profileDataEcoFooter,
+              DataMode.max => l10n.profileDataMaxFooter,
+            },
+            children: [
+              InsetRow(
+                icon: CupertinoIcons.antenna_radiowaves_left_right,
+                iconColor: AppColors.teal,
+                title: l10n.profileDataSaver,
+              ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
+                child: SizedBox(
+                  width: double.infinity,
+                  child: Segmented<DataMode>(
+                    key: const Key('profile.dataMode'),
+                    value: playback.dataMode,
+                    segments: {
+                      DataMode.auto: l10n.profileDataAuto,
+                      DataMode.saver: l10n.profileDataEco,
+                      DataMode.max: l10n.profileDataMax,
+                    },
+                    onChanged: (m) => ref.read(playbackOptionsProvider.notifier).setDataMode(m),
+                  ),
+                ),
+              ),
+              InsetRow(
+                icon: CupertinoIcons.headphones,
+                iconColor: AppColors.indigo,
+                title: l10n.profileVideoAudioMobile,
+                subtitle: l10n.profileVideoAudioMobileSubtitle,
+                trailing: CupertinoSwitch(
+                  key: const Key('profile.videoAudioMobile'),
+                  value: playback.videoAudioOnMobile,
+                  activeTrackColor: c.accent,
+                  onChanged: (on) => ref.read(playbackOptionsProvider.notifier).setVideoAudioOnMobile(on),
                 ),
               ),
             ],

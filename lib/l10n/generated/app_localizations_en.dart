@@ -604,6 +604,40 @@ class AppLocalizationsEn extends AppLocalizations {
   String get profileAutoDownload => 'Download new messages';
 
   @override
+  String get profilePlayback => 'Playback';
+
+  @override
+  String get profileDataSaver => 'Data saver';
+
+  @override
+  String get profileDataAuto => 'Auto';
+
+  @override
+  String get profileDataEco => 'Saver';
+
+  @override
+  String get profileDataMax => 'Max';
+
+  @override
+  String get profileDataAutoFooter =>
+      'Auto: quality adapts to your network. On mobile data, audio is light and video is capped at 360p.';
+
+  @override
+  String get profileDataEcoFooter =>
+      'Saver: light audio and 240p video on every network. The next episode is not preloaded.';
+
+  @override
+  String get profileDataMaxFooter =>
+      'Max quality: best audio and video quality on any network. Uses more data.';
+
+  @override
+  String get profileVideoAudioMobile => 'Video as audio only';
+
+  @override
+  String get profileVideoAudioMobileSubtitle =>
+      'On mobile data, videos start without the picture';
+
+  @override
   String get profileAutoDownloadSubtitle =>
       'The latest messages from your churches';
 

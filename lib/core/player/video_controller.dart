@@ -7,6 +7,8 @@ import 'package:video_player/video_player.dart';
 import '../api/catalog.dart';
 import '../api/models.dart';
 import 'background_handoff.dart';
+import 'hls_playback.dart';
+import 'prefetch.dart';
 import 'playback_options.dart';
 import 'player_controller.dart';
 import 'progress_tracker.dart';
@@ -58,6 +60,7 @@ class VideoController extends Notifier<VideoSession> with WidgetsBindingObserver
 
   @override
   VideoSession build() {
+    ref.read(networkKindProvider); // réseau connu avant la première lecture
     WidgetsBinding.instance.addObserver(this);
     ref.listen(playbackOptionsProvider, (prev, next) {
       final c = state.controller;
@@ -77,12 +80,13 @@ class VideoController extends Notifier<VideoSession> with WidgetsBindingObserver
   PlayerController get _audio => ref.read(playerProvider.notifier);
 
   Future<void> open(Teaching teaching) async {
-    if (state.teaching?.id == teaching.id && state.controller != null) {
-      if (state.audioOnly) await setAudioOnly(false);
+    if (state.teaching?.id == teaching.id && (state.controller != null || state.audioOnly)) {
+      if (state.audioOnly && state.controller != null) await setAudioOnly(false);
       return;
     }
     // Fermeture de la séance précédente, puis séance affichée tout de suite (affiche et
     // chargement) : le lecteur plein écran ne voit jamais une séance vide pendant l'ouverture
+    unawaited(ref.read(networkKindProvider.notifier).refresh());
     final closing = close();
     final generation = _generation;
     state = VideoSession(teaching: teaching);
@@ -91,38 +95,92 @@ class VideoController extends Notifier<VideoSession> with WidgetsBindingObserver
     await _audio.stop();
     if (stale()) return;
     try {
-      final full = teaching.videoUrl != null ? teaching : await ref.read(catalogProvider).teaching(teaching.id);
+      final full = teaching.hasPlaybackLinks
+          ? teaching
+          : ref.read(nextEpisodePrefetcherProvider).take(teaching.id) ?? await ref.read(catalogProvider).teaching(teaching.id);
       if (stale()) return;
-      // Lien vidéo d'origine : la lecture en arrière-plan passe par la piste audio (relais)
-      final controller = VideoPlayerController.networkUrl(
-        Uri.parse(full.videoUrl!),
-        videoPlayerOptions: VideoPlayerOptions(allowBackgroundPlayback: false),
-      );
+      final network = ref.read(networkKindProvider);
+      if (stale()) return;
       _endedId = null;
       _wasPlaying = false;
-      _controller = controller;
-      state = VideoSession(teaching: full, controller: controller);
-      await controller.initialize();
-      // Fermée pendant le chargement : le contrôleur a déjà été libéré par close()
-      if (stale()) return;
-      await controller.setPlaybackSpeed(_options.speed);
-      controller.addListener(() => _onTick(controller));
-      _applyLooping();
-      // Reprise là où la lecture s'était arrêtée (du début si elle était terminée)
-      final start = _progress.startPosition(full);
-      if (start > Duration.zero) {
-        await controller.seekTo(start);
-        ref.read(resumeNoticeProvider.notifier).show(start);
+      // Réglage « Vidéo en audio seul sur données mobiles » : on ne charge pas l'image du tout
+      if (_options.videoAudioOnMobile && network == NetworkKind.mobile && full.hasAudioTrack) {
+        state = VideoSession(teaching: full, audioOnly: true);
+        await _audio.play(full);
+        return;
       }
-      _progress.begin(full, start, controller.value.duration);
-      if (stale()) return;
-      await controller.play();
-      if (stale() || state.controller != controller) return; // fermée ou autre vidéo ouverte entre-temps
-      state = VideoSession(teaching: full, controller: controller);
+      await _startVideo(full, generation, network);
     } catch (_) {
       if (stale()) return;
       state = VideoSession(teaching: teaching, error: FriendlyMessages.playback);
     }
+  }
+
+  /// Vidéos dont le HLS a échoué en cours de lecture : on les relit en MP4 jusqu'à la fermeture de l'app.
+  final _hlsFailed = <String>{};
+
+  /// La source en cours est un HLS (pour le repli sur erreur en cours de lecture).
+  bool _activeHls = false;
+
+  /// Délai accordé à l'ouverture d'un HLS avant de se rabattre sur le MP4.
+  static const hlsInitTimeout = Duration(seconds: 20);
+
+  /// Charge la vidéo : HLS d'abord (adaptatif ou plafonné selon le mode), repli silencieux sur le MP4.
+  /// Reprise à la position enregistrée (ou [at]) dès le chargement, avant le lancement de l'image.
+  Future<void> _startVideo(Teaching full, int generation, NetworkKind network, {Duration? at, bool autoplay = true}) async {
+    bool stale() => generation != _generation;
+    var sources = await resolvePlaybackSources(full, video: true, mode: _options.dataMode, network: network);
+    if (_hlsFailed.contains(full.id)) sources = sources.where((s) => !s.hls).toList();
+    if (sources.isEmpty) throw StateError('Pas de vidéo.');
+    if (stale()) return;
+    VideoPlayerController? controller;
+    var hls = false;
+    await loadWithFallback<void>(
+      sources,
+      (src) async {
+        // Lien vidéo d'origine : la lecture en arrière-plan passe par la piste audio (relais)
+        final c = VideoPlayerController.networkUrl(
+          src.uri,
+          formatHint: src.hls ? VideoFormat.hls : null,
+          videoPlayerOptions: VideoPlayerOptions(allowBackgroundPlayback: false),
+        );
+        _controller = c;
+        state = VideoSession(teaching: full, controller: c);
+        try {
+          await (src.hls ? c.initialize().timeout(hlsInitTimeout) : c.initialize());
+        } catch (e) {
+          if (_controller == c) _controller = null;
+          try {
+            await c.dispose().timeout(disposeTimeout);
+          } catch (_) {
+            // Déjà libéré par close()
+          }
+          rethrow;
+        }
+        controller = c;
+        hls = src.hls;
+      },
+      cancelled: stale,
+      onFailure: (s, e) => debugPrint('[Vidéo] ${s.label} impossible, repli : $e'),
+    );
+    final c = controller;
+    // Fermée pendant le chargement : le contrôleur a déjà été libéré par close()
+    if (c == null || stale()) return;
+    _activeHls = hls;
+    await c.setPlaybackSpeed(_options.speed);
+    c.addListener(() => _onTick(c));
+    _applyLooping();
+    // Reprise là où la lecture s'était arrêtée (du début si elle était terminée)
+    final start = at ?? _progress.startPosition(full);
+    if (start > Duration.zero) {
+      await c.seekTo(start);
+      if (at == null) ref.read(resumeNoticeProvider.notifier).show(start);
+    }
+    _progress.begin(full, start, c.value.duration);
+    if (stale()) return;
+    if (autoplay) await c.play();
+    if (stale() || state.controller != c) return; // fermée ou autre vidéo ouverte entre-temps
+    state = VideoSession(teaching: full, controller: c);
   }
 
   void _applyLooping() {
@@ -135,10 +193,19 @@ class VideoController extends Notifier<VideoSession> with WidgetsBindingObserver
   void _onTick(VideoPlayerController c) {
     _watchEnd(c);
     final t = state.teaching;
+    // HLS en erreur en cours de lecture : on relit en MP4, à la même position, sans message
+    if (t != null && c.value.hasError && _activeHls && state.controller == c && !state.audioOnly) {
+      _activeHls = false;
+      _hlsFailed.add(t.id);
+      _progress.save(t, c.value.position, c.value.duration, force: true);
+      unawaited(_reload());
+      return;
+    }
     if (t == null || state.controller != c || state.audioOnly || !c.value.isInitialized) return;
     final playing = c.value.isPlaying;
     if (playing) {
       _progress.save(t, c.value.position, c.value.duration);
+      unawaited(ref.read(nextEpisodePrefetcherProvider).maybe(t, c.value.position, c.value.duration));
     } else if (_wasPlaying && !c.value.isCompleted) {
       _progress.save(t, c.value.position, c.value.duration, force: true);
     }
@@ -234,9 +301,14 @@ class VideoController extends Notifier<VideoSession> with WidgetsBindingObserver
   Future<void> setAudioOnly(bool on, {bool auto = false, Duration? at}) async {
     final t = state.teaching;
     final c = state.controller;
-    if (t == null || c == null || on == state.audioOnly) return;
+    if (t == null || on == state.audioOnly) return;
+    if (c == null) {
+      // Séance démarrée en audio seul (données mobiles) : l'image n'a pas encore été chargée
+      if (!on) await _leaveAudioFirst(t);
+      return;
+    }
     if (on) {
-      if (t.streamUrl == null) return; // vidéo sans son
+      if (!t.hasAudioTrack) return; // vidéo sans son
       final from = at ?? c.value.position;
       final wasPlaying = c.value.isPlaying;
       // Pause synchrone (avant le relais) : le lecteur vidéo ne relancera pas l'image au retour
@@ -268,6 +340,25 @@ class VideoController extends Notifier<VideoSession> with WidgetsBindingObserver
         await c.pause();
       }
       _progress.save(t, to, c.value.duration, force: true);
+    }
+  }
+
+  /// Retour à la vidéo depuis une séance démarrée en audio seul : l'image se charge à la seconde de l'audio.
+  Future<void> _leaveAudioFirst(Teaching t) async {
+    final now = ref.read(playerProvider);
+    final audioHasIt = now.teaching?.id == t.id;
+    final to = audioHasIt ? _audio.position : null;
+    final wasPlaying = !audioHasIt || now.playing;
+    final generation = _generation;
+    state = VideoSession(teaching: t);
+    try {
+      if (audioHasIt) await _audio.stop();
+      if (generation != _generation) return;
+      _endedId = null;
+      await _startVideo(t, generation, ref.read(networkKindProvider), at: to, autoplay: wasPlaying);
+    } catch (_) {
+      if (generation != _generation) return;
+      state = VideoSession(teaching: t, error: FriendlyMessages.playback);
     }
   }
 
@@ -311,7 +402,7 @@ class VideoController extends Notifier<VideoSession> with WidgetsBindingObserver
       videoPlaying: c.value.isPlaying,
       audioOnly: session.audioOnly,
       autoAudio: session.autoAudio,
-      hasAudioTrack: t.streamUrl != null,
+      hasAudioTrack: t.hasAudioTrack,
       videoPosition: c.value.position,
       audioPosition: ref.read(playerProvider).teaching?.id == t.id ? _audio.position : c.value.position,
     );

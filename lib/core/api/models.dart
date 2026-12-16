@@ -276,6 +276,11 @@ class Teaching {
     this.streamUrl,
     this.mediaKind = 'AUDIO',
     this.videoUrl,
+    this.hlsUrl,
+    this.audioHlsUrl,
+    this.downloadUrl,
+    this.downloadSize,
+    this.hlsQualities,
     this.themes = const [],
     this.likeCount,
     this.likedByMe = false,
@@ -321,6 +326,25 @@ class Teaching {
 
   /// Lien de la vidéo (détail d'une prédication vidéo)
   final String? videoUrl;
+
+  /// Master playlist HLS adaptatif (audio pour un audio, image + son pour une vidéo) ; null s'il n'est pas prêt.
+  final String? hlsUrl;
+
+  /// Vidéo seulement : master playlist HLS de l'audio seul.
+  final String? audioHlsUrl;
+
+  /// Fichier léger pour le hors-ligne (m4a audio léger, ou MP4 360p pour une vidéo) et son poids exact en octets.
+  final String? downloadUrl;
+  final int? downloadSize;
+
+  /// Variantes HLS disponibles, avec leur poids (null : HLS pas prêt ou API plus ancienne).
+  final List<HlsQuality>? hlsQualities;
+
+  /// Le détail (liens de lecture) est chargé : l'API le donne, la liste jamais.
+  bool get hasPlaybackLinks => streamUrl != null || videoUrl != null || hlsUrl != null;
+
+  /// Une piste audio seule existe (la vidéo peut passer en « audio seul »).
+  bool get hasAudioTrack => streamUrl != null || audioHlsUrl != null;
 
   /// Thèmes (0 à 3).
   final List<ThemeInfo> themes;
@@ -378,6 +402,11 @@ class Teaching {
         streamUrl: streamUrl,
         mediaKind: mediaKind,
         videoUrl: videoUrl,
+        hlsUrl: hlsUrl,
+        audioHlsUrl: audioHlsUrl,
+        downloadUrl: downloadUrl,
+        downloadSize: downloadSize,
+        hlsQualities: hlsQualities,
         themes: themes,
         likeCount: likes ?? likeCount,
         likedByMe: likedByMe,
@@ -415,6 +444,13 @@ class Teaching {
       streamUrl: j['streamUrl'] as String?,
       mediaKind: (j['mediaKind'] as String?) ?? 'AUDIO',
       videoUrl: j['videoUrl'] as String?,
+      hlsUrl: j['hlsUrl'] as String?,
+      audioHlsUrl: j['audioHlsUrl'] as String?,
+      downloadUrl: j['downloadUrl'] as String?,
+      downloadSize: count(j['downloadSize']),
+      hlsQualities: j['hlsQualities'] is List
+          ? [for (final q in j['hlsQualities'] as List) HlsQuality.fromJson(q as Map<String, dynamic>)]
+          : null,
       themes: ((j['themes'] as List?) ?? const []).map((t) => ThemeInfo.fromJson(t as Map<String, dynamic>)).toList(),
       likeCount: count(j['likeCount'] ?? metrics?['likes']),
       likedByMe: (j['likedByMe'] as bool?) ?? false,
@@ -429,6 +465,32 @@ class Teaching {
       language: j['language'] as String?,
     );
   }
+}
+
+/// Une variante HLS annoncée par l'API (`hlsQualities`) : `light`, `standard`, `240p`… `720p`.
+class HlsQuality {
+  const HlsQuality({required this.id, required this.type, this.height, this.bitrate, this.peakBitrate, this.sizeBytes, this.codec});
+  final String id;
+
+  /// `audio` ou `video`.
+  final String type;
+  final int? height;
+  final int? bitrate;
+  final int? peakBitrate;
+  final int? sizeBytes;
+  final String? codec;
+
+  bool get isAudio => type == 'audio';
+
+  factory HlsQuality.fromJson(Map<String, dynamic> j) => HlsQuality(
+        id: j['id'] as String,
+        type: (j['type'] as String?) ?? 'video',
+        height: (j['height'] as num?)?.toInt(),
+        bitrate: (j['bitrate'] as num?)?.toInt(),
+        peakBitrate: (j['peakBitrate'] as num?)?.toInt(),
+        sizeBytes: (j['sizeBytes'] as num?)?.toInt(),
+        codec: j['codec'] as String?,
+      );
 }
 
 class SeriesDetail {

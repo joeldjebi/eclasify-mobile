@@ -14,6 +14,7 @@ import '../../core/api/models.dart';
 import '../../core/player/playback_options.dart';
 import '../../core/player/player_controller.dart';
 import '../../core/player/sleep_timer.dart';
+import '../../core/player/hls_playback.dart';
 import '../../core/player/video_controller.dart';
 import '../../core/storage/local_store.dart';
 import '../../router.dart';
@@ -995,14 +996,14 @@ class _ActionPills extends ConsumerWidget {
         semanticLabel: audioOnly ? context.l10n.videoAudioOnlyOnBack : context.l10n.videoListenAudioOnly,
         active: audioOnly,
         onPressed: () {
-          if (!audioOnly && t.streamUrl == null) {
+          if (!audioOnly && !t.hasAudioTrack) {
             showToast(context, context.l10n.videoNoAudioTrack);
             return;
           }
           ref.read(videoProvider.notifier).setAudioOnly(!audioOnly);
         },
       ),
-      if (t.streamUrl != null)
+      if (downloadSourceFor(t) != null)
         PlayerActionPill(
           key: const ValueKey('pill-download'),
           icon: downloaded ? CupertinoIcons.checkmark_circle : CupertinoIcons.arrow_down_circle,

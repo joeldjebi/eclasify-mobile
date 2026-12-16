@@ -11,6 +11,7 @@ import '../api/counts.dart';
 import '../api/models.dart';
 import '../storage/account_scope.dart';
 import '../storage/local_store.dart';
+import 'hls_playback.dart';
 
 /// Enseignement disponible hors ligne.
 class Download {
@@ -138,13 +139,17 @@ class DownloadsNotifier extends Notifier<Map<String, Download>> {
 
   int get totalBytes => state.values.fold(0, (a, d) => a + d.sizeBytes);
 
-  /// Taille du fichier avant téléchargement (« 18 Mo ») : demandée au serveur (premier octet,
-  /// en-tête Content-Range), sinon estimée d'après la durée (≈ 64 kbit/s pour la parole).
+  /// Taille du fichier avant téléchargement (« 18 Mo ») : `downloadSize` de l'API (poids exact du
+  /// fichier léger, sans requête) ; à défaut demandée au serveur (premier octet, en-tête
+  /// Content-Range), sinon estimée d'après la durée (≈ 64 kbit/s pour la parole).
   Future<int?> sizeOf(Teaching teaching) async {
     try {
-      final full = teaching.streamUrl != null ? teaching : await ref.read(catalogProvider).teaching(teaching.id);
+      final full = teaching.hasPlaybackLinks ? teaching : await ref.read(catalogProvider).teaching(teaching.id);
+      final source = downloadSourceFor(full);
+      if (source == null) return null;
+      if (source.size != null && source.size! > 0) return source.size;
       final res = await Dio().get<List<int>>(
-        full.streamUrl!,
+        source.url,
         options: Options(
           headers: {'Range': 'bytes=0-0'},
           responseType: ResponseType.bytes,
@@ -165,14 +170,17 @@ class DownloadsNotifier extends Notifier<Map<String, Download>> {
   }
 
   /// Télécharge pour le compte connecté (rien sans compte : le bouton demande de se connecter).
+  /// Fichier léger `downloadUrl` s'il existe (voir [downloadSourceFor]), sinon l'audio historique.
   Future<void> download(Teaching teaching) async {
     final userId = _userId;
     if (userId == null || state.containsKey(teaching.id)) return;
-    final full = teaching.streamUrl != null ? teaching : await ref.read(catalogProvider).teaching(teaching.id);
+    final full = teaching.hasPlaybackLinks ? teaching : await ref.read(catalogProvider).teaching(teaching.id);
+    final source = downloadSourceFor(full);
+    if (source == null) throw StateError('Pas de fichier à télécharger.');
     final dir = await ref.read(downloadsDirProvider)(userId);
     await dir.create(recursive: true);
-    final path = '${dir.path}/${full.id}.m4a';
-    await Dio().download(full.streamUrl!, path);
+    final path = '${dir.path}/${full.id}.${source.ext}';
+    await Dio().download(source.url, path);
     final d = Download(
       id: full.id,
       path: path,

@@ -11,6 +11,8 @@ import '../auth/auth_controller.dart';
 import '../storage/local_store.dart';
 import '../api/models.dart';
 import 'downloads.dart';
+import 'hls_playback.dart';
+import 'prefetch.dart';
 import 'playback_options.dart';
 import 'progress_tracker.dart';
 import 'sleep_timer.dart';
@@ -74,6 +76,10 @@ class PlayerController extends Notifier<NowPlaying> with WidgetsBindingObserver 
   /// Enseignement dont la piste est chargée dans le lecteur (null pendant un changement d'épisode).
   String? _sourceId;
 
+  /// Sources de repli non encore essayées pour la piste chargée (HLS d'abord, fichier ensuite).
+  List<PlaybackSource> _fallbacks = [];
+  bool _recovering = false;
+
   /// Épisode dont la fin a déjà été traitée (le flux d'état peut répéter « terminé »).
   String? _endedId;
 
@@ -90,6 +96,7 @@ class PlayerController extends Notifier<NowPlaying> with WidgetsBindingObserver 
 
   @override
   NowPlaying build() {
+    ref.read(networkKindProvider); // réseau connu avant la première lecture
     WidgetsBinding.instance.addObserver(this);
     // Répéter l'épisode, sauf si le minuteur doit l'arrêter à sa fin
     ref.listen(playbackOptionsProvider, (prev, next) {
@@ -116,8 +123,11 @@ class PlayerController extends Notifier<NowPlaying> with WidgetsBindingObserver 
       _player.positionStream.listen((p) {
         state = state.copyWith(position: p);
         _maybeQualify(p);
+        _maybePrefetch(p);
         if (_player.playing && p > Duration.zero) _saveProgress();
       }),
+      // Erreur HLS en cours de lecture (jeton de segment expiré, réseau instable) : repli silencieux
+      _player.errorStream.listen(_recover),
       _player.durationStream.listen((d) => state = state.copyWith(duration: d ?? Duration.zero)),
     ]);
     ref.onDispose(() {
@@ -128,6 +138,43 @@ class PlayerController extends Notifier<NowPlaying> with WidgetsBindingObserver 
       _player.dispose();
     });
     return NowPlaying(speed: _options.speed);
+  }
+
+  /// Erreur de lecture : si un fichier de repli existe, il reprend à la position atteinte, sans message.
+  Future<void> _recover(Object error) async {
+    final t = state.teaching;
+    if (t == null || _sourceId != t.id || _fallbacks.isEmpty || _recovering) return;
+    _recovering = true;
+    final generation = _generation;
+    final at = _player.position;
+    final wasPlaying = _player.playing;
+    final remaining = _fallbacks;
+    debugPrint('[Lecture] erreur en cours de lecture, repli : $error');
+    final tag = _player.sequenceState.currentSource?.tag;
+    try {
+      await loadWithFallback<Duration?>(
+        remaining,
+        (src) {
+          _fallbacks = remaining.skip(remaining.indexOf(src) + 1).toList();
+          return _player.setAudioSource(AudioSource.uri(src.uri, tag: tag), initialPosition: at);
+        },
+        cancelled: () => generation != _generation,
+      );
+      if (generation != _generation) return;
+      if (wasPlaying) unawaited(_player.play());
+    } catch (e) {
+      if (generation != _generation) return;
+      state = state.copyWith(loading: false, error: FriendlyMessages.playback);
+    } finally {
+      _recovering = false;
+    }
+  }
+
+  void _maybePrefetch(Duration p) {
+    final t = state.teaching;
+    if (t == null || !_player.playing || _sourceId != t.id) return;
+    final d = _player.duration ?? state.duration;
+    unawaited(ref.read(nextEpisodePrefetcherProvider).maybe(t, p, d));
   }
 
   void _applyLoopMode() {
@@ -158,6 +205,7 @@ class PlayerController extends Notifier<NowPlaying> with WidgetsBindingObserver 
       return;
     }
     // Changement d'épisode : la position du précédent est enregistrée
+    unawaited(ref.read(networkKindProvider.notifier).refresh());
     _saveProgress(force: true);
     _sourceId = null;
     // Statistique d'écoute du précédent envoyée en arrière-plan : le lecteur affiche tout de suite
@@ -169,12 +217,13 @@ class PlayerController extends Notifier<NowPlaying> with WidgetsBindingObserver 
     bool stale() => generation != _generation;
     try {
       final local = ref.read(downloadsProvider)[teaching.id];
-      if (local == null && teaching.streamUrl == null && teaching.isVideo && teaching.videoUrl != null) {
+      if (local == null && !teaching.hasAudioTrack && teaching.isVideo && teaching.videoUrl != null) {
         throw StateError('Cette vidéo n’a pas de piste audio.');
       }
-      final full = local != null || teaching.streamUrl != null
+      // Détail préchargé (épisode suivant), sinon celui qu'on a, sinon l'API
+      final full = local != null || teaching.hasPlaybackLinks
           ? teaching
-          : await ref.read(catalogProvider).teaching(teaching.id);
+          : ref.read(nextEpisodePrefetcherProvider).take(teaching.id) ?? await ref.read(catalogProvider).teaching(teaching.id);
       if (stale()) return;
       final tag = MediaItem(
         id: full.id,
@@ -183,15 +232,27 @@ class PlayerController extends Notifier<NowPlaying> with WidgetsBindingObserver 
         album: full.org.name,
         artUri: full.coverUrl == null ? null : Uri.parse(full.coverUrl!),
       );
-      if (local == null && full.streamUrl == null) throw StateError('Pas de piste audio.');
-      final source = local != null
-          ? AudioSource.file(local.path, tag: tag)
-          : AudioSource.uri(Uri.parse(full.streamUrl!), tag: tag);
+      final sources = local != null
+          ? [PlaybackSource(Uri.file(local.path), hls: false, label: 'local')]
+          : await resolvePlaybackSources(full, video: false, mode: _options.dataMode, network: ref.read(networkKindProvider));
+      if (sources.isEmpty) throw StateError('Pas de piste audio.');
+      if (stale()) return;
       state = state.copyWith(teaching: full);
       final start = at ?? _progress.startPosition(full);
       _progress.begin(full, start, Duration(seconds: full.durationSec ?? 0));
       if (at == null && start > Duration.zero) ref.read(resumeNoticeProvider.notifier).show(start);
-      await _player.setAudioSource(source, initialPosition: start);
+      // HLS d'abord, puis repli silencieux sur le m4a ; la reprise à la position enregistrée se fait au chargement
+      _fallbacks = [];
+      await loadWithFallback<Duration?>(
+        sources,
+        (src) {
+          _fallbacks = sources.skip(sources.indexOf(src) + 1).toList();
+          return _player.setAudioSource(local != null ? AudioSource.file(local.path, tag: tag) : AudioSource.uri(src.uri, tag: tag),
+              initialPosition: start);
+        },
+        cancelled: stale,
+        onFailure: (s, e) => debugPrint('[Lecture] ${s.label} impossible, repli : $e'),
+      );
       // Lecture fermée (ou autre épisode lancé) pendant le chargement : on ne relance rien
       if (stale()) return;
       _sourceId = full.id;
@@ -288,6 +349,7 @@ class PlayerController extends Notifier<NowPlaying> with WidgetsBindingObserver 
   /// App en arrière-plan ou fermée : la position est enregistrée (l'audio, lui, continue).
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) unawaited(ref.read(networkKindProvider.notifier).refresh());
     if (state == AppLifecycleState.paused || state == AppLifecycleState.detached) _saveProgress(force: true);
   }
 
