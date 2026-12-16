@@ -148,12 +148,18 @@ class PlaybackSync {
         final e = history.entry(id);
         if (e != null) {
           try {
-            await _api.put<dynamic>('/me/progress/$id', {
+            // `listenedSec` : écoute réelle cumulée ; `updatedAt` : date de l'écoute sur l'appareil
+            // (une écoute hors ligne, mise en file, est ainsi créditée à la synchronisation)
+            final res = await _api.put<dynamic>('/me/progress/$id', {
               'positionSec': e.positionSec,
               'durationSec': ?e.durationSec,
               'completed': e.completed,
+              'listenedSec': e.listenedSec,
               'updatedAt': e.lastPlayedAt.toUtc().toIso8601String(),
             });
+            // Cumul connu du serveur plus grand (autre appareil) : on l'ajoute à la base locale
+            final known = res is Map ? (res['listenedSec'] as num?)?.toInt() : null;
+            if (known != null && known > e.listenedSec) history.addListened(id, known - e.listenedSec);
           } on ApiException catch (err) {
             // Enseignement retiré du catalogue : inutile de réessayer
             if (err.status != 404) rethrow;

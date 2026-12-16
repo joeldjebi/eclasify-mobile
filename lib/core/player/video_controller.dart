@@ -203,6 +203,8 @@ class VideoController extends Notifier<VideoSession> with WidgetsBindingObserver
     }
     if (t == null || state.controller != c || state.audioOnly || !c.value.isInitialized) return;
     final playing = c.value.isPlaying;
+    // Écoute réelle : avancées régulières seulement (pas de saut ni de pause)
+    _progress.tick(t, c.value.position, playing: playing, speed: c.value.playbackSpeed, duration: c.value.duration);
     if (playing) {
       _progress.save(t, c.value.position, c.value.duration);
       unawaited(ref.read(nextEpisodePrefetcherProvider).maybe(t, c.value.position, c.value.duration));
@@ -255,6 +257,34 @@ class VideoController extends Notifier<VideoSession> with WidgetsBindingObserver
 
   Future<void> pause() async => state.controller?.pause();
 
+  /// Pause en douceur (une note vocale ou une vidéo de témoignage démarre). Renvoie true si la vidéo jouait.
+  Future<bool> pauseGently() async {
+    final c = state.controller;
+    if (c == null || state.audioOnly || !c.value.isPlaying) return false;
+    try {
+      for (var i = 3; i >= 0; i--) {
+        await c.setVolume(i / 4);
+        await Future<void>.delayed(const Duration(milliseconds: 60));
+      }
+      await c.pause();
+    } finally {
+      await c.setVolume(1);
+    }
+    return true;
+  }
+
+  /// Reprise en douceur après un témoignage.
+  Future<void> resumeGently() async {
+    final c = state.controller;
+    if (c == null || state.audioOnly || c.value.isPlaying) return;
+    await c.setVolume(0.25);
+    unawaited(c.play());
+    for (var i = 2; i <= 4; i++) {
+      await Future<void>.delayed(const Duration(milliseconds: 60));
+      await c.setVolume(i / 4);
+    }
+  }
+
   Future<void> seekBy(Duration d) async {
     final c = state.controller;
     if (c == null) return;
@@ -266,6 +296,7 @@ class VideoController extends Notifier<VideoSession> with WidgetsBindingObserver
     final c = state.controller;
     final t = state.teaching;
     if (c == null || t == null) return;
+    _progress.breakListen(); // un saut ne compte pas comme du temps écouté
     await c.seekTo(to);
     if (!state.audioOnly) _progress.save(t, to, c.value.duration, force: true);
   }

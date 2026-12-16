@@ -3803,4 +3803,230 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get profileBlurFull => 'Flou toujours actif';
+
+  @override
+  String get testifyAction => 'Témoigner';
+
+  @override
+  String get testifyActionLabel => 'Témoigner : ce message vous a parlé';
+
+  @override
+  String get testifyPromptTitle => 'Ce message vous a parlé ? 🙏';
+
+  @override
+  String get testifyPromptBody =>
+      'Racontez en quelques mots ce qu’il a changé pour vous : cela encourage d’autres fidèles.';
+
+  @override
+  String get testifyPromptLater => 'Plus tard';
+
+  @override
+  String get testifyPromptRegion => 'Invitation à témoigner';
+
+  @override
+  String get testifyFormatGroup => 'Comment voulez-vous témoigner ?';
+
+  @override
+  String get testifyFormatText => 'Écrire';
+
+  @override
+  String get testifyFormatVoice => 'Note vocale';
+
+  @override
+  String get testifyFormatVideo => 'Vidéo';
+
+  @override
+  String get testifyChecking => 'Vérification de votre écoute…';
+
+  @override
+  String testifyLockedTitle(int percent) {
+    return 'Encore $percent % à écouter pour témoigner';
+  }
+
+  @override
+  String testifyLockedBody(int listened) {
+    return 'Pour que chaque témoignage soit sincère, il faut avoir écouté au moins 80 % du message. Vous en avez écouté $listened %. Votre « m’a aidé » reste possible dès maintenant.';
+  }
+
+  @override
+  String get testifyLockedStaff =>
+      'Comme vous faites partie de l’équipe de cette église, vous ne pouvez pas publier de témoignage sur ses messages. Votre « m’a aidé » reste possible.';
+
+  @override
+  String get testifyAttendedLink => 'J’étais présent(e) au culte';
+
+  @override
+  String get testifyAttendedNote =>
+      'Vous étiez présent(e) au culte : votre témoignage est débloqué. L’église le verra en le relisant, avant toute publication.';
+
+  @override
+  String get testifyAttendedUndo => 'Annuler';
+
+  @override
+  String testifyAttendedMeter(int listened) {
+    return 'Part du message écoutée : $listened %';
+  }
+
+  @override
+  String testifySeriesMention(String title) {
+    return 'Votre témoignage sera rattaché à la série, avec l’épisode « $title ».';
+  }
+
+  @override
+  String get testifySeriesLocked =>
+      'Écoutez un épisode de la série jusqu’à 80 % pour pouvoir témoigner.';
+
+  @override
+  String get testifyLimitVoice => 'Note vocale de 2 minutes au maximum.';
+
+  @override
+  String get testifyLimitVideo =>
+      'Vidéo verticale de 90 secondes au maximum : tenez votre téléphone debout.';
+
+  @override
+  String get testifyRecord => 'Enregistrer';
+
+  @override
+  String get testifyRecStarting => 'Ouverture du micro ou de la caméra…';
+
+  @override
+  String get testifyRecStop => 'Terminer';
+
+  @override
+  String testifyRecTooShort(int min) {
+    return 'C’est un peu court : enregistrez au moins $min secondes.';
+  }
+
+  @override
+  String get testifyRecDenied =>
+      'Nous n’avons pas accès au micro ou à la caméra. Autorisez-le dans les réglages du téléphone, puis réessayez.';
+
+  @override
+  String get testifyRecUnsupported =>
+      'Ce téléphone ne permet pas d’enregistrer ici. Écrivez plutôt votre témoignage.';
+
+  @override
+  String get testifyRecFailed =>
+      'L’enregistrement n’a pas abouti. Réessayez dans un instant.';
+
+  @override
+  String get testifyRecTimeUp =>
+      'Durée maximale atteinte : l’enregistrement s’est arrêté.';
+
+  @override
+  String get testifyRecording => 'Enregistrement en cours';
+
+  @override
+  String get testifyLivePreview => 'Aperçu de la caméra';
+
+  @override
+  String get testifySwitchCamera => 'Changer de caméra';
+
+  @override
+  String get testifyReviewVoice =>
+      'Réécoutez votre note vocale avant de l’envoyer.';
+
+  @override
+  String get testifyReviewVideo => 'Regardez votre vidéo avant de l’envoyer.';
+
+  @override
+  String get testifyRetake => 'Recommencer';
+
+  @override
+  String get testifyPlay => 'Lire';
+
+  @override
+  String get testifyPause => 'Pause';
+
+  @override
+  String get testifyConsentVoice =>
+      'Ma voix pourra être entendue par les fidèles si l’église publie mon témoignage.';
+
+  @override
+  String get testifyConsentVideo =>
+      'Mon visage pourra être vu par les fidèles si l’église publie mon témoignage.';
+
+  @override
+  String get testifyNoAnonymous =>
+      'Pas d’anonymat pour la note vocale ni la vidéo : on vous reconnaîtrait. L’écrit reste possible en anonyme.';
+
+  @override
+  String get testifyProblemNoMedia =>
+      'Enregistrez d’abord votre note vocale ou votre vidéo.';
+
+  @override
+  String get testifyProblemConsent =>
+      'Cochez la case pour accepter que votre voix ou votre visage soit montré.';
+
+  @override
+  String get testifyTooLarge =>
+      'Cet enregistrement est trop lourd pour être envoyé. Recommencez avec un enregistrement plus court.';
+
+  @override
+  String testifyUploading(int percent) {
+    return 'Envoi de votre enregistrement… $percent %';
+  }
+
+  @override
+  String get testifyUploadFailed =>
+      'L’envoi n’a pas abouti, peut-être à cause du réseau. Votre enregistrement est gardé : réessayez sans le refaire.';
+
+  @override
+  String get testifyRetry => 'Réessayer l’envoi';
+
+  @override
+  String get testifyKeptVoice =>
+      'Votre note vocale est enregistrée. Enregistrez-en une autre pour la remplacer.';
+
+  @override
+  String get testifyKeptVideo =>
+      'Votre vidéo est enregistrée. Enregistrez-en une autre pour la remplacer.';
+
+  @override
+  String get testifyThanksMedia =>
+      'Merci ! Votre enregistrement sera relu par l’église avant d’être publié.';
+
+  @override
+  String get testifyOfferLogin =>
+      'Connectez-vous pour dire ce que ce message a fait pour vous.';
+
+  @override
+  String testifyDuration(String elapsed, String total) {
+    return '$elapsed sur $total';
+  }
+
+  @override
+  String testimonyVoiceSemantics(String name, String duration) {
+    return 'Note vocale de $name, $duration';
+  }
+
+  @override
+  String testimonyVideoSemantics(String name, String duration) {
+    return 'Témoignage vidéo de $name, $duration. Ouvrir en plein écran';
+  }
+
+  @override
+  String get testimonyVoiceLabel => 'Note vocale';
+
+  @override
+  String get testimonyVideoLabel => 'Vidéo';
+
+  @override
+  String get testimonyVideoOpen => 'Voir la vidéo';
+
+  @override
+  String get testimonyVideoClose => 'Fermer la vidéo';
+
+  @override
+  String get testimonyVideoFailed =>
+      'La vidéo ne peut pas être lue pour le moment.';
+
+  @override
+  String get testimonyVoiceFailed =>
+      'La note vocale ne peut pas être lue pour le moment.';
+
+  @override
+  String testimonyFromSeries(String title) {
+    return 'Série « $title »';
+  }
 }

@@ -115,6 +115,7 @@ class PlayerController extends Notifier<NowPlaying> with WidgetsBindingObserver 
           _listenStart ??= DateTime.now();
         } else {
           _accumulate();
+          _progress.breakListen();
           // Pause : position enregistrée tout de suite
           if (s.processingState == ProcessingState.ready) _saveProgress(force: true);
         }
@@ -122,6 +123,7 @@ class PlayerController extends Notifier<NowPlaying> with WidgetsBindingObserver 
       }),
       _player.positionStream.listen((p) {
         state = state.copyWith(position: p);
+        _tickListen(p);
         _maybeQualify(p);
         _maybePrefetch(p);
         if (_player.playing && p > Duration.zero) _saveProgress();
@@ -148,6 +150,7 @@ class PlayerController extends Notifier<NowPlaying> with WidgetsBindingObserver 
     final generation = _generation;
     final at = _player.position;
     final wasPlaying = _player.playing;
+    _progress.breakListen();
     final remaining = _fallbacks;
     debugPrint('[Lecture] erreur en cours de lecture, repli : $error');
     final tag = _player.sequenceState.currentSource?.tag;
@@ -168,6 +171,13 @@ class PlayerController extends Notifier<NowPlaying> with WidgetsBindingObserver 
     } finally {
       _recovering = false;
     }
+  }
+
+  /// Écoute réelle : cumule les avancées régulières de la position (jamais un saut ni une pause).
+  void _tickListen(Duration p) {
+    final t = state.teaching;
+    if (t == null || _sourceId != t.id) return;
+    _progress.tick(t, p, playing: _player.playing, speed: _player.speed, duration: _player.duration ?? state.duration);
   }
 
   void _maybePrefetch(Duration p) {
@@ -277,10 +287,38 @@ class PlayerController extends Notifier<NowPlaying> with WidgetsBindingObserver 
 
   Future<void> pause() => _player.pause();
 
+  /// Pause en douceur (une note vocale ou une vidéo de témoignage démarre) : le volume descend,
+  /// puis la lecture s'arrête et le volume est remis. Renvoie true si le message jouait.
+  Future<bool> pauseGently() async {
+    if (!state.playing) return false;
+    try {
+      for (var i = 3; i >= 0; i--) {
+        await _player.setVolume(i / 4);
+        await Future<void>.delayed(const Duration(milliseconds: 60));
+      }
+      await _player.pause();
+    } finally {
+      await _player.setVolume(1);
+    }
+    return true;
+  }
+
+  /// Reprise en douceur après un témoignage : le volume remonte.
+  Future<void> resumeGently() async {
+    if (state.teaching == null || state.playing) return;
+    await _player.setVolume(0.25);
+    unawaited(_player.play());
+    for (var i = 2; i <= 4; i++) {
+      await Future<void>.delayed(const Duration(milliseconds: 60));
+      await _player.setVolume(i / 4);
+    }
+  }
+
   Future<void> seekBy(Duration delta) => _seek(skipTarget(state.position, delta, state.duration));
 
   /// Saut dans l'épisode : la nouvelle position est enregistrée tout de suite.
   Future<void> _seek(Duration to) async {
+    _progress.breakListen(); // un saut ne compte pas comme du temps écouté
     await _player.seek(to);
     state = state.copyWith(position: to);
     _saveProgress(force: true);

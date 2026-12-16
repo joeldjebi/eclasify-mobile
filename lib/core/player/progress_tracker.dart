@@ -3,6 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../api/models.dart';
 import '../storage/playback_history.dart';
+import '../testimony/testimony_prompt.dart';
+import 'listen_meter.dart';
 import 'playback_sync.dart';
 import '../i18n/i18n.dart';
 
@@ -17,13 +19,36 @@ class ProgressTracker {
 
   DateTime? _lastSave;
 
+  /// Écoute réellement cumulée du message en cours (témoignages : 80 % d'écoute réelle).
+  final meter = ListenMeter();
+
+  /// Signal de position du lecteur : cumule les avancées régulières (jamais un saut ni une pause).
+  void tick(Teaching t, Duration position, {required bool playing, required double speed, Duration? duration}) {
+    if (meter.id != t.id) meter.start(t.id, base: ref.read(playbackHistoryProvider.notifier).entry(t.id)?.listenedSec ?? 0);
+    meter.tick(position, playing: playing, speed: speed, duration: duration ?? (t.durationSec == null ? null : Duration(seconds: t.durationSec!)));
+  }
+
+  /// Saut ou changement de source : la position précédente est oubliée.
+  void breakListen() => meter.breakAt();
+
   void save(Teaching t, Duration position, Duration duration, {bool force = false, bool? completed}) {
     final now = DateTime.now();
     if (!force && completed == null && _lastSave != null && now.difference(_lastSave!) < interval) return;
     _lastSave = now;
     try {
-      ref.read(playbackHistoryProvider.notifier).record(t, position: position, duration: duration, completed: completed);
+      final history = ref.read(playbackHistoryProvider.notifier);
+      // Cumul connu ailleurs (réponse du serveur, autre lecteur) : le nôtre s'y aligne avant d'avancer
+      final known = history.entry(t.id)?.listenedSec ?? 0;
+      if (meter.id != t.id) meter.start(t.id, base: known);
+      meter.raiseTo(t.id, known);
+      final listened = meter.seconds;
+      history.record(t, position: position, duration: duration, completed: completed, listenedSec: listened);
       ref.read(playbackSyncProvider).progressChanged(t.id, force: force || completed != null);
+      // 80 % réellement écoutés : on vérifie le droit de témoigner (relance unique)
+      final total = duration.inSeconds > 0 ? duration.inSeconds : t.durationSec;
+      if (reachedTestimonyThreshold(listened, total)) {
+        ref.read(testimonyPromptProvider.notifier).reached(t);
+      }
     } catch (e) {
       // Stockage indisponible : la reprise est perdue pour cette fois, la lecture continue
       debugPrint('Position non enregistrée : $e');
@@ -35,6 +60,7 @@ class ProgressTracker {
   void begin(Teaching t, Duration start, Duration duration) {
     final prev = ref.read(playbackHistoryProvider.notifier).entry(t.id);
     final keepDone = start == Duration.zero && (prev?.completed ?? false);
+    meter.start(t.id, base: prev?.listenedSec ?? 0);
     save(t, start, duration, force: true, completed: keepDone ? true : null);
   }
 

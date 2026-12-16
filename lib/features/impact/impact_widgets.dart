@@ -1,3 +1,5 @@
+import 'dart:async' show unawaited;
+
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -7,6 +9,8 @@ import '../../ui/spinner.dart';
 import '../../core/api/api_client.dart' show ApiException;
 import '../../core/api/impact.dart';
 import '../../core/api/models.dart';
+import '../../core/player/playback_sync.dart';
+import '../../core/testimony/recording.dart';
 import '../../core/i18n/i18n.dart';
 import '../../ui/haptics.dart';
 import '../../ui/tokens.dart';
@@ -14,6 +18,9 @@ import '../../ui/motion.dart';
 import '../../ui/widgets.dart';
 import '../common/sheets.dart';
 import '../common/teaching_tiles.dart';
+import 'testify_media_panels.dart';
+import 'testify_prompt.dart' show formatIcon;
+import 'testimony_media_view.dart';
 
 // « Ce message m'a aidé » : bouton, feuille de réponse, section des témoignages et cartes de
 // l'accueil. Ton doux, jamais de rouge.
@@ -87,7 +94,10 @@ class HelpedPill extends ConsumerWidget {
 
 // ── Feuille « Qu'est-ce que ce message a fait pour vous ? » ─────────────────────────
 
-Future<void> showHelpedSheet(BuildContext context, Teaching t) => showModalBottomSheet<void>(
+/// Ouvre la feuille d'un message, ou d'une série ([seriesId]) : [format] choisit l'onglet de départ.
+Future<void> showHelpedSheet(BuildContext context, Teaching? t,
+        {TestimonyFormat format = TestimonyFormat.text, String? seriesId, String? seriesTitle}) =>
+    showModalBottomSheet<void>(
       context: context,
       useRootNavigator: true,
       isScrollControlled: true,
@@ -95,13 +105,33 @@ Future<void> showHelpedSheet(BuildContext context, Teaching t) => showModalBotto
       backgroundColor: context.colors.secondaryBackground,
       barrierColor: AppColors.barrierStrong,
       shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadius.sheet))),
-      builder: (_) => HelpedSheet(teaching: t),
+      builder: (_) => HelpedSheet(teaching: t, initialFormat: format, seriesId: seriesId, seriesTitle: seriesTitle),
     );
 
-/// Contenu de la feuille (utilisable seul dans les tests).
+/// « Témoigner » : connexion demandée à l'invité (flux existant), puis la feuille, au format choisi.
+Future<void> openTestimony(BuildContext context, WidgetRef ref, Teaching t, {TestimonyFormat format = TestimonyFormat.text}) async {
+  Haptics.light();
+  if (!await requireLogin(context, ref, reason: context.l10n.testifyOfferLogin)) return;
+  if (!context.mounted) return;
+  await showHelpedSheet(context, t, format: format);
+}
+
+/// « Témoigner » sur une série ou un podcast : débloqué dès qu'un épisode est écouté à 80 %.
+Future<void> openSeriesTestimony(BuildContext context, WidgetRef ref, {required String seriesId, String? title, TestimonyFormat format = TestimonyFormat.text}) async {
+  Haptics.light();
+  if (!await requireLogin(context, ref, reason: context.l10n.testifyOfferLogin)) return;
+  if (!context.mounted) return;
+  await showHelpedSheet(context, null, format: format, seriesId: seriesId, seriesTitle: title);
+}
+
+/// Contenu de la feuille (utilisable seul dans les tests). Un message ([teaching]) ou une série ([seriesId]).
 class HelpedSheet extends ConsumerStatefulWidget {
-  const HelpedSheet({super.key, required this.teaching});
-  final Teaching teaching;
+  const HelpedSheet({super.key, this.teaching, this.seriesId, this.seriesTitle, this.initialFormat = TestimonyFormat.text})
+      : assert(teaching != null || seriesId != null);
+  final Teaching? teaching;
+  final String? seriesId;
+  final String? seriesTitle;
+  final TestimonyFormat initialFormat;
 
   @override
   ConsumerState<HelpedSheet> createState() => _HelpedSheetState();
@@ -114,22 +144,67 @@ class _HelpedSheetState extends ConsumerState<HelpedSheet> {
   bool _sending = false;
   String? _notice;
   ImpactResult? _done;
+  ImpactDraft? _sent;
   late final ImpactSummary _initial;
+
+  late TestimonyFormat _format;
+  RecordedMedia? _recorded;
+  bool _consent = false;
+  bool _attended = false;
+  bool _touched = false;
+
+  /// Droit de témoigner : null tant que la vérification n'a pas répondu (ou si l'API est injoignable : elle tranchera à l'envoi).
+  TestimonyEligibility? _elig;
+  bool _checking = false;
+
+  /// Avancement de l'envoi du fichier (0 à 1) ; null hors envoi.
+  double? _progress;
+
+  /// Fichier déjà reçu par le serveur : un nouvel essai n'envoie plus que le témoignage.
+  UploadedMedia? _uploaded;
+  bool _retryable = false;
+
+  late final TestimonyTarget _target = widget.teaching != null
+      ? TestimonyTarget.teaching(widget.teaching!)
+      : TestimonyTarget.series(seriesId: widget.seriesId!, seriesTitle: widget.seriesTitle);
+  MyTestimony? get _existing => _initial.mine?.testimony;
+  MyTestimony? get _existingMedia => _existing != null && _existing!.format.isMedia ? _existing : null;
 
   @override
   void initState() {
     super.initState();
     final t = widget.teaching;
-    _initial = ref.read(impactOverridesProvider)[t.id] ??
-        ref.read(impactSummaryProvider(t.id)).value ??
-        ImpactSummary(helpedCount: t.helpedCount ?? 0);
+    _initial = t == null
+        ? const ImpactSummary(helpedCount: 0)
+        : ref.read(impactOverridesProvider)[t.id] ?? ref.read(impactSummaryProvider(t.id)).value ?? ImpactSummary(helpedCount: t.helpedCount ?? 0);
     final mine = _initial.mine;
+    _format = widget.initialFormat;
     if (mine != null) {
       _reasons = [...mine.reasons];
-      _text.text = mine.testimony?.text ?? '';
       _anonymous = mine.testimony?.anonymous ?? false;
+      final ex = mine.testimony;
+      if (ex != null) {
+        _format = ex.format;
+        _text.text = ex.format.isMedia ? '' : ex.text;
+      }
     }
     _text.addListener(() => setState(() {}));
+    if (_existing == null) unawaited(_checkEligibility());
+  }
+
+  Future<void> _checkEligibility() async {
+    setState(() => _checking = true);
+    try {
+      // L'écoute part d'abord : le serveur doit la connaître avant de juger
+      await ref.read(playbackSyncProvider).flush();
+      final repo = ref.read(impactRepositoryProvider);
+      final e = _target.isSeries ? await repo.seriesEligibility(_target.id) : await repo.eligibility(_target.id);
+      if (mounted) setState(() => _elig = e);
+    } catch (_) {
+      // Injoignable : l'API tranchera à l'envoi
+    } finally {
+      if (mounted) setState(() => _checking = false);
+    }
   }
 
   @override
@@ -138,21 +213,114 @@ class _HelpedSheetState extends ConsumerState<HelpedSheet> {
     super.dispose();
   }
 
-  ImpactDraft get _draft => ImpactDraft(reasons: _reasons, testimony: _text.text, anonymous: _anonymous);
+  /// Pas encore le droit : moins de 80 % écoutés, ni « présent au culte », ni témoignage existant.
+  bool get _locked => _existing == null && _elig != null && !_elig!.eligible && !_attended;
+
+  bool get _isMedia => _format.isMedia;
+  bool get _keepMedia => _existingMedia != null && _format == _existingMedia!.format && _recorded == null;
+
+  ImpactDraft get _textDraft => ImpactDraft(
+        reasons: _reasons,
+        testimony: _text.text,
+        anonymous: _anonymous,
+        format: _existingMedia != null ? TestimonyFormat.text : null,
+        attendedService: _attended,
+      );
+
+  /// Phrase d'aide si le formulaire n'est pas prêt, sinon null.
+  String? get _problem {
+    final l10n = context.l10n;
+    if (_reasons.length < impactMinReasons) return ImpactDraft(reasons: _reasons).problem;
+    if (_locked) return null;
+    if (_isMedia) {
+      if (_keepMedia) return null;
+      if (_recorded == null) return l10n.testifyProblemNoMedia;
+      if (_recorded!.tooLarge) return l10n.testifyTooLarge;
+      if (!_consent) return l10n.testifyProblemConsent;
+      return null;
+    }
+    return _textDraft.problem;
+  }
+
+  void _chooseFormat(TestimonyFormat f) {
+    if (f == _format) return;
+    // Voix ou visage : changer de format efface l'enregistrement et le consentement
+    unawaited(deleteRecording(_recorded?.path));
+    setState(() {
+      _recorded = null;
+      _consent = false;
+      _uploaded = null;
+      _notice = null;
+      _format = f;
+    });
+  }
+
+  void _recordedChanged(RecordedMedia? m) => setState(() {
+        _recorded = m;
+        _uploaded = null;
+        _consent = m == null ? false : _consent;
+      });
 
   Future<void> _send() async {
-    if (_draft.problem != null || _sending) return;
+    setState(() => _touched = true);
+    if (_problem != null || _sending) return;
+    // Série : rien à envoyer tant que le droit n'est pas acquis (pas de « m'a aidé » sur une série)
+    if (_locked && _target.isSeries) return;
     setState(() {
       _sending = true;
       _notice = null;
+      _retryable = false;
     });
-    final t = widget.teaching;
+    final repo = ref.read(impactRepositoryProvider);
     try {
-      final r = await ref.read(impactRepositoryProvider).submit(t.id, _draft);
-      final base = ref.read(impactOverridesProvider)[t.id] ?? _initial;
-      ref.read(impactOverridesProvider.notifier).set(t.id, base.saved(r, _draft));
+      final ImpactDraft draft;
+      if (_locked) {
+        // Pas encore le droit de témoigner : seule la réaction « m'a aidé » part
+        draft = ImpactDraft(reasons: _reasons, reactionOnly: true);
+      } else if (_isMedia && _recorded != null) {
+        var up = _uploaded;
+        if (up == null) {
+          setState(() => _progress = 0);
+          up = await repo.uploadMedia(_format, _recorded!.path, contentType: _recorded!.mime, onProgress: (p) {
+            if (mounted) setState(() => _progress = p);
+          });
+          _uploaded = up;
+        }
+        draft = ImpactDraft(
+          reasons: _reasons,
+          format: _format,
+          mediaId: up.id,
+          media: TestimonyMedia(id: up.id, format: _format, status: up.status, durationSec: _recorded!.durationSec),
+          consentMedia: _consent,
+          attendedService: _attended,
+          episodeId: _elig?.episode?.id,
+        );
+      } else if (_isMedia) {
+        draft = ImpactDraft(reasons: _reasons, format: _format, keepMedia: true, media: _existingMedia?.media, attendedService: _attended);
+      } else {
+        draft = ImpactDraft(
+          reasons: _reasons,
+          testimony: _text.text,
+          anonymous: _anonymous,
+          format: _existingMedia != null ? TestimonyFormat.text : null,
+          attendedService: _attended,
+          episodeId: _elig?.episode?.id,
+        );
+      }
+      final r = _target.isSeries ? await repo.submitSeries(_target.id, draft) : await repo.submit(_target.id, draft);
+      final t = widget.teaching;
+      if (t != null) {
+        final base = ref.read(impactOverridesProvider)[t.id] ?? _initial;
+        ref.read(impactOverridesProvider.notifier).set(t.id, base.saved(r, draft));
+      }
       Haptics.light();
-      if (mounted) setState(() => _done = r);
+      unawaited(deleteRecording(_recorded?.path));
+      if (mounted) {
+        setState(() {
+          _done = r;
+          _sent = draft;
+        });
+      }
     } on ApiException catch (e) {
       if (!mounted) return;
       if (e.status == 401) {
@@ -161,19 +329,44 @@ class _HelpedSheetState extends ConsumerState<HelpedSheet> {
         showToast(context, ImpactMessages.login, kind: BannerKind.notice);
         return;
       }
-      setState(() => _notice = impactErrorText(e));
+      _fail(e);
     } catch (e) {
-      if (mounted) setState(() => _notice = impactErrorText(e));
+      if (mounted) _fail(e);
     } finally {
-      if (mounted) setState(() => _sending = false);
+      if (mounted) {
+        setState(() {
+          _sending = false;
+          _progress = null;
+        });
+      }
     }
+  }
+
+  void _fail(Object e) {
+    final uploading = _isMedia && _uploaded == null && _recorded != null;
+    final status = e is ApiException ? e.status : null;
+    // Réseau faible, coupure, serveur occupé : le fichier est gardé, on peut réessayer sans refaire
+    final network = e is! ApiException || status == null || status == 0 || status >= 500;
+    if (uploading && network) {
+      setState(() {
+        _retryable = true;
+        _notice = context.l10n.testifyUploadFailed;
+      });
+      return;
+    }
+    // 403 sans être de l'équipe : le seuil de 80 % (l'API l'explique dans la langue de la requête)
+    final threshold = e is ApiException && status == 403 && _elig != null && !_elig!.eligible && !_elig!.isStaff && e.message.trim().isNotEmpty;
+    setState(() {
+      _retryable = _isMedia && _recorded != null && network;
+      _notice = threshold ? e.toString() : impactErrorText(e);
+    });
   }
 
   Future<void> _remove() async {
     final ok = await confirmRemoveHelped(context);
     if (!ok || !mounted) return;
     final navigator = Navigator.of(context);
-    final removed = await removeHelped(context, ref, widget.teaching);
+    final removed = await removeHelped(context, ref, widget.teaching!);
     if (removed && navigator.mounted) navigator.pop();
   }
 
@@ -212,36 +405,57 @@ class _HelpedSheetState extends ConsumerState<HelpedSheet> {
         onPressed: () => Navigator.of(context).pop(),
       );
 
-  List<Widget> _form(BuildContext context) {
+  /// Verrou : « Encore X % à écouter », barre d'avancement, et discrètement « J'étais présent(e) au culte ».
+  Widget _lockedBlock(BuildContext context) {
+    final c = context.colors;
+    final l10n = context.l10n;
+    final e = _elig!;
+    Widget box(List<Widget> children) => Container(
+          key: const ValueKey('testimony-locked'),
+          margin: const EdgeInsets.only(top: 14),
+          padding: const EdgeInsets.all(14),
+          decoration: ShapeDecoration(color: c.accentSoft, shape: AppRadius.shape(AppRadius.md)),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: children),
+        );
+    if (e.isStaff) return box([Text(l10n.testifyLockedStaff, style: AppText.footnote.tint(c.label).copyWith(height: 1.4))]);
+    if (_attended) {
+      return box([
+        Text(l10n.testifyAttendedNote, key: const ValueKey('attended-note'), style: AppText.footnote.tint(c.label).copyWith(height: 1.4)),
+        CupertinoButton(
+          key: const ValueKey('attended-undo'),
+          padding: EdgeInsets.zero,
+          minimumSize: const Size(44, 36),
+          onPressed: () => setState(() => _attended = false),
+          child: Text(l10n.testifyAttendedUndo, style: AppText.footnoteEmphasized.tint(c.accentText)),
+        ),
+      ]);
+    }
+    return box([
+      Text(l10n.testifyLockedTitle(e.remainingPercent), key: const ValueKey('locked-title'), style: AppText.subheadlineEmphasized.copyWith(fontWeight: FontWeight.w700)),
+      const SizedBox(height: 8),
+      Semantics(
+        label: l10n.testifyAttendedMeter(e.listenedPercent),
+        value: '${e.listenedPercent}',
+        child: ThinProgress(key: const ValueKey('locked-meter'), value: e.listenedPercent / 100, height: 6),
+      ),
+      const SizedBox(height: 8),
+      Text(_target.isSeries ? l10n.testifySeriesLocked : l10n.testifyLockedBody(e.listenedPercent),
+          style: AppText.footnote.tint(c.secondaryLabel).copyWith(height: 1.4)),
+      if (e.canClaimAttendance)
+        CupertinoButton(
+          key: const ValueKey('attended-link'),
+          padding: EdgeInsets.zero,
+          minimumSize: const Size(44, 40),
+          onPressed: () => setState(() => _attended = true),
+          child: Text(l10n.testifyAttendedLink, style: AppText.footnote.tint(c.secondaryLabel).copyWith(decoration: TextDecoration.underline)),
+        ),
+    ]);
+  }
+
+  List<Widget> _writePanel(BuildContext context) {
     final c = context.colors;
     final n = _text.text.trim().length;
-    final full = _reasons.length >= impactMaxReasons;
-    final problem = _draft.problem;
     return [
-      Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Expanded(
-          child: Semantics(
-            header: true,
-            child: Text(context.l10n.impactSheetTitle, style: AppText.title3.copyWith(fontWeight: FontWeight.w700)),
-          ),
-        ),
-        const SizedBox(width: 8),
-        _closeButton(context),
-      ]),
-      const SizedBox(height: 4),
-      Text(full ? context.l10n.impactReasonsMax : context.l10n.impactReasonsChoose, style: AppText.footnote.tint(c.secondaryLabel)),
-      const SizedBox(height: 12),
-      Wrap(spacing: 8, runSpacing: 8, children: [
-        for (final r in ImpactReason.values)
-          ReasonPill(
-            key: ValueKey('reason-${r.api}'),
-            label: r.label,
-            selected: _reasons.contains(r),
-            enabled: _reasons.contains(r) || !full,
-            onTap: () => setState(() => _reasons = toggleReason(_reasons, r)),
-          ),
-      ]),
-      const SizedBox(height: 18),
       Text(context.l10n.impactTestimonyPrompt, style: AppText.subheadlineEmphasized),
       const SizedBox(height: 8),
       CupertinoTextField(
@@ -289,6 +503,113 @@ class _HelpedSheetState extends ConsumerState<HelpedSheet> {
           ),
         ]),
       ),
+    ];
+  }
+
+  /// Voix ou vidéo : enregistrement, consentement obligatoire, pas d'anonymat (la raison est donnée).
+  List<Widget> _mediaPanel(BuildContext context) {
+    final c = context.colors;
+    final l10n = context.l10n;
+    final voice = _format == TestimonyFormat.voice;
+    return [
+      if (_keepMedia && _existingMedia != null)
+        Padding(
+          padding: const EdgeInsets.only(bottom: 10),
+          child: Text(voice ? l10n.testifyKeptVoice : l10n.testifyKeptVideo, style: AppText.footnote.tint(c.secondaryLabel)),
+        ),
+      if (voice)
+        VoiceRecorderPanel(key: const ValueKey('voice-recorder'), value: _recorded, onChanged: _recordedChanged, onNotice: (m) => setState(() => _notice = m))
+      else
+        VideoRecorderPanel(key: const ValueKey('video-recorder'), value: _recorded, onChanged: _recordedChanged, onNotice: (m) => setState(() => _notice = m)),
+      const SizedBox(height: 12),
+      MergeSemantics(
+        child: GestureDetector(
+          key: const ValueKey('consent-row'),
+          behavior: HitTestBehavior.opaque,
+          onTap: () => setState(() => _consent = !_consent),
+          child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Padding(
+              padding: const EdgeInsets.only(top: 2, right: 10),
+              child: Semantics(
+                checked: _consent,
+                child: Icon(_consent ? CupertinoIcons.checkmark_square_fill : CupertinoIcons.square,
+                    key: const ValueKey('consent-box'), size: 24, color: _consent ? c.accent : c.secondaryLabel),
+              ),
+            ),
+            Expanded(child: Text(voice ? l10n.testifyConsentVoice : l10n.testifyConsentVideo, style: AppText.subheadline.copyWith(height: 1.35))),
+          ]),
+        ),
+      ),
+      const SizedBox(height: 10),
+      Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Icon(CupertinoIcons.person_crop_circle_badge_xmark, size: 18, color: c.secondaryLabel),
+        const SizedBox(width: 8),
+        Expanded(child: Text(l10n.testifyNoAnonymous, key: const ValueKey('no-anonymous'), style: AppText.footnote.tint(c.secondaryLabel).copyWith(height: 1.35))),
+      ]),
+    ];
+  }
+
+  List<Widget> _form(BuildContext context) {
+    final c = context.colors;
+    final l10n = context.l10n;
+    final full = _reasons.length >= impactMaxReasons;
+    final problem = _problem;
+    final showFormats = !_checking && !_locked;
+    final series = _target.isSeries;
+    final episode = _elig?.episode;
+    return [
+      Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Expanded(
+          child: Semantics(
+            header: true,
+            child: Text(l10n.impactSheetTitle, style: AppText.title3.copyWith(fontWeight: FontWeight.w700)),
+          ),
+        ),
+        const SizedBox(width: 8),
+        _closeButton(context),
+      ]),
+      const SizedBox(height: 4),
+      Text(full ? l10n.impactReasonsMax : l10n.impactReasonsChoose, style: AppText.footnote.tint(c.secondaryLabel)),
+      const SizedBox(height: 12),
+      Wrap(spacing: 8, runSpacing: 8, children: [
+        for (final r in ImpactReason.values)
+          ReasonPill(
+            key: ValueKey('reason-${r.api}'),
+            label: r.label,
+            selected: _reasons.contains(r),
+            enabled: _reasons.contains(r) || !full,
+            onTap: () => setState(() => _reasons = toggleReason(_reasons, r)),
+          ),
+      ]),
+      if (_checking)
+        Padding(
+          padding: const EdgeInsets.only(top: 14),
+          child: Text(l10n.testifyChecking, key: const ValueKey('testify-checking'), style: AppText.footnote.tint(c.secondaryLabel)),
+        ),
+      if (_elig != null && (_locked || _attended) && !_elig!.eligible) _lockedBlock(context),
+      if (showFormats) ...[
+        const SizedBox(height: 18),
+        if (series && episode != null) ...[
+          Text(l10n.testifySeriesMention(episode.title), key: const ValueKey('series-mention'), style: AppText.footnote.tint(c.secondaryLabel)),
+          const SizedBox(height: 10),
+        ],
+        Semantics(
+          label: l10n.testifyFormatGroup,
+          container: true,
+          child: Segmented<TestimonyFormat>(
+            key: const ValueKey('format-tabs'),
+            value: _format,
+            segments: {
+              TestimonyFormat.text: l10n.testifyFormatText,
+              TestimonyFormat.voice: l10n.testifyFormatVoice,
+              TestimonyFormat.video: l10n.testifyFormatVideo,
+            },
+            onChanged: _chooseFormat,
+          ),
+        ),
+        const SizedBox(height: 14),
+        ...(_isMedia ? _mediaPanel(context) : _writePanel(context)),
+      ],
       const SizedBox(height: 14),
       Container(
         padding: const EdgeInsets.all(12),
@@ -300,7 +621,7 @@ class _HelpedSheetState extends ConsumerState<HelpedSheet> {
             padding: EdgeInsets.zero,
             minimumSize: const Size(0, 36),
             onPressed: () => showCharterSheet(context),
-            child: Text(context.l10n.impactReadCharter, style: AppText.footnoteEmphasized.tint(c.accentText)),
+            child: Text(l10n.impactReadCharter, style: AppText.footnoteEmphasized.tint(c.accentText)),
           ),
         ]),
       ),
@@ -308,18 +629,36 @@ class _HelpedSheetState extends ConsumerState<HelpedSheet> {
         const SizedBox(height: 12),
         GentleNotice(text: _notice!),
       ],
-      if (problem != null && _reasons.isNotEmpty) ...[
+      if (_progress != null) ...[
+        const SizedBox(height: 12),
+        Semantics(
+          liveRegion: true,
+          label: l10n.testifyUploading((_progress! * 100).round()),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            ThinProgress(key: const ValueKey('upload-progress'), value: _progress!, height: 6),
+            const SizedBox(height: 4),
+            Text(l10n.testifyUploading((_progress! * 100).round()), style: AppText.caption1.tint(c.secondaryLabel).tabular),
+          ]),
+        ),
+      ],
+      if (problem != null && (_reasons.isNotEmpty ? (_touched || !_isMedia) : false)) ...[
         const SizedBox(height: 10),
-        Text(problem, style: AppText.footnote.tint(c.secondaryLabel)),
+        Text(problem, key: const ValueKey('testify-problem'), style: AppText.footnote.tint(c.secondaryLabel)),
       ],
       const SizedBox(height: 16),
-      PrimaryButton(key: const ValueKey('helped-send'), label: context.l10n.impactSend, loading: _sending, onPressed: problem == null ? _send : null),
-      if (_initial.helped)
+      PrimaryButton(
+        key: const ValueKey('helped-send'),
+        label: _retryable ? l10n.testifyRetry : l10n.impactSend,
+        loading: _sending,
+        // Média : le bouton reste actif pour expliquer ce qui manque ; la raison reste le seul prérequis dur
+        onPressed: (_reasons.isEmpty || (_locked && _target.isSeries) || (!_isMedia && problem != null)) ? null : _send,
+      ),
+      if (_initial.helped && widget.teaching != null)
         Center(
           child: CupertinoButton(
             key: const ValueKey('helped-remove'),
             onPressed: _sending ? null : _remove,
-            child: Text(context.l10n.impactRemoveMine, style: AppText.subheadlineEmphasized.tint(c.secondaryLabel)),
+            child: Text(l10n.impactRemoveMine, style: AppText.subheadlineEmphasized.tint(c.secondaryLabel)),
           ),
         ),
     ];
@@ -327,7 +666,9 @@ class _HelpedSheetState extends ConsumerState<HelpedSheet> {
 
   Widget _thanks(BuildContext context, ImpactResult r) {
     final c = context.colors;
-    final mine = ref.watch(impactOverridesProvider)[widget.teaching.id]?.mine?.testimony;
+    final t = widget.teaching;
+    final mine = t == null ? null : ref.watch(impactOverridesProvider)[t.id]?.mine?.testimony;
+    final media = (_sent?.isMedia ?? false) && r.testimony != null;
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       Align(alignment: Alignment.topRight, child: _closeButton(context)),
       Center(
@@ -341,14 +682,17 @@ class _HelpedSheetState extends ConsumerState<HelpedSheet> {
       const SizedBox(height: 14),
       Semantics(
         liveRegion: true,
-        child: Text(impactThanks(r), key: const ValueKey('helped-thanks'), textAlign: TextAlign.center, style: AppText.title3.copyWith(fontWeight: FontWeight.w700)),
+        child: Text(media ? context.l10n.testifyThanksMedia : impactThanks(r),
+            key: const ValueKey('helped-thanks'), textAlign: TextAlign.center, style: AppText.title3.copyWith(fontWeight: FontWeight.w700)),
       ),
-      const SizedBox(height: 8),
-      Text(
-        helpedTitle(ref.watch(impactOverridesProvider)[widget.teaching.id]?.helpedCount ?? r.helpedCount),
-        textAlign: TextAlign.center,
-        style: AppText.subheadline.tint(c.secondaryLabel),
-      ),
+      if (t != null) ...[
+        const SizedBox(height: 8),
+        Text(
+          helpedTitle(ref.watch(impactOverridesProvider)[t.id]?.helpedCount ?? r.helpedCount),
+          textAlign: TextAlign.center,
+          style: AppText.subheadline.tint(c.secondaryLabel),
+        ),
+      ],
       if (mine != null) ...[
         const SizedBox(height: 14),
         TestimonyStatusChip(testimony: mine),
@@ -743,7 +1087,18 @@ class _MyImpactCard extends ConsumerWidget {
         ],
         if (testimony != null) ...[
           const SizedBox(height: 10),
-          Text(context.l10n.testimonyQuote(testimony.text), maxLines: 4, overflow: TextOverflow.ellipsis, style: AppText.subheadline.copyWith(fontStyle: FontStyle.italic, height: 1.4)),
+          if (testimony.format.isMedia)
+            Row(children: [
+              Icon(formatIcon(testimony.format), size: 18, color: c.accentText),
+              const SizedBox(width: 8),
+              Text(
+                testimony.format == TestimonyFormat.voice ? context.l10n.testifyFormatVoice : context.l10n.testifyFormatVideo,
+                style: AppText.subheadlineEmphasized.tint(c.label),
+              ),
+              if (testimony.media?.durationSec != null) Text(' · ${clockOf(testimony.media!.durationSec!)}', style: AppText.subheadline.tint(c.secondaryLabel).tabular),
+            ])
+          else
+            Text(context.l10n.testimonyQuote(testimony.text), maxLines: 4, overflow: TextOverflow.ellipsis, style: AppText.subheadline.copyWith(fontStyle: FontStyle.italic, height: 1.4)),
           const SizedBox(height: 10),
           TestimonyStatusChip(testimony: testimony),
         ],
@@ -771,7 +1126,8 @@ class _MyImpactCard extends ConsumerWidget {
   }
 }
 
-/// Carte citation d'un témoignage publié (sous la prédication).
+/// Carte d'un témoignage publié (sous la prédication) : citation pour l'écrit, petit lecteur intégré
+/// pour une note vocale, carte verticale qui s'ouvre en plein écran pour une vidéo.
 class TestimonyQuoteCard extends StatelessWidget {
   const TestimonyQuoteCard({super.key, required this.testimony, this.onMore, this.now});
   final TestimonyPublic testimony;
@@ -783,6 +1139,53 @@ class TestimonyQuoteCard extends StatelessWidget {
     final c = context.colors;
     final t = testimony;
     final when = formatAgo(t.createdAt, now: now);
+    final byline = [t.displayName, when].where((s) => s.isNotEmpty).join(' · ');
+    final more = onMore == null
+        ? null
+        : CupertinoButton(
+            padding: EdgeInsets.zero,
+            minimumSize: const Size(44, 44),
+            onPressed: onMore,
+            child: Icon(CupertinoIcons.ellipsis, size: 20, color: c.secondaryLabel, semanticLabel: context.l10n.testimonyMoreOptions),
+          );
+    final hasCaption = t.text.trim().isNotEmpty;
+    final series = t.series;
+
+    if (t.format.isMedia && t.hasMedia) {
+      final video = t.format == TestimonyFormat.video;
+      final info = <Widget>[
+        if (hasCaption) Text(t.text, style: AppText.subheadline.copyWith(height: 1.4)),
+        if (t.reasons.isNotEmpty) ...[
+          SizedBox(height: hasCaption ? 8 : 0),
+          Text(reasonsShort(t.reasons), style: AppText.footnoteEmphasized.tint(c.accentText)),
+        ],
+        const SizedBox(height: 4),
+        Text(byline, style: AppText.footnote.tint(c.secondaryLabel)),
+        if (series != null && series.title.isNotEmpty)
+          Text(context.l10n.testimonyFromSeries(series.title), maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.caption1.tint(c.secondaryLabel)),
+      ];
+      return Container(
+        key: ValueKey('testimony-${t.id}'),
+        padding: const EdgeInsets.fromLTRB(14, 12, 4, 12),
+        decoration: ShapeDecoration(color: c.background, shape: AppRadius.shape(AppRadius.lg, side: BorderSide(color: c.separator))),
+        child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Expanded(
+            child: video
+                ? Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    VideoTestimonyCard(testimony: t, width: 112, showName: false),
+                    const SizedBox(width: 12),
+                    Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: info)),
+                  ])
+                : Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    VoiceNotePlayer(testimony: t),
+                    const SizedBox(height: 10),
+                    ...info,
+                  ]),
+          ),
+          ?more,
+        ]),
+      );
+    }
     return Container(
       padding: const EdgeInsets.fromLTRB(14, 12, 4, 12),
       decoration: ShapeDecoration(color: c.background, shape: AppRadius.shape(AppRadius.lg, side: BorderSide(color: c.separator))),
@@ -802,17 +1205,13 @@ class TestimonyQuoteCard extends StatelessWidget {
                 Text(reasonsShort(t.reasons), style: AppText.footnoteEmphasized.tint(c.accentText)),
               ],
               const SizedBox(height: 4),
-              Text([t.displayName, when].where((s) => s.isNotEmpty).join(' · '), style: AppText.footnote.tint(c.secondaryLabel)),
+              Text(byline, style: AppText.footnote.tint(c.secondaryLabel)),
+              if (series != null && series.title.isNotEmpty)
+                Text(context.l10n.testimonyFromSeries(series.title), maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.caption1.tint(c.secondaryLabel)),
             ]),
           ),
         ),
-        if (onMore != null)
-          CupertinoButton(
-            padding: EdgeInsets.zero,
-            minimumSize: const Size(44, 44),
-            onPressed: onMore,
-            child: Icon(CupertinoIcons.ellipsis, size: 20, color: c.secondaryLabel, semanticLabel: context.l10n.testimonyMoreOptions),
-          ),
+        ?more,
       ]),
     );
   }
@@ -902,11 +1301,17 @@ class FeaturedTestimonyCard extends ConsumerWidget {
       if (teaching != null) playAndOpen(context, ref, teaching);
     }
 
+    // Vidéo : carte verticale, plein écran au toucher (le titre du message est rappelé dessus)
+    if (t.format == TestimonyFormat.video && t.hasMedia) {
+      return VideoTestimonyCard(testimony: t, width: 150, subtitle: teaching?.title);
+    }
+    final voice = t.format == TestimonyFormat.voice && t.hasMedia;
+
     return Semantics(
       button: teaching != null,
       label: '${context.l10n.testimonySemantics(t.displayName, t.text)}${t.reasons.isEmpty ? '' : '. ${reasonsShort(t.reasons)}'}'
           '${teaching == null ? '' : '. ${context.l10n.testimonyMessageSemantics(teaching.title, teaching.preacher.fullName)}'}',
-      excludeSemantics: true,
+      excludeSemantics: !voice,
       child: Pressable(
         scale: 0.98,
         onTap: teaching == null ? null : open,
@@ -915,15 +1320,24 @@ class FeaturedTestimonyCard extends ConsumerWidget {
           padding: const EdgeInsets.all(14),
           decoration: ShapeDecoration(color: c.secondaryBackground, shape: AppRadius.shape(AppRadius.lg, side: BorderSide(color: c.separator, width: 0.5))),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Icon(CupertinoIcons.quote_bubble_fill, size: 20, color: c.accentText),
+            Icon(voice ? CupertinoIcons.mic_fill : CupertinoIcons.quote_bubble_fill, size: 20, color: c.accentText),
             const SizedBox(height: 8),
             Expanded(
-              child: Text(
-                context.l10n.testimonyQuote(t.text),
-                maxLines: 5,
-                overflow: TextOverflow.ellipsis,
-                style: AppText.callout.copyWith(fontWeight: FontWeight.w600, height: 1.35, letterSpacing: -0.2),
-              ),
+              child: voice
+                  // Note vocale : petit lecteur intégré, puis la légende s'il y en a une
+                  ? Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      VoiceNotePlayer(testimony: t),
+                      if (t.text.trim().isNotEmpty) ...[
+                        const SizedBox(height: 8),
+                        Text(context.l10n.testimonyQuote(t.text), maxLines: 3, overflow: TextOverflow.ellipsis, style: AppText.subheadline.copyWith(fontWeight: FontWeight.w600, height: 1.35)),
+                      ],
+                    ])
+                  : Text(
+                      context.l10n.testimonyQuote(t.text),
+                      maxLines: 5,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppText.callout.copyWith(fontWeight: FontWeight.w600, height: 1.35, letterSpacing: -0.2),
+                    ),
             ),
             const SizedBox(height: 8),
             if (t.reasons.isNotEmpty)

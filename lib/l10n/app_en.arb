@@ -1029,5 +1029,145 @@
   "prayerNotificationTitleNoName": "Your church prayed for you 🙏",
   "profileBlurAuto": "Display: automatic",
   "profileBlurLight": "Light mode on (no blur)",
-  "profileBlurFull": "Blur always on"
+  "profileBlurFull": "Blur always on",
+  "testifyAction": "Share a testimony",
+  "testifyActionLabel": "Share a testimony: this message spoke to you",
+  "testifyPromptTitle": "Did this message speak to you? 🙏",
+  "testifyPromptBody": "Tell us in a few words what it changed for you: it encourages other believers.",
+  "testifyPromptLater": "Later",
+  "testifyPromptRegion": "Invitation to share a testimony",
+  "testifyFormatGroup": "How would you like to share?",
+  "testifyFormatText": "Write",
+  "testifyFormatVoice": "Voice note",
+  "testifyFormatVideo": "Video",
+  "testifyChecking": "Checking your listening…",
+  "testifyLockedTitle": "{percent}% left to listen to before you can share",
+  "@testifyLockedTitle": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "testifyLockedBody": "To keep every testimony genuine, you need to have listened to at least 80% of the message. You have listened to {listened}%. “This helped me” is still available right now.",
+  "@testifyLockedBody": {
+    "placeholders": {
+      "listened": {
+        "type": "int"
+      }
+    }
+  },
+  "testifyLockedStaff": "Because you are part of this church’s team, you can’t publish a testimony on its messages. “This helped me” is still available.",
+  "testifyAttendedLink": "I was at the service",
+  "testifyAttendedNote": "You were at the service: your testimony is unlocked. The church will see this when reviewing it, before anything is published.",
+  "testifyAttendedUndo": "Undo",
+  "testifyAttendedMeter": "Part of the message listened to: {listened}%",
+  "@testifyAttendedMeter": {
+    "placeholders": {
+      "listened": {
+        "type": "int"
+      }
+    }
+  },
+  "testifySeriesMention": "Your testimony will be linked to the series, mentioning the episode “{title}”.",
+  "@testifySeriesMention": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "testifySeriesLocked": "Listen to one episode of the series up to 80% to share a testimony.",
+  "testifyLimitVoice": "Voice note of 2 minutes at most.",
+  "testifyLimitVideo": "Vertical video of 90 seconds at most: hold your phone upright.",
+  "testifyRecord": "Record",
+  "testifyRecStarting": "Opening the microphone or camera…",
+  "testifyRecStop": "Finish",
+  "testifyRecTooShort": "That’s a bit short: record at least {min} seconds.",
+  "@testifyRecTooShort": {
+    "placeholders": {
+      "min": {
+        "type": "int"
+      }
+    }
+  },
+  "testifyRecDenied": "We can’t access the microphone or camera. Allow it in your phone settings, then try again.",
+  "testifyRecUnsupported": "This phone can’t record here. Write your testimony instead.",
+  "testifyRecFailed": "The recording didn’t work. Please try again in a moment.",
+  "testifyRecTimeUp": "Maximum length reached: the recording stopped.",
+  "testifyRecording": "Recording in progress",
+  "testifyLivePreview": "Camera preview",
+  "testifySwitchCamera": "Switch camera",
+  "testifyReviewVoice": "Listen to your voice note again before sending it.",
+  "testifyReviewVideo": "Watch your video again before sending it.",
+  "testifyRetake": "Start over",
+  "testifyPlay": "Play",
+  "testifyPause": "Pause",
+  "testifyConsentVoice": "My voice may be heard by believers if the church publishes my testimony.",
+  "testifyConsentVideo": "My face may be seen by believers if the church publishes my testimony.",
+  "testifyNoAnonymous": "No anonymity for voice notes or videos: you would be recognizable. Written testimonies can still be anonymous.",
+  "testifyProblemNoMedia": "Please record your voice note or video first.",
+  "testifyProblemConsent": "Tick the box to agree that your voice or face may be shown.",
+  "testifyTooLarge": "This recording is too large to send. Start over with a shorter recording.",
+  "testifyUploading": "Sending your recording… {percent}%",
+  "@testifyUploading": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "testifyUploadFailed": "Sending didn’t work, maybe because of the network. Your recording is kept: try again without recording it again.",
+  "testifyRetry": "Try sending again",
+  "testifyKeptVoice": "Your voice note is saved. Record another one to replace it.",
+  "testifyKeptVideo": "Your video is saved. Record another one to replace it.",
+  "testifyThanksMedia": "Thank you! The church will review your recording before publishing it.",
+  "testifyOfferLogin": "Sign in to share what this message did for you.",
+  "testifyDuration": "{elapsed} of {total}",
+  "@testifyDuration": {
+    "placeholders": {
+      "elapsed": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "testimonyVoiceSemantics": "Voice note from {name}, {duration}",
+  "@testimonyVoiceSemantics": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "testimonyVideoSemantics": "Video testimony from {name}, {duration}. Open full screen",
+  "@testimonyVideoSemantics": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "testimonyVoiceLabel": "Voice note",
+  "testimonyVideoLabel": "Video",
+  "testimonyVideoOpen": "Watch the video",
+  "testimonyVideoClose": "Close the video",
+  "testimonyVideoFailed": "The video can’t be played right now.",
+  "testimonyVoiceFailed": "The voice note can’t be played right now.",
+  "testimonyFromSeries": "Series “{title}”",
+  "@testimonyFromSeries": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  }
 }

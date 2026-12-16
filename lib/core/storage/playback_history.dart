@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:math' show max;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -55,6 +56,7 @@ class HistoryEntry {
     required this.lastPlayedAt,
     this.positionSec = 0,
     this.completed = false,
+    this.listenedSec = 0,
   });
 
   final String id;
@@ -79,6 +81,9 @@ class HistoryEntry {
   final DateTime lastPlayedAt;
   final int positionSec;
   final bool completed;
+
+  /// Temps réellement écouté, cumulé, en secondes de média (droit de témoigner : 80 %).
+  final int listenedSec;
 
   bool get isVideo => mediaKind == 'VIDEO';
 
@@ -112,7 +117,7 @@ class HistoryEntry {
   }
 
   factory HistoryEntry.fromTeaching(Teaching t,
-          {required DateTime at, int positionSec = 0, bool completed = false, int? durationSec}) =>
+          {required DateTime at, int positionSec = 0, bool completed = false, int? durationSec, int listenedSec = 0}) =>
       HistoryEntry(
         id: t.id,
         title: t.title,
@@ -132,6 +137,7 @@ class HistoryEntry {
         lastPlayedAt: at,
         positionSec: positionSec,
         completed: completed,
+        listenedSec: listenedSec,
       );
 
   /// Enseignement minimal pour relancer la lecture (le lecteur récupère le lien d'écoute).
@@ -156,6 +162,7 @@ class HistoryEntry {
     int? positionSec,
     bool? completed,
     int? durationSec,
+    int? listenedSec,
     String? title,
     String? coverUrl,
     String? coverWideUrl,
@@ -180,6 +187,7 @@ class HistoryEntry {
         lastPlayedAt: lastPlayedAt ?? this.lastPlayedAt,
         positionSec: positionSec ?? this.positionSec,
         completed: completed ?? this.completed,
+        listenedSec: listenedSec ?? this.listenedSec,
       );
 
   /// Même entrée avec les liens de pochette frais du serveur (la position ne change pas).
@@ -202,6 +210,7 @@ class HistoryEntry {
         lastPlayedAt: lastPlayedAt,
         positionSec: positionSec,
         completed: completed,
+        listenedSec: listenedSec,
       );
 
   Map<String, dynamic> toJson() => {
@@ -223,6 +232,7 @@ class HistoryEntry {
         'lastPlayedAt': lastPlayedAt.toUtc().toIso8601String(),
         'positionSec': positionSec,
         'completed': completed,
+        'listenedSec': listenedSec,
       };
 
   factory HistoryEntry.fromJson(Map<String, dynamic> j) => HistoryEntry(
@@ -244,6 +254,7 @@ class HistoryEntry {
         lastPlayedAt: DateTime.tryParse((j['lastPlayedAt'] as String?) ?? '') ?? DateTime.fromMillisecondsSinceEpoch(0),
         positionSec: (j['positionSec'] as int?) ?? 0,
         completed: (j['completed'] as bool?) ?? false,
+        listenedSec: (j['listenedSec'] as num?)?.toInt() ?? 0,
       );
 
   /// Élément de GET /me/history : enseignement du catalogue + `progress`.
@@ -256,6 +267,7 @@ class HistoryEntry {
       positionSec: (p['positionSec'] as int?) ?? 0,
       completed: (p['completed'] as bool?) ?? false,
       durationSec: p['durationSec'] as int?,
+      listenedSec: (p['listenedSec'] as num?)?.toInt() ?? 0,
     );
   }
 }
@@ -293,10 +305,12 @@ List<HistoryEntry> mergeHistories(List<HistoryEntry> local, List<HistoryEntry> r
   final byId = {for (final e in local) e.id: e};
   for (final r in remote) {
     final l = byId[r.id];
+    // Le temps écouté ne diminue jamais : le plus grand cumul est gardé (autre appareil, visite précédente)
+    final listened = l == null ? r.listenedSec : (r.listenedSec > l.listenedSec ? r.listenedSec : l.listenedSec);
     if (l == null || r.lastPlayedAt.isAfter(l.lastPlayedAt)) {
-      byId[r.id] = r;
+      byId[r.id] = r.copyWith(listenedSec: listened);
     } else {
-      byId[r.id] = l.withFreshCover(r.coverUrl, r.coverWideUrl, r.coverSource);
+      byId[r.id] = l.withFreshCover(r.coverUrl, r.coverWideUrl, r.coverSource).copyWith(listenedSec: listened);
     }
   }
   return sortAndCap(byId.values, cap: cap);
@@ -378,7 +392,7 @@ class PlaybackHistoryNotifier extends Notifier<List<HistoryEntry>> {
 
   /// Écoute d'un enseignement : met à jour sa position et le remonte en tête.
   /// [completed] absent : déduit de la position (95 % / 5 s).
-  HistoryEntry record(Teaching t, {required Duration position, Duration? duration, bool? completed, DateTime? at}) {
+  HistoryEntry record(Teaching t, {required Duration position, Duration? duration, bool? completed, DateTime? at, int? listenedSec}) {
     final durationSec = (duration?.inSeconds ?? 0) > 0 ? duration!.inSeconds : (t.durationSec ?? entry(t.id)?.durationSec);
     final pos = position.inSeconds;
     final done = completed ?? isFinished(pos, durationSec);
@@ -389,6 +403,8 @@ class PlaybackHistoryNotifier extends Notifier<List<HistoryEntry>> {
       positionSec: done && durationSec != null ? durationSec : pos,
       completed: done,
       durationSec: durationSec,
+      // Le cumul ne diminue jamais ; sans nouvelle mesure, l'ancien est gardé
+      listenedSec: max(listenedSec ?? 0, previous?.listenedSec ?? 0),
     );
     // Snapshot minimal (lecture hors ligne d'un téléchargement) : on garde la pochette connue
     final merged = next.coverUrl == null && next.coverWideUrl == null && previous != null
@@ -396,6 +412,15 @@ class PlaybackHistoryNotifier extends Notifier<List<HistoryEntry>> {
         : next;
     _set(upsertEntry(state, merged));
     return merged;
+  }
+
+  /// Le serveur connaît un cumul plus grand que celui envoyé (autre appareil, visite précédente) :
+  /// l'écart s'ajoute à la base locale, sans perdre le temps écouté depuis l'envoi. La position et
+  /// la date d'écoute ne changent pas (rien à renvoyer).
+  void addListened(String id, int gapSec) {
+    final e = entry(id);
+    if (e == null || gapSec <= 0) return;
+    _set([for (final x in state) x.id == id ? x.copyWith(listenedSec: x.listenedSec + gapSec) : x]);
   }
 
   /// Rafraîchit titre et pochettes (liens signés) des enseignements de l'historique à partir

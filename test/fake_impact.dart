@@ -15,7 +15,26 @@ class FakeImpactRepository extends ImpactRepository {
     this.charterText,
     this.submitError,
     this.helpedAfter = 15,
+    this.eligibilityValue = const TestimonyEligibility(eligible: true, listenedPercent: 100),
+    this.seriesEligibilityValue = const TestimonyEligibility(eligible: true, listenedPercent: 100),
+    this.uploadFailures = 0,
+    this.uploadError,
+    this.seriesItems = const [],
   }) : super(ApiClient(TokenStore()));
+
+  /// Droit de témoigner simulé (GET /testimony-eligibility) ; null : l'API ne répond pas.
+  final TestimonyEligibility? eligibilityValue;
+  final TestimonyEligibility? seriesEligibilityValue;
+
+  /// Nombre d'envois de fichier qui échouent (réseau faible) avant de réussir.
+  int uploadFailures;
+  final Object? uploadError;
+  final List<TestimonyPublic> seriesItems;
+
+  final uploads = <({TestimonyFormat format, String path, String contentType})>[];
+  final eligibilityCalls = <String>[];
+  final seriesSubmitted = <(String, Map<String, dynamic>)>[];
+  var uploadAttempts = 0;
 
   /// null : GET /impact indisponible.
   final ImpactSummary? summaryValue;
@@ -50,11 +69,59 @@ class FakeImpactRepository extends ImpactRepository {
     submitted.add((teachingId, body));
     return ImpactResult(
       helpedCount: helpedAfter,
-      testimony: body['testimony'] != null
+      testimony: body['testimony'] != null || body['mediaId'] != null || body['keepMedia'] == true
           ? (id: 'tm-new', status: TestimonyStatus.pending)
           : null,
     );
   }
+
+  @override
+  Future<TestimonyEligibility> eligibility(String teachingId) async {
+    eligibilityCalls.add(teachingId);
+    final e = eligibilityValue;
+    if (e == null) throw ApiException('indisponible', 503);
+    return e;
+  }
+
+  @override
+  Future<TestimonyEligibility> seriesEligibility(String seriesId) async {
+    eligibilityCalls.add('series:$seriesId');
+    final e = seriesEligibilityValue;
+    if (e == null) throw ApiException('indisponible', 503);
+    return e;
+  }
+
+  @override
+  Future<UploadedMedia> uploadMedia(
+    TestimonyFormat format,
+    String filePath, {
+    required String contentType,
+    void Function(double progress)? onProgress,
+  }) async {
+    uploadAttempts++;
+    onProgress?.call(0.4);
+    await Future<void>.delayed(const Duration(milliseconds: 150));
+    if (uploadError != null) throw uploadError!;
+    if (uploadFailures > 0) {
+      uploadFailures--;
+      throw ApiException('Connexion perdue', 0);
+    }
+    onProgress?.call(1);
+    uploads.add((format: format, path: filePath, contentType: contentType));
+    return UploadedMedia(id: 'media-${uploads.length}', format: format);
+  }
+
+  @override
+  Future<ImpactResult> submitSeries(String seriesId, ImpactDraft draft) async {
+    await Future<void>.delayed(const Duration(milliseconds: 20));
+    if (submitError != null) throw submitError!;
+    seriesSubmitted.add((seriesId, draft.toJson()));
+    return const ImpactResult(helpedCount: 1, testimony: (id: 'tm-series', status: TestimonyStatus.pending));
+  }
+
+  @override
+  Future<TestimonyPage> seriesTestimonies(String seriesId, {String? cursor, int limit = 10}) async =>
+      TestimonyPage(items: seriesItems);
 
   @override
   Future<int> remove(String teachingId) async {

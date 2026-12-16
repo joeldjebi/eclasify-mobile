@@ -2316,5 +2316,145 @@
   "prayerNotificationTitleNoName": "Votre église a prié pour vous 🙏",
   "profileBlurAuto": "Affichage : automatique",
   "profileBlurLight": "Mode léger activé (sans flou)",
-  "profileBlurFull": "Flou toujours actif"
+  "profileBlurFull": "Flou toujours actif",
+  "testifyAction": "Témoigner",
+  "testifyActionLabel": "Témoigner : ce message vous a parlé",
+  "testifyPromptTitle": "Ce message vous a parlé ? 🙏",
+  "testifyPromptBody": "Racontez en quelques mots ce qu’il a changé pour vous : cela encourage d’autres fidèles.",
+  "testifyPromptLater": "Plus tard",
+  "testifyPromptRegion": "Invitation à témoigner",
+  "testifyFormatGroup": "Comment voulez-vous témoigner ?",
+  "testifyFormatText": "Écrire",
+  "testifyFormatVoice": "Note vocale",
+  "testifyFormatVideo": "Vidéo",
+  "testifyChecking": "Vérification de votre écoute…",
+  "testifyLockedTitle": "Encore {percent} % à écouter pour témoigner",
+  "@testifyLockedTitle": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "testifyLockedBody": "Pour que chaque témoignage soit sincère, il faut avoir écouté au moins 80 % du message. Vous en avez écouté {listened} %. Votre « m’a aidé » reste possible dès maintenant.",
+  "@testifyLockedBody": {
+    "placeholders": {
+      "listened": {
+        "type": "int"
+      }
+    }
+  },
+  "testifyLockedStaff": "Comme vous faites partie de l’équipe de cette église, vous ne pouvez pas publier de témoignage sur ses messages. Votre « m’a aidé » reste possible.",
+  "testifyAttendedLink": "J’étais présent(e) au culte",
+  "testifyAttendedNote": "Vous étiez présent(e) au culte : votre témoignage est débloqué. L’église le verra en le relisant, avant toute publication.",
+  "testifyAttendedUndo": "Annuler",
+  "testifyAttendedMeter": "Part du message écoutée : {listened} %",
+  "@testifyAttendedMeter": {
+    "placeholders": {
+      "listened": {
+        "type": "int"
+      }
+    }
+  },
+  "testifySeriesMention": "Votre témoignage sera rattaché à la série, avec l’épisode « {title} ».",
+  "@testifySeriesMention": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "testifySeriesLocked": "Écoutez un épisode de la série jusqu’à 80 % pour pouvoir témoigner.",
+  "testifyLimitVoice": "Note vocale de 2 minutes au maximum.",
+  "testifyLimitVideo": "Vidéo verticale de 90 secondes au maximum : tenez votre téléphone debout.",
+  "testifyRecord": "Enregistrer",
+  "testifyRecStarting": "Ouverture du micro ou de la caméra…",
+  "testifyRecStop": "Terminer",
+  "testifyRecTooShort": "C’est un peu court : enregistrez au moins {min} secondes.",
+  "@testifyRecTooShort": {
+    "placeholders": {
+      "min": {
+        "type": "int"
+      }
+    }
+  },
+  "testifyRecDenied": "Nous n’avons pas accès au micro ou à la caméra. Autorisez-le dans les réglages du téléphone, puis réessayez.",
+  "testifyRecUnsupported": "Ce téléphone ne permet pas d’enregistrer ici. Écrivez plutôt votre témoignage.",
+  "testifyRecFailed": "L’enregistrement n’a pas abouti. Réessayez dans un instant.",
+  "testifyRecTimeUp": "Durée maximale atteinte : l’enregistrement s’est arrêté.",
+  "testifyRecording": "Enregistrement en cours",
+  "testifyLivePreview": "Aperçu de la caméra",
+  "testifySwitchCamera": "Changer de caméra",
+  "testifyReviewVoice": "Réécoutez votre note vocale avant de l’envoyer.",
+  "testifyReviewVideo": "Regardez votre vidéo avant de l’envoyer.",
+  "testifyRetake": "Recommencer",
+  "testifyPlay": "Lire",
+  "testifyPause": "Pause",
+  "testifyConsentVoice": "Ma voix pourra être entendue par les fidèles si l’église publie mon témoignage.",
+  "testifyConsentVideo": "Mon visage pourra être vu par les fidèles si l’église publie mon témoignage.",
+  "testifyNoAnonymous": "Pas d’anonymat pour la note vocale ni la vidéo : on vous reconnaîtrait. L’écrit reste possible en anonyme.",
+  "testifyProblemNoMedia": "Enregistrez d’abord votre note vocale ou votre vidéo.",
+  "testifyProblemConsent": "Cochez la case pour accepter que votre voix ou votre visage soit montré.",
+  "testifyTooLarge": "Cet enregistrement est trop lourd pour être envoyé. Recommencez avec un enregistrement plus court.",
+  "testifyUploading": "Envoi de votre enregistrement… {percent} %",
+  "@testifyUploading": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "testifyUploadFailed": "L’envoi n’a pas abouti, peut-être à cause du réseau. Votre enregistrement est gardé : réessayez sans le refaire.",
+  "testifyRetry": "Réessayer l’envoi",
+  "testifyKeptVoice": "Votre note vocale est enregistrée. Enregistrez-en une autre pour la remplacer.",
+  "testifyKeptVideo": "Votre vidéo est enregistrée. Enregistrez-en une autre pour la remplacer.",
+  "testifyThanksMedia": "Merci ! Votre enregistrement sera relu par l’église avant d’être publié.",
+  "testifyOfferLogin": "Connectez-vous pour dire ce que ce message a fait pour vous.",
+  "testifyDuration": "{elapsed} sur {total}",
+  "@testifyDuration": {
+    "placeholders": {
+      "elapsed": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "testimonyVoiceSemantics": "Note vocale de {name}, {duration}",
+  "@testimonyVoiceSemantics": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "testimonyVideoSemantics": "Témoignage vidéo de {name}, {duration}. Ouvrir en plein écran",
+  "@testimonyVideoSemantics": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "testimonyVoiceLabel": "Note vocale",
+  "testimonyVideoLabel": "Vidéo",
+  "testimonyVideoOpen": "Voir la vidéo",
+  "testimonyVideoClose": "Fermer la vidéo",
+  "testimonyVideoFailed": "La vidéo ne peut pas être lue pour le moment.",
+  "testimonyVoiceFailed": "La note vocale ne peut pas être lue pour le moment.",
+  "testimonyFromSeries": "Série « {title} »",
+  "@testimonyFromSeries": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  }
 }

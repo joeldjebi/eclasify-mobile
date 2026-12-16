@@ -15,6 +15,9 @@ abstract final class AccountData {
   static const playbackHistory = 'eclesify.playbackHistory';
   static const playbackSync = 'eclesify.playbackSync';
 
+  /// Messages pour lesquels la relance « Ce message vous a parlé ? » a déjà été affichée (une seule fois).
+  static const testimonyPrompted = 'eclesify.testimonyPrompted';
+
   /// Anciennes clés de l'historique (avant `eclesify.playbackHistory`).
   static const oldHistory = 'eclesify.history';
   static const oldPositions = 'eclesify.positions';
@@ -53,6 +56,7 @@ Future<void> forgetAccountData(SharedPreferences prefs, String userId) async {
   for (final base in AccountData.legacyKeys) {
     await prefs.remove(AccountData.key(base, userId));
   }
+  await prefs.remove(AccountData.key(AccountData.testimonyPrompted, userId));
   if (prefs.getString(AccountData.ownerKey) == userId) await prefs.remove(AccountData.ownerKey);
 }
 

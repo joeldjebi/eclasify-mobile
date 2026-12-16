@@ -14,6 +14,7 @@ import 'tokens.dart';
 import 'motion.dart';
 import 'widgets.dart';
 import '../core/i18n/i18n.dart';
+import '../features/impact/testify_prompt.dart';
 
 /// Arrête la lecture (audio ou vidéo) en gardant la position de reprise ; si elle jouait,
 /// bannière « Lecture arrêtée · Annuler » qui la rétablit au même endroit.
@@ -97,6 +98,14 @@ class AppShell extends ConsumerWidget {
           ),
           child: shell,
         ),
+        // Relance « Ce message vous a parlé ? » : bannière posée au-dessus du mini-lecteur
+        if (hasTrack)
+          Positioned(
+            left: 8,
+            right: 8,
+            bottom: bottomInset + tabBarHeight + 6 + miniPlayerHeight + 8,
+            child: const TestimonyPromptBanner(),
+          ),
         Positioned(
           left: 8,
           right: 8,

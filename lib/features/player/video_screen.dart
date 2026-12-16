@@ -30,6 +30,7 @@ import '../common/teaching_actions.dart';
 import '../common/teaching_tiles.dart' show PreacherAvatar, ChurchTag;
 import '../comments/comments_sheet.dart';
 import '../impact/impact_widgets.dart';
+import '../impact/testify_prompt.dart';
 import '../../core/i18n/i18n.dart';
 import '../../ui/language_badge.dart';
 
@@ -240,6 +241,11 @@ class _VideoInfo extends ConsumerWidget {
         ),
         const SizedBox(height: 8),
         _ActionPills(teaching: t),
+        // Relance « Ce message vous a parlé ? » (une seule fois par message et par fidèle)
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 6, 16, 0),
+          child: TestimonyPromptCard(teaching: t),
+        ),
         Padding(
           padding: const EdgeInsets.fromLTRB(16, 6, 16, 0),
           child: CommentsPreviewRow(teaching: t),
@@ -974,6 +980,14 @@ class _ActionPills extends ConsumerWidget {
           semanticLabel: semanticLabel,
           onPressed: onPressed,
         ),
+      ),
+      // « Témoigner » : visible avec son mot, pas seulement une icône
+      PlayerActionPill(
+        key: const ValueKey('pill-testify'),
+        icon: testifyIcon,
+        label: context.l10n.testifyAction,
+        semanticLabel: context.l10n.testifyActionLabel,
+        onPressed: () => openTestimony(context, ref, t),
       ),
       PlayerActionPill(
         key: const ValueKey('pill-like'),

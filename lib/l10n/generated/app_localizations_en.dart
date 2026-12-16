@@ -3760,4 +3760,230 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get profileBlurFull => 'Blur always on';
+
+  @override
+  String get testifyAction => 'Share a testimony';
+
+  @override
+  String get testifyActionLabel =>
+      'Share a testimony: this message spoke to you';
+
+  @override
+  String get testifyPromptTitle => 'Did this message speak to you? 🙏';
+
+  @override
+  String get testifyPromptBody =>
+      'Tell us in a few words what it changed for you: it encourages other believers.';
+
+  @override
+  String get testifyPromptLater => 'Later';
+
+  @override
+  String get testifyPromptRegion => 'Invitation to share a testimony';
+
+  @override
+  String get testifyFormatGroup => 'How would you like to share?';
+
+  @override
+  String get testifyFormatText => 'Write';
+
+  @override
+  String get testifyFormatVoice => 'Voice note';
+
+  @override
+  String get testifyFormatVideo => 'Video';
+
+  @override
+  String get testifyChecking => 'Checking your listening…';
+
+  @override
+  String testifyLockedTitle(int percent) {
+    return '$percent% left to listen to before you can share';
+  }
+
+  @override
+  String testifyLockedBody(int listened) {
+    return 'To keep every testimony genuine, you need to have listened to at least 80% of the message. You have listened to $listened%. “This helped me” is still available right now.';
+  }
+
+  @override
+  String get testifyLockedStaff =>
+      'Because you are part of this church’s team, you can’t publish a testimony on its messages. “This helped me” is still available.';
+
+  @override
+  String get testifyAttendedLink => 'I was at the service';
+
+  @override
+  String get testifyAttendedNote =>
+      'You were at the service: your testimony is unlocked. The church will see this when reviewing it, before anything is published.';
+
+  @override
+  String get testifyAttendedUndo => 'Undo';
+
+  @override
+  String testifyAttendedMeter(int listened) {
+    return 'Part of the message listened to: $listened%';
+  }
+
+  @override
+  String testifySeriesMention(String title) {
+    return 'Your testimony will be linked to the series, mentioning the episode “$title”.';
+  }
+
+  @override
+  String get testifySeriesLocked =>
+      'Listen to one episode of the series up to 80% to share a testimony.';
+
+  @override
+  String get testifyLimitVoice => 'Voice note of 2 minutes at most.';
+
+  @override
+  String get testifyLimitVideo =>
+      'Vertical video of 90 seconds at most: hold your phone upright.';
+
+  @override
+  String get testifyRecord => 'Record';
+
+  @override
+  String get testifyRecStarting => 'Opening the microphone or camera…';
+
+  @override
+  String get testifyRecStop => 'Finish';
+
+  @override
+  String testifyRecTooShort(int min) {
+    return 'That’s a bit short: record at least $min seconds.';
+  }
+
+  @override
+  String get testifyRecDenied =>
+      'We can’t access the microphone or camera. Allow it in your phone settings, then try again.';
+
+  @override
+  String get testifyRecUnsupported =>
+      'This phone can’t record here. Write your testimony instead.';
+
+  @override
+  String get testifyRecFailed =>
+      'The recording didn’t work. Please try again in a moment.';
+
+  @override
+  String get testifyRecTimeUp =>
+      'Maximum length reached: the recording stopped.';
+
+  @override
+  String get testifyRecording => 'Recording in progress';
+
+  @override
+  String get testifyLivePreview => 'Camera preview';
+
+  @override
+  String get testifySwitchCamera => 'Switch camera';
+
+  @override
+  String get testifyReviewVoice =>
+      'Listen to your voice note again before sending it.';
+
+  @override
+  String get testifyReviewVideo => 'Watch your video again before sending it.';
+
+  @override
+  String get testifyRetake => 'Start over';
+
+  @override
+  String get testifyPlay => 'Play';
+
+  @override
+  String get testifyPause => 'Pause';
+
+  @override
+  String get testifyConsentVoice =>
+      'My voice may be heard by believers if the church publishes my testimony.';
+
+  @override
+  String get testifyConsentVideo =>
+      'My face may be seen by believers if the church publishes my testimony.';
+
+  @override
+  String get testifyNoAnonymous =>
+      'No anonymity for voice notes or videos: you would be recognizable. Written testimonies can still be anonymous.';
+
+  @override
+  String get testifyProblemNoMedia =>
+      'Please record your voice note or video first.';
+
+  @override
+  String get testifyProblemConsent =>
+      'Tick the box to agree that your voice or face may be shown.';
+
+  @override
+  String get testifyTooLarge =>
+      'This recording is too large to send. Start over with a shorter recording.';
+
+  @override
+  String testifyUploading(int percent) {
+    return 'Sending your recording… $percent%';
+  }
+
+  @override
+  String get testifyUploadFailed =>
+      'Sending didn’t work, maybe because of the network. Your recording is kept: try again without recording it again.';
+
+  @override
+  String get testifyRetry => 'Try sending again';
+
+  @override
+  String get testifyKeptVoice =>
+      'Your voice note is saved. Record another one to replace it.';
+
+  @override
+  String get testifyKeptVideo =>
+      'Your video is saved. Record another one to replace it.';
+
+  @override
+  String get testifyThanksMedia =>
+      'Thank you! The church will review your recording before publishing it.';
+
+  @override
+  String get testifyOfferLogin =>
+      'Sign in to share what this message did for you.';
+
+  @override
+  String testifyDuration(String elapsed, String total) {
+    return '$elapsed of $total';
+  }
+
+  @override
+  String testimonyVoiceSemantics(String name, String duration) {
+    return 'Voice note from $name, $duration';
+  }
+
+  @override
+  String testimonyVideoSemantics(String name, String duration) {
+    return 'Video testimony from $name, $duration. Open full screen';
+  }
+
+  @override
+  String get testimonyVoiceLabel => 'Voice note';
+
+  @override
+  String get testimonyVideoLabel => 'Video';
+
+  @override
+  String get testimonyVideoOpen => 'Watch the video';
+
+  @override
+  String get testimonyVideoClose => 'Close the video';
+
+  @override
+  String get testimonyVideoFailed => 'The video can’t be played right now.';
+
+  @override
+  String get testimonyVoiceFailed =>
+      'The voice note can’t be played right now.';
+
+  @override
+  String testimonyFromSeries(String title) {
+    return 'Series “$title”';
+  }
 }

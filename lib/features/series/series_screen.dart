@@ -15,6 +15,9 @@ import '../../ui/widgets.dart';
 import '../common/sheets.dart';
 import '../common/teaching_actions.dart' show shareSeries;
 import '../common/teaching_tiles.dart';
+import '../../core/api/impact.dart' show seriesTestimoniesProvider;
+import '../impact/impact_widgets.dart' show openSeriesTestimony, TestimonyQuoteCard;
+import '../impact/testify_prompt.dart' show testifyIcon;
 import '../common/page_skeletons.dart';
 import '../../ui/haptics.dart';
 import '../../ui/language_badge.dart';
@@ -48,7 +51,11 @@ class SeriesScreen extends ConsumerWidget {
         final resume = s.teachings.where((t) => entryOf(t.id)?.inProgress ?? false).firstOrNull;
         return FixedHeaderPage(
           header: _SeriesHeader(detail: s, resume: resume),
-          tabs: _EpisodesTitle(count: s.teachings.length),
+          tabs: _EpisodesTitle(
+            count: s.teachings.length,
+            // « Témoigner » : débloqué dès qu'un épisode est écouté à 80 % ; mentionne l'épisode
+            onTestify: () => openSeriesTestimony(context, ref, seriesId: s.series.id, title: s.series.title),
+          ),
           body: PinnedScrollBody(
             storageKey: 'series-$id',
             onRefresh: () async {
@@ -76,6 +83,8 @@ class SeriesScreen extends ConsumerWidget {
                       );
                     }),
                 ]),
+              // Témoignages publiés sur la série (écrits, notes vocales, vidéos)
+              SliverToBoxAdapter(child: _SeriesTestimonies(seriesId: id)),
             ],
           ),
         );
@@ -217,6 +226,62 @@ class _SeriesHeader extends ConsumerWidget {
   }
 }
 
+/// Témoignages publiés sur la série, sous les épisodes (rien tant qu'il n'y en a pas).
+class _SeriesTestimonies extends ConsumerWidget {
+  const _SeriesTestimonies({required this.seriesId});
+  final String seriesId;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final items = ref.watch(seriesTestimoniesProvider(seriesId)).value ?? const [];
+    if (items.isEmpty) return const SizedBox.shrink();
+    return Padding(
+      key: const ValueKey('series-testimonies'),
+      padding: const EdgeInsets.fromLTRB(16, 20, 16, 24),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        Semantics(header: true, child: Text(context.l10n.testimoniesTitle, style: AppText.headline.copyWith(fontWeight: FontWeight.w700))),
+        const SizedBox(height: 10),
+        for (final t in items)
+          Padding(padding: const EdgeInsets.only(bottom: 10), child: TestimonyQuoteCard(testimony: t)),
+      ]),
+    );
+  }
+}
+
+/// « Témoigner » sur une série ou un podcast : pastille douce à droite du titre « Épisodes ».
+class _TestifyChip extends StatelessWidget {
+  const _TestifyChip({required this.onPressed});
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    return Semantics(
+      button: true,
+      label: context.l10n.testifyActionLabel,
+      excludeSemantics: true,
+      child: Pressable(
+        scale: 0.96,
+        onTap: onPressed,
+        child: Container(
+          key: const ValueKey('series-testify'),
+          constraints: const BoxConstraints(minHeight: 32),
+          padding: const EdgeInsets.symmetric(horizontal: 12),
+          decoration: ShapeDecoration(color: c.accentSoft, shape: const StadiumBorder()),
+          child: Row(mainAxisSize: MainAxisSize.min, children: [
+            Icon(testifyIcon, size: 16, color: c.accentText),
+            const SizedBox(width: 6),
+            MediaQuery.withClampedTextScaling(
+              maxScaleFactor: 1.2,
+              child: Text(context.l10n.testifyAction, maxLines: 1, style: AppText.footnoteEmphasized.tint(c.accentText)),
+            ),
+          ]),
+        ),
+      ),
+    );
+  }
+}
+
 /// « Lire depuis le début » / « Reprendre » : bouton plein, une ligne (le texte se réduit
 /// plutôt que de passer à la ligne aux grandes tailles de texte).
 class _PlayButton extends StatelessWidget {
@@ -311,8 +376,9 @@ class _ShortDescription extends StatelessWidget {
 
 /// Titre « Épisodes » (fixe, au-dessus de la liste qui défile) et leur nombre.
 class _EpisodesTitle extends StatelessWidget {
-  const _EpisodesTitle({required this.count});
+  const _EpisodesTitle({required this.count, required this.onTestify});
   final int count;
+  final VoidCallback onTestify;
 
   @override
   Widget build(BuildContext context) => Padding(
@@ -325,6 +391,8 @@ class _EpisodesTitle extends StatelessWidget {
             ),
           ),
           Text('$count', style: AppText.footnote.tint(context.colors.secondaryLabel).tabular),
+          const SizedBox(width: 10),
+          _TestifyChip(onPressed: onTestify),
         ]),
       );
 }

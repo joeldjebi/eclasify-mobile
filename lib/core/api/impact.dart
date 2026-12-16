@@ -19,6 +19,15 @@
 // retire le témoignage (absent : conservé) ; `mine.testimony.hidden` (publié puis mis en
 // retrait) ; motif de signalement en texte libre ; `themeName` en plus dans /catalog/needs.
 // Erreurs : 401 → se connecter ; 403 → équipe de l'église ; 429 → trop d'envois.
+//
+// Témoignages V2 (voir eclasify-back/docs/testimonies-v2.md) : trois formats (écrit, note vocale
+// 2 min, vidéo verticale 90 s), droit de témoigner à 80 % d'écoute réelle (ou « présent au culte ») :
+//   GET  /teachings/:id/testimony-eligibility, GET /series/:id/testimony-eligibility
+//   POST /testimonies/media (multipart : format + file) → {id, status…}, puis
+//   POST /teachings/:id/impact {…, format, mediaId, consentMedia, attendedService}
+//   POST /series/:id/testimonies (même corps, + episodeId)
+// Voix et vidéo : consentement obligatoire, jamais anonymes ; l'écoute réelle part avec
+// PUT /me/progress/:id (listenedSec, voir core/player/listen_meter.dart).
 
 import 'dart:math';
 
@@ -104,10 +113,159 @@ enum TestimonyStatus {
   static TestimonyStatus parse(Object? v) => values.where((s) => s.api == v).firstOrNull ?? TestimonyStatus.pending;
 }
 
+/// Format d'un témoignage : écrit, note vocale (2 min) ou vidéo verticale (90 s).
+enum TestimonyFormat {
+  text('TEXT'),
+  voice('VOICE'),
+  video('VIDEO');
+
+  const TestimonyFormat(this.api);
+  final String api;
+
+  bool get isMedia => this != text;
+
+  /// Durée maximale d'un enregistrement, en secondes (0 pour l'écrit).
+  int get maxSeconds => switch (this) {
+        text => 0,
+        voice => voiceMaxSeconds,
+        video => videoMaxSeconds,
+      };
+
+  /// Courte durée en dessous de laquelle un enregistrement est refusé côté app (« un peu court »).
+  static const minRecordingSeconds = 3;
+
+  static TestimonyFormat parse(Object? v) => values.where((f) => f.api == v).firstOrNull ?? text;
+}
+
+/// Note vocale : 2 minutes au plus ; vidéo : 90 secondes au plus (le serveur mesure lui-même).
+const voiceMaxSeconds = 120;
+const videoMaxSeconds = 90;
+
+/// Taille maximale d'un envoi (octets) : 10 Mo pour la voix, 100 Mo pour la vidéo.
+const voiceMaxBytes = 10 * 1024 * 1024;
+const videoMaxBytes = 100 * 1024 * 1024;
+
+/// Fichier d'une note vocale ou d'une vidéo publiée (lien signé temporaire).
+class TestimonyMedia {
+  const TestimonyMedia({required this.id, required this.format, this.status = 'READY', this.durationSec, this.url});
+  final String id;
+  final TestimonyFormat format;
+  final String status;
+  final int? durationSec;
+  final String? url;
+
+  static TestimonyMedia? parse(Object? v) {
+    if (v is! Map) return null;
+    final j = Map<String, dynamic>.from(v);
+    return TestimonyMedia(
+      id: (j['id'] as String?) ?? '',
+      format: TestimonyFormat.parse(j['format']),
+      status: (j['status'] as String?) ?? 'READY',
+      durationSec: (j['durationSec'] as num?)?.toInt(),
+      url: j['url'] as String?,
+    );
+  }
+}
+
+/// Réponse de POST /testimonies/media.
+class UploadedMedia {
+  const UploadedMedia({required this.id, required this.format, this.status = 'PROCESSING', this.durationSec});
+  final String id;
+  final TestimonyFormat format;
+  final String status;
+  final int? durationSec;
+
+  factory UploadedMedia.fromJson(Map<String, dynamic> j) => UploadedMedia(
+        id: (j['id'] as String?) ?? '',
+        format: TestimonyFormat.parse(j['format']),
+        status: (j['status'] as String?) ?? 'PROCESSING',
+        durationSec: (j['durationSec'] as num?)?.toInt(),
+      );
+}
+
+/// Droit de témoigner (GET /teachings/:id/testimony-eligibility, GET /series/:id/testimony-eligibility).
+class TestimonyEligibility {
+  const TestimonyEligibility({
+    required this.eligible,
+    this.listenedPercent = 0,
+    this.requiredPercent = 80,
+    this.reason = 'NOT_ENOUGH_LISTENED',
+    this.hasTestimony = false,
+    this.canClaimAttendance = false,
+    this.episode,
+  });
+  final bool eligible;
+  final int listenedPercent;
+  final int requiredPercent;
+
+  /// `ELIGIBLE`, `NOT_ENOUGH_LISTENED` ou `STAFF`.
+  final String reason;
+  final bool hasTestimony;
+  final bool canClaimAttendance;
+
+  /// Série : épisode retenu (le plus écouté en proportion).
+  final ({String id, String title, int? episodeNumber, int listenedPercent})? episode;
+
+  bool get isStaff => reason == 'STAFF';
+
+  /// « Encore X % à écouter » : de 1 à 100.
+  int get remainingPercent => (requiredPercent - listenedPercent).clamp(1, 100);
+
+  factory TestimonyEligibility.fromJson(Map<String, dynamic> j) {
+    final e = j['episode'];
+    return TestimonyEligibility(
+      eligible: (j['eligible'] as bool?) ?? false,
+      listenedPercent: ((j['listenedPercent'] as num?)?.toInt() ?? 0).clamp(0, 100),
+      requiredPercent: (j['requiredPercent'] as num?)?.toInt() ?? 80,
+      reason: (j['reason'] as String?) ?? 'NOT_ENOUGH_LISTENED',
+      hasTestimony: (j['hasTestimony'] as bool?) ?? false,
+      canClaimAttendance: (j['canClaimAttendance'] as bool?) ?? false,
+      episode: e is Map
+          ? (
+              id: (e['id'] as String?) ?? '',
+              title: (e['title'] as String?) ?? '',
+              episodeNumber: (e['episodeNumber'] as num?)?.toInt(),
+              listenedPercent: (e['listenedPercent'] as num?)?.toInt() ?? 0,
+            )
+          : null,
+    );
+  }
+}
+
+/// Ce que le fidèle témoigne : un message, ou une série / un podcast (épisode le plus écouté).
+class TestimonyTarget {
+  const TestimonyTarget.teaching(Teaching this.teaching)
+      : seriesId = null,
+        seriesTitle = null;
+  const TestimonyTarget.series({required String this.seriesId, this.seriesTitle}) : teaching = null;
+
+  final Teaching? teaching;
+  final String? seriesId;
+  final String? seriesTitle;
+
+  bool get isSeries => seriesId != null;
+  String get id => seriesId ?? teaching!.id;
+}
+
 /// Mon témoignage sur un message.
 class MyTestimony {
-  const MyTestimony({required this.id, required this.text, required this.status, this.anonymous = false, this.rejectionReason, this.hidden = false});
+  const MyTestimony({
+    required this.id,
+    required this.text,
+    required this.status,
+    this.anonymous = false,
+    this.rejectionReason,
+    this.hidden = false,
+    this.format = TestimonyFormat.text,
+    this.media,
+    this.attendedService = false,
+  });
   final String id;
+
+  /// Écrit, note vocale ou vidéo (`text` : légende facultative d'une voix / vidéo).
+  final TestimonyFormat format;
+  final TestimonyMedia? media;
+  final bool attendedService;
   final String text;
   final TestimonyStatus status;
   final bool anonymous;
@@ -123,6 +281,9 @@ class MyTestimony {
         anonymous: (j['anonymous'] as bool?) ?? false,
         rejectionReason: j['rejectionReason'] as String?,
         hidden: (j['hidden'] as bool?) ?? false,
+        format: TestimonyFormat.parse(j['format']),
+        media: TestimonyMedia.parse(j['media']),
+        attendedService: (j['attendedService'] as bool?) ?? false,
       );
 }
 
@@ -180,9 +341,17 @@ class ImpactSummary {
       reasons: _shift(mine?.reasons ?? const [], d.reasons),
       mine: MyImpact(
         reasons: d.reasons,
-        testimony: r.testimony == null || text.isEmpty
+        testimony: r.testimony == null || (text.isEmpty && !(d.format?.isMedia ?? false))
             ? null
-            : MyTestimony(id: r.testimony!.id, text: text, status: r.testimony!.status, anonymous: d.anonymous),
+            : MyTestimony(
+                id: r.testimony!.id,
+                text: text,
+                status: r.testimony!.status,
+                anonymous: d.anonymous && !(d.format?.isMedia ?? false),
+                format: d.format ?? TestimonyFormat.text,
+                media: d.media,
+                attendedService: d.attendedService,
+              ),
       ),
     );
   }
@@ -209,27 +378,96 @@ class ImpactResult {
 
 /// Formulaire « Qu'est-ce que ce message a fait pour vous ? ».
 class ImpactDraft {
-  const ImpactDraft({this.reasons = const [], this.testimony = '', this.anonymous = false});
+  const ImpactDraft({
+    this.reasons = const [],
+    this.testimony = '',
+    this.anonymous = false,
+    this.format,
+    this.mediaId,
+    this.media,
+    this.consentMedia = false,
+    this.keepMedia = false,
+    this.attendedService = false,
+    this.reactionOnly = false,
+    this.episodeId,
+  });
   final List<ImpactReason> reasons;
   final String testimony;
   final bool anonymous;
 
+  /// null : écrit, sans préciser (comme avant la V2). `text` explicite : repasse un témoignage
+  /// voix / vidéo en écrit.
+  final TestimonyFormat? format;
+
+  /// Fichier déjà envoyé par POST /testimonies/media (voix / vidéo).
+  final String? mediaId;
+  final TestimonyMedia? media;
+
+  /// Consentement : « Ma voix / mon visage pourra être vu(e)… » (obligatoire avec un nouveau fichier).
+  final bool consentMedia;
+
+  /// Garde le fichier déjà joint au témoignage (rien de nouveau à envoyer).
+  final bool keepMedia;
+
+  /// « J'étais présent au culte » : débloque sans les 80 %.
+  final bool attendedService;
+
+  /// Droit de témoigner pas encore acquis : seule la réaction « m'a aidé » est envoyée.
+  final bool reactionOnly;
+
+  /// Série : épisode concerné (facultatif ; sinon le plus écouté).
+  final String? episodeId;
+
+  bool get isMedia => format?.isMedia ?? false;
+
+  ImpactDraft copyWith({String? mediaId, TestimonyMedia? media}) => ImpactDraft(
+        reasons: reasons,
+        testimony: testimony,
+        anonymous: anonymous,
+        format: format,
+        mediaId: mediaId ?? this.mediaId,
+        media: media ?? this.media,
+        consentMedia: consentMedia,
+        keepMedia: keepMedia,
+        attendedService: attendedService,
+        reactionOnly: reactionOnly,
+        episodeId: episodeId,
+      );
+
   /// Corps de la requête. Témoignage vide : `null` (l'API retire alors un témoignage existant ;
-  /// absent, elle le conserverait).
+  /// absent, elle le conserverait). Voix et vidéo : jamais anonyme, `consentMedia` obligatoire avec
+  /// un nouveau fichier, légende facultative.
   Map<String, dynamic> toJson() {
-    final text = testimony.trim();
+    final reasonCodes = [for (final r in reasons) r.api];
+    if (isMedia) {
+      final caption = testimony.trim();
+      return {
+        'reasons': reasonCodes,
+        'format': format!.api,
+        if (!keepMedia) 'mediaId': mediaId,
+        if (!keepMedia) 'consentMedia': true,
+        if (caption.isNotEmpty) 'testimony': caption,
+        if (attendedService) 'attendedService': true,
+        'episodeId': ?episodeId,
+      };
+    }
+    final text = reactionOnly ? '' : testimony.trim();
     return {
-      'reasons': [for (final r in reasons) r.api],
+      'reasons': reasonCodes,
       'testimony': text.isEmpty ? null : text,
       if (text.isNotEmpty) 'anonymous': anonymous,
+      if (text.isNotEmpty && format != null) 'format': format!.api,
+      if (attendedService && !reactionOnly) 'attendedService': true,
+      'episodeId': ?episodeId,
     };
   }
 
-  /// Phrase d'aide si le formulaire n'est pas prêt, sinon null.
+  /// Phrase d'aide si le formulaire n'est pas prêt, sinon null (le texte ne compte pas pour une voix / vidéo).
   String? get problem {
     final l = AppLanguage.l10n;
     if (reasons.length < impactMinReasons) return l.impactProblemMinReasons;
     if (reasons.length > impactMaxReasons) return l.impactProblemMaxReasons(impactMaxReasons);
+    if (isMedia || reactionOnly) return null;
     final n = testimony.trim().length;
     if (n > 0 && n < testimonyMinLength) return l.impactProblemTooShort(testimonyMinLength - n);
     if (n > testimonyMaxLength) return l.impactProblemTooLong(testimonyMaxLength);
@@ -246,8 +484,27 @@ List<ImpactReason> toggleReason(List<ImpactReason> list, ImpactReason r) {
 
 /// Témoignage publié (cartes sous la prédication et à l'accueil).
 class TestimonyPublic {
-  const TestimonyPublic({required this.id, required this.text, required this.reasons, this.authorName, this.createdAt, this.teaching});
+  const TestimonyPublic({
+    required this.id,
+    required this.text,
+    required this.reasons,
+    this.authorName,
+    this.createdAt,
+    this.teaching,
+    this.format = TestimonyFormat.text,
+    this.media,
+    this.series,
+  });
   final String id;
+
+  /// Écrit, note vocale ou vidéo ; `text` vaut « » pour une voix / vidéo sans légende.
+  final TestimonyFormat format;
+  final TestimonyMedia? media;
+
+  /// Série à laquelle le témoignage est rattaché (`teaching` = l'épisode concerné).
+  final ({String id, String title})? series;
+
+  bool get hasMedia => format.isMedia && media != null && (media!.url ?? '').isNotEmpty;
   final String text;
   final List<ImpactReason> reasons;
 
@@ -273,6 +530,9 @@ class TestimonyPublic {
       authorName: author is Map ? author['displayName'] as String? : null,
       createdAt: j['createdAt'] is String ? DateTime.tryParse(j['createdAt'] as String)?.toLocal() : null,
       teaching: teaching,
+      format: TestimonyFormat.parse(j['format']),
+      media: TestimonyMedia.parse(j['media']),
+      series: j['series'] is Map ? (id: ((j['series'] as Map)['id'] as String?) ?? '', title: ((j['series'] as Map)['title'] as String?) ?? '') : null,
     );
   }
 }
@@ -286,7 +546,7 @@ class TestimonyPage {
   static List<TestimonyPublic> _items(Object? v) => ((v as List?) ?? const [])
       .whereType<Map>()
       .map((e) => TestimonyPublic.fromJson(Map<String, dynamic>.from(e)))
-      .where((t) => t.text.trim().isNotEmpty)
+      .where((t) => t.format.isMedia ? t.hasMedia : t.text.trim().isNotEmpty)
       .toList();
 
   factory TestimonyPage.fromJson(Map<String, dynamic> j) =>
@@ -452,6 +712,26 @@ class ImpactRepository {
   Future<ImpactResult> submit(String teachingId, ImpactDraft draft) async =>
       ImpactResult.fromJson(await api.post<Map<String, dynamic>>('/teachings/$teachingId/impact', draft.toJson()));
 
+  /// Témoignage sur une série ou un podcast (rattaché à la série, avec l'épisode).
+  Future<ImpactResult> submitSeries(String seriesId, ImpactDraft draft) async =>
+      ImpactResult.fromJson(await api.post<Map<String, dynamic>>('/series/$seriesId/testimonies', draft.toJson()));
+
+  /// Droit de témoigner sur un message (80 % réellement écoutés, vérifiés par le serveur).
+  Future<TestimonyEligibility> eligibility(String teachingId) async =>
+      TestimonyEligibility.fromJson(await api.get<Map<String, dynamic>>('/teachings/$teachingId/testimony-eligibility'));
+
+  /// Droit de témoigner sur une série (un épisode écouté à 80 %).
+  Future<TestimonyEligibility> seriesEligibility(String seriesId) async =>
+      TestimonyEligibility.fromJson(await api.get<Map<String, dynamic>>('/series/$seriesId/testimony-eligibility'));
+
+  /// Envoie la note vocale ou la vidéo (multipart) ; [onProgress] : part envoyée, de 0 à 1.
+  Future<UploadedMedia> uploadMedia(TestimonyFormat format, String filePath,
+      {required String contentType, void Function(double progress)? onProgress}) async {
+    final data = await api.upload<Map<String, dynamic>>('/testimonies/media', filePath,
+        contentType: contentType, fields: {'format': format.api}, onProgress: onProgress);
+    return UploadedMedia.fromJson(data);
+  }
+
   /// Retire mon « m'a aidé » (et mon témoignage) ; renvoie le nouveau total.
   Future<int> remove(String teachingId) async {
     final data = await api.delete<dynamic>('/teachings/$teachingId/impact');
@@ -460,6 +740,10 @@ class ImpactRepository {
 
   Future<TestimonyPage> testimonies(String teachingId, {String? cursor, int limit = 10}) async => TestimonyPage.fromJson(
       await api.get<Map<String, dynamic>>('/teachings/$teachingId/testimonies', query: {'cursor': cursor, 'limit': limit}));
+
+  /// Témoignages publiés d'une série ou d'un podcast (tous ses épisodes).
+  Future<TestimonyPage> seriesTestimonies(String seriesId, {String? cursor, int limit = 10}) async => TestimonyPage.fromJson(
+      await api.get<Map<String, dynamic>>('/series/$seriesId/testimonies', query: {'cursor': cursor, 'limit': limit}));
 
   Future<List<TestimonyPublic>> featured({int limit = 10}) async =>
       TestimonyPage._items((await api.get<Map<String, dynamic>>('/testimonies/featured', query: {'limit': limit}))['items']);
@@ -524,6 +808,17 @@ ImpactSummary watchImpact(WidgetRef ref, Teaching t) {
 final teachingTestimoniesProvider = FutureProvider.autoDispose.family<TestimonyPage, String>(
   (ref, teachingId) => ref.read(impactRepositoryProvider).testimonies(teachingId),
 );
+
+/// Premiers témoignages publiés d'une série ; vide si indisponible (la section se cache).
+final seriesTestimoniesProvider = FutureProvider.autoDispose.family<List<TestimonyPublic>, String>((ref, seriesId) async {
+  ref.watch(appLanguageProvider);
+  try {
+    return (await ref.read(impactRepositoryProvider).seriesTestimonies(seriesId, limit: 5)).items;
+  } catch (e) {
+    debugPrint('Témoignages de la série indisponibles : $e');
+    return const [];
+  }
+});
 
 /// « Ce message a touché des vies » (accueil) ; vide si indisponible : la section se cache.
 final featuredTestimoniesProvider = FutureProvider<List<TestimonyPublic>>((ref) async {

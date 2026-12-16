@@ -16,7 +16,9 @@
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>Eclesify accède à vos photos pour que vous puissiez choisir votre photo de profil.</string>
 	<key>NSCameraUsageDescription</key>
-	<string>Eclesify utilise l’appareil photo pour prendre votre photo de profil.</string>
+	<string>Eclesify utilise la caméra pour prendre votre photo de profil et pour filmer votre témoignage vidéo, uniquement si vous choisissez de témoigner en vidéo.</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>Eclesify utilise le micro pour enregistrer votre note vocale ou le son de votre témoignage vidéo, uniquement si vous choisissez de témoigner à voix haute.</string>
 	<key>LSApplicationQueriesSchemes</key>
 	<array>
 		<string>whatsapp</string>

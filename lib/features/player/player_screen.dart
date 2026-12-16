@@ -23,6 +23,8 @@ import '../common/teaching_actions.dart';
 import '../common/teaching_tiles.dart' show PreacherAvatar, ChurchTag;
 import '../comments/comments_sheet.dart';
 import '../impact/impact_widgets.dart';
+import '../impact/testify_prompt.dart';
+import '../../core/testimony/testimony_prompt.dart';
 import 'playback_sheets.dart';
 import 'leave_player.dart';
 import '../../core/i18n/i18n.dart';
@@ -57,6 +59,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
     final episodes = t.series == null ? null : ref.watch(seriesProvider(t.series!.id)).value?.teachings;
     final previous = episodes == null ? null : neighborInSeries(episodes, t.id, -1);
     final next = episodes == null ? null : neighborInSeries(episodes, t.id, 1);
+    final promptShown = ref.watch(testimonyPromptProvider.select((p) => p != null && p.id == t.id));
     final progress = _dragging ?? now.progress;
     final shown = now.duration * progress;
     final clockStyle = AppText.caption1.tint(c.secondaryLabel).tabular;
@@ -259,8 +262,18 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
           if (now.error != null)
             Text(now.error!, maxLines: 2, overflow: TextOverflow.ellipsis, textAlign: TextAlign.center, style: AppText.footnote.tint(c.secondaryLabel)),
           const SizedBox(height: 10),
+          // Relance « Ce message vous a parlé ? » (une seule fois par message et par fidèle)
+          TestimonyPromptCard(teaching: t),
+          if (promptShown) const SizedBox(height: 8),
           Row(children: [
             _ShareAction(teaching: t),
+            const SizedBox(width: 8),
+            _SquareAction(
+              key: const ValueKey('audio-testify'),
+              icon: testifyIcon,
+              label: context.l10n.testifyActionLabel,
+              onPressed: () => openTestimony(context, ref, t),
+            ),
             const SizedBox(width: 8),
             _DownloadAction(teaching: t),
             const SizedBox(width: 10),
@@ -298,7 +311,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
               child: LayoutBuilder(builder: (context, box) {
                 // Hauteur prise par tout ce qui n'est pas la pochette (texte à la taille choisie)
                 final rest = 44 + 12 + 16 + scale.scale(56) + 6 + 46 + 4 + 30 + scale.scale(16) + 64 + 6 +
-                    (52 + scale.clamp(maxScaleFactor: 1.2).scale(14)) + 10 + 48 + (now.error == null ? 0 : scale.scale(36));
+                    (52 + scale.clamp(maxScaleFactor: 1.2).scale(14)) + 10 + 48 + (now.error == null ? 0 : scale.scale(36)) + (promptShown ? 150 : 0);
                 final cover = (box.maxHeight - rest).clamp(96.0, (box.maxWidth - 8).clamp(96.0, 380.0));
                 // Filet de sécurité : si la place manque encore (très petit écran), tout se réduit un peu
                 return FittedBox(

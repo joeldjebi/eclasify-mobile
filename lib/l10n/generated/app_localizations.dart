@@ -6145,6 +6145,372 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Flou toujours actif'**
   String get profileBlurFull;
+
+  /// No description provided for @testifyAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Témoigner'**
+  String get testifyAction;
+
+  /// No description provided for @testifyActionLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Témoigner : ce message vous a parlé'**
+  String get testifyActionLabel;
+
+  /// No description provided for @testifyPromptTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce message vous a parlé ? 🙏'**
+  String get testifyPromptTitle;
+
+  /// No description provided for @testifyPromptBody.
+  ///
+  /// In fr, this message translates to:
+  /// **'Racontez en quelques mots ce qu’il a changé pour vous : cela encourage d’autres fidèles.'**
+  String get testifyPromptBody;
+
+  /// No description provided for @testifyPromptLater.
+  ///
+  /// In fr, this message translates to:
+  /// **'Plus tard'**
+  String get testifyPromptLater;
+
+  /// No description provided for @testifyPromptRegion.
+  ///
+  /// In fr, this message translates to:
+  /// **'Invitation à témoigner'**
+  String get testifyPromptRegion;
+
+  /// No description provided for @testifyFormatGroup.
+  ///
+  /// In fr, this message translates to:
+  /// **'Comment voulez-vous témoigner ?'**
+  String get testifyFormatGroup;
+
+  /// No description provided for @testifyFormatText.
+  ///
+  /// In fr, this message translates to:
+  /// **'Écrire'**
+  String get testifyFormatText;
+
+  /// No description provided for @testifyFormatVoice.
+  ///
+  /// In fr, this message translates to:
+  /// **'Note vocale'**
+  String get testifyFormatVoice;
+
+  /// No description provided for @testifyFormatVideo.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vidéo'**
+  String get testifyFormatVideo;
+
+  /// No description provided for @testifyChecking.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vérification de votre écoute…'**
+  String get testifyChecking;
+
+  /// No description provided for @testifyLockedTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Encore {percent} % à écouter pour témoigner'**
+  String testifyLockedTitle(int percent);
+
+  /// No description provided for @testifyLockedBody.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pour que chaque témoignage soit sincère, il faut avoir écouté au moins 80 % du message. Vous en avez écouté {listened} %. Votre « m’a aidé » reste possible dès maintenant.'**
+  String testifyLockedBody(int listened);
+
+  /// No description provided for @testifyLockedStaff.
+  ///
+  /// In fr, this message translates to:
+  /// **'Comme vous faites partie de l’équipe de cette église, vous ne pouvez pas publier de témoignage sur ses messages. Votre « m’a aidé » reste possible.'**
+  String get testifyLockedStaff;
+
+  /// No description provided for @testifyAttendedLink.
+  ///
+  /// In fr, this message translates to:
+  /// **'J’étais présent(e) au culte'**
+  String get testifyAttendedLink;
+
+  /// No description provided for @testifyAttendedNote.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous étiez présent(e) au culte : votre témoignage est débloqué. L’église le verra en le relisant, avant toute publication.'**
+  String get testifyAttendedNote;
+
+  /// No description provided for @testifyAttendedUndo.
+  ///
+  /// In fr, this message translates to:
+  /// **'Annuler'**
+  String get testifyAttendedUndo;
+
+  /// No description provided for @testifyAttendedMeter.
+  ///
+  /// In fr, this message translates to:
+  /// **'Part du message écoutée : {listened} %'**
+  String testifyAttendedMeter(int listened);
+
+  /// No description provided for @testifySeriesMention.
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre témoignage sera rattaché à la série, avec l’épisode « {title} ».'**
+  String testifySeriesMention(String title);
+
+  /// No description provided for @testifySeriesLocked.
+  ///
+  /// In fr, this message translates to:
+  /// **'Écoutez un épisode de la série jusqu’à 80 % pour pouvoir témoigner.'**
+  String get testifySeriesLocked;
+
+  /// No description provided for @testifyLimitVoice.
+  ///
+  /// In fr, this message translates to:
+  /// **'Note vocale de 2 minutes au maximum.'**
+  String get testifyLimitVoice;
+
+  /// No description provided for @testifyLimitVideo.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vidéo verticale de 90 secondes au maximum : tenez votre téléphone debout.'**
+  String get testifyLimitVideo;
+
+  /// No description provided for @testifyRecord.
+  ///
+  /// In fr, this message translates to:
+  /// **'Enregistrer'**
+  String get testifyRecord;
+
+  /// No description provided for @testifyRecStarting.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ouverture du micro ou de la caméra…'**
+  String get testifyRecStarting;
+
+  /// No description provided for @testifyRecStop.
+  ///
+  /// In fr, this message translates to:
+  /// **'Terminer'**
+  String get testifyRecStop;
+
+  /// No description provided for @testifyRecTooShort.
+  ///
+  /// In fr, this message translates to:
+  /// **'C’est un peu court : enregistrez au moins {min} secondes.'**
+  String testifyRecTooShort(int min);
+
+  /// No description provided for @testifyRecDenied.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nous n’avons pas accès au micro ou à la caméra. Autorisez-le dans les réglages du téléphone, puis réessayez.'**
+  String get testifyRecDenied;
+
+  /// No description provided for @testifyRecUnsupported.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce téléphone ne permet pas d’enregistrer ici. Écrivez plutôt votre témoignage.'**
+  String get testifyRecUnsupported;
+
+  /// No description provided for @testifyRecFailed.
+  ///
+  /// In fr, this message translates to:
+  /// **'L’enregistrement n’a pas abouti. Réessayez dans un instant.'**
+  String get testifyRecFailed;
+
+  /// No description provided for @testifyRecTimeUp.
+  ///
+  /// In fr, this message translates to:
+  /// **'Durée maximale atteinte : l’enregistrement s’est arrêté.'**
+  String get testifyRecTimeUp;
+
+  /// No description provided for @testifyRecording.
+  ///
+  /// In fr, this message translates to:
+  /// **'Enregistrement en cours'**
+  String get testifyRecording;
+
+  /// No description provided for @testifyLivePreview.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aperçu de la caméra'**
+  String get testifyLivePreview;
+
+  /// No description provided for @testifySwitchCamera.
+  ///
+  /// In fr, this message translates to:
+  /// **'Changer de caméra'**
+  String get testifySwitchCamera;
+
+  /// No description provided for @testifyReviewVoice.
+  ///
+  /// In fr, this message translates to:
+  /// **'Réécoutez votre note vocale avant de l’envoyer.'**
+  String get testifyReviewVoice;
+
+  /// No description provided for @testifyReviewVideo.
+  ///
+  /// In fr, this message translates to:
+  /// **'Regardez votre vidéo avant de l’envoyer.'**
+  String get testifyReviewVideo;
+
+  /// No description provided for @testifyRetake.
+  ///
+  /// In fr, this message translates to:
+  /// **'Recommencer'**
+  String get testifyRetake;
+
+  /// No description provided for @testifyPlay.
+  ///
+  /// In fr, this message translates to:
+  /// **'Lire'**
+  String get testifyPlay;
+
+  /// No description provided for @testifyPause.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pause'**
+  String get testifyPause;
+
+  /// No description provided for @testifyConsentVoice.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ma voix pourra être entendue par les fidèles si l’église publie mon témoignage.'**
+  String get testifyConsentVoice;
+
+  /// No description provided for @testifyConsentVideo.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mon visage pourra être vu par les fidèles si l’église publie mon témoignage.'**
+  String get testifyConsentVideo;
+
+  /// No description provided for @testifyNoAnonymous.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pas d’anonymat pour la note vocale ni la vidéo : on vous reconnaîtrait. L’écrit reste possible en anonyme.'**
+  String get testifyNoAnonymous;
+
+  /// No description provided for @testifyProblemNoMedia.
+  ///
+  /// In fr, this message translates to:
+  /// **'Enregistrez d’abord votre note vocale ou votre vidéo.'**
+  String get testifyProblemNoMedia;
+
+  /// No description provided for @testifyProblemConsent.
+  ///
+  /// In fr, this message translates to:
+  /// **'Cochez la case pour accepter que votre voix ou votre visage soit montré.'**
+  String get testifyProblemConsent;
+
+  /// No description provided for @testifyTooLarge.
+  ///
+  /// In fr, this message translates to:
+  /// **'Cet enregistrement est trop lourd pour être envoyé. Recommencez avec un enregistrement plus court.'**
+  String get testifyTooLarge;
+
+  /// No description provided for @testifyUploading.
+  ///
+  /// In fr, this message translates to:
+  /// **'Envoi de votre enregistrement… {percent} %'**
+  String testifyUploading(int percent);
+
+  /// No description provided for @testifyUploadFailed.
+  ///
+  /// In fr, this message translates to:
+  /// **'L’envoi n’a pas abouti, peut-être à cause du réseau. Votre enregistrement est gardé : réessayez sans le refaire.'**
+  String get testifyUploadFailed;
+
+  /// No description provided for @testifyRetry.
+  ///
+  /// In fr, this message translates to:
+  /// **'Réessayer l’envoi'**
+  String get testifyRetry;
+
+  /// No description provided for @testifyKeptVoice.
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre note vocale est enregistrée. Enregistrez-en une autre pour la remplacer.'**
+  String get testifyKeptVoice;
+
+  /// No description provided for @testifyKeptVideo.
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre vidéo est enregistrée. Enregistrez-en une autre pour la remplacer.'**
+  String get testifyKeptVideo;
+
+  /// No description provided for @testifyThanksMedia.
+  ///
+  /// In fr, this message translates to:
+  /// **'Merci ! Votre enregistrement sera relu par l’église avant d’être publié.'**
+  String get testifyThanksMedia;
+
+  /// No description provided for @testifyOfferLogin.
+  ///
+  /// In fr, this message translates to:
+  /// **'Connectez-vous pour dire ce que ce message a fait pour vous.'**
+  String get testifyOfferLogin;
+
+  /// No description provided for @testifyDuration.
+  ///
+  /// In fr, this message translates to:
+  /// **'{elapsed} sur {total}'**
+  String testifyDuration(String elapsed, String total);
+
+  /// No description provided for @testimonyVoiceSemantics.
+  ///
+  /// In fr, this message translates to:
+  /// **'Note vocale de {name}, {duration}'**
+  String testimonyVoiceSemantics(String name, String duration);
+
+  /// No description provided for @testimonyVideoSemantics.
+  ///
+  /// In fr, this message translates to:
+  /// **'Témoignage vidéo de {name}, {duration}. Ouvrir en plein écran'**
+  String testimonyVideoSemantics(String name, String duration);
+
+  /// No description provided for @testimonyVoiceLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Note vocale'**
+  String get testimonyVoiceLabel;
+
+  /// No description provided for @testimonyVideoLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vidéo'**
+  String get testimonyVideoLabel;
+
+  /// No description provided for @testimonyVideoOpen.
+  ///
+  /// In fr, this message translates to:
+  /// **'Voir la vidéo'**
+  String get testimonyVideoOpen;
+
+  /// No description provided for @testimonyVideoClose.
+  ///
+  /// In fr, this message translates to:
+  /// **'Fermer la vidéo'**
+  String get testimonyVideoClose;
+
+  /// No description provided for @testimonyVideoFailed.
+  ///
+  /// In fr, this message translates to:
+  /// **'La vidéo ne peut pas être lue pour le moment.'**
+  String get testimonyVideoFailed;
+
+  /// No description provided for @testimonyVoiceFailed.
+  ///
+  /// In fr, this message translates to:
+  /// **'La note vocale ne peut pas être lue pour le moment.'**
+  String get testimonyVoiceFailed;
+
+  /// No description provided for @testimonyFromSeries.
+  ///
+  /// In fr, this message translates to:
+  /// **'Série « {title} »'**
+  String testimonyFromSeries(String title);
 }
 
 class _AppLocalizationsDelegate
