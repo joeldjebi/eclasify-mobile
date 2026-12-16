@@ -1,6 +1,7 @@
 import 'package:eclesify/core/api/api_client.dart';
 import 'package:eclesify/core/api/payments.dart';
 import 'package:eclesify/core/i18n/i18n.dart';
+import 'package:eclesify/core/player/player_controller.dart';
 import 'package:eclesify/core/storage/local_store.dart';
 import 'package:eclesify/features/seed/seed_models.dart';
 import 'package:eclesify/features/seed/seed_pending_screen.dart';
@@ -111,6 +112,55 @@ void main() {
     expect(find.text('Merci, votre semence est reçue'), findsOneWidget);
   });
 
+  // Retour de Safari : le lien profond eclesify://app/seed-return/<id> remplace toute la pile, l'écran
+  // de résultat est seul ; « Reprendre l'écoute » et « Fermer » doivent quand même mener quelque part.
+  Future<_IdlePlayer> pumpAlone(WidgetTester tester, SeedInfo seed) async {
+    tester.view.physicalSize = const Size(375 * 3, 812 * 3);
+    tester.view.devicePixelRatio = 3;
+    addTearDown(tester.view.reset);
+    SharedPreferences.setMockInitialValues({});
+    final prefs = await SharedPreferences.getInstance();
+    AppLanguage.debugReset('fr');
+    addTearDown(AppLanguage.debugReset);
+    final player = _IdlePlayer();
+    final router = GoRouter(initialLocation: '/seed-result', initialExtra: seed, routes: [
+      GoRoute(path: '/home', builder: (_, _) => const Text('ACCUEIL')),
+      GoRoute(path: '/t/:id', builder: (_, s) => Text('MESSAGE ${s.pathParameters['id']}')),
+      GoRoute(path: '/live/:id', builder: (_, s) => Text('DIRECT ${s.pathParameters['id']}')),
+      GoRoute(path: '/seed-result', builder: (_, s) => SeedResultScreen(seed: s.extra as SeedInfo)),
+    ]);
+    addTearDown(router.dispose);
+    await tester.pumpWidget(ProviderScope(
+      overrides: [
+        prefsProvider.overrideWithValue(prefs),
+        paymentGatewayProvider.overrideWithValue(FakePaymentGateway()),
+        playerProvider.overrideWith(() => player),
+      ],
+      child: MaterialApp.router(
+        locale: const Locale('fr'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        routerConfig: router,
+      ),
+    ));
+    await tester.pumpAndSettle();
+    return player;
+  }
+
+  testWidgets('succès sans écran derrière : « Reprendre l’écoute » rouvre le message', (tester) async {
+    await pumpAlone(tester, FakePaymentGateway.seed('SUCCEEDED'));
+    await tester.tap(find.text('Reprendre l’écoute'));
+    await tester.pumpAndSettle();
+    expect(find.text('MESSAGE t-1'), findsOneWidget);
+  });
+
+  testWidgets('échec sans écran derrière : « Fermer » rouvre le direct', (tester) async {
+    await pumpAlone(tester, FakePaymentGateway.seed('FAILED', targetType: 'LIVE'));
+    await tester.tap(find.text('Fermer'));
+    await tester.pumpAndSettle();
+    expect(find.text('DIRECT t-1'), findsOneWidget);
+  });
+
   test('paiement hors de l’app (Safari) sur iOS, navigateur intégré sur Android', () {
     addTearDown(() => debugDefaultTargetPlatformOverride = null);
     debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
@@ -127,4 +177,15 @@ class _FlakyGateway extends FakePaymentGateway {
     if (n++ == 0) throw ApiException('Réseau indisponible', 0);
     return FakePaymentGateway.seed('SUCCEEDED', id: id);
   }
+}
+
+/// Lecteur vide (aucun message chargé) : rien à relancer.
+class _IdlePlayer extends Notifier<NowPlaying> implements PlayerController {
+  int toggles = 0;
+  @override
+  NowPlaying build() => const NowPlaying();
+  @override
+  Future<void> toggle() async => toggles++;
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }

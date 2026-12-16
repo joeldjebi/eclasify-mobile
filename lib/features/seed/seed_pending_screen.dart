@@ -11,6 +11,7 @@ import '../../core/i18n/i18n.dart';
 import '../../ui/tokens.dart';
 import '../../ui/widgets.dart';
 import 'seed_models.dart';
+import 'seed_navigation.dart';
 
 /// Attente de la confirmation du paiement FineoPay.
 ///
@@ -197,7 +198,7 @@ class _SeedPendingScreenState extends ConsumerState<SeedPendingScreen> with Widg
                 onPressed: () => launchUrl(Uri.parse(seed!.paymentUrl!), mode: seedPaymentLaunchMode),
               ),
             CupertinoButton(
-              onPressed: () => context.pop(),
+              onPressed: () => leaveSeedFlow(context, fallback: seed == null ? '/home' : seedOriginRoute(seed)),
               child: Text(l10n.commonClose, style: AppText.subheadlineEmphasized.tint(context.colors.secondaryLabel)),
             ),
           ],

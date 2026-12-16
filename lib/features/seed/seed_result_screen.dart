@@ -10,6 +10,7 @@ import '../../core/i18n/i18n.dart';
 import '../../ui/tokens.dart';
 import '../../ui/widgets.dart';
 import 'seed_models.dart';
+import 'seed_navigation.dart';
 
 /// Résultat d'une semence : reçu si le paiement a réussi, sinon message doux avec « Réessayer ».
 /// Reçoit la semence telle que l'API la renvoie (voir SeedPendingScreen).
@@ -109,7 +110,10 @@ class _SeedResultScreenState extends ConsumerState<SeedResultScreen> {
               )),
             ),
             const SizedBox(height: 10),
-            PrimaryButton(label: context.l10n.seedResumeListening, onPressed: () => context.pop()),
+            PrimaryButton(
+              label: context.l10n.seedResumeListening,
+              onPressed: () => resumeListeningAfterSeed(context, ref, widget.seed),
+            ),
           ],
         ),
       ),
@@ -156,11 +160,13 @@ class _SeedResultScreenState extends ConsumerState<SeedResultScreen> {
           // Un message : retour à son écran de semence ; un direct ou une église : retour à l'écran précédent
           PrimaryButton(
             label: context.l10n.commonRetry,
-            onPressed: () => seed.targetType == 'TEACHING' ? context.pushReplacement('/seed/${seed.targetId}') : context.pop(),
+            onPressed: () => seed.targetType == 'TEACHING'
+                ? context.pushReplacement('/seed/${seed.targetId}')
+                : leaveSeedFlow(context, fallback: seedOriginRoute(seed)),
           ),
           const SizedBox(height: 10),
           CupertinoButton(
-            onPressed: () => context.pop(),
+            onPressed: () => leaveSeedFlow(context, fallback: seedOriginRoute(seed)),
             child: Text(context.l10n.commonClose, style: AppText.subheadlineEmphasized.tint(context.colors.secondaryLabel)),
           ),
         ],
