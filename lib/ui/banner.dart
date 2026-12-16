@@ -151,7 +151,7 @@ class _TopBannerState extends State<_TopBanner> with SingleTickerProviderStateMi
                   decoration: (fill) => ShapeDecoration(
                     color: fill,
                     shape: AppRadius.shape(20, side: BorderSide(color: c.separator, width: 0.5)),
-                    shadows: [BoxShadow(color: c.shadow, blurRadius: 24, offset: const Offset(0, 8))],
+                    shadows: AppShadow.raised(c),
                   ),
                   child: Padding(
                       padding: const EdgeInsets.fromLTRB(14, 12, 8, 12),

@@ -11,7 +11,7 @@ import 'package:eclesify/features/player/video_screen.dart';
 import 'package:eclesify/ui/shell.dart';
 import 'package:eclesify/ui/theme.dart';
 import 'package:eclesify/ui/tokens.dart';
-import 'package:eclesify/ui/widgets.dart' show DurationBadge;
+import 'package:eclesify/ui/widgets.dart' show Cover, DurationBadge;
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart' show RenderParagraph;
@@ -260,6 +260,21 @@ void main() {
       }
       await _done(tester);
     });
+
+    for (final brightness in Brightness.values) {
+      testWidgets('ombre de la pochette : ${brightness == Brightness.dark ? 'aucune en sombre' : 'légère en clair'}', (tester) async {
+        await _pump(tester, const PlayerScreen(), episodes: episodes, now: playing(episodes[1]), size: const Size(393, 852), scale: 1, brightness: brightness);
+        final frame = find.ancestor(of: find.byType(Cover), matching: find.byType(DecoratedBox)).first;
+        final shadows = ((tester.widget<DecoratedBox>(frame).decoration) as ShapeDecoration).shadows ?? const <BoxShadow>[];
+        if (brightness == Brightness.dark) {
+          expect(shadows, isEmpty);
+        } else {
+          expect(shadows, isNotEmpty);
+          expect(shadows.every((s) => s.blurRadius <= 16), isTrue);
+        }
+        await _done(tester);
+      });
+    }
 
     testWidgets('commentaires absents du serveur : bouton masqué, « Semer » toujours visible', (tester) async {
       await _pump(tester, const PlayerScreen(), episodes: episodes, now: playing(episodes[1]), comments: FakeComments(), size: const Size(375, 667));

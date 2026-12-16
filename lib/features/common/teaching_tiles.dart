@@ -131,8 +131,8 @@ class TeachingThumb extends StatelessWidget {
     final t = teaching;
     final isWide = wide ?? t.isVideo;
     final cover = isWide
-        ? WideCover(seed: t.id, imageUrl: t.coverWideUrl, squareUrl: t.coverUrl, label: t.series?.title ?? t.title, width: width, radius: radius, fontSize: 12)
-        : Cover(seed: t.id, imageUrl: t.coverUrl, label: t.series?.title ?? t.title, size: width, radius: radius, fontSize: 13);
+        ? WideCover(seed: t.id, imageUrl: t.coverWideUrl, squareUrl: t.coverUrl, label: t.series?.title ?? t.title, width: width, radius: radius, fontSize: 12, bottomReserve: badge ? DurationBadge.reserve : 0)
+        : Cover(seed: t.id, imageUrl: t.coverUrl, label: t.series?.title ?? t.title, size: width, radius: radius, fontSize: 13, bottomReserve: badge ? DurationBadge.reserve : 0);
     return SizedBox(
       width: width,
       child: Stack(children: [
@@ -220,7 +220,7 @@ class FeaturedCard extends ConsumerWidget {
           borderRadius: BorderRadius.circular(AppRadius.lg),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Stack(children: [
-              WideCover(seed: t.id, imageUrl: t.coverWideUrl, squareUrl: t.coverUrl, label: t.title, radius: 0, fontSize: 20),
+              WideCover(seed: t.id, imageUrl: t.coverWideUrl, squareUrl: t.coverUrl, label: t.title, radius: 0, fontSize: 20, bottomReserve: DurationBadge.reserve + 6),
               Positioned(right: 10, bottom: 10, child: DurationBadge(seconds: t.durationSec, isVideo: t.isVideo)),
               Positioned(
                 left: 12,

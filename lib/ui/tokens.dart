@@ -131,7 +131,7 @@ class AppPalette extends ThemeExtension<AppPalette> {
     inverseBackground: Color(0xFF1B1F26),
     danger: Color(0xFFB42318),
     chrome: Color(0xD9FFFFFF),
-    shadow: Color(0x24101828),
+    shadow: Color(0x1A101828),
   );
 
   static const dark = AppPalette(
@@ -143,10 +143,10 @@ class AppPalette extends ThemeExtension<AppPalette> {
     label: Color(0xFFF3F5F8),
     secondaryLabel: Color(0xFFA6ADBA),
     tertiaryLabel: Color(0xFF8A93A3),
-    separator: Color(0xFF2A2F38),
-    opaqueSeparator: Color(0xFF3A404B),
+    separator: Color(0xFF383E4A),
+    opaqueSeparator: Color(0xFF5F6675),
     fill: Color(0xFF272C35),
-    track: Color(0xFF3A404B),
+    track: Color(0xFF6B7280),
     accent: Color(0xFF8AB4FF),
     accentText: Color(0xFF8AB4FF),
     onAccent: Color(0xFF0F1115),
@@ -157,7 +157,7 @@ class AppPalette extends ThemeExtension<AppPalette> {
     inverseBackground: Color(0xFF2A2F38),
     danger: Color(0xFFF97066),
     chrome: Color(0xD90F1115),
-    shadow: Color(0x80000000),
+    shadow: Color(0x66000000),
   );
 
   @override
@@ -309,6 +309,22 @@ abstract final class AppColors {
 }
 
 /// Rayons des coins continus (superellipse, comme les icônes et cartes iOS).
+/// Ombres : légères en clair, absentes en sombre quand elles ne se voient pas (une ombre noire sur
+/// fond presque noir ne fait qu'une dalle sombre autour de l'objet).
+abstract final class AppShadow {
+  /// Objet posé (pochette de série ou du lecteur) : ombre courte ; aucune en sombre.
+  static List<BoxShadow> soft(AppPalette c) =>
+      c.isDark ? const [] : [BoxShadow(color: c.shadow, blurRadius: 10, offset: const Offset(0, 3))];
+
+  /// Élément flottant (bannière, mini-lecteur) : ombre plus large, atténuée en sombre.
+  static List<BoxShadow> raised(AppPalette c) => [
+        BoxShadow(
+            color: c.isDark ? c.shadow.withValues(alpha: 0.28) : c.shadow,
+            blurRadius: 16,
+            offset: const Offset(0, 5)),
+      ];
+}
+
 abstract final class AppRadius {
   static const xs = 6.0;
   static const sm = 8.0;

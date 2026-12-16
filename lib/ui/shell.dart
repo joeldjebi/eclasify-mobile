@@ -218,7 +218,7 @@ class _MiniFrameState extends ConsumerState<_MiniFrame> {
             height: AppShell.miniPlayerHeight,
             decoration: ShapeDecoration(
               shape: AppRadius.shape(AppRadius.lg),
-              shadows: [BoxShadow(color: c.shadow, blurRadius: 22, offset: const Offset(0, 8))],
+              shadows: AppShadow.raised(c),
             ),
             child: Glass(shape: AppRadius.shape(AppRadius.lg), child: widget.child),
           ),
@@ -351,7 +351,6 @@ class MiniVideoPlayer extends ConsumerWidget {
             child: ThinProgress(
               value: v.duration.inMilliseconds == 0 ? 0 : v.position.inMilliseconds / v.duration.inMilliseconds,
               height: 2.5,
-              track: AppColors.mediaTrack,
             ),
           ),
         ]),

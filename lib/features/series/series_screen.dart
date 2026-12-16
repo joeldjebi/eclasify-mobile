@@ -110,7 +110,7 @@ class _SeriesHeader extends ConsumerWidget {
           DecoratedBox(
             decoration: ShapeDecoration(
               shape: AppRadius.shape(AppRadius.md),
-              shadows: [BoxShadow(color: c.shadow, blurRadius: 12, offset: const Offset(0, 4))],
+              shadows: AppShadow.soft(c),
             ),
             child: Cover(
               seed: s.series.id,

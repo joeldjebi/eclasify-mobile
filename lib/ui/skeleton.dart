@@ -116,7 +116,7 @@ class SkeletonColors {
         base: c.secondaryBackground,
         // Clair : vers le blanc du fond ; sombre : vers la surface plus claire
         highlight: c.isDark
-            ? Color.lerp(c.secondaryBackground, c.opaqueSeparator, 0.55)!
+            ? Color.lerp(c.secondaryBackground, c.opaqueSeparator, 0.25)!
             : Color.lerp(c.secondaryBackground, c.background, 0.75)!,
       );
 

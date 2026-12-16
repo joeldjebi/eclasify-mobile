@@ -86,12 +86,20 @@ String formatBytes(int bytes) {
 /// Pochette générée (en attendant les visuels des églises) : aplat coloré en léger dégradé tiré
 /// de l'identifiant, grand disque translucide, titre en police système imprimé en bas à gauche.
 class GeneratedCover extends StatelessWidget {
-  const GeneratedCover({super.key, required this.seed, this.label, this.fontSize = 16, this.width, this.height});
+  const GeneratedCover(
+      {super.key, required this.seed, this.label, this.fontSize = 16, this.width, this.height, this.bottomReserve = 0});
   final String seed;
   final String? label;
   final double fontSize;
   final double? width;
   final double? height;
+
+  /// Largeur minimale pour imprimer le titre : en dessous, la pochette reste un aplat (le titre est
+  /// déjà écrit sous la carte, et il se mélangerait au badge de durée).
+  static const minTitleWidth = 120.0;
+
+  /// Hauteur laissée libre en bas (badge de durée posé sur la pochette) : le titre se place au-dessus.
+  final double bottomReserve;
 
   @override
   Widget build(BuildContext context) => SizedBox(
@@ -108,11 +116,11 @@ class GeneratedCover extends StatelessWidget {
                 bottom: -disc * 0.36,
                 child: Container(width: disc, height: disc, decoration: BoxDecoration(color: AppColors.onMedia.withValues(alpha: 0.10), shape: BoxShape.circle)),
               ),
-              if (label != null)
+              if (label != null && box.maxWidth >= minTitleWidth)
                 Positioned(
                   left: side * 0.08,
                   right: side * 0.08,
-                  bottom: side * 0.07,
+                  bottom: side * 0.07 + bottomReserve,
                   child: Text(label!,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
@@ -129,7 +137,14 @@ class GeneratedCover extends StatelessWidget {
 /// Couverture carrée : image si disponible, sinon pochette générée.
 class Cover extends StatelessWidget {
   const Cover(
-      {super.key, required this.seed, this.imageUrl, this.label, this.size = 140, this.radius = AppRadius.sm, this.fontSize = 16});
+      {super.key,
+      required this.seed,
+      this.imageUrl,
+      this.label,
+      this.size = 140,
+      this.radius = AppRadius.sm,
+      this.fontSize = 16,
+      this.bottomReserve = 0});
   final String seed;
   final String? imageUrl;
   final String? label;
@@ -137,9 +152,13 @@ class Cover extends StatelessWidget {
   final double radius;
   final double fontSize;
 
+  /// Place réservée en bas pour un badge (voir [GeneratedCover.bottomReserve]).
+  final double bottomReserve;
+
   @override
   Widget build(BuildContext context) {
-    final fallback = GeneratedCover(seed: seed, label: label, fontSize: fontSize, width: size, height: size);
+    final fallback =
+        GeneratedCover(seed: seed, label: label, fontSize: fontSize, width: size, height: size, bottomReserve: bottomReserve);
     return ClipRSuperellipse(
       borderRadius: BorderRadius.circular(radius),
       child: imageUrl == null
@@ -167,7 +186,8 @@ class WideCover extends StatelessWidget {
       this.label,
       this.width,
       this.radius = AppRadius.sm,
-      this.fontSize = 14});
+      this.fontSize = 14,
+      this.bottomReserve = 0});
   final String seed;
 
   /// Image 16:9 (coverWideUrl)
@@ -179,10 +199,11 @@ class WideCover extends StatelessWidget {
   final double? width;
   final double radius;
   final double fontSize;
+  final double bottomReserve;
 
   @override
   Widget build(BuildContext context) {
-    final generated = GeneratedCover(seed: seed, label: label, fontSize: fontSize);
+    final generated = GeneratedCover(seed: seed, label: label, fontSize: fontSize, bottomReserve: bottomReserve);
     Widget image(String url, {BoxFit fit = BoxFit.cover}) =>
         NetImage(url: url, fit: fit, placeholder: CoverPlaceholder(seed: seed), error: generated);
     final Widget content;
@@ -362,6 +383,9 @@ class DurationBadge extends StatelessWidget {
   final int? seconds;
   final bool isVideo;
   final bool showKind;
+
+  /// Hauteur à réserver en bas d'une pochette pour ce badge posé à 5 pt du bord (badge ≈ 20 pt).
+  static const reserve = 28.0;
 
   @override
   Widget build(BuildContext context) {

@@ -83,7 +83,7 @@ class _SeedResultScreenState extends ConsumerState<SeedResultScreen> {
                 decoration: BoxDecoration(
                   color: context.colors.accentText,
                   shape: BoxShape.circle,
-                  boxShadow: [BoxShadow(color: context.colors.accentText.withValues(alpha: 0.35), blurRadius: 30, offset: const Offset(0, 10))],
+                  boxShadow: [BoxShadow(color: context.colors.accentText.withValues(alpha: 0.25), blurRadius: 16, offset: const Offset(0, 6))],
                 ),
                 child: Icon(CupertinoIcons.checkmark_alt, color: context.colors.onAccent, size: 46),
               ),

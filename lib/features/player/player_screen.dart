@@ -98,7 +98,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
             child: DecoratedBox(
               decoration: ShapeDecoration(
                 shape: AppRadius.shape(AppRadius.md),
-                shadows: [BoxShadow(color: c.shadow, blurRadius: 36, offset: const Offset(0, 14))],
+                shadows: AppShadow.soft(c),
               ),
               child: Cover(seed: t.id, imageUrl: t.coverUrl, label: t.series?.title ?? t.title, size: cover, radius: AppRadius.md, fontSize: 24),
             ),
