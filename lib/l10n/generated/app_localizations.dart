@@ -6067,6 +6067,24 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Votre église a prié pour vous 🙏'**
   String get prayerNotificationTitleNoName;
+
+  /// No description provided for @profileBlurAuto.
+  ///
+  /// In fr, this message translates to:
+  /// **'Affichage : automatique'**
+  String get profileBlurAuto;
+
+  /// No description provided for @profileBlurLight.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mode léger activé (sans flou)'**
+  String get profileBlurLight;
+
+  /// No description provided for @profileBlurFull.
+  ///
+  /// In fr, this message translates to:
+  /// **'Flou toujours actif'**
+  String get profileBlurFull;
 }
 
 class _AppLocalizationsDelegate

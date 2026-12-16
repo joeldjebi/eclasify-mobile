@@ -11,6 +11,7 @@ import '../../core/lives/lives_state.dart';
 import '../../core/storage/local_store.dart';
 import '../../router.dart';
 import '../../ui/page.dart';
+import '../../ui/async_fade.dart';
 import '../../ui/tokens.dart';
 import '../../ui/widgets.dart';
 import '../common/sheets.dart';
@@ -155,7 +156,7 @@ class ExploreScreen extends ConsumerWidget {
         ),
         SliverToBoxAdapter(
             child: Padding(padding: const EdgeInsets.symmetric(horizontal: 16), child: SectionTitle(l10n.exploreVerifiedChurches, compact: true))),
-        orgs.when(
+        orgs.whenSliver(
           loading: () => SliverToBoxAdapter(child: OrgListSkeleton(announce: !(preachers.isLoading && !preachers.hasValue))),
           error: (e, _) => SliverToBoxAdapter(child: ErrorView(error: e, onRetry: () => ref.invalidate(organizationsProvider))),
           data: (page) => SliverToBoxAdapter(

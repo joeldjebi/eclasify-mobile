@@ -9,6 +9,7 @@ import '../../core/storage/local_store.dart';
 import '../../core/storage/playback_history.dart';
 import '../../router.dart';
 import '../../ui/page.dart';
+import '../../ui/async_fade.dart';
 import '../../ui/tokens.dart';
 import '../../ui/widgets.dart';
 import '../common/sheets.dart';
@@ -29,7 +30,7 @@ class SeriesScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
     final series = ref.watch(seriesProvider(id));
-    return series.when(
+    return series.whenFade(
       // Squelette : même disposition que la page chargée, sans défilement
       loading: () => const FixedHeaderPage(
         body: SingleChildScrollView(physics: NeverScrollableScrollPhysics(), primary: false, child: ChannelSkeleton(kind: ChannelKind.series)),
@@ -230,7 +231,7 @@ class _PlayButton extends StatelessWidget {
       key: const ValueKey('series-play'),
       padding: const EdgeInsets.symmetric(horizontal: 14),
       minimumSize: const Size(0, 44),
-      borderRadius: BorderRadius.circular(999),
+      borderRadius: BorderRadius.circular(AppRadius.pill),
       color: c.accent,
       disabledColor: c.accent.withValues(alpha: 0.4),
       onPressed: onPressed == null

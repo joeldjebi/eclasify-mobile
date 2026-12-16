@@ -1,6 +1,7 @@
 import 'package:flutter/cupertino.dart';
 
 import 'tokens.dart';
+import 'motion.dart';
 import '../core/i18n/i18n.dart';
 
 /// Squelettes de chargement (« shimmer ») : des boîtes arrondies aux dimensions des vrais
@@ -24,7 +25,7 @@ class Skeleton extends StatefulWidget {
   static const loading = '\u0000chargement';
 
   /// Durée d'un passage du reflet.
-  static const period = Duration(milliseconds: 1400);
+  static const period = AppMotion.shimmerPeriod;
 
   @override
   State<Skeleton> createState() => _SkeletonState();

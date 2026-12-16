@@ -542,7 +542,7 @@ class PlayerActionPill extends StatelessWidget {
         child: Container(
           constraints: const BoxConstraints(minHeight: 36, minWidth: 44),
           padding: EdgeInsets.symmetric(horizontal: text == null ? 12 : 14, vertical: 6),
-          decoration: BoxDecoration(color: background, borderRadius: BorderRadius.circular(999)),
+          decoration: BoxDecoration(color: background, borderRadius: BorderRadius.circular(AppRadius.pill)),
           child: Row(mainAxisSize: MainAxisSize.min, mainAxisAlignment: MainAxisAlignment.center, children: [
             Icon(icon, size: 18, color: foreground),
             if (text != null) ...[

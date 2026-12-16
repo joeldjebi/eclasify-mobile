@@ -17,7 +17,7 @@ Future<T?> showAppSheet<T>(BuildContext context, Widget child) => showModalBotto
       isScrollControlled: true,
       backgroundColor: context.colors.secondaryBackground,
       barrierColor: AppColors.barrierStrong,
-      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
+      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadius.sheet))),
       builder: (_) => SafeArea(
         top: false,
         child: Padding(
@@ -27,7 +27,7 @@ Future<T?> showAppSheet<T>(BuildContext context, Widget child) => showModalBotto
               child: Container(
                 width: 40,
                 height: 4,
-                decoration: BoxDecoration(color: context.colors.opaqueSeparator, borderRadius: BorderRadius.circular(99)),
+                decoration: BoxDecoration(color: context.colors.opaqueSeparator, borderRadius: BorderRadius.circular(AppRadius.pill)),
               ),
             ),
             const SizedBox(height: 16),
@@ -49,7 +49,7 @@ Future<bool> requireLogin(BuildContext context, WidgetRef ref, {required String 
         Container(
           width: 56,
           height: 56,
-          decoration: BoxDecoration(color: context.colors.accentSoft, borderRadius: BorderRadius.circular(16)),
+          decoration: BoxDecoration(color: context.colors.accentSoft, borderRadius: BorderRadius.circular(AppRadius.lg)),
           child: Icon(CupertinoIcons.heart, color: context.colors.accentText, size: 28),
         ),
         const SizedBox(height: 16),
@@ -133,7 +133,7 @@ Future<void> showChurchChoice(BuildContext context, WidgetRef ref, OrgDetail det
                     padding: EdgeInsets.fromLTRB(14.0 + depth * 20, 10, 14, 10),
                     decoration: BoxDecoration(
                       color: context.colors.tertiaryBackground,
-                      borderRadius: BorderRadius.circular(12),
+                      borderRadius: BorderRadius.circular(AppRadius.md),
                       border: Border.all(color: picked == b.id ? context.colors.accentText : Colors.transparent, width: 2),
                     ),
                     child: Row(children: [

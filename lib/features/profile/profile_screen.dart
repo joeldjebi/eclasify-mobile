@@ -9,6 +9,7 @@ import '../../core/lives/live_alerts.dart';
 import '../../core/player/downloads.dart';
 import '../../core/storage/local_store.dart';
 import '../../router.dart';
+import '../../ui/adaptive_blur.dart';
 import '../../ui/brand.dart';
 import '../../ui/page.dart';
 import '../../ui/theme.dart';
@@ -190,7 +191,24 @@ class ProfileScreen extends ConsumerWidget {
               Padding(
                 padding: const EdgeInsets.symmetric(vertical: 22, horizontal: 16),
                 child: Column(children: [
-                  const BrandLogo.vertical(width: 96),
+                  // Réglage caché « Mode léger » : un appui long sur le logo change le flou (auto, léger, complet)
+                  GestureDetector(
+                    key: const Key('profile.blurMode'),
+                    behavior: HitTestBehavior.opaque,
+                    onLongPress: () {
+                      final next = BlurMode.values[(BlurPolicy.mode.value.index + 1) % BlurMode.values.length];
+                      BlurPolicy.mode.value = next;
+                      ref.read(prefsProvider).setString(BlurPolicy.prefsKey, next.name);
+                      showToast(
+                          context,
+                          switch (next) {
+                            BlurMode.auto => l10n.profileBlurAuto,
+                            BlurMode.light => l10n.profileBlurLight,
+                            BlurMode.full => l10n.profileBlurFull,
+                          });
+                    },
+                    child: const BrandLogo.vertical(width: 96),
+                  ),
                   const SizedBox(height: 12),
                   Text(l10n.loginTagline,
                       textAlign: TextAlign.center, style: AppText.footnote.tint(c.secondaryLabel)),

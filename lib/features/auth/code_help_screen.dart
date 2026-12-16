@@ -87,7 +87,7 @@ class _CodeHelpScreenState extends State<CodeHelpScreen> {
           bottom: Container(
             width: double.infinity,
             padding: const EdgeInsets.all(14),
-            decoration: BoxDecoration(color: context.colors.secondaryBackground, borderRadius: BorderRadius.circular(14)),
+            decoration: BoxDecoration(color: context.colors.secondaryBackground, borderRadius: BorderRadius.circular(AppRadius.card)),
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text(l10n.codeHelpLostNumber, style: AppText.subheadline.tint(context.colors.secondaryLabel)),
               CupertinoButton(
@@ -127,7 +127,7 @@ class _CodeHelpScreenState extends State<CodeHelpScreen> {
                         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
                         decoration: BoxDecoration(
                           color: context.colors.secondaryBackground,
-                          borderRadius: BorderRadius.circular(14),
+                          borderRadius: BorderRadius.circular(AppRadius.card),
                           border: Border.all(color: _picked == o.id ? context.colors.accentText : Colors.transparent, width: 2),
                         ),
                         child: Row(children: [
@@ -135,7 +135,7 @@ class _CodeHelpScreenState extends State<CodeHelpScreen> {
                             width: 40,
                             height: 40,
                             alignment: Alignment.center,
-                            decoration: BoxDecoration(color: context.colors.accentSoft, borderRadius: BorderRadius.circular(12)),
+                            decoration: BoxDecoration(color: context.colors.accentSoft, borderRadius: BorderRadius.circular(AppRadius.md)),
                             child: FittedBox(
                               fit: BoxFit.scaleDown,
                               child: Text(o.tag, style: AppText.caption1Emphasized.tint(context.colors.accentText).tabular),

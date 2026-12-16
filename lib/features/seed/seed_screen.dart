@@ -11,6 +11,7 @@ import '../../core/api/payments.dart';
 import '../../core/i18n/i18n.dart';
 import '../../core/player/player_controller.dart';
 import '../../ui/tokens.dart';
+import '../../ui/motion.dart';
 import '../../ui/widgets.dart';
 import '../common/sheets.dart';
 import 'seed_models.dart';
@@ -94,7 +95,7 @@ class _SeedScreenState extends ConsumerState<SeedScreen> {
       padding: const EdgeInsets.fromLTRB(20, 10, 20, 20),
       children: [
         Center(
-          child: Container(width: 40, height: 4, decoration: BoxDecoration(color: context.colors.opaqueSeparator, borderRadius: BorderRadius.circular(99))),
+          child: Container(width: 40, height: 4, decoration: BoxDecoration(color: context.colors.opaqueSeparator, borderRadius: BorderRadius.circular(AppRadius.pill))),
         ),
         const SizedBox(height: 16),
         Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -159,7 +160,7 @@ class _SeedScreenState extends ConsumerState<SeedScreen> {
           style: AppText.subheadline.tabular,
           placeholderStyle: AppText.subheadline.tint(context.colors.tertiaryLabel),
           suffix: Padding(padding: const EdgeInsets.only(right: 14), child: Text(c.currencySymbol, style: AppText.footnote.tint(context.colors.secondaryLabel))),
-          decoration: BoxDecoration(color: context.colors.fill, borderRadius: BorderRadius.circular(12)),
+          decoration: BoxDecoration(color: context.colors.fill, borderRadius: BorderRadius.circular(AppRadius.md)),
         ),
         if (customValue != null && (customValue < c.minAmount || customValue > c.maxAmount))
           Padding(
@@ -184,7 +185,7 @@ class _SeedScreenState extends ConsumerState<SeedScreen> {
                 onTap: () => setState(() => _method = m.code),
                 child: Row(children: [
                   const SizedBox(width: 12),
-                  Container(width: 22, height: 22, decoration: BoxDecoration(color: methodColor(m.code), borderRadius: BorderRadius.circular(6))),
+                  Container(width: 22, height: 22, decoration: BoxDecoration(color: methodColor(m.code), borderRadius: BorderRadius.circular(AppRadius.xs))),
                   const SizedBox(width: 8),
                   Flexible(child: Text(m.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.subheadlineEmphasized)),
                 ]),
@@ -199,7 +200,7 @@ class _SeedScreenState extends ConsumerState<SeedScreen> {
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
           style: AppText.subheadline,
           placeholderStyle: AppText.subheadline.tint(context.colors.tertiaryLabel),
-          decoration: BoxDecoration(color: context.colors.fill, borderRadius: BorderRadius.circular(12)),
+          decoration: BoxDecoration(color: context.colors.fill, borderRadius: BorderRadius.circular(AppRadius.md)),
         ),
         const SizedBox(height: 20),
         PrimaryButton(
@@ -264,11 +265,11 @@ class _Choice extends StatelessWidget {
   Widget build(BuildContext context) => GestureDetector(
         onTap: onTap,
         child: AnimatedContainer(
-          duration: const Duration(milliseconds: 150),
+          duration: AppMotion.fade(context, AppMotion.fast),
           alignment: filled ? Alignment.center : Alignment.centerLeft,
           decoration: BoxDecoration(
             color: filled && selected ? context.colors.accent : context.colors.fill,
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(AppRadius.md),
             border: Border.all(color: selected ? context.colors.accentText : context.colors.fill, width: 2),
           ),
           child: child,

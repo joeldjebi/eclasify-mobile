@@ -65,7 +65,7 @@ class _CodeInputState extends State<CodeInput> {
                 alignment: Alignment.center,
                 decoration: BoxDecoration(
                   color: context.colors.fill,
-                  borderRadius: BorderRadius.circular(14),
+                  borderRadius: BorderRadius.circular(AppRadius.card),
                   border: Border.all(
                     color: i == _controller.text.length.clamp(0, widget.length - 1) && _focus.hasFocus
                         ? context.colors.accentText
@@ -107,7 +107,7 @@ class PhoneField extends ConsumerWidget {
         padding: const EdgeInsets.symmetric(horizontal: 14),
         minimumSize: const Size(0, 52),
         color: context.colors.fill,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(AppRadius.md),
         onPressed: countries.length < 2
             ? null
             : () => showCupertinoModalPopup<void>(
@@ -149,7 +149,7 @@ class PhoneField extends ConsumerWidget {
           placeholderStyle: AppText.body.tint(context.colors.tertiaryLabel),
           decoration: BoxDecoration(
             color: context.colors.fill,
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(AppRadius.md),
             border: Border.all(color: context.colors.accentText, width: 2),
           ),
         ),

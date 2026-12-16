@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../ui/spinner.dart';
 import '../../core/api/api_client.dart';
 import '../../core/auth/auth_controller.dart';
 import '../../ui/tokens.dart';
@@ -81,7 +82,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
                     padding: const EdgeInsets.symmetric(horizontal: 8),
                     onPressed: _saving ? null : _save,
                     child: _saving
-                        ? const CupertinoActivityIndicator()
+                        ? const AppSpinner()
                         : Text(context.l10n.commonSave, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.headline.tint(context.colors.accentText)),
                   ),
                 ),
@@ -120,7 +121,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
                 const SizedBox(height: 18),
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
-                  decoration: BoxDecoration(color: context.colors.secondaryBackground, borderRadius: BorderRadius.circular(12)),
+                  decoration: BoxDecoration(color: context.colors.secondaryBackground, borderRadius: BorderRadius.circular(AppRadius.md)),
                   child: Column(children: [
                     GestureDetector(
                       behavior: HitTestBehavior.opaque,

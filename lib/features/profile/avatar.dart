@@ -1,6 +1,5 @@
 import 'dart:io';
 
-import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -10,6 +9,7 @@ import 'package:image_picker/image_picker.dart';
 import '../../core/api/api_client.dart';
 import '../../core/api/models.dart';
 import '../../core/auth/auth_controller.dart';
+import '../../ui/net_image.dart';
 import '../../ui/tokens.dart';
 import '../../ui/widgets.dart';
 import '../../core/i18n/i18n.dart';
@@ -169,19 +169,13 @@ class UserAvatar extends StatelessWidget {
     );
     final Widget image;
     if (localPath != null) {
-      image = Image.file(File(localPath!), width: size, height: size, fit: BoxFit.cover, errorBuilder: (_, _, _) => initials);
+      image = Image.file(File(localPath!),
+          width: size,
+          height: size,
+          fit: BoxFit.cover,
+          cacheWidth: NetImage.decodeSize(size, MediaQuery.devicePixelRatioOf(context)), errorBuilder: (_, _, _) => initials);
     } else if (me?.avatarUrl case final url? when url.isNotEmpty) {
-      image = CachedNetworkImage(
-        imageUrl: url,
-        // Lien signé : il change à chaque appel, mais l'image en cache reste valable.
-        cacheKey: imageCacheKey(url),
-        width: size,
-        height: size,
-        fit: BoxFit.cover,
-        fadeInDuration: const Duration(milliseconds: 150),
-        placeholder: (_, _) => initials,
-        errorWidget: (_, _, _) => initials,
-      );
+      image = NetImage(url: url, width: size, height: size, placeholder: initials);
     } else {
       return Semantics(label: context.l10n.avatarInitialsSemantics, excludeSemantics: true, child: initials);
     }

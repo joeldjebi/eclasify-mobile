@@ -2,6 +2,7 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../ui/spinner.dart';
 import '../../core/api/friendly_errors.dart';
 import '../../core/auth/auth_controller.dart';
 import '../../core/i18n/i18n.dart';
@@ -88,7 +89,7 @@ class MyPrayersScreen extends ConsumerWidget {
                 );
               },
             ),
-            if (state.loadingMore) const SliverToBoxAdapter(child: Padding(padding: EdgeInsets.all(16), child: CupertinoActivityIndicator())),
+            if (state.loadingMore) const SliverToBoxAdapter(child: Padding(padding: EdgeInsets.all(16), child: AppSpinner())),
             SliverToBoxAdapter(
               child: Padding(
                 padding: const EdgeInsets.fromLTRB(24, 4, 24, 8),

@@ -13,6 +13,7 @@ import '../../ui/back_scaffold.dart';
 import '../../ui/code_fields.dart';
 import '../../ui/countdown.dart';
 import '../../ui/tokens.dart';
+import '../../ui/motion.dart';
 import '../../ui/widgets.dart';
 import '../../core/i18n/i18n.dart';
 
@@ -70,7 +71,7 @@ class _DeleteAccountScreenState extends ConsumerState<DeleteAccountScreen> {
         });
         // L'explication s'affiche en haut de la page : on y remonte
         if (_scroll.hasClients) {
-          unawaited(_scroll.animateTo(0, duration: const Duration(milliseconds: 300), curve: Curves.easeOut));
+          unawaited(_scroll.animateTo(0, duration: AppMotion.normal, curve: AppMotion.enter));
         }
       } else if (e.status == 401 || e.status == 400) {
         setState(() => _error = e.message);
@@ -159,7 +160,7 @@ class _DeleteAccountScreenState extends ConsumerState<DeleteAccountScreen> {
           if (_blocked != null) ...[_BlockedCard(message: _blocked!, organizations: _blockedOrgs), const SizedBox(height: 18)],
           Container(
             padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
-            decoration: BoxDecoration(color: context.colors.secondaryBackground, borderRadius: BorderRadius.circular(14)),
+            decoration: BoxDecoration(color: context.colors.secondaryBackground, borderRadius: BorderRadius.circular(AppRadius.card)),
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text(context.l10n.deleteWillBeDeleted, style: AppText.footnoteEmphasized.tint(context.colors.danger)),
               const SizedBox(height: 6),
@@ -188,14 +189,14 @@ class _DeleteAccountScreenState extends ConsumerState<DeleteAccountScreen> {
           Text(context.l10n.deleteWhyLeaving, style: AppText.footnoteEmphasized.tint(context.colors.secondaryLabel)),
           const SizedBox(height: 8),
           Container(
-            decoration: BoxDecoration(color: context.colors.secondaryBackground, borderRadius: BorderRadius.circular(14)),
+            decoration: BoxDecoration(color: context.colors.secondaryBackground, borderRadius: BorderRadius.circular(AppRadius.card)),
             child: Column(children: [
               for (final r in DeletionReason.values)
                 Semantics(
                   selected: _reason == r,
                   button: true,
                   child: InkWell(
-                    borderRadius: BorderRadius.circular(14),
+                    borderRadius: BorderRadius.circular(AppRadius.card),
                     onTap: () => setState(() => _reason = _reason == r ? null : r),
                     child: ConstrainedBox(
                       constraints: const BoxConstraints(minHeight: 48),
@@ -301,7 +302,7 @@ class _DeleteAccountScreenState extends ConsumerState<DeleteAccountScreen> {
             placeholderStyle: AppText.callout.tint(context.colors.tertiaryLabel),
             decoration: BoxDecoration(
                 color: context.colors.fill,
-                borderRadius: BorderRadius.circular(12),
+                borderRadius: BorderRadius.circular(AppRadius.md),
                 border: Border.all(color: context.colors.accentText, width: 2)),
           ),
         if (_error != null) ...[const SizedBox(height: 10), Text(_error!, style: AppText.footnote.tint(context.colors.accentText))],
@@ -382,7 +383,7 @@ class _ChoiceInfo extends StatelessWidget {
   Widget build(BuildContext context) => Container(
         width: double.infinity,
         padding: const EdgeInsets.all(14),
-        decoration: BoxDecoration(color: context.colors.secondaryBackground, borderRadius: BorderRadius.circular(14)),
+        decoration: BoxDecoration(color: context.colors.secondaryBackground, borderRadius: BorderRadius.circular(AppRadius.card)),
         child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Icon(icon, size: 20, color: danger ? context.colors.danger : context.colors.accentText),
           const SizedBox(width: 12),
@@ -409,7 +410,7 @@ class _BlockedCard extends StatelessWidget {
         padding: const EdgeInsets.all(14),
         decoration: BoxDecoration(
           color: context.colors.accentSoft,
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: BorderRadius.circular(AppRadius.card),
         ),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Row(children: [

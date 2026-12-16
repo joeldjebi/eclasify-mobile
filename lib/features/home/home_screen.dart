@@ -1,5 +1,3 @@
-import 'dart:ui' show ImageFilter;
-
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart' show Scaffold;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -14,10 +12,13 @@ import '../../core/auth/auth_controller.dart';
 import '../../core/i18n/i18n.dart';
 import '../../core/storage/local_store.dart';
 import '../../router.dart';
+import '../../ui/adaptive_blur.dart';
 import '../../ui/brand.dart';
+import '../../ui/motion.dart';
 import '../../ui/logo_refresh.dart';
 import '../../ui/page.dart';
 import '../../ui/tab_reselect.dart';
+import '../../ui/async_fade.dart';
 import '../../ui/tokens.dart';
 import '../../ui/widgets.dart';
 import '../common/history_widgets.dart';
@@ -340,7 +341,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   List<Widget> _themeResults(BuildContext context, WidgetRef ref, String slug) {
     final list = ref.watch(themeTeachingsProvider(slug));
     return [
-      list.when(
+      list.whenSliver(
         loading: () => const SliverToBoxAdapter(child: TeachingListSkeleton()),
         error: (e, _) => SliverToBoxAdapter(child: ErrorView(error: e, onRetry: () => ref.invalidate(themeTeachingsProvider(slug)))),
         data: (items) => items.isEmpty
@@ -624,13 +625,11 @@ class _CompactHomeBar extends StatelessWidget {
       child: AnimatedOpacity(
         key: const ValueKey('home-compact-bar'),
         opacity: visible ? 1 : 0,
-        duration: const Duration(milliseconds: 200),
+        duration: AppMotion.fade(context, AppMotion.normal),
         child: ClipRect(
-          child: BackdropFilter(
-            filter: ImageFilter.blur(sigmaX: 24, sigmaY: 24),
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                color: c.chrome,
+          child: AdaptiveBlur(
+              decoration: (fill) => BoxDecoration(
+                color: fill,
                 border: joined ? null : Border(bottom: BorderSide(color: c.separator, width: 0.5)),
               ),
               child: Padding(
@@ -671,7 +670,6 @@ class _CompactHomeBar extends StatelessWidget {
                   ),
                 ),
               ),
-            ),
           ),
         ),
       ),
@@ -688,12 +686,9 @@ class _PinnedChipsBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.colors;
     return ClipRect(
-      child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 24, sigmaY: 24),
-        child: DecoratedBox(
-          decoration: BoxDecoration(color: c.chrome, border: Border(bottom: BorderSide(color: c.separator, width: 0.5))),
-          child: Padding(padding: const EdgeInsets.only(top: 2, bottom: 10), child: child),
-        ),
+      child: AdaptiveBlur(
+        decoration: (fill) => BoxDecoration(color: fill, border: Border(bottom: BorderSide(color: c.separator, width: 0.5))),
+        child: Padding(padding: const EdgeInsets.only(top: 2, bottom: 10), child: child),
       ),
     );
   }
@@ -728,7 +723,7 @@ class _FollowPrompt extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 14),
           minimumSize: const Size(0, 36),
           color: c.accent,
-          borderRadius: BorderRadius.circular(999),
+          borderRadius: BorderRadius.circular(AppRadius.pill),
           onPressed: onTap,
           child: Text(context.l10n.homeFollowAction, style: AppText.subheadlineEmphasized.tint(c.onAccent)),
         ),

@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'motion.dart';
 
 /// Onglet de la barre du bas touché alors qu'on est déjà à sa racine (comme sur iOS : la page
 /// remonte en haut). [tick] change à chaque toucher, même sur le même onglet.
@@ -15,8 +16,8 @@ class TabReselectNotifier extends Notifier<TabReselect?> {
 final tabReselectProvider = NotifierProvider<TabReselectNotifier, TabReselect?>(TabReselectNotifier.new);
 
 /// Durée et courbe du retour en haut (douce, comme UIScrollView.scrollsToTop).
-const scrollToTopDuration = Duration(milliseconds: 450);
-const scrollToTopCurve = Curves.easeOutCubic;
+const scrollToTopDuration = AppMotion.scrollToTop;
+const scrollToTopCurve = AppMotion.enter;
 
 /// Remonte [controller] en haut, en douceur (rien s'il n'est pas attaché ou déjà en haut).
 void scrollToTop(ScrollController? controller) {

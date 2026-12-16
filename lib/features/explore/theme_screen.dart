@@ -6,6 +6,7 @@ import '../../core/api/engagement_state.dart';
 import '../../core/api/models.dart';
 import '../../core/i18n/i18n.dart';
 import '../../ui/page.dart';
+import '../../ui/async_fade.dart';
 import '../../ui/tokens.dart';
 import '../../ui/widgets.dart';
 import '../common/teaching_tiles.dart';
@@ -38,7 +39,7 @@ class _ThemeScreenState extends ConsumerState<ThemeScreen> {
         await ref.read(themeTeachingsProvider(widget.slug).future).catchError((_) => <Teaching>[]);
       },
       slivers: [
-        ...list.when(
+        ...list.whenSlivers(
           loading: () => [const SliverToBoxAdapter(child: TeachingListSkeleton(count: 8))],
           error: (e, _) => [SliverToBoxAdapter(child: ErrorView(error: e, onRetry: () => ref.invalidate(themeTeachingsProvider(widget.slug))))],
           data: (all) {
@@ -146,7 +147,7 @@ class FormatScreen extends ConsumerWidget {
         await ref.read(formatTeachingsProvider(format).future).catchError((_) => <Teaching>[]);
       },
       slivers: [
-        list.when(
+        list.whenSliver(
           loading: () => const SliverToBoxAdapter(child: TeachingListSkeleton(count: 8)),
           error: (e, _) => SliverToBoxAdapter(child: ErrorView(error: e, onRetry: () => ref.invalidate(formatTeachingsProvider(format)))),
           data: (items) {

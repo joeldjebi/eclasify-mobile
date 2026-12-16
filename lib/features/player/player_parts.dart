@@ -83,7 +83,7 @@ class _ExpandableDescriptionState extends State<ExpandableDescription> {
           child: Container(
             width: double.infinity,
             padding: const EdgeInsets.all(12),
-            decoration: BoxDecoration(color: context.colors.secondaryBackground, borderRadius: BorderRadius.circular(12)),
+            decoration: BoxDecoration(color: context.colors.secondaryBackground, borderRadius: BorderRadius.circular(AppRadius.md)),
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               if (widget.header != null) ...[
                 Text(widget.header!, style: AppText.footnoteEmphasized),

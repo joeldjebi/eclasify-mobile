@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../ui/spinner.dart';
 import '../../core/api/catalog.dart';
 import '../../core/api/counts.dart';
 import '../../core/api/engagement_state.dart';
@@ -15,6 +16,7 @@ import '../../core/storage/local_store.dart';
 import '../../router.dart';
 import '../../ui/haptics.dart';
 import '../../ui/tokens.dart';
+import '../../ui/motion.dart';
 import '../../ui/widgets.dart';
 import '../common/sheets.dart';
 import '../common/teaching_actions.dart';
@@ -175,7 +177,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
                     // Commande opaque et contrastée (bleu d'action plein)
                     decoration: BoxDecoration(color: c.accent, shape: BoxShape.circle),
                     child: now.loading
-                        ? CupertinoActivityIndicator(color: c.onAccent)
+                        ? AppSpinner(color: c.onAccent)
                         : Icon(now.playing ? CupertinoIcons.pause_fill : CupertinoIcons.play_fill, color: c.onAccent, size: 28),
                   ),
                 ),
@@ -348,8 +350,8 @@ class _LikeButton extends ConsumerWidget {
         onPressed: () => toggleLike(context, ref, teaching),
         child: Column(mainAxisSize: MainAxisSize.min, children: [
           AnimatedSwitcher(
-            duration: const Duration(milliseconds: 250),
-            transitionBuilder: (child, a) => ScaleTransition(scale: CurvedAnimation(parent: a, curve: Curves.easeOutBack), child: child),
+            duration: AppMotion.move(context, AppMotion.normal),
+            transitionBuilder: (child, a) => ScaleTransition(scale: CurvedAnimation(parent: a, curve: AppMotion.curve(context, AppMotion.spring)), child: child),
             child: Icon(liked ? CupertinoIcons.heart_fill : CupertinoIcons.heart,
                 key: ValueKey(liked), size: 26, color: liked ? c.accentText : c.label),
           ),

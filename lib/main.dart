@@ -17,13 +17,18 @@ import 'core/player/progress_tracker.dart';
 import 'core/storage/account_scope.dart';
 import 'core/storage/local_store.dart';
 import 'router.dart';
+import 'ui/adaptive_blur.dart';
 import 'ui/banner.dart';
+import 'ui/net_image.dart';
 import 'ui/theme.dart';
 import 'ui/tokens.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   final prefs = await SharedPreferences.getInstance();
+  // Flou adaptatif (réglage caché « Mode léger ») et cache mémoire des images borné
+  BlurPolicy.mode.value = BlurMode.parse(prefs.getString(BlurPolicy.prefsKey));
+  configureImageCache();
   // Langue de départ (choix enregistré, sinon celle du téléphone) : nom du canal de notification
   final pref = LanguagePref.parse(prefs.getString(LanguagePrefNotifier.key));
   final startL10n = lookupAppLocalizations(Locale(pref == LanguagePref.system ? deviceLanguage() : pref.name));

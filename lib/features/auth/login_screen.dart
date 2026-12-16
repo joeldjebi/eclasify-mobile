@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../ui/spinner.dart';
 import '../../core/api/api_client.dart';
 import '../../core/auth/account_models.dart';
 import '../../core/auth/auth_controller.dart';
@@ -125,7 +126,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                     if (context.mounted) context.pop();
                   }),
                 ),
-                if (_busy) const Padding(padding: EdgeInsets.only(top: 16), child: CupertinoActivityIndicator()),
+                if (_busy) const Padding(padding: EdgeInsets.only(top: 16), child: AppSpinner()),
                 if (_error != null) ...[const SizedBox(height: 10), Text(_error!, style: AppText.footnote.tint(context.colors.accentText))],
                 const SizedBox(height: 8),
                 Countdown(

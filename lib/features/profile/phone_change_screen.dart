@@ -2,6 +2,7 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../ui/spinner.dart';
 import '../../core/api/api_client.dart';
 import '../../core/auth/account_models.dart';
 import '../../core/auth/auth_controller.dart';
@@ -66,7 +67,7 @@ class _PhoneChangeScreenState extends ConsumerState<PhoneChangeScreen> {
       children: [
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-          decoration: BoxDecoration(color: context.colors.secondaryBackground, borderRadius: BorderRadius.circular(12)),
+          decoration: BoxDecoration(color: context.colors.secondaryBackground, borderRadius: BorderRadius.circular(AppRadius.md)),
           child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
             Text(context.l10n.phoneChangeCurrent, style: AppText.footnote.tint(context.colors.secondaryLabel)),
             const SizedBox(width: 12),
@@ -104,7 +105,7 @@ class _PhoneChangeScreenState extends ConsumerState<PhoneChangeScreen> {
               }
             }),
           ),
-          if (_busy) const Padding(padding: EdgeInsets.only(top: 16), child: CupertinoActivityIndicator()),
+          if (_busy) const Padding(padding: EdgeInsets.only(top: 16), child: AppSpinner()),
           Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
             Flexible(
               child: CupertinoButton(

@@ -3,12 +3,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../ui/spinner.dart';
 import '../../core/api/api_client.dart' show ApiException;
 import '../../core/api/impact.dart';
 import '../../core/api/models.dart';
 import '../../core/i18n/i18n.dart';
 import '../../ui/haptics.dart';
 import '../../ui/tokens.dart';
+import '../../ui/motion.dart';
 import '../../ui/widgets.dart';
 import '../common/sheets.dart';
 import '../common/teaching_tiles.dart';
@@ -92,7 +94,7 @@ Future<void> showHelpedSheet(BuildContext context, Teaching t) => showModalBotto
       useSafeArea: true,
       backgroundColor: context.colors.secondaryBackground,
       barrierColor: AppColors.barrierStrong,
-      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
+      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadius.sheet))),
       builder: (_) => HelpedSheet(teaching: t),
     );
 
@@ -190,7 +192,7 @@ class _HelpedSheetState extends ConsumerState<HelpedSheet> {
               child: Container(
                 width: 40,
                 height: 4,
-                decoration: BoxDecoration(color: c.opaqueSeparator, borderRadius: BorderRadius.circular(99)),
+                decoration: BoxDecoration(color: c.opaqueSeparator, borderRadius: BorderRadius.circular(AppRadius.pill)),
               ),
             ),
             const SizedBox(height: 14),
@@ -445,7 +447,7 @@ class ReasonPill extends StatelessWidget {
                 }
               : null,
           child: AnimatedContainer(
-            duration: const Duration(milliseconds: 180),
+            duration: AppMotion.fade(context, AppMotion.fast),
             constraints: const BoxConstraints(minHeight: 38),
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
             decoration: ShapeDecoration(
@@ -544,7 +546,7 @@ Future<void> showTestimoniesSheet(BuildContext context, Teaching t) {
       builder: (context, scroll) => DecoratedBox(
         decoration: BoxDecoration(
           color: context.colors.secondaryBackground,
-          borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
+          borderRadius: const BorderRadius.vertical(top: Radius.circular(AppRadius.sheet)),
         ),
         child: ImpactSection(teaching: t, scrollController: scroll),
       ),
@@ -651,7 +653,7 @@ class _ImpactSectionState extends ConsumerState<ImpactSection> {
       padding: EdgeInsets.fromLTRB(16, 10, 16, MediaQuery.paddingOf(context).bottom + 24),
       children: [
         Center(
-          child: Container(width: 40, height: 4, decoration: BoxDecoration(color: c.opaqueSeparator, borderRadius: BorderRadius.circular(99))),
+          child: Container(width: 40, height: 4, decoration: BoxDecoration(color: c.opaqueSeparator, borderRadius: BorderRadius.circular(AppRadius.pill))),
         ),
         const SizedBox(height: 14),
         Semantics(
@@ -686,7 +688,7 @@ class _ImpactSectionState extends ConsumerState<ImpactSection> {
         if (_failed)
           GentleNotice(text: context.l10n.testimoniesLoadFailed),
         if (_loading)
-          const Padding(padding: EdgeInsets.all(12), child: Center(child: CupertinoActivityIndicator()))
+          const Padding(padding: EdgeInsets.all(12), child: Center(child: AppSpinner()))
         else if (_cursor != null || _failed)
           Center(
             child: CupertinoButton(

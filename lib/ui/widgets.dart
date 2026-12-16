@@ -1,16 +1,16 @@
-import 'dart:ui' show ImageFilter;
-
-import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
+import 'spinner.dart';
 import '../core/api/friendly_errors.dart';
 import '../core/i18n/i18n.dart';
-import '../core/api/models.dart' show imageCacheKey;
 export 'banner.dart' show showToast, showBanner, hideBanner, BannerKind;
+import 'adaptive_blur.dart';
 import 'haptics.dart';
+import 'net_image.dart';
+import 'motion.dart';
 import 'tokens.dart';
 
 // ── Formats ──
@@ -144,15 +144,12 @@ class Cover extends StatelessWidget {
       borderRadius: BorderRadius.circular(radius),
       child: imageUrl == null
           ? fallback
-          : CachedNetworkImage(
-              imageUrl: imageUrl!,
-              cacheKey: imageCacheKey(imageUrl),
+          : NetImage(
+              url: imageUrl!,
               width: size,
               height: size,
-              fit: BoxFit.cover,
-              fadeInDuration: const Duration(milliseconds: 150),
-              placeholder: (_, _) => fallback,
-              errorWidget: (_, _, _) => fallback,
+              placeholder: CoverPlaceholder(seed: seed),
+              error: fallback,
             ),
     );
   }
@@ -186,14 +183,8 @@ class WideCover extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final generated = GeneratedCover(seed: seed, label: label, fontSize: fontSize);
-    Widget image(String url, {BoxFit fit = BoxFit.cover}) => CachedNetworkImage(
-          imageUrl: url,
-          cacheKey: imageCacheKey(url),
-          fit: fit,
-          fadeInDuration: const Duration(milliseconds: 150),
-          placeholder: (_, _) => generated,
-          errorWidget: (_, _, _) => generated,
-        );
+    Widget image(String url, {BoxFit fit = BoxFit.cover}) =>
+        NetImage(url: url, fit: fit, placeholder: CoverPlaceholder(seed: seed), error: generated);
     final Widget content;
     if (imageUrl != null) {
       content = image(imageUrl!);
@@ -259,17 +250,7 @@ class Avatar extends StatelessWidget {
       image: true,
       excludeSemantics: true,
       child: ClipOval(
-        child: CachedNetworkImage(
-          imageUrl: url,
-          // Lien signé : il change à chaque appel, mais l'image en cache reste valable.
-          cacheKey: imageCacheKey(url),
-          width: size,
-          height: size,
-          fit: BoxFit.cover,
-          fadeInDuration: const Duration(milliseconds: 150),
-          placeholder: (_, _) => initials,
-          errorWidget: (_, _, _) => initials,
-        ),
+        child: NetImage(url: url, width: size, height: size, placeholder: initials),
       ),
     );
   }
@@ -444,11 +425,11 @@ class _PressableState extends State<Pressable> {
         onLongPress: widget.onLongPress,
         child: AnimatedScale(
           scale: _down ? widget.scale : 1,
-          duration: Duration(milliseconds: _down ? 90 : 260),
-          curve: _down ? Curves.easeOut : Curves.easeOutBack,
+          duration: AppMotion.move(context, _down ? AppMotion.press : AppMotion.normal),
+          curve: _down ? AppMotion.enter : AppMotion.curve(context, AppMotion.spring),
           child: AnimatedOpacity(
             opacity: _down ? 0.82 : 1,
-            duration: const Duration(milliseconds: 120),
+            duration: AppMotion.fade(context, AppMotion.fast),
             child: widget.child,
           ),
         ),
@@ -476,7 +457,7 @@ class PrimaryButton extends StatelessWidget {
       child: CupertinoButton(
         padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
         minimumSize: Size(0, height),
-        borderRadius: BorderRadius.circular(999),
+        borderRadius: BorderRadius.circular(AppRadius.pill),
         color: enabled ? fill : fill.withValues(alpha: 0.4),
         disabledColor: fill.withValues(alpha: 0.4),
         onPressed: enabled
@@ -486,7 +467,7 @@ class PrimaryButton extends StatelessWidget {
               }
             : null,
         child: loading
-            ? CupertinoActivityIndicator(color: c.onAccent)
+            ? AppSpinner(color: c.onAccent)
             : Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
@@ -521,7 +502,7 @@ class SecondaryButton extends StatelessWidget {
       child: CupertinoButton(
         padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
         minimumSize: Size(0, height),
-        borderRadius: BorderRadius.circular(999),
+        borderRadius: BorderRadius.circular(AppRadius.pill),
         color: c.fill,
         onPressed: onPressed,
         child: Row(mainAxisSize: MainAxisSize.min, children: [
@@ -571,8 +552,8 @@ class FollowButton extends StatelessWidget {
           onPressed();
         },
         child: AnimatedContainer(
-          duration: const Duration(milliseconds: 220),
-          curve: Curves.easeOutCubic,
+          duration: AppMotion.fade(context, AppMotion.normal),
+          curve: AppMotion.enter,
           constraints: BoxConstraints(minHeight: compact ? 32 : 40),
           padding: EdgeInsets.symmetric(horizontal: compact ? 12 : 18),
           alignment: Alignment.center,
@@ -613,7 +594,7 @@ class FilterPill extends StatelessWidget {
           onTap();
         },
         child: AnimatedContainer(
-          duration: const Duration(milliseconds: 180),
+          duration: AppMotion.fade(context, AppMotion.fast),
           constraints: const BoxConstraints(minHeight: 32),
           padding: const EdgeInsets.symmetric(horizontal: 12),
           alignment: Alignment.center,
@@ -699,7 +680,7 @@ class ThinProgress extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => ClipRRect(
-        borderRadius: BorderRadius.circular(99),
+        borderRadius: BorderRadius.circular(AppRadius.pill),
         child: LinearProgressIndicator(
           value: value,
           minHeight: height,
@@ -845,20 +826,15 @@ class Glass extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.colors;
     final s = shape;
-    final body = BackdropFilter(
-      filter: ImageFilter.blur(sigmaX: 24, sigmaY: 24),
-      child: DecoratedBox(
-        decoration: s == null
-            ? BoxDecoration(
-                color: color ?? c.chrome,
-                border: border ? Border(top: BorderSide(color: c.separator, width: 0.5)) : null,
-              )
-            : ShapeDecoration(
-                color: color ?? c.chrome,
-                shape: s is OutlinedBorder && border ? s.copyWith(side: BorderSide(color: c.separator, width: 0.5)) : s,
-              ),
-        child: child,
-      ),
+    final body = AdaptiveBlur(
+      color: color,
+      decoration: (fill) => s == null
+          ? BoxDecoration(color: fill, border: border ? Border(top: BorderSide(color: c.separator, width: 0.5)) : null)
+          : ShapeDecoration(
+              color: fill,
+              shape: s is OutlinedBorder && border ? s.copyWith(side: BorderSide(color: c.separator, width: 0.5)) : s,
+            ),
+      child: child,
     );
     return s == null ? ClipRect(child: body) : ClipPath(clipper: ShapeBorderClipper(shape: s), child: body);
   }
@@ -1040,7 +1016,7 @@ class LoadingView extends StatelessWidget {
   const LoadingView({super.key});
   @override
   Widget build(BuildContext context) =>
-      const Center(child: Padding(padding: EdgeInsets.all(32), child: CupertinoActivityIndicator(radius: 14)));
+      const Center(child: Padding(padding: EdgeInsets.all(32), child: AppSpinner(radius: 14)));
 }
 
 /// État « oups » plein écran : illustration douce, message rassurant, « Réessayer ».
@@ -1087,7 +1063,7 @@ class ErrorView extends StatelessWidget {
               padding: const EdgeInsets.symmetric(horizontal: 20),
               minimumSize: const Size(0, 40),
               color: c.fill,
-              borderRadius: BorderRadius.circular(999),
+              borderRadius: BorderRadius.circular(AppRadius.pill),
               onPressed: onRetry,
               child: Text(l10n.commonRetry, style: AppText.subheadlineEmphasized.tint(c.accentText)),
             ),
@@ -1131,7 +1107,7 @@ class EmptyState extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 18),
             minimumSize: const Size(0, 38),
             color: c.fill,
-            borderRadius: BorderRadius.circular(999),
+            borderRadius: BorderRadius.circular(AppRadius.pill),
             onPressed: onAction,
             child: Text(action!, style: AppText.subheadlineEmphasized.tint(c.accentText)),
           ),

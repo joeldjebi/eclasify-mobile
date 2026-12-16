@@ -114,7 +114,7 @@ class _SeedPendingScreenState extends State<SeedPendingScreen> {
             const SizedBox(height: 24),
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
-              decoration: BoxDecoration(color: context.colors.secondaryBackground, borderRadius: BorderRadius.circular(14)),
+              decoration: BoxDecoration(color: context.colors.secondaryBackground, borderRadius: BorderRadius.circular(AppRadius.card)),
               child: Column(children: [
                 for (var i = 0; i < steps.length; i++)
                   ConstrainedBox(

@@ -316,6 +316,15 @@ abstract final class AppRadius {
   static const lg = 16.0;
   static const xl = 22.0;
 
+  /// Carte ou groupe de formulaire (valeur historique entre [md] et [lg], à unifier : voir docs/audit-design.md).
+  static const card = 14.0;
+
+  /// Haut d'une feuille modale.
+  static const sheet = 20.0;
+
+  /// Pastille ou puce : rayon assez grand pour être toujours une capsule.
+  static const pill = 999.0;
+
   /// Forme « coin continu » d'iOS pour un rayon donné.
   static RoundedSuperellipseBorder shape(double r, {BorderSide side = BorderSide.none}) =>
       RoundedSuperellipseBorder(borderRadius: BorderRadius.circular(r), side: side);

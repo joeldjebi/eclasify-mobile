@@ -11,6 +11,7 @@ import '../../ui/haptics.dart';
 import '../../ui/page.dart';
 import '../../ui/skeleton.dart';
 import '../../ui/tokens.dart';
+import '../../ui/motion.dart';
 import '../../ui/widgets.dart';
 import '../common/see_all.dart';
 import '../common/teaching_tiles.dart';
@@ -191,7 +192,7 @@ class NeedTab extends StatelessWidget {
           onTap();
         },
         child: AnimatedContainer(
-          duration: const Duration(milliseconds: 180),
+          duration: AppMotion.fade(context, AppMotion.fast),
           constraints: const BoxConstraints(minHeight: 40),
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
           decoration: ShapeDecoration(

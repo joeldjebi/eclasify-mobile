@@ -71,7 +71,7 @@ class LanguageSheet extends ConsumerWidget {
                 padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
                 decoration: BoxDecoration(
                   color: c.tertiaryBackground,
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: BorderRadius.circular(AppRadius.md),
                   border: Border.all(color: p == current ? c.accentText : Colors.transparent, width: 2),
                 ),
                 child: Row(children: [

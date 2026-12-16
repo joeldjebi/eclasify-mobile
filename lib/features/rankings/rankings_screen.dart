@@ -7,6 +7,7 @@ import '../../core/api/models.dart';
 import '../../core/i18n/i18n.dart';
 import '../../ui/haptics.dart';
 import '../../ui/page.dart';
+import '../../ui/async_fade.dart';
 import '../../ui/tokens.dart';
 import '../../ui/widgets.dart';
 import '../common/teaching_tiles.dart';
@@ -123,7 +124,7 @@ class _RankingsScreenState extends ConsumerState<RankingsScreen> {
           await ref.read(rankingProvider(query).future).catchError((_) => RankingResult(const []));
         },
         slivers: [
-          ...result.when(
+          ...result.whenSlivers(
             loading: () => [const SliverToBoxAdapter(child: TeachingListSkeleton(count: 8, ranked: true))],
             error: (e, _) => [
               SliverToBoxAdapter(

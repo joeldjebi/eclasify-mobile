@@ -9,6 +9,7 @@ import 'package:webview_flutter/webview_flutter.dart';
 import 'package:webview_flutter_android/webview_flutter_android.dart';
 import 'package:webview_flutter_wkwebview/webview_flutter_wkwebview.dart';
 
+import '../../ui/spinner.dart';
 import '../../core/lives/live_models.dart';
 import '../../ui/tokens.dart';
 
@@ -194,7 +195,7 @@ class _LiveWebEmbedState extends State<LiveWebEmbed> {
         const IgnorePointer(
           child: ColoredBox(
             color: AppColors.videoBackground,
-            child: Center(child: CupertinoActivityIndicator(color: AppColors.onMedia)),
+            child: Center(child: AppSpinner(color: AppColors.onMedia)),
           ),
         ),
     ],

@@ -36,7 +36,7 @@ class MySeedsScreen extends ConsumerWidget {
         const SizedBox(height: 16),
         Container(
           padding: const EdgeInsets.all(16),
-          decoration: BoxDecoration(color: context.colors.accentSoft, borderRadius: BorderRadius.circular(16)),
+          decoration: BoxDecoration(color: context.colors.accentSoft, borderRadius: BorderRadius.circular(AppRadius.lg)),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text(context.l10n.mySeedsTotalYear('$year'), style: AppText.footnote.tint(context.colors.secondaryLabel).tabular),
             const SizedBox(height: 4),

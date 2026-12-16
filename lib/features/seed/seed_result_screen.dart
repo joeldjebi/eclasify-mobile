@@ -99,7 +99,7 @@ class _SeedResultScreenState extends ConsumerState<SeedResultScreen> {
             const SizedBox(height: 22),
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-              decoration: BoxDecoration(color: context.colors.secondaryBackground, borderRadius: BorderRadius.circular(14)),
+              decoration: BoxDecoration(color: context.colors.secondaryBackground, borderRadius: BorderRadius.circular(AppRadius.card)),
               child: Column(children: [
                 for (var i = 0; i < rows.length; i++)
                   Container(
@@ -162,7 +162,7 @@ class _SeedResultScreenState extends ConsumerState<SeedResultScreen> {
           const SizedBox(height: 24),
           Container(
             padding: const EdgeInsets.all(16),
-            decoration: BoxDecoration(color: context.colors.secondaryBackground, borderRadius: BorderRadius.circular(14)),
+            decoration: BoxDecoration(color: context.colors.secondaryBackground, borderRadius: BorderRadius.circular(AppRadius.card)),
             child: Text(
               context.l10n.seedFailedAdvice,
               style: AppText.subheadline.tint(context.colors.secondaryLabel).copyWith(height: 1.5),

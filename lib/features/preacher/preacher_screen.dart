@@ -8,6 +8,7 @@ import '../../core/i18n/i18n.dart';
 import '../../core/storage/local_store.dart';
 import '../../router.dart';
 import '../../ui/page.dart';
+import '../../ui/async_fade.dart';
 import '../../ui/tokens.dart';
 import '../../ui/widgets.dart';
 import '../common/sheets.dart';
@@ -40,7 +41,7 @@ class _PreacherScreenState extends ConsumerState<PreacherScreen> {
   Widget build(BuildContext context) {
     final detail = ref.watch(preacherProvider(widget.id));
     final l10n = context.l10n;
-    return detail.when(
+    return detail.whenFade(
       loading: () => ChannelPage(title: l10n.preacherPageTitle, header: const ChannelSkeleton(kind: ChannelKind.preacher), slivers: const []),
       error: (e, _) => ChannelPage(
         title: l10n.preacherPageTitle,
@@ -165,7 +166,7 @@ class _Header extends ConsumerWidget {
                 padding: const EdgeInsets.symmetric(horizontal: 12),
                 minimumSize: const Size(0, 44),
                 color: c.accent,
-                borderRadius: BorderRadius.circular(999),
+                borderRadius: BorderRadius.circular(AppRadius.pill),
                 onPressed: () => context.push('/seed/${latest.id}'),
                 child: Row(mainAxisSize: MainAxisSize.min, children: [
                   Icon(CupertinoIcons.leaf_arrow_circlepath, size: 17, color: c.onAccent),

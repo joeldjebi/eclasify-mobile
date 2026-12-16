@@ -1,11 +1,12 @@
 import 'dart:async';
-import 'dart:ui' show ImageFilter;
 
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart' show Material, MaterialType;
 
+import 'adaptive_blur.dart';
 import 'haptics.dart';
 import 'tokens.dart';
+import 'motion.dart';
 
 /// Navigateur racine de l'app (les bannières s'affichent dans sa couche).
 final rootNavigatorKey = GlobalKey<NavigatorState>();
@@ -81,7 +82,7 @@ class _TopBanner extends StatefulWidget {
 }
 
 class _TopBannerState extends State<_TopBanner> with SingleTickerProviderStateMixin {
-  late final _anim = AnimationController(vsync: this, duration: const Duration(milliseconds: 420), reverseDuration: const Duration(milliseconds: 220));
+  late final _anim = AnimationController(vsync: this, duration: AppMotion.slow, reverseDuration: AppMotion.normal);
   Timer? _timer;
   double _drag = 0;
 
@@ -115,7 +116,9 @@ class _TopBannerState extends State<_TopBanner> with SingleTickerProviderStateMi
       BannerKind.info => (CupertinoIcons.info_circle_fill, c.accentText),
     };
     final top = MediaQuery.paddingOf(context).top;
-    final slide = CurvedAnimation(parent: _anim, curve: Curves.easeOutBack, reverseCurve: Curves.easeIn);
+    // « Réduire les animations » : la bannière apparaît par un fondu, sans glisser depuis le haut
+    final still = AppMotion.reduced(context);
+    final slide = CurvedAnimation(parent: _anim, curve: AppMotion.spring, reverseCurve: AppMotion.exit);
     return Positioned(
       left: 10,
       right: 10,
@@ -123,8 +126,8 @@ class _TopBannerState extends State<_TopBanner> with SingleTickerProviderStateMi
       child: AnimatedBuilder(
         animation: slide,
         builder: (context, child) => Transform.translate(
-          offset: Offset(0, (slide.value - 1) * (top + 90) + _drag.clamp(-200.0, 12.0)),
-          child: Opacity(opacity: _anim.value.clamp(0.0, 1.0), child: child),
+          offset: Offset(0, (still ? 0 : (slide.value - 1) * (top + 90)) + _drag.clamp(-200.0, 12.0)),
+          child: FadeTransition(opacity: _anim, child: child),
         ),
         child: GestureDetector(
           onVerticalDragUpdate: (d) => setState(() => _drag += d.delta.dy),
@@ -141,16 +144,16 @@ class _TopBannerState extends State<_TopBanner> with SingleTickerProviderStateMi
             child: Material(
               type: MaterialType.transparency,
               child: ClipRSuperellipse(
-                borderRadius: BorderRadius.circular(20),
-                child: BackdropFilter(
-                  filter: ImageFilter.blur(sigmaX: 28, sigmaY: 28),
-                  child: DecoratedBox(
-                    decoration: ShapeDecoration(
-                      color: Color.alphaBlend(c.accent.withValues(alpha: 0.06), c.chrome),
-                      shape: AppRadius.shape(20, side: BorderSide(color: c.separator, width: 0.5)),
-                      shadows: [BoxShadow(color: c.shadow, blurRadius: 24, offset: const Offset(0, 8))],
-                    ),
-                    child: Padding(
+                borderRadius: BorderRadius.circular(AppRadius.sheet),
+                child: AdaptiveBlur(
+                  sigma: 28,
+                  color: Color.alphaBlend(c.accent.withValues(alpha: 0.06), c.chrome),
+                  decoration: (fill) => ShapeDecoration(
+                    color: fill,
+                    shape: AppRadius.shape(20, side: BorderSide(color: c.separator, width: 0.5)),
+                    shadows: [BoxShadow(color: c.shadow, blurRadius: 24, offset: const Offset(0, 8))],
+                  ),
+                  child: Padding(
                       padding: const EdgeInsets.fromLTRB(14, 12, 8, 12),
                       child: Row(children: [
                         Icon(icon, color: tint, size: 24),
@@ -173,7 +176,6 @@ class _TopBannerState extends State<_TopBanner> with SingleTickerProviderStateMi
                           const SizedBox(width: 6),
                       ]),
                     ),
-                  ),
                 ),
               ),
             ),

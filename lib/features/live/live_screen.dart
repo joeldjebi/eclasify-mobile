@@ -298,7 +298,7 @@ class _PlayerPlaceholder extends StatelessWidget {
                         padding: const EdgeInsets.symmetric(horizontal: 18),
                         minimumSize: const Size(0, 40),
                         color: live.platform == LivePlatform.tiktok || embedFailed || ended ? AppColors.onMedia : AppColors.mediaScrim,
-                        borderRadius: BorderRadius.circular(999),
+                        borderRadius: BorderRadius.circular(AppRadius.pill),
                         onPressed: () => openLiveExternally(live),
                         child: Row(
                           mainAxisSize: MainAxisSize.min,

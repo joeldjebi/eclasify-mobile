@@ -9,6 +9,7 @@ import '../../core/lives/lives_state.dart';
 import '../../core/storage/local_store.dart';
 import '../../router.dart';
 import '../../ui/page.dart';
+import '../../ui/async_fade.dart';
 import '../../ui/tokens.dart';
 import '../../ui/widgets.dart';
 import '../common/sheets.dart';
@@ -35,7 +36,7 @@ class _OrgScreenState extends ConsumerState<OrgScreen> {
   Widget build(BuildContext context) {
     final detail = ref.watch(organizationProvider(widget.slug));
     final l10n = context.l10n;
-    return detail.when(
+    return detail.whenFade(
       // Squelette : même disposition (en-tête et segments en haut, liste dessous), sans défilement
       loading: () => const FixedHeaderPage(
         body: SingleChildScrollView(physics: NeverScrollableScrollPhysics(), primary: false, child: ChannelSkeleton(kind: ChannelKind.org)),
@@ -80,7 +81,7 @@ class _OrgScreenState extends ConsumerState<OrgScreen> {
                 'messages' => [
                     SliverToBoxAdapter(child: _OrgLives(orgId: org.id)),
                     // Messages de l'église : ordre aléatoire de la visite (l'en-tête garde le plus récent)
-                    ...ref.watch(orgMessagesProvider(org.id)).when(
+                    ...ref.watch(orgMessagesProvider(org.id)).whenSlivers(
                       loading: () => [const SliverToBoxAdapter(child: TeachingListSkeleton())],
                       error: (e, _) => [SliverToBoxAdapter(child: ErrorView(error: e))],
                       data: (l) => l.isEmpty
@@ -200,7 +201,7 @@ class _OrgHeader extends ConsumerWidget {
                 padding: const EdgeInsets.symmetric(horizontal: 12),
                 minimumSize: const Size(0, 44),
                 color: c.fill,
-                borderRadius: BorderRadius.circular(999),
+                borderRadius: BorderRadius.circular(AppRadius.pill),
                 onPressed: () => playAndOpen(context, ref, latest!),
                 child: Row(mainAxisSize: MainAxisSize.min, children: [
                   Icon(CupertinoIcons.play_fill, size: 16, color: c.label),

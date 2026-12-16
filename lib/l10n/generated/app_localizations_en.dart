@@ -3717,4 +3717,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get prayerNotificationTitleNoName => 'Your church prayed for you 🙏';
+
+  @override
+  String get profileBlurAuto => 'Display: automatic';
+
+  @override
+  String get profileBlurLight => 'Light mode on (no blur)';
+
+  @override
+  String get profileBlurFull => 'Blur always on';
 }

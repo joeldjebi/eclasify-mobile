@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/cupertino.dart';
 
 import 'tokens.dart';
+import 'motion.dart';
 import '../core/i18n/i18n.dart';
 
 /// « Tirer pour actualiser » avec le symbole Eclesify (le livre ouvert et ses deux ondes).
@@ -84,7 +85,7 @@ class LogoRefreshIndicator extends StatefulWidget {
 }
 
 class _LogoRefreshIndicatorState extends State<LogoRefreshIndicator> with SingleTickerProviderStateMixin {
-  late final AnimationController _loop = AnimationController(vsync: this, duration: const Duration(milliseconds: 1300));
+  late final AnimationController _loop = AnimationController(vsync: this, duration: AppMotion.logoLoopPeriod);
 
   bool get _refreshing => widget.mode == RefreshIndicatorMode.refresh || widget.mode == RefreshIndicatorMode.armed;
 
@@ -140,9 +141,9 @@ class _LogoRefreshIndicatorState extends State<LogoRefreshIndicator> with Single
             maxHeight: math.max(widget.pulledExtent, logoHeight + 8),
             child: Center(
               child: Opacity(
-                opacity: Curves.easeOut.transform(reveal),
+                opacity: AppMotion.enter.transform(reveal),
                 child: Transform.scale(
-                  scale: 0.55 + 0.45 * Curves.easeOutCubic.transform(reveal),
+                  scale: 0.55 + 0.45 * AppMotion.enter.transform(reveal),
                   child: AnimatedBuilder(
                     animation: _loop,
                     builder: (context, _) => CustomPaint(

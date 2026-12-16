@@ -5,6 +5,7 @@ import 'package:flutter/material.dart' show Material, MaterialType;
 import 'package:flutter/services.dart';
 import 'package:share_plus/share_plus.dart';
 
+import '../../ui/spinner.dart';
 import '../../core/config.dart';
 import '../../core/i18n/i18n.dart';
 import '../../ui/haptics.dart';
@@ -242,7 +243,7 @@ class _VerseSheetState extends State<VerseSheet> {
               child: Container(
                 width: 36,
                 height: 5,
-                decoration: BoxDecoration(color: c.opaqueSeparator, borderRadius: BorderRadius.circular(99)),
+                decoration: BoxDecoration(color: c.opaqueSeparator, borderRadius: BorderRadius.circular(AppRadius.pill)),
               ),
             ),
           ),
@@ -386,7 +387,7 @@ class _Preview extends StatelessWidget {
                     ),
                   );
                 }
-                return Center(child: CupertinoActivityIndicator(color: AppPalette.light.secondaryLabel));
+                return Center(child: AppSpinner(color: AppPalette.light.secondaryLabel));
               },
             ),
           ),

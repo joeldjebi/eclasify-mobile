@@ -4,12 +4,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:video_player/video_player.dart';
 
+import 'spinner.dart';
 import '../core/player/playback_close.dart';
 import '../core/player/player_controller.dart';
 import '../core/player/video_controller.dart';
 import 'haptics.dart';
 import 'tab_reselect.dart';
 import 'tokens.dart';
+import 'motion.dart';
 import 'widgets.dart';
 import '../core/i18n/i18n.dart';
 
@@ -101,9 +103,9 @@ class AppShell extends ConsumerWidget {
           bottom: bottomInset + tabBarHeight + 6,
           // Apparition et disparition animées (ressort)
           child: AnimatedSwitcher(
-            duration: const Duration(milliseconds: 320),
-            switchInCurve: Curves.easeOutBack,
-            switchOutCurve: Curves.easeIn,
+            duration: AppMotion.move(context, AppMotion.slow),
+            switchInCurve: AppMotion.curve(context, AppMotion.spring),
+            switchOutCurve: AppMotion.exit,
             transitionBuilder: (child, anim) => FadeTransition(
               opacity: anim,
               child: SlideTransition(position: Tween(begin: const Offset(0, 0.6), end: Offset.zero).animate(anim), child: child),
@@ -210,8 +212,8 @@ class _MiniFrameState extends ConsumerState<_MiniFrame> {
         },
         child: AnimatedSlide(
           offset: Offset(0, _dy / AppShell.miniPlayerHeight),
-          duration: Duration(milliseconds: _dy == 0 ? 220 : 0),
-          curve: Curves.easeOutBack,
+          duration: _dy == 0 ? AppMotion.move(context, AppMotion.normal) : Duration.zero,
+          curve: AppMotion.curve(context, AppMotion.spring),
           child: Container(
             height: AppShell.miniPlayerHeight,
             decoration: ShapeDecoration(
@@ -274,7 +276,7 @@ class MiniPlayer extends ConsumerWidget {
               ref.read(playerProvider.notifier).toggle();
             },
             child: now.loading
-                ? const CupertinoActivityIndicator()
+                ? const AppSpinner()
                 : Icon(now.playing ? CupertinoIcons.pause_fill : CupertinoIcons.play_fill,
                     color: c.label, size: 26, semanticLabel: now.playing ? context.l10n.uiPause : context.l10n.uiPlay),
           ),
@@ -375,7 +377,7 @@ class MiniVideoFrame extends StatelessWidget {
     if (!value.isInitialized || value.hasError) {
       return Stack(fit: StackFit.expand, children: [
         WideCover(seed: seed, imageUrl: posterUrl, squareUrl: squareUrl, radius: 0),
-        if (!value.hasError) const Center(child: CupertinoActivityIndicator(color: AppColors.onMedia)),
+        if (!value.hasError) const Center(child: AppSpinner(color: AppColors.onMedia)),
       ]);
     }
     final size = value.size.isEmpty ? const Size(16, 9) : value.size;

@@ -2,6 +2,7 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../ui/spinner.dart';
 import '../../core/api/api_client.dart';
 import '../../core/auth/account_models.dart';
 import '../../core/auth/auth_controller.dart';
@@ -157,7 +158,7 @@ class _RecoverScreenState extends ConsumerState<RecoverScreen> {
                   child: Container(
                     height: 4,
                     decoration: BoxDecoration(
-                        color: i <= _bar ? context.colors.accentText : context.colors.fill, borderRadius: BorderRadius.circular(99)),
+                        color: i <= _bar ? context.colors.accentText : context.colors.fill, borderRadius: BorderRadius.circular(AppRadius.pill)),
                   ),
                 ),
                 if (i < 3) const SizedBox(width: 6),
@@ -170,7 +171,7 @@ class _RecoverScreenState extends ConsumerState<RecoverScreen> {
           ..._body(context),
           if (_error != null) ...[const SizedBox(height: 10), Text(_error!, style: AppText.footnote.tint(context.colors.accentText))],
           if (_busy && (_step == _Step.emailCode || _step == _Step.phoneCode))
-            const Padding(padding: EdgeInsets.only(top: 16), child: CupertinoActivityIndicator()),
+            const Padding(padding: EdgeInsets.only(top: 16), child: AppSpinner()),
         ],
       ),
     );
@@ -194,14 +195,14 @@ class _RecoverScreenState extends ConsumerState<RecoverScreen> {
               placeholderStyle: AppText.callout.tint(context.colors.tertiaryLabel),
               decoration: BoxDecoration(
                   color: context.colors.fill,
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: BorderRadius.circular(AppRadius.md),
                   border: Border.all(color: context.colors.accentText, width: 2)),
             ),
             const SizedBox(height: 18),
             Container(
               width: double.infinity,
               padding: const EdgeInsets.all(14),
-              decoration: BoxDecoration(color: context.colors.secondaryBackground, borderRadius: BorderRadius.circular(14)),
+              decoration: BoxDecoration(color: context.colors.secondaryBackground, borderRadius: BorderRadius.circular(AppRadius.card)),
               child: Text(
                 context.l10n.recoverNoEmail,
                 style: AppText.subheadline.tint(context.colors.secondaryLabel).copyWith(height: 1.5),

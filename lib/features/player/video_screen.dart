@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:video_player/video_player.dart';
 
+import '../../ui/spinner.dart';
 import '../../core/api/catalog.dart';
 import '../../core/api/counts.dart';
 import '../../core/api/models.dart';
@@ -17,6 +18,7 @@ import '../../core/player/video_controller.dart';
 import '../../core/storage/local_store.dart';
 import '../../router.dart';
 import '../../ui/tokens.dart';
+import '../../ui/motion.dart';
 import '../../ui/widgets.dart';
 import '../common/sheets.dart';
 import 'leave_player.dart';
@@ -669,7 +671,7 @@ class _VideoControlsState extends ConsumerState<VideoControls> {
                   IgnorePointer(
                     child: AnimatedOpacity(
                       opacity: _flashSide == 0 ? 0 : 1,
-                      duration: const Duration(milliseconds: 180),
+                      duration: AppMotion.fade(context, AppMotion.fast),
                       child: _SeekRipple(side: _lastFlashSide, seconds: _flashSeconds),
                     ),
                   ),
@@ -677,7 +679,7 @@ class _VideoControlsState extends ConsumerState<VideoControls> {
                     ignoring: !_visible,
                     child: AnimatedOpacity(
                       opacity: _visible ? 1 : 0,
-                      duration: const Duration(milliseconds: 220),
+                      duration: AppMotion.fade(context, AppMotion.normal),
                       child: Stack(
                         fit: StackFit.expand,
                         children: [
@@ -796,7 +798,7 @@ class _PlayButton extends StatelessWidget {
           height: size,
           decoration: const BoxDecoration(color: AppColors.mediaScrimLight, shape: BoxShape.circle),
           child: waiting
-              ? const CupertinoActivityIndicator(color: AppColors.onMedia, radius: 14)
+              ? const AppSpinner(color: AppColors.onMedia, radius: 14)
               : Icon(icon, size: size * 0.55, color: AppColors.onMedia),
         ),
       ),
@@ -821,7 +823,7 @@ class _SpeedBadge extends StatelessWidget {
       onPressed: onTap,
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-        decoration: BoxDecoration(color: AppColors.mediaScrim, borderRadius: BorderRadius.circular(999)),
+        decoration: BoxDecoration(color: AppColors.mediaScrim, borderRadius: BorderRadius.circular(AppRadius.pill)),
         child: Text(PlaybackSpeed.label(speed), maxLines: 1, style: AppText.caption1Emphasized.tint(AppColors.mediaAccent).tabular),
       ),
     ),
@@ -1071,7 +1073,7 @@ class _AudioOnlyPanel extends ConsumerWidget {
                     Container(
                       width: 72,
                       height: 72,
-                      decoration: BoxDecoration(color: AppPalette.dark.accentSoft, borderRadius: BorderRadius.circular(8)),
+                      decoration: BoxDecoration(color: AppPalette.dark.accentSoft, borderRadius: BorderRadius.circular(AppRadius.sm)),
                       child: Icon(CupertinoIcons.headphones, color: AppPalette.dark.accent, size: 34),
                     ),
                     const SizedBox(width: 16),
@@ -1231,7 +1233,7 @@ class _EpisodeRow extends StatelessWidget {
           child: Row(
             children: [
               ClipRRect(
-                borderRadius: BorderRadius.circular(6),
+                borderRadius: BorderRadius.circular(AppRadius.xs),
                 child: Container(
                   width: 112,
                   height: 63,

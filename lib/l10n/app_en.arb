@@ -1016,5 +1016,8 @@
   "prayerNotificationBody": "Tap to see your request.",
   "prayerInAppNoticeView": "View",
   "prayerClose": "Close",
-  "prayerNotificationTitleNoName": "Your church prayed for you 🙏"
+  "prayerNotificationTitleNoName": "Your church prayed for you 🙏",
+  "profileBlurAuto": "Display: automatic",
+  "profileBlurLight": "Light mode on (no blur)",
+  "profileBlurFull": "Blur always on"
 }

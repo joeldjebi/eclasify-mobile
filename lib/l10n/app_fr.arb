@@ -2303,5 +2303,8 @@
   "prayerNotificationBody": "Touchez pour voir votre demande.",
   "prayerInAppNoticeView": "Voir",
   "prayerClose": "Fermer",
-  "prayerNotificationTitleNoName": "Votre église a prié pour vous 🙏"
+  "prayerNotificationTitleNoName": "Votre église a prié pour vous 🙏",
+  "profileBlurAuto": "Affichage : automatique",
+  "profileBlurLight": "Mode léger activé (sans flou)",
+  "profileBlurFull": "Flou toujours actif"
 }

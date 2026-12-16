@@ -1,6 +1,7 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../ui/spinner.dart';
 import '../../core/api/friendly_errors.dart';
 import '../../core/auth/auth_controller.dart';
 import '../../core/i18n/i18n.dart';
@@ -9,6 +10,7 @@ import '../../core/prayer/prayer_state.dart';
 import '../../ui/haptics.dart';
 import '../../ui/page.dart';
 import '../../ui/tokens.dart';
+import '../../ui/motion.dart';
 import '../../ui/widgets.dart';
 import '../common/sheets.dart';
 import 'prayer_form_screen.dart';
@@ -104,7 +106,7 @@ class PrayerWallScreen extends ConsumerWidget {
                 );
               },
             ),
-            if (state.loadingMore) const SliverToBoxAdapter(child: Padding(padding: EdgeInsets.all(16), child: CupertinoActivityIndicator())),
+            if (state.loadingMore) const SliverToBoxAdapter(child: Padding(padding: EdgeInsets.all(16), child: AppSpinner())),
           ],
         ],
       ),
@@ -309,7 +311,7 @@ class _PrayButton extends StatelessWidget {
         minimumSize: const Size(44, 44),
         onPressed: on ? null : onTap,
         child: AnimatedContainer(
-          duration: const Duration(milliseconds: 180),
+          duration: AppMotion.fade(context, AppMotion.fast),
           constraints: const BoxConstraints(minHeight: 36),
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
           alignment: Alignment.center,

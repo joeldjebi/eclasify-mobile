@@ -2,6 +2,7 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../ui/spinner.dart';
 import '../../core/api/api_client.dart' show ApiException;
 import '../../core/api/comments.dart';
 import '../../core/api/models.dart';
@@ -9,6 +10,7 @@ import '../../core/auth/auth_controller.dart';
 import '../../core/i18n/i18n.dart';
 import '../../ui/haptics.dart';
 import '../../ui/tokens.dart';
+import '../../ui/motion.dart';
 import '../../ui/widgets.dart';
 import '../common/sheets.dart';
 
@@ -413,7 +415,7 @@ class _CommentsSheetState extends ConsumerState<CommentsSheet> {
     final keyboard = MediaQuery.viewInsetsOf(context).bottom;
     return Material(
       color: c.secondaryBackground,
-      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
+      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadius.sheet))),
       clipBehavior: Clip.antiAlias,
       child: Padding(
         padding: EdgeInsets.only(bottom: keyboard),
@@ -436,7 +438,7 @@ class _CommentsSheetState extends ConsumerState<CommentsSheet> {
         Container(
           width: 36,
           height: 5,
-          decoration: BoxDecoration(color: c.opaqueSeparator, borderRadius: BorderRadius.circular(99)),
+          decoration: BoxDecoration(color: c.opaqueSeparator, borderRadius: BorderRadius.circular(AppRadius.pill)),
         ),
         Padding(
           padding: const EdgeInsets.fromLTRB(16, 6, 4, 0),
@@ -500,7 +502,7 @@ class _CommentsSheetState extends ConsumerState<CommentsSheet> {
       return message(CupertinoIcons.chat_bubble_2, context.l10n.commentsSoonTitle, context.l10n.commentsSoonMessage);
     }
     if (_loading && _items.isEmpty) {
-      return ListView(controller: scroll, children: const [SizedBox(height: 60), CupertinoActivityIndicator()]);
+      return ListView(controller: scroll, children: const [SizedBox(height: 60), AppSpinner()]);
     }
     if (_error != null && _items.isEmpty) {
       return message(
@@ -533,7 +535,7 @@ class _CommentsSheetState extends ConsumerState<CommentsSheet> {
         itemCount: _items.length + (_hasMore ? 1 : 0),
         itemBuilder: (context, i) {
           if (i == _items.length) {
-            return const Padding(padding: EdgeInsets.all(16), child: CupertinoActivityIndicator());
+            return const Padding(padding: EdgeInsets.all(16), child: AppSpinner());
           }
           final item = _items[i];
           final replies = _replies[item.id] ?? const <Comment>[];
@@ -578,7 +580,7 @@ class _CommentsSheetState extends ConsumerState<CommentsSheet> {
             mainAxisSize: MainAxisSize.min,
             children: [
               if (_loadingReplies.contains(item.id))
-                const CupertinoActivityIndicator(radius: 7)
+                const AppSpinner(radius: 7)
               else
                 Icon(open ? CupertinoIcons.chevron_up : CupertinoIcons.chevron_down, size: 13, color: c.accentText),
               const SizedBox(width: 6),
@@ -697,12 +699,12 @@ class _CommentsSheetState extends ConsumerState<CommentsSheet> {
                               minimumSize: const Size(36, 36),
                               onPressed: canSend ? _send : null,
                               child: AnimatedContainer(
-                                duration: const Duration(milliseconds: 160),
+                                duration: AppMotion.fade(context, AppMotion.fast),
                                 width: 32,
                                 height: 32,
                                 decoration: BoxDecoration(color: canSend ? c.accent : c.fill, shape: BoxShape.circle),
                                 child: _sending
-                                    ? CupertinoActivityIndicator(radius: 7, color: c.onAccent)
+                                    ? AppSpinner(radius: 7, color: c.onAccent)
                                     : Icon(
                                         _editing != null ? CupertinoIcons.checkmark : CupertinoIcons.arrow_up,
                                         size: 17,

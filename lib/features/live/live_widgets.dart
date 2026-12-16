@@ -9,6 +9,7 @@ import '../../core/lives/live_models.dart';
 import '../../core/lives/lives_state.dart';
 import '../../core/storage/local_store.dart';
 import '../../ui/tokens.dart';
+import '../../ui/motion.dart';
 import '../../ui/widgets.dart';
 
 /// Ouvre l'écran d'un direct.
@@ -41,7 +42,7 @@ class LiveBadge extends StatefulWidget {
 }
 
 class _LiveBadgeState extends State<LiveBadge> with SingleTickerProviderStateMixin {
-  late final AnimationController _pulse = AnimationController(vsync: this, duration: const Duration(milliseconds: 1100));
+  late final AnimationController _pulse = AnimationController(vsync: this, duration: AppMotion.pulsePeriod);
 
   @override
   void didChangeDependencies() {

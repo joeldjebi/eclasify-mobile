@@ -1,9 +1,9 @@
-import 'dart:ui' show ImageFilter;
-
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 
+import 'adaptive_blur.dart';
 import 'logo_refresh.dart';
+import 'motion.dart';
 import 'tab_reselect.dart';
 import 'tokens.dart';
 import '../core/i18n/i18n.dart';
@@ -51,7 +51,7 @@ class LargeTitlePage extends StatelessWidget {
             trailing: trailing,
             leading: leading,
             previousPageTitle: previousPageTitle,
-            backgroundColor: c.chrome,
+            backgroundColor: AdaptiveBlur.barColor(context, c.chrome, c.background),
             border: Border(bottom: BorderSide(color: c.separator, width: 0.5)),
             transitionBetweenRoutes: false,
             bottom: bottom,
@@ -145,22 +145,18 @@ class _ChannelPageState extends State<ChannelPage> {
           left: 0,
           right: 0,
           top: 0,
-          child: AnimatedContainer(
-            duration: const Duration(milliseconds: 200),
-            child: Stack(children: [
+          child: Stack(children: [
               Positioned.fill(
                 child: AnimatedOpacity(
                   opacity: _collapsed ? 1 : 0,
-                  duration: const Duration(milliseconds: 200),
+                  duration: AppMotion.fade(context, AppMotion.normal),
                   child: ClipRect(
-                    child: BackdropFilter(
-                      filter: ImageFilter.blur(sigmaX: 24, sigmaY: 24),
-                      child: DecoratedBox(
-                        decoration: BoxDecoration(
-                          color: c.chrome,
-                          border: Border(bottom: BorderSide(color: c.separator, width: 0.5)),
-                        ),
+                    child: AdaptiveBlur(
+                      decoration: (fill) => BoxDecoration(
+                        color: fill,
+                        border: Border(bottom: BorderSide(color: c.separator, width: 0.5)),
                       ),
+                      child: const SizedBox.expand(),
                     ),
                   ),
                 ),
@@ -184,7 +180,7 @@ class _ChannelPageState extends State<ChannelPage> {
                       Expanded(
                         child: AnimatedOpacity(
                           opacity: _collapsed ? 1 : 0,
-                          duration: const Duration(milliseconds: 200),
+                          duration: AppMotion.fade(context, AppMotion.normal),
                           child: Text(widget.title,
                               maxLines: 1, overflow: TextOverflow.ellipsis, textAlign: TextAlign.center, style: AppText.headline),
                         ),
@@ -195,7 +191,6 @@ class _ChannelPageState extends State<ChannelPage> {
                 ),
               ),
             ]),
-          ),
         ),
       ]),
     );
@@ -320,7 +315,7 @@ class _FixedHeaderPageState extends State<FixedHeaderPage> {
           if (widget.tabs != null) KeyedSubtree(key: FixedHeaderPage.tabsKey, child: widget.tabs!),
           AnimatedOpacity(
             opacity: _scrolled ? 1 : 0,
-            duration: const Duration(milliseconds: 150),
+            duration: AppMotion.fade(context, AppMotion.fast),
             child: Container(height: 0.5, color: c.separator),
           ),
           Expanded(
