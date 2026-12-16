@@ -14,7 +14,7 @@ import 'seed_models.dart';
 
 /// Attente de la confirmation du paiement FineoPay.
 ///
-/// Le fidèle paie sur la page FineoPay (navigateur intégré). Cet écran interroge le statut de la
+/// Le fidèle paie sur la page FineoPay (Safari sur iOS, navigateur intégré ailleurs). Cet écran interroge le statut de la
 /// semence toutes les 3 secondes (et dès le retour dans l'app), puis ouvre l'écran de résultat.
 /// Ouvert par le lien profond `eclesify://app/seed-return/<id>` (retour de la page de paiement),
 /// il n'a que l'identifiant : [seed] est alors chargé depuis l'API.
@@ -194,7 +194,7 @@ class _SeedPendingScreenState extends ConsumerState<SeedPendingScreen> with Widg
             if (seed?.paymentUrl != null)
               SecondaryButton(
                 label: l10n.seedReopenPayment,
-                onPressed: () => launchUrl(Uri.parse(seed!.paymentUrl!), mode: LaunchMode.inAppBrowserView),
+                onPressed: () => launchUrl(Uri.parse(seed!.paymentUrl!), mode: seedPaymentLaunchMode),
               ),
             CupertinoButton(
               onPressed: () => context.pop(),

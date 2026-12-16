@@ -1,12 +1,22 @@
 import 'dart:convert';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../core/api/models.dart';
 import '../../core/api/payments.dart';
 import '../../core/i18n/i18n.dart';
 import '../../core/storage/local_store.dart';
+
+/// Mode d'ouverture de la page de paiement FineoPay.
+///
+/// Sur iOS, la semence (don volontaire à une église, qui ne débloque aucun contenu) se paie hors de
+/// l'app, dans Safari, comme le demande la règle 3.2.2(iv) de l'App Store ; le retour dans l'app se fait
+/// par le lien profond `eclesify://app/seed-return/<id>`. Ailleurs, navigateur intégré.
+LaunchMode get seedPaymentLaunchMode =>
+    defaultTargetPlatform == TargetPlatform.iOS ? LaunchMode.externalApplication : LaunchMode.inAppBrowserView;
 
 /// Montant au format « 2 000 FCFA » (« 2,000 FCFA » en anglais).
 String formatAmount(int amount, [String symbol = 'FCFA']) =>

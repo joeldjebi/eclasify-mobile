@@ -183,7 +183,7 @@ class _SeedScreenState extends ConsumerState<SeedScreen> {
     );
   }
 
-  /// Crée la semence côté API, ouvre la page de paiement FineoPay dans le navigateur intégré, puis
+  /// Crée la semence côté API, ouvre la page de paiement FineoPay (Safari sur iOS, navigateur intégré ailleurs), puis
   /// attend la confirmation (écran d'attente, ou lien profond eclesify://app/seed-return/ID au retour).
   Future<void> _sow(BuildContext context, Teaching t, Country c, int total) async {
     if (!await requireLogin(context, ref, reason: context.l10n.seedLoginReason)) return;
@@ -200,7 +200,7 @@ class _SeedScreenState extends ConsumerState<SeedScreen> {
       final args = SeedArgs(teaching: t, amount: total, symbol: c.currencySymbol, message: message);
       // Le fidèle paie chez FineoPay ; l'écran d'attente interroge le statut en continu
       router.pushReplacement('/seed-pending', extra: SeedPendingArgs(seed: seed, args: args));
-      await launchUrl(url, mode: LaunchMode.inAppBrowserView);
+      await launchUrl(url, mode: seedPaymentLaunchMode);
     } catch (e) {
       if (!mounted) return;
       setState(() => _busy = false);

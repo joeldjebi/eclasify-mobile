@@ -2,14 +2,17 @@ import 'package:eclesify/core/api/api_client.dart';
 import 'package:eclesify/core/api/payments.dart';
 import 'package:eclesify/core/i18n/i18n.dart';
 import 'package:eclesify/core/storage/local_store.dart';
+import 'package:eclesify/features/seed/seed_models.dart';
 import 'package:eclesify/features/seed/seed_pending_screen.dart';
 import 'package:eclesify/features/seed/seed_result_screen.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import 'fake_payments.dart';
 
@@ -106,6 +109,14 @@ void main() {
     await tester.pump(const Duration(seconds: 1));
     await tester.pumpAndSettle();
     expect(find.text('Merci, votre semence est reçue'), findsOneWidget);
+  });
+
+  test('paiement hors de l’app (Safari) sur iOS, navigateur intégré sur Android', () {
+    addTearDown(() => debugDefaultTargetPlatformOverride = null);
+    debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
+    expect(seedPaymentLaunchMode, LaunchMode.externalApplication);
+    debugDefaultTargetPlatformOverride = TargetPlatform.android;
+    expect(seedPaymentLaunchMode, LaunchMode.inAppBrowserView);
   });
 }
 
