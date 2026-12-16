@@ -5,7 +5,7 @@ import 'package:flutter/foundation.dart' show immutable;
 import 'i18n/i18n.dart';
 
 /// API de production utilisée par défaut.
-const _prodApiUrl = 'https://api.3virgules.online/api/v1';
+const _prodApiUrl = 'https://api.eclesify.com/api/v1';
 
 /// Adresse de l'API.
 /// - par défaut : la production ;
@@ -60,7 +60,7 @@ class StoreLinks {
   /// Annonce de la sortie de l'app, à la place du lien de téléchargement (langue de l'app).
   static String get comingSoon => AppLanguage.l10n.storeComingSoon;
 
-  /// Adresse sans « https:// » ni « / » final (« front.3virgules.online »).
+  /// Adresse sans « https:// » ni « / » final (« eclesify.com »).
   static String displayUrl(String url) => url.replaceFirst(RegExp(r'^https?://'), '').replaceFirst(RegExp(r'/$'), '');
 
   /// Adresse affichée sur l'image (lien de téléchargement, sinon le site).
@@ -101,5 +101,5 @@ const storeLinks = StoreLinks(
   appStoreUrl: null,
   playStoreUrl: null,
   downloadUrl: null,
-  webUrl: 'https://front.3virgules.online',
+  webUrl: 'https://eclesify.com',
 );

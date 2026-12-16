@@ -97,7 +97,7 @@ void main() {
     });
 
     test('adresse du temps réel : même hôte, sans /api/v1, espace /realtime', () {
-      expect(realtimeUrl('https://api.3virgules.online/api/v1'), 'https://api.3virgules.online/realtime');
+      expect(realtimeUrl('https://api.eclesify.com/api/v1'), 'https://api.eclesify.com/realtime');
       expect(realtimeUrl('http://localhost:3000/api/v1/'), 'http://localhost:3000/realtime');
     });
 

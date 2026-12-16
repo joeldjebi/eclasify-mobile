@@ -13,7 +13,7 @@ flutter pub get
 flutter run                     # simulateur iOS ou émulateur Android
 ```
 
-Par défaut, l'app utilise l'API de production : `https://api.3virgules.online/api/v1`.
+Par défaut, l'app utilise l'API de production : `https://api.eclesify.com/api/v1`.
 
 Pour travailler avec l'API lancée sur la machine (`npm run start:dev` dans `eclasify-back`) :
 

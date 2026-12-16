@@ -64,13 +64,13 @@ void main() {
       expect(storeLinks.available, isFalse);
       expect(storeLinks.appStoreUrl, isNull);
       expect(storeLinks.playStoreUrl, isNull);
-      expect(storeLinks.webUrl, 'https://front.3virgules.online');
+      expect(storeLinks.webUrl, 'https://eclesify.com');
       expect(StoreLinks.tagline, 'Écoutez les prédications de vos églises sur Eclesify');
-      expect(storeLinks.imageLine, 'Bientôt sur l’App Store et Google Play · En attendant : front.3virgules.online');
-      expect(storeLinks.imageUrl, 'front.3virgules.online');
+      expect(storeLinks.imageLine, 'Bientôt sur l’App Store et Google Play · En attendant : eclesify.com');
+      expect(storeLinks.imageUrl, 'eclesify.com');
       expect(storeLinks.shareLine,
           'Écoutez les prédications de vos églises sur Eclesify — bientôt sur l’App Store et Google Play. '
-          'En attendant : https://front.3virgules.online');
+          'En attendant : https://eclesify.com');
     });
 
     test('app publiée : « Téléchargez l’app » et les liens des stores', () {
@@ -96,7 +96,7 @@ void main() {
         '«\u00A0Les bontés de l’Éternel ne sont pas épuisées, Ses compassions ne sont pas à leur terme ; '
         'Elles se renouvellent chaque matin. Oh ! que ta fidélité est grande !\u00A0» — Lamentations 3.22-23 (LSG)\n'
         'Écoutez les prédications de vos églises sur Eclesify — bientôt sur l’App Store et Google Play. '
-        'En attendant : https://front.3virgules.online');
+        'En attendant : https://eclesify.com');
   });
 
   group('image du verset', () {
