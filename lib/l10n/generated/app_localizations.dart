@@ -3368,6 +3368,24 @@ abstract class AppLocalizations {
   /// **'{tagline} — téléchargez l’app : {links}'**
   String storeShareAvailable(String tagline, String links);
 
+  /// No description provided for @welcomeSeeAll.
+  ///
+  /// In fr, this message translates to:
+  /// **'Voir tout'**
+  String get welcomeSeeAll;
+
+  /// No description provided for @welcomeAllChurches.
+  ///
+  /// In fr, this message translates to:
+  /// **'Toutes les églises'**
+  String get welcomeAllChurches;
+
+  /// No description provided for @welcomeDone.
+  ///
+  /// In fr, this message translates to:
+  /// **'Terminé'**
+  String get welcomeDone;
+
   /// No description provided for @welcomeSkip.
   ///
   /// In fr, this message translates to:

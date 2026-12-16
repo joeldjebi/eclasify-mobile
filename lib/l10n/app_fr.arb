@@ -1312,6 +1312,9 @@
       }
     }
   },
+  "welcomeSeeAll": "Voir tout",
+  "welcomeAllChurches": "Toutes les églises",
+  "welcomeDone": "Terminé",
   "welcomeSkip": "Passer",
   "welcomeTitle": "Quelles églises voulez-vous suivre ?",
   "welcomeSubtitle": "Vous recevrez leurs nouveaux messages sur votre accueil. Vous pourrez changer à tout moment.",

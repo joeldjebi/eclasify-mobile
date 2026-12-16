@@ -2054,6 +2054,15 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String get welcomeSeeAll => 'Voir tout';
+
+  @override
+  String get welcomeAllChurches => 'Toutes les églises';
+
+  @override
+  String get welcomeDone => 'Terminé';
+
+  @override
   String get welcomeSkip => 'Passer';
 
   @override

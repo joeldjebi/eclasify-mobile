@@ -68,7 +68,11 @@ class _SeedScreenState extends ConsumerState<SeedScreen> {
   }
 
   Widget _form(BuildContext context, Teaching t, Country c) {
-    final amounts = c.suggestedAmounts.isEmpty ? [500, 1000, 2000, 5000] : c.suggestedAmounts;
+    // Seuls les montants compris dans les limites du pays (fixées par le Super Admin) sont proposés
+    final inRange = (c.suggestedAmounts.isEmpty ? [500, 1000, 2000, 5000] : c.suggestedAmounts)
+        .where((a) => a >= c.minAmount && a <= c.maxAmount)
+        .toList();
+    final amounts = inRange.isEmpty ? [c.minAmount] : inRange;
     _amount ??= amounts.length > 2 ? amounts[2] : amounts.first;
     final customValue = int.tryParse(_custom.text.replaceAll(RegExp(r'\D'), ''));
     final total = customValue ?? _amount!;
