@@ -1,4 +1,5 @@
 import 'package:flutter/cupertino.dart';
+import 'package:flutter/material.dart' show Scaffold;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
@@ -24,14 +25,19 @@ class _MySeedsScreenState extends ConsumerState<MySeedsScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final seeds = ref.watch(seedsProvider);
-    final year = DateTime.now().year;
-    final thisYear = seeds.where((s) => s.success && s.at.year == year).toList();
+    // Uniquement le mois en cours (solde et liste)
+    final now = DateTime.now();
+    final seeds = seedsOfMonth(ref.watch(seedsProvider), now);
+    final month = DateFormat.yMMMM(context.intlLocale).format(now);
+    final thisYear = seeds.where((s) => s.success).toList();
     final total = thisYear.fold<int>(0, (a, s) => a + s.amount);
     final churches = thisYear.map((s) => s.orgName.split(' · ').first).toSet().length;
     final top = MediaQuery.paddingOf(context).top;
 
-    return ListView(
+    // Fond opaque : sans lui, la page est transparente pendant la transition et se superpose au profil
+    return Scaffold(
+      backgroundColor: context.colors.background,
+      body: ListView(
       padding: EdgeInsets.fromLTRB(16, top + 8, 16, MediaQuery.paddingOf(context).bottom + 16),
       children: [
         Align(
@@ -49,7 +55,7 @@ class _MySeedsScreenState extends ConsumerState<MySeedsScreen> {
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(color: context.colors.accentSoft, borderRadius: BorderRadius.circular(AppRadius.lg)),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(context.l10n.mySeedsTotalYear('$year'), style: AppText.footnote.tint(context.colors.secondaryLabel).tabular),
+            Text(context.l10n.mySeedsTotalMonth(month), style: AppText.footnote.tint(context.colors.secondaryLabel).tabular),
             const SizedBox(height: 4),
             // Grand montant : réduit plutôt que renvoyé à la ligne si le texte est très grand
             FittedBox(
@@ -106,6 +112,7 @@ class _MySeedsScreenState extends ConsumerState<MySeedsScreen> {
         Text(context.l10n.mySeedsDemo,
             textAlign: TextAlign.center, style: AppText.caption1.tint(context.colors.tertiaryLabel)),
       ],
+    ),
     );
   }
 }

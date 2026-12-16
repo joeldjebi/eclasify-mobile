@@ -60,6 +60,15 @@ class SeedRecord {
       );
 }
 
+/// Mois en cours (fuseau de l'appareil) : début inclus, début du mois suivant exclu.
+(DateTime, DateTime) monthBounds(DateTime now) => (DateTime(now.year, now.month), DateTime(now.year, now.month + 1));
+
+/// Semences du mois de [now] seulement.
+List<SeedRecord> seedsOfMonth(List<SeedRecord> all, DateTime now) {
+  final (from, to) = monthBounds(now);
+  return [for (final s in all) if (!s.at.isBefore(from) && s.at.isBefore(to)) s];
+}
+
 class SeedsNotifier extends Notifier<List<SeedRecord>> {
   static const _key = 'eclesify.demoSeeds';
   @override
@@ -80,7 +89,8 @@ class SeedsNotifier extends Notifier<List<SeedRecord>> {
   /// Hors connexion ou sans compte : la copie locale est conservée.
   Future<void> syncFromApi() async {
     try {
-      final items = await ref.read(paymentGatewayProvider).mine();
+      final (from, to) = monthBounds(DateTime.now());
+      final items = await ref.read(paymentGatewayProvider).mine(from: from, to: to);
       state = [
         for (final s in items.where((s) => !s.isPending))
           SeedRecord(

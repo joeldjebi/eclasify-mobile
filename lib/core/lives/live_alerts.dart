@@ -275,7 +275,8 @@ class LiveAlerts {
   /// Ce direct a déjà été annoncé à ce compte.
   bool wasNotified(String liveId) => _readMap(_notifiedKey).containsKey(liveId);
 
-  void _markNotified(String liveId) {
+  /// Note ce direct comme annoncé (notification locale ou push reçu au premier plan).
+  void markNotified(String liveId) {
     final now = _now().millisecondsSinceEpoch;
     // Une semaine de mémoire suffit (un direct ne recommence pas)
     final map = _readMap(_notifiedKey)..removeWhere((_, at) => now - at > const Duration(days: 7).inMilliseconds);
@@ -286,7 +287,7 @@ class LiveAlerts {
   /// Un direct vient de commencer (`live.started`, ou passage à LIVE vu par `live.updated`).
   Future<void> onStarted(LivePublic live) async {
     if (!live.isLive || !enabled || !isFollowed(live) || wasNotified(live.id)) return;
-    _markNotified(live.id);
+    markNotified(live.id);
     if (ref.read(watchingLiveProvider) == live.id) return;
     if (ref.read(appInForegroundProvider)()) {
       ref.read(liveInAppNoticeProvider)(live);

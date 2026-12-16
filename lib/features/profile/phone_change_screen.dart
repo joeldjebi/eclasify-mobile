@@ -59,7 +59,7 @@ class _PhoneChangeScreenState extends ConsumerState<PhoneChangeScreen> {
               label: context.l10n.loginGetCode,
               loading: _busy,
               onPressed: () => _run(() async {
-                final sent = await auth.requestPhoneChange(_country, _phone.text);
+                final sent = await auth.requestPhoneChange(_country, phoneDigits(_phone.text));
                 setState(() => _sent = sent);
               }),
             )
@@ -98,7 +98,7 @@ class _PhoneChangeScreenState extends ConsumerState<PhoneChangeScreen> {
             key: ValueKey(_sent),
             length: _sent!.codeLength,
             onCompleted: (code) => _run(() async {
-              await auth.confirmPhoneChange(_country, _phone.text, code);
+              await auth.confirmPhoneChange(_country, phoneDigits(_phone.text), code);
               if (context.mounted) {
                 showToast(context, context.l10n.phoneChangeConfirmed);
                 context.pop();
@@ -122,7 +122,7 @@ class _PhoneChangeScreenState extends ConsumerState<PhoneChangeScreen> {
                   final result = await context.push<String>('/login-help', extra: CodeHelpArgs(phone: _sentTo, resendAt: _sent?.resendAt));
                   if (result == codeHelpResend) {
                     await _run(() async {
-                      final sent = await auth.requestPhoneChange(_country, _phone.text);
+                      final sent = await auth.requestPhoneChange(_country, phoneDigits(_phone.text));
                       setState(() => _sent = sent);
                     });
                   }

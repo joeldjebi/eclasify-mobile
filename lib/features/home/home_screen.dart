@@ -28,6 +28,7 @@ import '../explore/theme_icons.dart';
 import '../../core/lives/lives_state.dart';
 import '../live/live_widgets.dart';
 import '../profile/avatar.dart';
+import '../push/push_reminder_card.dart';
 import 'needs_section.dart';
 import 'verse_of_the_day.dart';
 import '../impact/impact_widgets.dart';
@@ -316,6 +317,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             SliverToBoxAdapter(child: header),
             // Directs en cours (rangée « En direct ») et à venir, tout en haut du fil
             const SliverToBoxAdapter(child: HomeLiveSections()),
+            // Rappel (tous les 3 jours) tant que les notifications ne sont pas autorisées
+            const SliverToBoxAdapter(child: PushReminderSection()),
             SliverToBoxAdapter(child: chips),
             if (themeSlug != null) ..._themeResults(context, ref, themeSlug) else ..._feed(context, ref, media),
             SliverToBoxAdapter(child: SizedBox(height: MediaQuery.paddingOf(context).bottom + 20)),

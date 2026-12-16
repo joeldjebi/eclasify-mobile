@@ -89,7 +89,7 @@ class _RecoverScreenState extends ConsumerState<RecoverScreen> {
       });
 
   Future<void> _sendSms() => _run(() async {
-        final sent = await _auth.requestCode(_country, _phone.text);
+        final sent = await _auth.requestCode(_country, phoneDigits(_phone.text));
         setState(() {
           _sms = sent;
           _step = _Step.phoneCode;
@@ -101,7 +101,7 @@ class _RecoverScreenState extends ConsumerState<RecoverScreen> {
           email: _emailValue,
           code: _emailCode,
           country: _country,
-          phone: _phone.text,
+          phone: phoneDigits(_phone.text),
           phoneCode: phoneCode,
         );
         if (!mounted) return;

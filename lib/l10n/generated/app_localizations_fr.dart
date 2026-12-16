@@ -134,14 +134,16 @@ class AppLocalizationsFr extends AppLocalizations {
   String get loginResend => 'Renvoyer le code';
 
   @override
+  String get loginCodeTitle => 'Entrez le code';
+
+  @override
+  String get loginEditNumber => 'Modifier';
+
+  @override
   String get loginChangeNumber => 'Changer de numéro';
 
   @override
   String get loginCodeNotReceived => 'Code non reçu ?';
-
-  @override
-  String get loginTerms =>
-      'En continuant, vous acceptez les conditions d’utilisation et la politique de confidentialité d’Eclesify.';
 
   @override
   String get codeHelpResendSms => 'Renvoyer le SMS';
@@ -2790,8 +2792,8 @@ class AppLocalizationsFr extends AppLocalizations {
   String get mySeedsTitle => 'Mes semences';
 
   @override
-  String mySeedsTotalYear(String year) {
-    return 'Total semé en $year';
+  String mySeedsTotalMonth(String month) {
+    return 'Total semé en $month';
   }
 
   @override
@@ -2819,7 +2821,8 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get mySeedsEmpty => 'Vos semences et leurs reçus apparaîtront ici.';
+  String get mySeedsEmpty =>
+      'Aucune semence ce mois-ci. Vos semences du mois et leurs reçus apparaîtront ici.';
 
   @override
   String get mySeedsReceived => 'Reçue';
@@ -4060,4 +4063,36 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get pushDeniedHint =>
       'Les notifications sont désactivées pour Eclesify. Activez-les dans les réglages de votre téléphone.';
+
+  @override
+  String get loginTermsAcceptPrefix => 'J’accepte les ';
+
+  @override
+  String get loginTermsLink => 'conditions générales d’utilisation';
+
+  @override
+  String get loginTermsAnd => ' et la ';
+
+  @override
+  String get loginPrivacyLink => 'politique de confidentialité';
+
+  @override
+  String get profileNotificationsPhone => 'Notifications du téléphone';
+
+  @override
+  String get profileNotificationsOn => 'Autorisées';
+
+  @override
+  String get profileNotificationsOff => 'Désactivées';
+
+  @override
+  String get profileNotificationsOffFooter =>
+      'Les notifications sont désactivées sur ce téléphone : touchez la ligne pour les activer et recevoir les directs, nouveaux messages et annonces de vos églises.';
+
+  @override
+  String get pushReminderBody =>
+      'Activez les notifications pour ne rien manquer des messages et directs de vos églises.';
+
+  @override
+  String get pushReminderEnable => 'Activer';
 }

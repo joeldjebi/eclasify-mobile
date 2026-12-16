@@ -134,14 +134,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get loginResend => 'Resend code';
 
   @override
+  String get loginCodeTitle => 'Enter the code';
+
+  @override
+  String get loginEditNumber => 'Edit';
+
+  @override
   String get loginChangeNumber => 'Change number';
 
   @override
   String get loginCodeNotReceived => 'Didn’t get the code?';
-
-  @override
-  String get loginTerms =>
-      'By continuing, you agree to Eclesify’s terms of use and privacy policy.';
 
   @override
   String get codeHelpResendSms => 'Resend the text';
@@ -2764,8 +2766,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get mySeedsTitle => 'My seeds';
 
   @override
-  String mySeedsTotalYear(String year) {
-    return 'Total sown in $year';
+  String mySeedsTotalMonth(String month) {
+    return 'Total sown in $month';
   }
 
   @override
@@ -2791,7 +2793,8 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get mySeedsEmpty => 'Your seeds and their receipts will appear here.';
+  String get mySeedsEmpty =>
+      'No seeds this month. This month’s seeds and their receipts will appear here.';
 
   @override
   String get mySeedsReceived => 'Received';
@@ -4017,4 +4020,36 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get pushDeniedHint =>
       'Notifications are turned off for Eclesify. Turn them on in your phone settings.';
+
+  @override
+  String get loginTermsAcceptPrefix => 'I accept the ';
+
+  @override
+  String get loginTermsLink => 'terms of use';
+
+  @override
+  String get loginTermsAnd => ' and the ';
+
+  @override
+  String get loginPrivacyLink => 'privacy policy';
+
+  @override
+  String get profileNotificationsPhone => 'Phone notifications';
+
+  @override
+  String get profileNotificationsOn => 'Allowed';
+
+  @override
+  String get profileNotificationsOff => 'Off';
+
+  @override
+  String get profileNotificationsOffFooter =>
+      'Notifications are turned off on this phone: tap the row to turn them on and get lives, new messages and announcements from your churches.';
+
+  @override
+  String get pushReminderBody =>
+      'Turn on notifications so you never miss messages and lives from your churches.';
+
+  @override
+  String get pushReminderEnable => 'Turn on';
 }

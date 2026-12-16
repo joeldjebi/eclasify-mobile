@@ -36,6 +36,7 @@ class ProfileScreen extends ConsumerWidget {
     final mode = ref.watch(themeModeProvider);
     final firstFollow = follows.firstOrNull;
     final playback = ref.watch(playbackOptionsProvider);
+    final notifGranted = ref.watch(pushPermissionProvider);
     final downloadsBytes = ref.watch(downloadsProvider).values.fold<int>(0, (a, d) => a + d.sizeBytes);
 
     Widget toggle(String key) => CupertinoSwitch(
@@ -177,8 +178,19 @@ class ProfileScreen extends ConsumerWidget {
         SliverSection(
           child: InsetGroup(
             header: l10n.profileNotifications,
-            footer: l10n.profileNotificationsFooter,
+            footer: notifGranted == false ? l10n.profileNotificationsOffFooter : l10n.profileNotificationsFooter,
             children: [
+              // État réel : autorisation du téléphone (touché : la demande, ou les réglages du téléphone)
+              InsetRow(
+                key: const Key('profile.notificationsPhone'),
+                icon: notifGranted == false ? CupertinoIcons.bell_slash_fill : CupertinoIcons.bell_fill,
+                iconColor: notifGranted == false ? AppColors.slate : AppColors.green,
+                title: l10n.profileNotificationsPhone,
+                value: notifGranted == null ? null : (notifGranted ? l10n.profileNotificationsOn : l10n.profileNotificationsOff),
+                onTap: notifGranted == null
+                    ? null
+                    : () => notifGranted ? ref.read(pushBackendProvider).openSettings() : ref.read(pushProvider).enableFromSettings(),
+              ),
               InsetRow(
                 icon: CupertinoIcons.bell_fill,
                 iconColor: AppColors.pink,

@@ -2,6 +2,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../api/api_client.dart';
 import '../api/models.dart';
+import '../../ui/code_fields.dart' show phoneDigits;
+import '../config.dart' show sendAcceptTerms;
 import '../i18n/i18n.dart';
 import '../player/downloads.dart';
 import '../push/push_service.dart';
@@ -64,7 +66,7 @@ class AuthController extends AsyncNotifier<Me?> {
 
   /// Étape 1 : envoie le code ; renvoie le numéro (format international) et le délai avant renvoi.
   Future<CodeSent> requestCode(String country, String phone) async {
-    final res = await _api.post<Map<String, dynamic>>('/auth/otp/request', {'country': country, 'phone': phone});
+    final res = await _api.post<Map<String, dynamic>>('/auth/otp/request', {'country': country, 'phone': phoneDigits(phone)});
     return CodeSent.fromJson(res);
   }
 
@@ -73,7 +75,7 @@ class AuthController extends AsyncNotifier<Me?> {
   Future<bool> verifyCode(String country, String phone, String code) async {
     final res = await _api.post<Map<String, dynamic>>(
       '/auth/otp/verify',
-      {'country': country, 'phone': phone, 'code': code},
+      {'country': country, 'phone': phoneDigits(phone), 'code': code, if (sendAcceptTerms) 'acceptTerms': true},
     );
     return _openSession(res);
   }
@@ -133,7 +135,7 @@ class AuthController extends AsyncNotifier<Me?> {
       'email': email,
       'code': code,
       'country': country,
-      'newPhone': phone,
+      'newPhone': phoneDigits(phone),
       'phoneCode': phoneCode,
     });
     return _openSession(res);
@@ -166,12 +168,12 @@ class AuthController extends AsyncNotifier<Me?> {
   }
 
   Future<CodeSent> requestPhoneChange(String country, String phone) async {
-    final res = await _api.post<Map<String, dynamic>>('/auth/me/phone/request', {'country': country, 'phone': phone});
+    final res = await _api.post<Map<String, dynamic>>('/auth/me/phone/request', {'country': country, 'phone': phoneDigits(phone)});
     return CodeSent.fromJson(res);
   }
 
   Future<void> confirmPhoneChange(String country, String phone, String code) async {
-    await _api.post<dynamic>('/auth/me/phone/verify', {'country': country, 'phone': phone, 'code': code});
+    await _api.post<dynamic>('/auth/me/phone/verify', {'country': country, 'phone': phoneDigits(phone), 'code': code});
     state = AsyncData(await _fetchMe());
   }
 

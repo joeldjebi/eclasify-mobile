@@ -23,6 +23,15 @@ String get apiBaseUrl {
   return _prodApiUrl;
 }
 
+/// Envoie `acceptTerms: true` dans POST /auth/otp/verify (case des conditions cochée à l'étape numéro).
+/// L'API (forbidNonWhitelisted) déclare ce champ facultatif dans VerifyOtpDto ; repasser à false
+/// refuserait la connexion si une API plus ancienne ne le connaît pas.
+const sendAcceptTerms = true;
+
+/// Pages web des conditions générales d'utilisation et de la politique de confidentialité.
+final termsUrl = Uri.parse('https://eclesify.com/cgu');
+final privacyUrl = Uri.parse('https://eclesify.com/confidentialite');
+
 /// Liens de téléchargement de l'app et textes d'appel à l'action (image et texte de partage
 /// du verset du jour). Tant que l'app n'est pas publiée, [storeLinks] annonce sa sortie et
 /// renvoie vers le site ; le jour de la publication, il suffit de remplir les liens ici.

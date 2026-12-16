@@ -67,9 +67,10 @@
     }
   },
   "loginResend": "Renvoyer le code",
+  "loginCodeTitle": "Entrez le code",
+  "loginEditNumber": "Modifier",
   "loginChangeNumber": "Changer de numéro",
   "loginCodeNotReceived": "Code non reçu ?",
-  "loginTerms": "En continuant, vous acceptez les conditions d’utilisation et la politique de confidentialité d’Eclesify.",
   "codeHelpResendSms": "Renvoyer le SMS",
   "codeHelpResendFromLogin": "Revenez à l’écran de connexion et demandez un nouveau code",
   "codeHelpAvailableIn": "Disponible dans {time}",
@@ -1756,10 +1757,10 @@
     }
   },
   "mySeedsTitle": "Mes semences",
-  "mySeedsTotalYear": "Total semé en {year}",
-  "@mySeedsTotalYear": {
+  "mySeedsTotalMonth": "Total semé en {month}",
+  "@mySeedsTotalMonth": {
     "placeholders": {
-      "year": {
+      "month": {
         "type": "String"
       }
     }
@@ -1780,7 +1781,7 @@
       }
     }
   },
-  "mySeedsEmpty": "Vos semences et leurs reçus apparaîtront ici.",
+  "mySeedsEmpty": "Aucune semence ce mois-ci. Vos semences du mois et leurs reçus apparaîtront ici.",
   "mySeedsReceived": "Reçue",
   "mySeedsFailed": "Non aboutie",
   "mySeedsDemo": "Vos reçus sont aussi envoyés par e-mail si votre compte a une adresse e-mail.",
@@ -2549,5 +2550,15 @@
   "pushPromptTitle": "Restez proche de votre église",
   "pushPromptBody": "Activez les notifications pour savoir quand vos églises passent en direct, publient un nouveau message ou partagent une annonce. Vous pouvez les désactiver à tout moment dans votre profil.",
   "pushPromptAllow": "Activer les notifications",
-  "pushDeniedHint": "Les notifications sont désactivées pour Eclesify. Activez-les dans les réglages de votre téléphone."
+  "pushDeniedHint": "Les notifications sont désactivées pour Eclesify. Activez-les dans les réglages de votre téléphone.",
+  "loginTermsAcceptPrefix": "J’accepte les ",
+  "loginTermsLink": "conditions générales d’utilisation",
+  "loginTermsAnd": " et la ",
+  "loginPrivacyLink": "politique de confidentialité",
+  "profileNotificationsPhone": "Notifications du téléphone",
+  "profileNotificationsOn": "Autorisées",
+  "profileNotificationsOff": "Désactivées",
+  "profileNotificationsOffFooter": "Les notifications sont désactivées sur ce téléphone : touchez la ligne pour les activer et recevoir les directs, nouveaux messages et annonces de vos églises.",
+  "pushReminderBody": "Activez les notifications pour ne rien manquer des messages et directs de vos églises.",
+  "pushReminderEnable": "Activer"
 }

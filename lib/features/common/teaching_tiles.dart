@@ -438,22 +438,54 @@ class RankCard extends ConsumerWidget {
 
 /// Ministère en cercle, avec badge vérifié.
 class OrgCircle extends StatelessWidget {
-  const OrgCircle({super.key, required this.org, this.size = 72});
+  const OrgCircle({super.key, required this.org, this.size = 88});
   final OrgSummary org;
   final double size;
 
   @override
-  Widget build(BuildContext context) => Pressable(
-        onTap: () => context.openOrg(org.slug),
-        child: SizedBox(
-          width: size + 16,
-          child: Column(children: [
-            OrgAvatar(seed: org.id, name: org.name, acronym: org.acronym, imageUrl: org.logoUrl, size: size),
-            const SizedBox(height: 6),
-            ChurchTag(org: org, style: AppText.caption1Emphasized),
-          ]),
+  Widget build(BuildContext context) => Semantics(
+    button: true,
+    label: org.name,
+    excludeSemantics: true,
+    child: Pressable(
+      onTap: () => context.openOrg(org.slug),
+      child: SizedBox(
+        width: size + 20,
+        child: Column(
+          children: [
+            OrgAvatar(
+              seed: org.id,
+              name: org.name,
+              acronym: org.acronym,
+              imageUrl: org.logoUrl,
+              size: size,
+            ),
+            const SizedBox(height: 8),
+            // Nom complet sur deux lignes, badge « vérifié » collé au dernier mot
+            Text.rich(
+              TextSpan(
+                children: [
+                  TextSpan(text: org.name),
+                  if (org.verified)
+                    const WidgetSpan(
+                      alignment: PlaceholderAlignment.middle,
+                      child: Padding(
+                        padding: EdgeInsets.only(left: 3),
+                        child: VerifiedBadge(size: 12),
+                      ),
+                    ),
+                ],
+              ),
+              textAlign: TextAlign.center,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: AppText.caption1Emphasized.copyWith(height: 1.25),
+            ),
+          ],
         ),
-      );
+      ),
+    ),
+  );
 }
 
 /// Pasteur en cercle (« Pasteurs à découvrir ») : photo, nom, église.

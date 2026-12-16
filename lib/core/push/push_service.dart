@@ -126,6 +126,16 @@ class PushController {
     await sync();
   }
 
+  /// Les notifications sont-elles autorisées dans les réglages du téléphone ? null si le
+  /// téléphone ne répond pas (état inconnu : ni rappel ni libellé « désactivées »).
+  Future<bool?> permissionGranted() async {
+    try {
+      return await _backend.permissionGranted();
+    } catch (_) {
+      return null;
+    }
+  }
+
   Future<bool> _granted() async {
     try {
       return await _backend.permissionGranted();
@@ -214,6 +224,17 @@ class PushController {
   /// Message reçu au premier plan : notification locale (canal « Annonces »).
   Future<void> onForeground(PushMessage m) async {
     if (!enabled || !m.hasContent) return;
+    // Direct déjà annoncé par une notification locale (même direct) : pas de seconde notification
+    if (m.type == 'live') {
+      final loc = pushLocation(m.route);
+      final id = loc != null && loc.startsWith('/live/') ? loc.substring(6) : null;
+      if (id != null) {
+        final alerts = ref.read(liveAlertsProvider);
+        if (alerts.wasNotified(id)) return;
+        // Le push passe en premier : l'annonce locale du même direct n'aura pas lieu
+        alerts.markNotified(id);
+      }
+    }
     try {
       await _backend.showLocal(
         id: notificationIdFor('push:${m.campaignId ?? '${m.title}|${m.body}'}'),
@@ -253,6 +274,7 @@ class PushController {
     try {
       final ok = available ? await _backend.requestPermission() : await ref.read(liveAlertsProvider).requestPermission(explicit: true);
       if (ok) await sync();
+      await ref.read(pushPermissionProvider.notifier).refresh();
       return ok;
     } catch (_) {
       return false;
@@ -283,12 +305,26 @@ class PushController {
     }
   }
 
-  /// Réglage « Notifications » activé à la main : demande l'autorisation, ou renvoie vers
-  /// les réglages du téléphone si elle a été refusée.
-  Future<void> enableFromSettings() async {
-    await ref.read(prefsProvider).setBool(promptedKey, true);
-    if (await _granted()) return sync();
-    if (!await _requestOs()) showBanner(null, AppLanguage.l10n.pushDeniedHint);
+  /// Réglage « Notifications » activé à la main, ou « Activer » de l'accueil : demande
+  /// l'autorisation du téléphone ; si elle a déjà été refusée (le système ne redemande plus),
+  /// ouvre les réglages de notifications du téléphone. Renvoie true si elles sont autorisées.
+  Future<bool> enableFromSettings() async {
+    final prefs = ref.read(prefsProvider);
+    await prefs.setBool(promptedKey, true);
+    if (await _granted()) {
+      await sync();
+      await ref.read(pushPermissionProvider.notifier).refresh();
+      return true;
+    }
+    final askedBefore = prefs.getBool(LiveAlerts.askedKey) ?? false;
+    if (askedBefore) {
+      // Refusée auparavant : seul le téléphone peut la rétablir (l'état est relu au retour dans l'app)
+      if (!await _backend.openSettings()) showBanner(null, AppLanguage.l10n.pushDeniedHint);
+      return false;
+    }
+    final ok = await _requestOs();
+    if (!ok) showBanner(null, AppLanguage.l10n.pushDeniedHint);
+    return ok;
   }
 
   void dispose() {
@@ -322,3 +358,30 @@ final pushSyncProvider = Provider<void>((ref) {
   });
   ref.listen(appLanguageProvider, (_, _) => c.sync());
 });
+
+/// Autorisation des notifications dans les réglages du téléphone : null tant qu'elle n'est pas
+/// connue, puis true (autorisées) ou false. Relue au retour dans l'app (réglages du téléphone).
+class PushPermissionNotifier extends Notifier<bool?> with WidgetsBindingObserver {
+  @override
+  bool? build() {
+    WidgetsBinding.instance.addObserver(this);
+    ref.onDispose(() => WidgetsBinding.instance.removeObserver(this));
+    Future.microtask(refresh);
+    return null;
+  }
+
+  Future<void> refresh() async {
+    final granted = await ref.read(pushProvider).permissionGranted();
+    if (ref.mounted) state = granted;
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      refresh();
+      ref.read(pushProvider).sync();
+    }
+  }
+}
+
+final pushPermissionProvider = NotifierProvider<PushPermissionNotifier, bool?>(PushPermissionNotifier.new);

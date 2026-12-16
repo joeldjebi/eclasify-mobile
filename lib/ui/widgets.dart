@@ -951,7 +951,7 @@ class InsetRow extends StatelessWidget {
       constraints: const BoxConstraints(minHeight: 48),
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-        child: Row(children: [
+        child: LayoutBuilder(builder: (context, box) => Row(children: [
           if (leading != null) ...[leading!, const SizedBox(width: 12)],
           if (icon != null) ...[
             Container(
@@ -972,9 +972,12 @@ class InsetRow extends StatelessWidget {
                 Text(subtitle!, maxLines: 2, overflow: TextOverflow.ellipsis, style: AppText.footnote.tint(c.secondaryLabel)),
             ]),
           ),
+          // Valeur collée à droite (avant le chevron), comme une cellule iOS ; trop longue, elle est
+          // tronquée à la moitié de la ligne et le titre garde sa place
           if (value != null) ...[
             const SizedBox(width: 8),
-            Flexible(
+            ConstrainedBox(
+              constraints: BoxConstraints(maxWidth: box.maxWidth * 0.5),
               child: Text(value!,
                   maxLines: 1, overflow: TextOverflow.ellipsis, textAlign: TextAlign.end, style: AppText.body.tint(c.secondaryLabel)),
             ),
@@ -984,7 +987,7 @@ class InsetRow extends StatelessWidget {
             const SizedBox(width: 6),
             Icon(CupertinoIcons.chevron_forward, size: 17, color: c.tertiaryLabel),
           ],
-        ]),
+        ])),
       ),
     );
     if (onTap == null) return row;

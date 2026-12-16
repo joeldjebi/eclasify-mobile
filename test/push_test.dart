@@ -39,6 +39,13 @@ class FakePush implements PushBackend {
   @override
   Future<bool> requestPermission() async => granted;
   @override
+  Future<bool> openSettings() async {
+    settingsOpened++;
+    return true;
+  }
+
+  int settingsOpened = 0;
+  @override
   Future<void> ensureChannel() async {}
   @override
   Future<void> showLocal({required int id, required String title, required String body, required String payload}) async =>

@@ -113,10 +113,23 @@ class PaymentGateway {
   /// Statut d'une semence (à interroger après le retour du paiement).
   Future<SeedInfo> status(String id) async => SeedInfo.fromJson(await api.get<Map<String, dynamic>>('/seeds/$id'));
 
-  /// « Mes semences » : les plus récentes d'abord.
-  Future<List<SeedInfo>> mine({int limit = 50}) async {
-    final j = await api.get<Map<String, dynamic>>('/me/seeds', query: {'limit': limit});
-    return (j['items'] as List).map((e) => SeedInfo.fromJson(e as Map<String, dynamic>)).toList();
+  /// « Mes semences » : les plus récentes d'abord. [from] (inclus) et [to] (exclu) limitent à une
+  /// période (le serveur filtre ; toutes les pages de la période sont lues pour un total exact).
+  Future<List<SeedInfo>> mine({int limit = 50, DateTime? from, DateTime? to}) async {
+    final out = <SeedInfo>[];
+    String? cursor;
+    for (var page = 0; page < 20; page++) {
+      final j = await api.get<Map<String, dynamic>>('/me/seeds', query: {
+        'limit': limit,
+        if (from != null) 'from': from.toUtc().toIso8601String(),
+        if (to != null) 'to': to.toUtc().toIso8601String(),
+        'cursor': ?cursor,
+      });
+      out.addAll((j['items'] as List).map((e) => SeedInfo.fromJson(e as Map<String, dynamic>)));
+      cursor = j['nextCursor'] as String?;
+      if (cursor == null || (from == null && to == null)) break;
+    }
+    return out;
   }
 }
 

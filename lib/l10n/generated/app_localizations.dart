@@ -314,6 +314,18 @@ abstract class AppLocalizations {
   /// **'Renvoyer le code'**
   String get loginResend;
 
+  /// No description provided for @loginCodeTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Entrez le code'**
+  String get loginCodeTitle;
+
+  /// No description provided for @loginEditNumber.
+  ///
+  /// In fr, this message translates to:
+  /// **'Modifier'**
+  String get loginEditNumber;
+
   /// No description provided for @loginChangeNumber.
   ///
   /// In fr, this message translates to:
@@ -325,12 +337,6 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Code non reçu ?'**
   String get loginCodeNotReceived;
-
-  /// No description provided for @loginTerms.
-  ///
-  /// In fr, this message translates to:
-  /// **'En continuant, vous acceptez les conditions d’utilisation et la politique de confidentialité d’Eclesify.'**
-  String get loginTerms;
 
   /// No description provided for @codeHelpResendSms.
   ///
@@ -4484,11 +4490,11 @@ abstract class AppLocalizations {
   /// **'Mes semences'**
   String get mySeedsTitle;
 
-  /// No description provided for @mySeedsTotalYear.
+  /// No description provided for @mySeedsTotalMonth.
   ///
   /// In fr, this message translates to:
-  /// **'Total semé en {year}'**
-  String mySeedsTotalYear(String year);
+  /// **'Total semé en {month}'**
+  String mySeedsTotalMonth(String month);
 
   /// No description provided for @mySeedsCount.
   ///
@@ -4505,7 +4511,7 @@ abstract class AppLocalizations {
   /// No description provided for @mySeedsEmpty.
   ///
   /// In fr, this message translates to:
-  /// **'Vos semences et leurs reçus apparaîtront ici.'**
+  /// **'Aucune semence ce mois-ci. Vos semences du mois et leurs reçus apparaîtront ici.'**
   String get mySeedsEmpty;
 
   /// No description provided for @mySeedsReceived.
@@ -6570,6 +6576,66 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Les notifications sont désactivées pour Eclesify. Activez-les dans les réglages de votre téléphone.'**
   String get pushDeniedHint;
+
+  /// No description provided for @loginTermsAcceptPrefix.
+  ///
+  /// In fr, this message translates to:
+  /// **'J’accepte les '**
+  String get loginTermsAcceptPrefix;
+
+  /// No description provided for @loginTermsLink.
+  ///
+  /// In fr, this message translates to:
+  /// **'conditions générales d’utilisation'**
+  String get loginTermsLink;
+
+  /// No description provided for @loginTermsAnd.
+  ///
+  /// In fr, this message translates to:
+  /// **' et la '**
+  String get loginTermsAnd;
+
+  /// No description provided for @loginPrivacyLink.
+  ///
+  /// In fr, this message translates to:
+  /// **'politique de confidentialité'**
+  String get loginPrivacyLink;
+
+  /// No description provided for @profileNotificationsPhone.
+  ///
+  /// In fr, this message translates to:
+  /// **'Notifications du téléphone'**
+  String get profileNotificationsPhone;
+
+  /// No description provided for @profileNotificationsOn.
+  ///
+  /// In fr, this message translates to:
+  /// **'Autorisées'**
+  String get profileNotificationsOn;
+
+  /// No description provided for @profileNotificationsOff.
+  ///
+  /// In fr, this message translates to:
+  /// **'Désactivées'**
+  String get profileNotificationsOff;
+
+  /// No description provided for @profileNotificationsOffFooter.
+  ///
+  /// In fr, this message translates to:
+  /// **'Les notifications sont désactivées sur ce téléphone : touchez la ligne pour les activer et recevoir les directs, nouveaux messages et annonces de vos églises.'**
+  String get profileNotificationsOffFooter;
+
+  /// No description provided for @pushReminderBody.
+  ///
+  /// In fr, this message translates to:
+  /// **'Activez les notifications pour ne rien manquer des messages et directs de vos églises.'**
+  String get pushReminderBody;
+
+  /// No description provided for @pushReminderEnable.
+  ///
+  /// In fr, this message translates to:
+  /// **'Activer'**
+  String get pushReminderEnable;
 }
 
 class _AppLocalizationsDelegate

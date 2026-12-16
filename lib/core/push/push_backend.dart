@@ -7,6 +7,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:package_info_plus/package_info_plus.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../i18n/i18n.dart';
 
@@ -57,6 +58,9 @@ abstract class PushBackend {
 
   /// Demande l'autorisation (iOS, Android 13+) et enregistre le téléphone auprès d'APNs.
   Future<bool> requestPermission();
+
+  /// Ouvre les réglages de notifications du téléphone pour Eclesify ; false si impossible.
+  Future<bool> openSettings();
 
   /// Crée le canal Android « Annonces » (sans effet ailleurs).
   Future<void> ensureChannel();
@@ -145,12 +149,10 @@ class FirebasePushBackend implements PushBackend {
 
   @override
   Future<bool> permissionGranted() async {
-    try {
-      final ios = _local.resolvePlatformSpecificImplementation<IOSFlutterLocalNotificationsPlugin>();
-      if (ios != null) return (await ios.checkPermissions())?.isEnabled ?? false;
-      final android = _local.resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>();
-      if (android != null) return await android.areNotificationsEnabled() ?? false;
-    } catch (_) {}
+    final ios = _local.resolvePlatformSpecificImplementation<IOSFlutterLocalNotificationsPlugin>();
+    if (ios != null) return (await ios.checkPermissions())?.isEnabled ?? false;
+    final android = _local.resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>();
+    if (android != null) return await android.areNotificationsEnabled() ?? false;
     return false;
   }
 
@@ -158,6 +160,16 @@ class FirebasePushBackend implements PushBackend {
   Future<bool> requestPermission() async {
     final s = await _fcm.requestPermission(alert: true, badge: false, sound: true);
     return s.authorizationStatus == AuthorizationStatus.authorized || s.authorizationStatus == AuthorizationStatus.provisional;
+  }
+
+  @override
+  Future<bool> openSettings() async {
+    try {
+      if (Platform.isIOS) return await launchUrl(Uri.parse('app-settings:'));
+      return await const MethodChannel('com.eclesify/system').invokeMethod<bool>('openNotificationSettings') ?? false;
+    } catch (_) {
+      return false;
+    }
   }
 
   @override

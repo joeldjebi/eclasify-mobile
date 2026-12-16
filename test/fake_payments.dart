@@ -47,5 +47,5 @@ class FakePaymentGateway extends PaymentGateway {
   }
 
   @override
-  Future<List<SeedInfo>> mine({int limit = 50}) async => mine_;
+  Future<List<SeedInfo>> mine({int limit = 50, DateTime? from, DateTime? to}) async => mine_;
 }
