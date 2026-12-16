@@ -1,25 +1,123 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-/// Demande de semence (montant, moyen de paiement, enseignement et église bénéficiaire).
+import 'api_client.dart';
+
+/// Demande de semence : un message OU un direct, un montant et un mot facultatif.
+/// L'église bénéficiaire est déduite par l'API.
 class SeedRequest {
-  SeedRequest({required this.teachingId, required this.amount, required this.methodCode, this.message});
-  final String teachingId;
+  SeedRequest({this.teachingId, this.liveId, required this.amount, this.message});
+  final String? teachingId;
+  final String? liveId;
   final int amount;
-  final String methodCode;
   final String? message;
+
+  /// Un enseignement « live-ID » désigne un direct (voir liveSeedTarget).
+  factory SeedRequest.forTarget(String targetId, {required int amount, String? message}) =>
+      targetId.startsWith('live-')
+          ? SeedRequest(liveId: targetId.substring(5), amount: amount, message: message)
+          : SeedRequest(teachingId: targetId, amount: amount, message: message);
+
+  Map<String, dynamic> toJson() => {
+        if (teachingId != null) 'teachingId': teachingId,
+        if (liveId != null) 'liveId': liveId,
+        'amount': amount,
+        if (message != null && message!.isNotEmpty) 'message': message,
+        'client': 'app',
+      };
 }
 
-/// Paiement des semences.
+/// Semence telle que l'API la renvoie (`POST /seeds`, `GET /seeds/:id`, `GET /me/seeds`).
+class SeedInfo {
+  SeedInfo({
+    required this.id,
+    required this.reference,
+    required this.status,
+    required this.amount,
+    required this.symbol,
+    required this.createdAt,
+    this.paidAt,
+    this.paymentUrl,
+    required this.targetType,
+    required this.targetId,
+    required this.targetTitle,
+    required this.orgId,
+    required this.orgName,
+    this.branchName,
+    this.receiptNumber,
+  });
+
+  final String id;
+  final String reference;
+
+  /// INITIATED, PENDING, SUCCEEDED, FAILED, EXPIRED ou REFUNDED
+  final String status;
+  final int amount;
+  final String symbol;
+  final DateTime createdAt;
+  final DateTime? paidAt;
+  final String? paymentUrl;
+
+  /// TEACHING, LIVE ou ORGANIZATION
+  final String targetType;
+  final String targetId;
+  final String targetTitle;
+  final String orgId;
+  final String orgName;
+  final String? branchName;
+  final String? receiptNumber;
+
+  bool get isPending => status == 'PENDING' || status == 'INITIATED';
+  bool get isSuccess => status == 'SUCCEEDED';
+  bool get isFailure => !isPending && !isSuccess;
+
+  /// Identifiant à renvoyer à l'écran de semence pour réessayer (« live-ID » pour un direct).
+  String get retryTargetId => targetType == 'LIVE' ? 'live-$targetId' : targetId;
+
+  factory SeedInfo.fromJson(Map<String, dynamic> j) {
+    final target = j['target'] as Map<String, dynamic>;
+    final org = j['organization'] as Map<String, dynamic>;
+    final receipt = j['receipt'] as Map<String, dynamic>?;
+    return SeedInfo(
+      id: j['id'] as String,
+      reference: j['reference'] as String,
+      status: j['status'] as String,
+      amount: (j['amount'] as num).round(),
+      symbol: (j['currencySymbol'] as String?) ?? 'FCFA',
+      createdAt: DateTime.parse(j['createdAt'] as String),
+      paidAt: j['paidAt'] == null ? null : DateTime.parse(j['paidAt'] as String),
+      paymentUrl: j['paymentUrl'] as String?,
+      targetType: target['type'] as String,
+      targetId: target['id'] as String,
+      targetTitle: target['title'] as String,
+      orgId: org['id'] as String,
+      orgName: org['name'] as String,
+      branchName: (j['branch'] as Map<String, dynamic>?)?['name'] as String?,
+      receiptNumber: receipt?['number'] as String?,
+    );
+  }
+}
+
+/// Paiement des semences par FineoPay.
 ///
-/// Sur iOS, la règle 3.2.1(vi) d'Apple impose que le don se fasse hors de l'app : quand l'API
-/// fournira une page de paiement (FineoPay), l'app l'ouvrira dans Safari (SFSafariViewController)
-/// au bénéfice de l'église. En attendant, [checkoutUrl] renvoie null et l'app garde le parcours
-/// actuel (attente simulée de la validation Mobile Money).
+/// Sur iOS, la règle 3.2.1(vi) d'Apple impose que le don se fasse hors de l'app : l'API renvoie
+/// l'adresse de la page de paiement, que l'app ouvre dans le navigateur intégré (Safari) ; la
+/// carte et le mobile money se choisissent là-bas. Aucune donnée de paiement ne passe par l'app.
 class PaymentGateway {
-  /// Lien de la page de paiement sécurisée, ou null tant que l'intégration n'existe pas.
-  // TODO(FineoPay): appeler la route de création de paiement de l'API quand elle existera
-  // (ne pas l'inventer ici) et renvoyer l'URL de paiement qu'elle fournit.
-  Future<Uri?> checkoutUrl(SeedRequest request) async => null;
+  PaymentGateway(this.api);
+  final ApiClient api;
+
+  /// Crée la semence côté API ; la réponse contient `paymentUrl`.
+  Future<SeedInfo> create(SeedRequest request) async =>
+      SeedInfo.fromJson(await api.post<Map<String, dynamic>>('/seeds', request.toJson()));
+
+  /// Statut d'une semence (à interroger après le retour du paiement).
+  Future<SeedInfo> status(String id) async => SeedInfo.fromJson(await api.get<Map<String, dynamic>>('/seeds/$id'));
+
+  /// « Mes semences » : les plus récentes d'abord.
+  Future<List<SeedInfo>> mine({int limit = 50}) async {
+    final j = await api.get<Map<String, dynamic>>('/me/seeds', query: {'limit': limit});
+    return (j['items'] as List).map((e) => SeedInfo.fromJson(e as Map<String, dynamic>)).toList();
+  }
 }
 
-final paymentGatewayProvider = Provider((_) => PaymentGateway());
+final paymentGatewayProvider = Provider((ref) => PaymentGateway(ref.read(apiProvider)));

@@ -33,6 +33,7 @@ import 'features/profile/edit_profile_screen.dart';
 import 'features/profile/my_seeds_screen.dart';
 import 'features/profile/phone_change_screen.dart';
 import 'features/profile/profile_screen.dart';
+import 'core/api/payments.dart';
 import 'features/seed/seed_models.dart';
 import 'features/seed/seed_pending_screen.dart';
 import 'features/seed/seed_result_screen.dart';
@@ -204,11 +205,24 @@ final routerProvider = Provider<GoRouter>((ref) {
         pageBuilder: (_, s) => _sheetPage(
             s, SeedScreen(teachingId: s.pathParameters['teachingId']!, target: s.extra is Teaching ? s.extra as Teaching : null)),
       ),
-      GoRoute(path: '/seed-pending', parentNavigatorKey: _rootKey, builder: (_, s) => SeedPendingScreen(args: s.extra as SeedArgs)),
+      GoRoute(
+        path: '/seed-pending',
+        parentNavigatorKey: _rootKey,
+        builder: (_, s) {
+          final a = s.extra as SeedPendingArgs;
+          return SeedPendingScreen(seedId: a.seed.id, seed: a.seed);
+        },
+      ),
+      // Retour de la page de paiement FineoPay (lien profond eclesify://app/seed-return/<id>) : vérifie le statut
+      GoRoute(
+        path: '/seed-return/:id',
+        parentNavigatorKey: _rootKey,
+        builder: (_, s) => SeedPendingScreen(seedId: s.pathParameters['id']!),
+      ),
       GoRoute(
         path: '/seed-result',
         parentNavigatorKey: _rootKey,
-        builder: (_, s) => SeedResultScreen(args: s.extra as ({SeedArgs args, bool success})),
+        builder: (_, s) => SeedResultScreen(seed: s.extra as SeedInfo),
       ),
       // Demandes de prière : formulaire (feuille plein écran), mes demandes, détail, mur de prière
       GoRoute(

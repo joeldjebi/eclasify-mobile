@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
 import '../../core/api/models.dart';
+import '../../core/api/payments.dart';
 import '../../core/i18n/i18n.dart';
 import '../../core/storage/local_store.dart';
 
@@ -11,8 +12,9 @@ import '../../core/storage/local_store.dart';
 String formatAmount(int amount, [String symbol = 'FCFA']) =>
     '${NumberFormat.decimalPattern(AppLanguage.intlLocale).format(amount).replaceAll(' ', ' ').replaceAll(' ', ' ')} $symbol';
 
+/// Contexte d'une semence en cours : ce que le fidèle a choisi (le moyen de paiement se choisit chez FineoPay).
 class SeedArgs {
-  SeedArgs({required this.teaching, required this.amount, required this.methodName, required this.symbol, this.message});
+  SeedArgs({required this.teaching, required this.amount, this.methodName = '', required this.symbol, this.message});
   final Teaching teaching;
   final int amount;
   final String methodName;
@@ -20,7 +22,14 @@ class SeedArgs {
   final String? message;
 }
 
-/// Semence enregistrée sur le téléphone (mode démonstration, avant FineoPay).
+/// Paramètres de l'écran d'attente : la semence créée (page de paiement déjà ouverte) et son contexte.
+class SeedPendingArgs {
+  SeedPendingArgs({required this.seed, this.args});
+  final SeedInfo seed;
+  final SeedArgs? args;
+}
+
+/// Semence gardée sur le téléphone (copie de « Mes semences » du serveur, lisible hors connexion).
 class SeedRecord {
   SeedRecord({required this.reference, required this.title, required this.orgName, required this.seed, required this.amount, required this.symbol, required this.method, required this.at, required this.success});
   final String reference;
@@ -62,7 +71,34 @@ class SeedsNotifier extends Notifier<List<SeedRecord>> {
 
   void add(SeedRecord r) {
     state = [r, ...state];
-    ref.read(prefsProvider).setString(_key, jsonEncode(state.map((e) => e.toJson()).toList()));
+    _save();
+  }
+
+  void _save() => ref.read(prefsProvider).setString(_key, jsonEncode(state.map((e) => e.toJson()).toList()));
+
+  /// Remplace la copie locale par « Mes semences » du serveur (les paiements encore en attente sont omis).
+  /// Hors connexion ou sans compte : la copie locale est conservée.
+  Future<void> syncFromApi() async {
+    try {
+      final items = await ref.read(paymentGatewayProvider).mine();
+      state = [
+        for (final s in items.where((s) => !s.isPending))
+          SeedRecord(
+            reference: s.receiptNumber ?? s.reference,
+            title: s.targetTitle,
+            orgName: s.branchName == null ? s.orgName : '${s.orgName} · ${s.branchName}',
+            seed: s.orgId,
+            amount: s.amount,
+            symbol: s.symbol,
+            method: 'FineoPay',
+            at: s.paidAt ?? s.createdAt,
+            success: s.isSuccess,
+          ),
+      ];
+      _save();
+    } catch (_) {
+      // Conserve la copie locale
+    }
   }
 }
 

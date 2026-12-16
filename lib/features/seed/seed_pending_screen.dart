@@ -2,55 +2,103 @@ import 'dart:async';
 
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:url_launcher/url_launcher.dart';
 
+import '../../core/api/payments.dart';
 import '../../core/i18n/i18n.dart';
 import '../../ui/tokens.dart';
 import '../../ui/widgets.dart';
 import 'seed_models.dart';
 
-/// Attente de la validation Mobile Money sur le téléphone du fidèle.
-/// Démonstration : le vrai paiement arrivera avec FineoPay ; ici, toucher le téléphone simule la validation.
-class SeedPendingScreen extends StatefulWidget {
-  const SeedPendingScreen({super.key, required this.args});
-  final SeedArgs args;
+/// Attente de la confirmation du paiement FineoPay.
+///
+/// Le fidèle paie sur la page FineoPay (navigateur intégré). Cet écran interroge le statut de la
+/// semence toutes les 3 secondes (et dès le retour dans l'app), puis ouvre l'écran de résultat.
+/// Ouvert par le lien profond `eclesify://app/seed-return/<id>` (retour de la page de paiement),
+/// il n'a que l'identifiant : [seed] est alors chargé depuis l'API.
+class SeedPendingScreen extends ConsumerStatefulWidget {
+  const SeedPendingScreen({super.key, required this.seedId, this.seed, this.pollInterval = const Duration(seconds: 3)});
+  final String seedId;
+  final SeedInfo? seed;
+  final Duration pollInterval;
   @override
-  State<SeedPendingScreen> createState() => _SeedPendingScreenState();
+  ConsumerState<SeedPendingScreen> createState() => _SeedPendingScreenState();
 }
 
-class _SeedPendingScreenState extends State<SeedPendingScreen> {
-  static const _limit = Duration(minutes: 2);
-  late final Timer _timer;
-  Duration _left = _limit;
+class _SeedPendingScreenState extends ConsumerState<SeedPendingScreen> with WidgetsBindingObserver {
+  /// Au-delà (3 minutes), on arrête d'interroger : le fidèle peut vérifier à la main.
+  static const _maxPolls = 60;
+  Timer? _timer;
+  SeedInfo? _seed;
+  int _polls = 0;
+  bool _checking = false;
+  bool _gaveUp = false;
 
   @override
   void initState() {
     super.initState();
-    _timer = Timer.periodic(const Duration(seconds: 1), (_) {
-      setState(() => _left -= const Duration(seconds: 1));
-      if (_left <= Duration.zero) _finish(false);
-    });
+    _seed = widget.seed;
+    WidgetsBinding.instance.addObserver(this);
+    _check();
+    _timer = Timer.periodic(widget.pollInterval, (_) => _check());
   }
 
   @override
   void dispose() {
-    _timer.cancel();
+    WidgetsBinding.instance.removeObserver(this);
+    _timer?.cancel();
     super.dispose();
   }
 
-  void _finish(bool success) {
-    _timer.cancel();
-    context.pushReplacement('/seed-result', extra: (args: widget.args, success: success));
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    // Retour de la page de paiement (navigateur fermé) : on vérifie tout de suite
+    if (state == AppLifecycleState.resumed) _check(force: true);
+  }
+
+  Future<void> _check({bool force = false}) async {
+    if (_checking || (_gaveUp && !force)) return;
+    _checking = true;
+    try {
+      final s = await ref.read(paymentGatewayProvider).status(widget.seedId);
+      if (!mounted) return;
+      if (!s.isPending) {
+        _timer?.cancel();
+        context.pushReplacement('/seed-result', extra: s);
+        return;
+      }
+      setState(() => _seed = s);
+    } catch (_) {
+      // Réseau coupé ou erreur passagère : on réessaiera au prochain passage
+    } finally {
+      _checking = false;
+    }
+    if (mounted && ++_polls >= _maxPolls && !_gaveUp) {
+      _timer?.cancel();
+      setState(() => _gaveUp = true);
+    }
+  }
+
+  void _checkAgain() {
+    setState(() {
+      _gaveUp = false;
+      _polls = 0;
+    });
+    _timer?.cancel();
+    _timer = Timer.periodic(widget.pollInterval, (_) => _check());
+    _check(force: true);
   }
 
   @override
   Widget build(BuildContext context) {
-    final a = widget.args;
+    final seed = _seed;
     final l10n = context.l10n;
     final steps = [
-      (l10n.seedStepRequestSent(a.methodName), 'done'),
-      (l10n.seedStepConfirmCode, 'current'),
-      (l10n.seedStepReceiptSms, 'todo'),
+      (l10n.seedStepPageOpened, 'done'),
+      (l10n.seedStepPayOnPage, 'current'),
+      (l10n.seedStepReceipt, 'todo'),
     ];
     return Scaffold(
       backgroundColor: context.colors.background,
@@ -62,55 +110,43 @@ class _SeedPendingScreenState extends State<SeedPendingScreen> {
               constraints: const BoxConstraints(minHeight: 40),
               child: Row(children: [
                 Expanded(child: Text(l10n.seedTitle, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.subheadlineEmphasized)),
-                const SizedBox(width: 12),
-                Flexible(
-                  child: Text(l10n.seedStepOf(2, 2),
-                      maxLines: 1, overflow: TextOverflow.ellipsis, textAlign: TextAlign.end, style: AppText.footnote.tint(context.colors.secondaryLabel).tabular),
-                ),
               ]),
             ),
-            const _DemoBanner(),
             const SizedBox(height: 24),
             Center(
-              child: Semantics(
-                button: true,
-                label: l10n.seedSimulateConfirm,
-                child: GestureDetector(
-                  onTap: () => _finish(true),
+              child: Container(
+                width: 150,
+                height: 150,
+                decoration: BoxDecoration(color: context.colors.accent.withValues(alpha: 0.08), shape: BoxShape.circle),
+                alignment: Alignment.center,
+                child: Container(
+                  width: 110,
+                  height: 110,
+                  decoration: BoxDecoration(color: context.colors.accent.withValues(alpha: 0.16), shape: BoxShape.circle),
+                  alignment: Alignment.center,
                   child: Container(
-                    width: 150,
-                    height: 150,
-                    decoration: BoxDecoration(color: context.colors.accent.withValues(alpha: 0.08), shape: BoxShape.circle),
-                    alignment: Alignment.center,
-                    child: Container(
-                      width: 110,
-                      height: 110,
-                      decoration: BoxDecoration(color: context.colors.accent.withValues(alpha: 0.16), shape: BoxShape.circle),
-                      alignment: Alignment.center,
-                      child: Container(
-                        width: 72,
-                        height: 72,
-                        decoration: BoxDecoration(color: context.colors.accent, shape: BoxShape.circle),
-                        child: Icon(CupertinoIcons.device_phone_portrait, color: context.colors.onAccent, size: 34),
-                      ),
-                    ),
+                    width: 72,
+                    height: 72,
+                    decoration: BoxDecoration(color: context.colors.accent, shape: BoxShape.circle),
+                    child: Icon(CupertinoIcons.creditcard, color: context.colors.onAccent, size: 34),
                   ),
                 ),
               ),
             ),
             const SizedBox(height: 28),
-            Text(l10n.seedValidateOnPhone,
+            Text(_gaveUp ? l10n.seedStillWaitingTitle : l10n.seedPayTitle,
                 textAlign: TextAlign.center, maxLines: 2, overflow: TextOverflow.ellipsis, style: AppText.title1),
             const SizedBox(height: 10),
-            Text.rich(
-              TextSpan(children: [
-                TextSpan(text: l10n.seedPendingRequestBefore(a.methodName)),
-                TextSpan(text: formatAmount(a.amount, a.symbol), style: AppText.subheadlineEmphasized.tabular),
-                TextSpan(text: l10n.seedPendingRequestAfter),
-              ]),
-              textAlign: TextAlign.center,
-              style: AppText.subheadline.tint(context.colors.secondaryLabel).copyWith(height: 1.5),
-            ),
+            if (seed != null)
+              Text.rich(
+                TextSpan(children: [
+                  TextSpan(text: l10n.seedPayRequestBefore),
+                  TextSpan(text: formatAmount(seed.amount, seed.symbol), style: AppText.subheadlineEmphasized.tabular),
+                  TextSpan(text: l10n.seedPayRequestAfter(seed.orgName)),
+                ]),
+                textAlign: TextAlign.center,
+                style: AppText.subheadline.tint(context.colors.secondaryLabel).copyWith(height: 1.5),
+              ),
             const SizedBox(height: 24),
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
@@ -149,34 +185,24 @@ class _SeedPendingScreenState extends State<SeedPendingScreen> {
               Container(width: 8, height: 8, decoration: BoxDecoration(color: context.colors.accentText, shape: BoxShape.circle)),
               const SizedBox(width: 8),
               Flexible(
-                child: Text(l10n.seedWaiting('${_left.inMinutes}:${(_left.inSeconds % 60).toString().padLeft(2, '0')}'),
-                    style: AppText.footnote.tint(context.colors.secondaryLabel).tabular),
+                child: Text(_gaveUp ? l10n.seedStillWaitingText : l10n.seedWaitingConfirmation,
+                    textAlign: TextAlign.center, style: AppText.footnote.tint(context.colors.secondaryLabel)),
               ),
             ]),
             const Spacer(),
-            SecondaryButton(label: l10n.seedResend, onPressed: () => setState(() => _left = _limit)),
+            if (_gaveUp) PrimaryButton(label: l10n.seedCheckAgain, onPressed: _checkAgain),
+            if (seed?.paymentUrl != null)
+              SecondaryButton(
+                label: l10n.seedReopenPayment,
+                onPressed: () => launchUrl(Uri.parse(seed!.paymentUrl!), mode: LaunchMode.inAppBrowserView),
+              ),
             CupertinoButton(
               onPressed: () => context.pop(),
-              child: Text(l10n.commonCancel, style: AppText.subheadlineEmphasized.tint(context.colors.secondaryLabel)),
+              child: Text(l10n.commonClose, style: AppText.subheadlineEmphasized.tint(context.colors.secondaryLabel)),
             ),
           ],
         ),
       ),
     );
   }
-}
-
-class _DemoBanner extends StatelessWidget {
-  const _DemoBanner();
-  @override
-  Widget build(BuildContext context) => Container(
-        margin: const EdgeInsets.only(top: 8),
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-        decoration: BoxDecoration(color: context.colors.accentSoft, borderRadius: BorderRadius.circular(10)),
-        child: Text(
-          context.l10n.seedDemoBanner,
-          textAlign: TextAlign.center,
-          style: AppText.caption1.tint(context.colors.accentText),
-        ),
-      );
 }

@@ -4322,77 +4322,11 @@ abstract class AppLocalizations {
   /// **'Commentaires, {count}'**
   String commentsCountSemantics(int count);
 
-  /// No description provided for @seedStepRequestSent.
-  ///
-  /// In fr, this message translates to:
-  /// **'Demande envoyée à {method}'**
-  String seedStepRequestSent(String method);
-
-  /// No description provided for @seedStepConfirmCode.
-  ///
-  /// In fr, this message translates to:
-  /// **'Confirmez avec votre code secret'**
-  String get seedStepConfirmCode;
-
-  /// No description provided for @seedStepReceiptSms.
-  ///
-  /// In fr, this message translates to:
-  /// **'Reçu envoyé par SMS'**
-  String get seedStepReceiptSms;
-
   /// No description provided for @seedTitle.
   ///
   /// In fr, this message translates to:
   /// **'Semence'**
   String get seedTitle;
-
-  /// No description provided for @seedStepOf.
-  ///
-  /// In fr, this message translates to:
-  /// **'Étape {step} sur {total}'**
-  String seedStepOf(int step, int total);
-
-  /// No description provided for @seedSimulateConfirm.
-  ///
-  /// In fr, this message translates to:
-  /// **'Simuler la confirmation du paiement'**
-  String get seedSimulateConfirm;
-
-  /// No description provided for @seedValidateOnPhone.
-  ///
-  /// In fr, this message translates to:
-  /// **'Validez le paiement sur votre téléphone'**
-  String get seedValidateOnPhone;
-
-  /// No description provided for @seedPendingRequestBefore.
-  ///
-  /// In fr, this message translates to:
-  /// **'{method} vous envoie une demande de '**
-  String seedPendingRequestBefore(String method);
-
-  /// No description provided for @seedPendingRequestAfter.
-  ///
-  /// In fr, this message translates to:
-  /// **'. Saisissez votre code secret pour confirmer.'**
-  String get seedPendingRequestAfter;
-
-  /// No description provided for @seedWaiting.
-  ///
-  /// In fr, this message translates to:
-  /// **'En attente de votre confirmation · {time}'**
-  String seedWaiting(String time);
-
-  /// No description provided for @seedResend.
-  ///
-  /// In fr, this message translates to:
-  /// **'Je n’ai rien reçu : renvoyer la demande'**
-  String get seedResend;
-
-  /// No description provided for @seedDemoBanner.
-  ///
-  /// In fr, this message translates to:
-  /// **'Démonstration : aucun paiement réel. Touchez le téléphone pour simuler la validation.'**
-  String get seedDemoBanner;
 
   /// No description provided for @seedReceiptAmount.
   ///
@@ -4411,12 +4345,6 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Pour'**
   String get seedReceiptFor;
-
-  /// No description provided for @seedReceiptMethod.
-  ///
-  /// In fr, this message translates to:
-  /// **'Moyen'**
-  String get seedReceiptMethod;
 
   /// No description provided for @seedReceiptDate.
   ///
@@ -4445,26 +4373,14 @@ abstract class AppLocalizations {
   /// No description provided for @seedSuccessBlessing.
   ///
   /// In fr, this message translates to:
-  /// **'Que Dieu vous bénisse. Un reçu vous a été envoyé par SMS.'**
+  /// **'Que Dieu vous bénisse. Votre reçu est aussi envoyé par e-mail si votre compte a une adresse.'**
   String get seedSuccessBlessing;
-
-  /// No description provided for @seedSuccessDemo.
-  ///
-  /// In fr, this message translates to:
-  /// **'(Démonstration : aucun paiement réel.)'**
-  String get seedSuccessDemo;
 
   /// No description provided for @seedShareReceipt.
   ///
   /// In fr, this message translates to:
   /// **'Partager le reçu'**
   String get seedShareReceipt;
-
-  /// No description provided for @seedShareReceiptSoon.
-  ///
-  /// In fr, this message translates to:
-  /// **'Le partage du reçu arrive avec les paiements réels.'**
-  String get seedShareReceiptSoon;
 
   /// No description provided for @seedResumeListening.
   ///
@@ -4478,12 +4394,6 @@ abstract class AppLocalizations {
   /// **'Votre semence n’est pas encore partie'**
   String get seedFailedTitle;
 
-  /// No description provided for @seedFailedReason.
-  ///
-  /// In fr, this message translates to:
-  /// **'La demande a expiré ou a été refusée par {method}. '**
-  String seedFailedReason(String method);
-
   /// No description provided for @seedFailedNoCharge.
   ///
   /// In fr, this message translates to:
@@ -4493,14 +4403,8 @@ abstract class AppLocalizations {
   /// No description provided for @seedFailedAdvice.
   ///
   /// In fr, this message translates to:
-  /// **'Vérifiez votre solde et que votre téléphone est allumé, puis réessayez. Vous pouvez aussi choisir un autre moyen de paiement.'**
+  /// **'Vérifiez votre solde puis réessayez. Vous pourrez choisir un autre moyen de paiement sur la page FineoPay.'**
   String get seedFailedAdvice;
-
-  /// No description provided for @seedChooseOtherMethod.
-  ///
-  /// In fr, this message translates to:
-  /// **'Choisir un autre moyen'**
-  String get seedChooseOtherMethod;
 
   /// No description provided for @seedDuringLive.
   ///
@@ -4531,12 +4435,6 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Entre {min} et {max}.'**
   String seedAmountRange(String min, String max);
-
-  /// No description provided for @seedPaymentMethod.
-  ///
-  /// In fr, this message translates to:
-  /// **'Moyen de paiement'**
-  String get seedPaymentMethod;
 
   /// No description provided for @seedMessagePlaceholder.
   ///
@@ -4607,7 +4505,7 @@ abstract class AppLocalizations {
   /// No description provided for @mySeedsDemo.
   ///
   /// In fr, this message translates to:
-  /// **'Démonstration : ces semences sont enregistrées sur ce téléphone, sans paiement réel.'**
+  /// **'Vos reçus sont aussi envoyés par e-mail si votre compte a une adresse e-mail.'**
   String get mySeedsDemo;
 
   /// No description provided for @playerHeaderNowPlaying.
@@ -6511,6 +6409,113 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Série « {title} »'**
   String testimonyFromSeries(String title);
+
+  /// No description provided for @seedMethodsAtCheckout.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous choisirez Orange Money, MTN MoMo, Moov, Wave ou votre carte sur la page de paiement sécurisée.'**
+  String get seedMethodsAtCheckout;
+
+  /// No description provided for @seedPaymentUnavailable.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le paiement n’est pas disponible pour le moment. Réessayez dans un instant.'**
+  String get seedPaymentUnavailable;
+
+  /// No description provided for @seedStepPageOpened.
+  ///
+  /// In fr, this message translates to:
+  /// **'Page de paiement ouverte'**
+  String get seedStepPageOpened;
+
+  /// No description provided for @seedStepPayOnPage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Payez sur la page FineoPay'**
+  String get seedStepPayOnPage;
+
+  /// No description provided for @seedStepReceipt.
+  ///
+  /// In fr, this message translates to:
+  /// **'Reçu dans Mes semences'**
+  String get seedStepReceipt;
+
+  /// No description provided for @seedPayTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Terminez votre paiement'**
+  String get seedPayTitle;
+
+  /// No description provided for @seedPayRequestBefore.
+  ///
+  /// In fr, this message translates to:
+  /// **'Payez '**
+  String get seedPayRequestBefore;
+
+  /// No description provided for @seedPayRequestAfter.
+  ///
+  /// In fr, this message translates to:
+  /// **' à {church} sur la page sécurisée de FineoPay, puis revenez ici.'**
+  String seedPayRequestAfter(String church);
+
+  /// No description provided for @seedWaitingConfirmation.
+  ///
+  /// In fr, this message translates to:
+  /// **'En attente de la confirmation du paiement…'**
+  String get seedWaitingConfirmation;
+
+  /// No description provided for @seedStillWaitingTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Toujours en attente'**
+  String get seedStillWaitingTitle;
+
+  /// No description provided for @seedStillWaitingText.
+  ///
+  /// In fr, this message translates to:
+  /// **'FineoPay n’a pas encore confirmé. Si vous avez payé, votre reçu arrivera dans Mes semences.'**
+  String get seedStillWaitingText;
+
+  /// No description provided for @seedCheckAgain.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vérifier maintenant'**
+  String get seedCheckAgain;
+
+  /// No description provided for @seedReopenPayment.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rouvrir la page de paiement'**
+  String get seedReopenPayment;
+
+  /// No description provided for @seedReceiptNumber.
+  ///
+  /// In fr, this message translates to:
+  /// **'Reçu n°'**
+  String get seedReceiptNumber;
+
+  /// No description provided for @seedFailedReason.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le paiement n’a pas abouti. '**
+  String get seedFailedReason;
+
+  /// No description provided for @seedExpiredReason.
+  ///
+  /// In fr, this message translates to:
+  /// **'La demande a expiré. '**
+  String get seedExpiredReason;
+
+  /// No description provided for @seedShareReceiptText.
+  ///
+  /// In fr, this message translates to:
+  /// **'Reçu Eclesify {number} : {amount} pour {church} ({date}).'**
+  String seedShareReceiptText(
+    String number,
+    String amount,
+    String church,
+    String date,
+  );
 }
 
 class _AppLocalizationsDelegate

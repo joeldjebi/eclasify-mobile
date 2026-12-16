@@ -6,6 +6,8 @@ import 'package:eclesify/features/common/teaching_tiles.dart';
 import 'package:eclesify/features/explore/explore_screen.dart';
 import 'package:eclesify/features/profile/delete_account_screen.dart';
 import 'package:eclesify/features/profile/my_seeds_screen.dart';
+import 'package:eclesify/core/api/payments.dart';
+import 'fake_payments.dart';
 import 'package:eclesify/features/seed/seed_models.dart';
 import 'package:eclesify/features/seed/seed_pending_screen.dart';
 import 'package:eclesify/ui/tokens.dart';
@@ -47,7 +49,7 @@ void main() {
 
     SharedPreferences.setMockInitialValues({});
     final prefs = await SharedPreferences.getInstance();
-    final container = ProviderContainer(overrides: [prefsProvider.overrideWithValue(prefs)]);
+    final container = ProviderContainer(overrides: [prefsProvider.overrideWithValue(prefs), paymentGatewayProvider.overrideWithValue(FakePaymentGateway())]);
     addTearDown(container.dispose);
     setup?.call(container);
 
@@ -148,7 +150,21 @@ void main() {
     await pumpScaled(
       tester,
       SeedPendingScreen(
-        args: SeedArgs(teaching: teaching('t-6'), amount: 25000, methodName: 'Orange Money', symbol: 'FCFA'),
+        seedId: 's1',
+        seed: SeedInfo(
+          id: 's1',
+          reference: 'ECL-AB12CD34-EF56GH78',
+          status: 'PENDING',
+          amount: 25000,
+          symbol: 'FCFA',
+          createdAt: DateTime(2026, 12, 21),
+          targetType: 'TEACHING',
+          targetId: 't-6',
+          targetTitle: longTitle,
+          orgId: 'org-1',
+          orgName: longOrg,
+        ),
+        pollInterval: const Duration(days: 1),
       ),
     );
     await expectNoOverflow(tester);

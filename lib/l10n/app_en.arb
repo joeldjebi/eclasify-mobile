@@ -711,42 +711,25 @@
   "commentsReply": "Reply",
   "commentsActions": "Comment actions",
   "commentsCountSemantics": "Comments, {count}",
-  "seedStepRequestSent": "Request sent to {method}",
-  "seedStepConfirmCode": "Confirm with your PIN",
-  "seedStepReceiptSms": "Receipt sent by text message",
   "seedTitle": "Seed",
-  "seedStepOf": "Step {step} of {total}",
-  "seedSimulateConfirm": "Simulate payment confirmation",
-  "seedValidateOnPhone": "Approve the payment on your phone",
-  "seedPendingRequestBefore": "{method} is sending you a request for ",
-  "seedPendingRequestAfter": ". Enter your PIN to confirm.",
-  "seedWaiting": "Waiting for your confirmation · {time}",
-  "seedResend": "Nothing came through? Resend the request",
-  "seedDemoBanner": "Demo: no real payment. Tap the phone to simulate approval.",
   "seedReceiptAmount": "Amount",
   "seedReceiptRecipient": "Recipient",
   "seedReceiptFor": "For",
-  "seedReceiptMethod": "Method",
   "seedReceiptDate": "Date",
   "seedReceiptReference": "Reference",
   "seedReceiptDateTime": "{date} at {time}",
   "seedSuccessTitle": "Thank you, your seed has been received",
-  "seedSuccessBlessing": "God bless you. A receipt has been sent to you by text message.",
-  "seedSuccessDemo": "(Demo: no real payment.)",
+  "seedSuccessBlessing": "God bless you. Your receipt is also sent by email if your account has an email address.",
   "seedShareReceipt": "Share receipt",
-  "seedShareReceiptSoon": "Receipt sharing is coming with real payments.",
   "seedResumeListening": "Back to listening",
   "seedFailedTitle": "Your seed hasn’t gone through yet",
-  "seedFailedReason": "The request expired or was declined by {method}. ",
   "seedFailedNoCharge": "No money has been taken.",
-  "seedFailedAdvice": "Check your balance and that your phone is on, then try again. You can also choose another payment method.",
-  "seedChooseOtherMethod": "Choose another method",
+  "seedFailedAdvice": "Check your balance and try again. You can pick another payment method on the FineoPay page.",
   "seedDuringLive": "Sow a seed during this live",
   "seedForMessage": "Sow a seed for this message",
   "seedAmount": "Amount",
   "seedOtherAmount": "Other amount",
   "seedAmountRange": "Between {min} and {max}.",
-  "seedPaymentMethod": "Payment method",
   "seedMessagePlaceholder": "A word for the preacher (optional)",
   "seedSowAmount": "Sow {amount}",
   "seedLoginReason": "sow a seed",
@@ -758,7 +741,7 @@
   "mySeedsEmpty": "Your seeds and their receipts will appear here.",
   "mySeedsReceived": "Received",
   "mySeedsFailed": "Didn’t go through",
-  "mySeedsDemo": "Demo: these seeds are saved on this phone, with no real payment.",
+  "mySeedsDemo": "Your receipts are also sent by email if your account has an email address.",
   "playerHeaderNowPlaying": "NOW PLAYING",
   "playerHeaderPodcast": "PODCAST",
   "playerHeaderSeries": "SERIES",
@@ -882,7 +865,13 @@
   "prayerTitle": "Request prayer",
   "prayerFormLead": "Share what you’re carrying. Someone from the church will pray for you.",
   "prayerFormTrust": "Your request is only seen by {who}. It is never published without your consent.",
-  "@prayerFormTrust": {"placeholders": {"who": {"type": "String"}}},
+  "@prayerFormTrust": {
+    "placeholders": {
+      "who": {
+        "type": "String"
+      }
+    }
+  },
   "prayerWhoPastor": "the pastor and the church administrators",
   "prayerWhoTeam": "the pastor, the administrators and the church’s prayer team",
   "prayerChurch": "Church",
@@ -893,9 +882,27 @@
   "prayerText": "Your request",
   "prayerTextPlaceholder": "Simply write what you would like to share…",
   "prayerCounter": "{count} / {max}",
-  "@prayerCounter": {"placeholders": {"count": {"type": "int"}, "max": {"type": "int"}}},
+  "@prayerCounter": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
   "prayerCounterSemantics": "{count} of {max} characters",
-  "@prayerCounterSemantics": {"placeholders": {"count": {"type": "int"}, "max": {"type": "int"}}},
+  "@prayerCounterSemantics": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
   "prayerVisibility": "Who can read it?",
   "prayerPastorOnly": "The pastor and administrators",
   "prayerPastorOnlyHint": "The most confidential.",
@@ -913,7 +920,13 @@
   "prayerShareOnWallHint": "A short public version, approved by your church before it appears.",
   "prayerWallText": "Public version",
   "prayerWallTextHint": "Only this text will be published. Edit it freely (up to {max} characters).",
-  "@prayerWallTextHint": {"placeholders": {"max": {"type": "int"}}},
+  "@prayerWallTextHint": {
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
   "prayerWallAnonymous": "Show “Anonymous” instead of my first name",
   "prayerSubmit": "Send my request",
   "prayerSignInTitle": "Sign in to send a request",
@@ -925,7 +938,13 @@
   "prayerErrDailyLimit": "You’ve already sent 3 requests today. You’ll be able to send a new one tomorrow.",
   "prayerSentTitle": "Your request has been sent",
   "prayerSentText": "{church} has received it. You can follow what happens next in “My prayer requests”.",
-  "@prayerSentText": {"placeholders": {"church": {"type": "String"}}},
+  "@prayerSentText": {
+    "placeholders": {
+      "church": {
+        "type": "String"
+      }
+    }
+  },
   "prayerSentWallPending": "Your public version will appear on the wall once the church approves it.",
   "prayerSentMine": "My prayer requests",
   "prayerSentDone": "Done",
@@ -934,7 +953,16 @@
   "prayerDistressLines": "You can also call:",
   "prayerDistressNone": "If you are in danger, call your country’s emergency services or someone you trust right now.",
   "prayerDistressCall": "Call {label}: {phone}",
-  "@prayerDistressCall": {"placeholders": {"label": {"type": "String"}, "phone": {"type": "String"}}},
+  "@prayerDistressCall": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      },
+      "phone": {
+        "type": "String"
+      }
+    }
+  },
   "prayerMineTitle": "My prayer requests",
   "prayerMineLead": "Follow what the church does with your requests. You can delete them at any time.",
   "prayerMineGuestTitle": "Sign in to find your requests",
@@ -946,9 +974,21 @@
   "prayerStatusAnswered": "Answered",
   "prayerStatusClosed": "Closed",
   "prayerPrayedTimes": "{count, plural, =0{Not prayed for yet} =1{Prayed for 1 time} other{Prayed for {count} times}}",
-  "@prayerPrayedTimes": {"placeholders": {"count": {"type": "int"}}},
+  "@prayerPrayedTimes": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "prayerLastPrayed": "Last prayer: {date}",
-  "@prayerLastPrayed": {"placeholders": {"date": {"type": "String"}}},
+  "@prayerLastPrayed": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
   "prayerMarkAnswered": "Mark as answered",
   "prayerCloseRequest": "Close",
   "prayerDelete": "Delete",
@@ -960,19 +1000,37 @@
   "prayerClosedDone": "Request closed.",
   "prayerAnonymousName": "Anonymous",
   "prayerContactLine": "Contact me: {channel}",
-  "@prayerContactLine": {"placeholders": {"channel": {"type": "String"}}},
+  "@prayerContactLine": {
+    "placeholders": {
+      "channel": {
+        "type": "String"
+      }
+    }
+  },
   "prayerChannelCall": "phone call",
   "prayerChannelWhatsapp": "WhatsApp",
   "prayerVisibilityPastor": "Pastor and administrators",
   "prayerVisibilityTeam": "Prayer team",
   "prayerWallLine": "Prayer wall: {status}",
-  "@prayerWallLine": {"placeholders": {"status": {"type": "String"}}},
+  "@prayerWallLine": {
+    "placeholders": {
+      "status": {
+        "type": "String"
+      }
+    }
+  },
   "prayerPostPending": "awaiting approval",
   "prayerPostApproved": "published",
   "prayerPostRejected": "declined",
   "prayerPostHidden": "hidden",
   "prayerReason": "Reason: {reason}",
-  "@prayerReason": {"placeholders": {"reason": {"type": "String"}}},
+  "@prayerReason": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
   "prayerRetention": "Completed requests are automatically deleted 6 months after their last activity.",
   "prayerMineLoadError": "Your requests couldn’t load.",
   "prayerRemoveFromWall": "Remove from the wall",
@@ -986,7 +1044,13 @@
   "prayerPraySemantics": "I’m praying for this request",
   "prayerPrayedSemantics": "You are praying for this request",
   "prayerPrayCount": "{count, plural, =0{Be the first to pray} =1{1 person is praying} other{{count} people are praying}}",
-  "@prayerPrayCount": {"placeholders": {"count": {"type": "int"}}},
+  "@prayerPrayCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "prayerLoginPray": "pray with them",
   "prayerLoginReport": "report a post",
   "prayerLoginRequest": "send a prayer request",
@@ -995,7 +1059,13 @@
   "prayerReportConfirmBody": "Our team will review it. Thank you for looking after the community.",
   "prayerReported": "Thank you, your report has been received.",
   "prayerMoreActions": "Actions for {who}’s post",
-  "@prayerMoreActions": {"placeholders": {"who": {"type": "String"}}},
+  "@prayerMoreActions": {
+    "placeholders": {
+      "who": {
+        "type": "String"
+      }
+    }
+  },
   "prayerOwn": "Your post",
   "prayerOwnPray": "Other believers can pray for you.",
   "prayerRemove": "Remove",
@@ -1009,7 +1079,13 @@
   "prayerFilterMine": "My posts",
   "prayerFilterSemantics": "Filter the prayer wall",
   "prayerForChurch": "For {church}",
-  "@prayerForChurch": {"placeholders": {"church": {"type": "String"}}},
+  "@prayerForChurch": {
+    "placeholders": {
+      "church": {
+        "type": "String"
+      }
+    }
+  },
   "prayerMineEmptyPosts": "No posts yet",
   "prayerMineEmptyPostsText": "Prayers you share on the wall will appear here.",
   "prayerHomeEntry": "Would you like someone to pray for you?",
@@ -1022,7 +1098,13 @@
   "prayerChannelName": "Prayer",
   "prayerChannelDescription": "When your church has prayed for you",
   "prayerNotificationTitle": "{church} prayed for you 🙏",
-  "@prayerNotificationTitle": {"placeholders": {"church": {"type": "String"}}},
+  "@prayerNotificationTitle": {
+    "placeholders": {
+      "church": {
+        "type": "String"
+      }
+    }
+  },
   "prayerNotificationBody": "Tap to see your request.",
   "prayerInAppNoticeView": "View",
   "prayerClose": "Close",
@@ -1166,6 +1248,46 @@
   "@testimonyFromSeries": {
     "placeholders": {
       "title": {
+        "type": "String"
+      }
+    }
+  },
+  "seedMethodsAtCheckout": "You will pick Orange Money, MTN MoMo, Moov, Wave or your card on the secure payment page.",
+  "seedPaymentUnavailable": "Payment isn’t available right now. Please try again in a moment.",
+  "seedStepPageOpened": "Payment page opened",
+  "seedStepPayOnPage": "Pay on the FineoPay page",
+  "seedStepReceipt": "Receipt in My seeds",
+  "seedPayTitle": "Complete your payment",
+  "seedPayRequestBefore": "Pay ",
+  "seedPayRequestAfter": " to {church} on the secure FineoPay page, then come back here.",
+  "@seedPayRequestAfter": {
+    "placeholders": {
+      "church": {
+        "type": "String"
+      }
+    }
+  },
+  "seedWaitingConfirmation": "Waiting for payment confirmation…",
+  "seedStillWaitingTitle": "Still waiting",
+  "seedStillWaitingText": "FineoPay hasn’t confirmed yet. If you paid, your receipt will appear in My seeds.",
+  "seedCheckAgain": "Check now",
+  "seedReopenPayment": "Reopen the payment page",
+  "seedReceiptNumber": "Receipt no.",
+  "seedFailedReason": "The payment didn’t go through. ",
+  "seedExpiredReason": "The request expired. ",
+  "seedShareReceiptText": "Eclesify receipt {number}: {amount} to {church} ({date}).",
+  "@seedShareReceiptText": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      },
+      "church": {
+        "type": "String"
+      },
+      "date": {
         "type": "String"
       }
     }

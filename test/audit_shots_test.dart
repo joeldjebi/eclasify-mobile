@@ -34,7 +34,10 @@ import 'package:eclesify/features/profile/language_sheet.dart';
 import 'package:eclesify/features/profile/my_seeds_screen.dart';
 import 'package:eclesify/features/profile/profile_screen.dart';
 import 'package:eclesify/features/rankings/rankings_screen.dart';
+import 'package:eclesify/core/api/payments.dart';
 import 'package:eclesify/features/seed/seed_models.dart';
+import 'package:eclesify/features/seed/seed_result_screen.dart';
+import 'fake_payments.dart';
 import 'package:eclesify/features/series/series_screen.dart';
 import 'package:eclesify/ui/shell.dart';
 import 'package:eclesify/ui/theme.dart';
@@ -218,6 +221,7 @@ Future<ProviderContainer> _pump(WidgetTester tester, Widget Function() home, Bri
   final list = cfg.empty ? <Teaching>[] : _teachings;
   final container = ProviderContainer(overrides: [
     prefsProvider.overrideWithValue(prefs),
+    paymentGatewayProvider.overrideWithValue(FakePaymentGateway()),
     ...impactOverrides(
       impact: FakeImpactRepository(needsItems: sampleNeeds, featuredItems: [for (final t in list.take(3)) sampleTestimony('tm-${t.id}', teaching: t)]),
       churches: cfg.empty ? [] : [_org],
@@ -409,6 +413,7 @@ void main() {
   shoot('priere_formulaire', () => const PrayerFormScreen(), cfg: _Cfg(me: _awa, prayer: prayer));
   shoot('priere_mes_demandes', () => const MyPrayersScreen(), cfg: _Cfg(me: _awa, prayer: prayer));
   shoot('priere_mur', () => const PrayerWallScreen(), cfg: _Cfg(me: _awa, prayer: prayer));
+  shoot('semence_resultat', () => SeedResultScreen(seed: FakePaymentGateway.seed('SUCCEEDED', amount: 2000)), cfg: _Cfg(me: _awa));
   shoot('semences', () => const Scaffold(body: MySeedsScreen()), cfg: _Cfg(me: _awa), after: (t, c) async {
     c.read(seedsProvider.notifier).add(SeedRecord(
         reference: 'r1', title: 'La croix', orgName: 'Église Source de Vie · Cocody', seed: 'Dîme', amount: 5000, symbol: 'F', method: 'ORANGE_MONEY', at: DateTime.now(), success: true));

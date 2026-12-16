@@ -8,11 +8,22 @@ import '../../ui/tokens.dart';
 import '../../ui/widgets.dart';
 import '../seed/seed_models.dart';
 
-class MySeedsScreen extends ConsumerWidget {
+class MySeedsScreen extends ConsumerStatefulWidget {
   const MySeedsScreen({super.key});
+  @override
+  ConsumerState<MySeedsScreen> createState() => _MySeedsScreenState();
+}
+
+class _MySeedsScreenState extends ConsumerState<MySeedsScreen> {
+  @override
+  void initState() {
+    super.initState();
+    // Reçus du serveur : la copie du téléphone se met à jour (reste telle quelle hors connexion)
+    WidgetsBinding.instance.addPostFrameCallback((_) => ref.read(seedsProvider.notifier).syncFromApi());
+  }
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     final seeds = ref.watch(seedsProvider);
     final year = DateTime.now().year;
     final thisYear = seeds.where((s) => s.success && s.at.year == year).toList();

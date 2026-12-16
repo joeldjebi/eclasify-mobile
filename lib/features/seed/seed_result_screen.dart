@@ -1,69 +1,51 @@
-import 'dart:math';
-
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
+import 'package:share_plus/share_plus.dart';
 
-import '../../core/auth/auth_controller.dart';
+import '../../core/api/payments.dart';
 import '../../core/i18n/i18n.dart';
 import '../../ui/tokens.dart';
 import '../../ui/widgets.dart';
 import 'seed_models.dart';
 
+/// Résultat d'une semence : reçu si le paiement a réussi, sinon message doux avec « Réessayer ».
+/// Reçoit la semence telle que l'API la renvoie (voir SeedPendingScreen).
 class SeedResultScreen extends ConsumerStatefulWidget {
-  const SeedResultScreen({super.key, required this.args});
-  final ({SeedArgs args, bool success}) args;
+  const SeedResultScreen({super.key, required this.seed});
+  final SeedInfo seed;
   @override
   ConsumerState<SeedResultScreen> createState() => _SeedResultScreenState();
 }
 
 class _SeedResultScreenState extends ConsumerState<SeedResultScreen> {
-  late final SeedRecord _record;
-
   @override
   void initState() {
     super.initState();
-    final a = widget.args.args;
-    const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-    final rnd = Random.secure();
-    String part() => List.generate(4, (_) => chars[rnd.nextInt(chars.length)]).join();
-    _record = SeedRecord(
-      reference: 'ECL-${part()}-${part()}',
-      title: a.teaching.title,
-      orgName: '${a.teaching.org.name} · ${a.teaching.branchName}',
-      seed: a.teaching.org.id,
-      amount: a.amount,
-      symbol: a.symbol,
-      method: a.methodName,
-      at: DateTime.now(),
-      success: widget.args.success,
-    );
-    WidgetsBinding.instance.addPostFrameCallback((_) => ref.read(seedsProvider.notifier).add(_record));
+    // « Mes semences » : la copie locale se met à jour avec le reçu du serveur
+    if (widget.seed.isSuccess) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => ref.read(seedsProvider.notifier).syncFromApi());
+    }
   }
 
   @override
   Widget build(BuildContext context) => Scaffold(
         backgroundColor: context.colors.background,
-        body: widget.args.success ? _success(context) : _failure(context),
+        body: widget.seed.isSuccess ? _success(context) : _failure(context),
       );
 
   Widget _success(BuildContext context) {
     final l10n = context.l10n;
-    final phone = ref.watch(meProvider)?.phone;
-    final masked = phone == null || phone.length < 6 ? '' : ' · ${phone.substring(0, phone.length - 8)} •• ${phone.substring(phone.length - 4)}';
+    final seed = widget.seed;
+    final at = (seed.paidAt ?? seed.createdAt).toLocal();
     final rows = [
-      (l10n.seedReceiptAmount, formatAmount(_record.amount, _record.symbol)),
-      (l10n.seedReceiptRecipient, _record.orgName),
-      (l10n.seedReceiptFor, _record.title),
-      (l10n.seedReceiptMethod, '${_record.method}$masked'),
-      (
-        l10n.seedReceiptDate,
-        l10n.seedReceiptDateTime(
-            DateFormat.yMMMd(context.intlLocale).format(_record.at), DateFormat.jm(context.intlLocale).format(_record.at)),
-      ),
-      (l10n.seedReceiptReference, _record.reference),
+      (l10n.seedReceiptAmount, formatAmount(seed.amount, seed.symbol)),
+      (l10n.seedReceiptRecipient, seed.branchName == null ? seed.orgName : '${seed.orgName} · ${seed.branchName}'),
+      (l10n.seedReceiptFor, seed.targetTitle),
+      (l10n.seedReceiptDate, l10n.seedReceiptDateTime(DateFormat.yMMMd(context.intlLocale).format(at), DateFormat.jm(context.intlLocale).format(at))),
+      (l10n.seedReceiptNumber, seed.receiptNumber ?? seed.reference),
     ];
     return Stack(children: [
       Container(
@@ -95,7 +77,6 @@ class _SeedResultScreenState extends ConsumerState<SeedResultScreen> {
             Text(context.l10n.seedSuccessBlessing,
                 textAlign: TextAlign.center, style: AppText.subheadline.tint(context.colors.secondaryLabel).copyWith(height: 1.5)),
             const SizedBox(height: 4),
-            Text(context.l10n.seedSuccessDemo, textAlign: TextAlign.center, style: AppText.caption1.tint(context.colors.accentText)),
             const SizedBox(height: 22),
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
@@ -123,7 +104,9 @@ class _SeedResultScreenState extends ConsumerState<SeedResultScreen> {
             SecondaryButton(
               label: context.l10n.seedShareReceipt,
               icon: CupertinoIcons.share,
-              onPressed: () => showToast(context, context.l10n.seedShareReceiptSoon),
+              onPressed: () => SharePlus.instance.share(ShareParams(
+                text: context.l10n.seedShareReceiptText(rows[4].$2, rows[0].$2, widget.seed.orgName, rows[3].$2),
+              )),
             ),
             const SizedBox(height: 10),
             PrimaryButton(label: context.l10n.seedResumeListening, onPressed: () => context.pop()),
@@ -134,7 +117,8 @@ class _SeedResultScreenState extends ConsumerState<SeedResultScreen> {
   }
 
   Widget _failure(BuildContext context) {
-    final a = widget.args.args;
+    final seed = widget.seed;
+    final expired = seed.status == 'EXPIRED';
     return SafeArea(
       child: FillScrollView(
         padding: const EdgeInsets.fromLTRB(24, 80, 24, 24),
@@ -153,7 +137,7 @@ class _SeedResultScreenState extends ConsumerState<SeedResultScreen> {
           const SizedBox(height: 10),
           Text.rich(
             TextSpan(children: [
-              TextSpan(text: context.l10n.seedFailedReason(a.methodName)),
+              TextSpan(text: expired ? context.l10n.seedExpiredReason : context.l10n.seedFailedReason),
               TextSpan(text: context.l10n.seedFailedNoCharge, style: AppText.subheadlineEmphasized),
             ]),
             textAlign: TextAlign.center,
@@ -169,9 +153,16 @@ class _SeedResultScreenState extends ConsumerState<SeedResultScreen> {
             ),
           ),
           const Spacer(),
-          SecondaryButton(label: context.l10n.seedChooseOtherMethod, onPressed: () => context.pushReplacement('/seed/${a.teaching.id}')),
+          // Un message : retour à son écran de semence ; un direct ou une église : retour à l'écran précédent
+          PrimaryButton(
+            label: context.l10n.commonRetry,
+            onPressed: () => seed.targetType == 'TEACHING' ? context.pushReplacement('/seed/${seed.targetId}') : context.pop(),
+          ),
           const SizedBox(height: 10),
-          PrimaryButton(label: context.l10n.commonRetry, onPressed: () => context.pushReplacement('/seed-pending', extra: a)),
+          CupertinoButton(
+            onPressed: () => context.pop(),
+            child: Text(context.l10n.commonClose, style: AppText.subheadlineEmphasized.tint(context.colors.secondaryLabel)),
+          ),
         ],
       ),
     );

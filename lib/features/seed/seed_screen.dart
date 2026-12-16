@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../../core/api/api_client.dart';
 import '../../core/api/catalog.dart';
 import '../../core/api/models.dart';
 import '../../core/api/payments.dart';
@@ -15,15 +16,6 @@ import '../../ui/motion.dart';
 import '../../ui/widgets.dart';
 import '../common/sheets.dart';
 import 'seed_models.dart';
-
-/// Couleur d'un opérateur (pastille).
-Color methodColor(String code) => switch (code) {
-      'ORANGE_MONEY' => AppColors.orangeMoney,
-      'MTN_MOMO' => AppColors.mtnMomo,
-      'MOOV_MONEY' => AppColors.moovMoney,
-      'WAVE' => AppColors.wave,
-      _ => AppColors.otherOperator,
-    };
 
 final _teachingProvider = FutureProvider.family<Teaching, String>((ref, id) async {
   final playing = ref.read(playerProvider).teaching;
@@ -43,9 +35,9 @@ class SeedScreen extends ConsumerStatefulWidget {
 
 class _SeedScreenState extends ConsumerState<SeedScreen> {
   int? _amount;
-  String? _method;
   final _custom = TextEditingController();
   final _message = TextEditingController();
+  bool _busy = false;
 
   @override
   void dispose() {
@@ -75,21 +67,12 @@ class _SeedScreenState extends ConsumerState<SeedScreen> {
     );
   }
 
-  /// Ordre de la maquette : Orange Money, MTN, Moov, Wave, puis la carte.
-  static const _methodOrder = ['ORANGE_MONEY', 'MTN_MOMO', 'MOOV_MONEY', 'WAVE'];
-  List<PaymentMethodInfo> _sorted(List<PaymentMethodInfo> list) => [...list]..sort((a, b) {
-      int rank(PaymentMethodInfo m) => m.type == 'CARD' ? 100 : (_methodOrder.indexOf(m.code) + 1).clamp(1, 99);
-      return rank(a).compareTo(rank(b));
-    });
-
   Widget _form(BuildContext context, Teaching t, Country c) {
-    final methods = _sorted(c.paymentMethods);
     final amounts = c.suggestedAmounts.isEmpty ? [500, 1000, 2000, 5000] : c.suggestedAmounts;
     _amount ??= amounts.length > 2 ? amounts[2] : amounts.first;
-    _method ??= methods.firstOrNull?.code;
     final customValue = int.tryParse(_custom.text.replaceAll(RegExp(r'\D'), ''));
     final total = customValue ?? _amount!;
-    final valid = total >= c.minAmount && total <= c.maxAmount && _method != null;
+    final valid = total >= c.minAmount && total <= c.maxAmount && !_busy;
 
     return ListView(
       padding: const EdgeInsets.fromLTRB(20, 10, 20, 20),
@@ -168,30 +151,9 @@ class _SeedScreenState extends ConsumerState<SeedScreen> {
             child: Text(context.l10n.seedAmountRange(formatAmount(c.minAmount, c.currencySymbol), formatAmount(c.maxAmount, c.currencySymbol)),
                 style: AppText.caption1.tint(context.colors.accentText).tabular),
           ),
-        const SizedBox(height: 16),
-        _Label(context.l10n.seedPaymentMethod),
-        GridView.count(
-          padding: EdgeInsets.zero,
-          crossAxisCount: 2,
-          shrinkWrap: true,
-          physics: const NeverScrollableScrollPhysics(),
-          mainAxisSpacing: 8,
-          crossAxisSpacing: 8,
-          childAspectRatio: 171 / 46,
-          children: [
-            for (final m in methods)
-              _Choice(
-                selected: _method == m.code,
-                onTap: () => setState(() => _method = m.code),
-                child: Row(children: [
-                  const SizedBox(width: 12),
-                  Container(width: 22, height: 22, decoration: BoxDecoration(color: methodColor(m.code), borderRadius: BorderRadius.circular(AppRadius.xs))),
-                  const SizedBox(width: 8),
-                  Flexible(child: Text(m.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.subheadlineEmphasized)),
-                ]),
-              ),
-          ],
-        ),
+        const SizedBox(height: 12),
+        Text(context.l10n.seedMethodsAtCheckout,
+            style: AppText.footnote.tint(context.colors.secondaryLabel).copyWith(height: 1.4)),
         const SizedBox(height: 16),
         CupertinoTextField(
           controller: _message,
@@ -205,33 +167,7 @@ class _SeedScreenState extends ConsumerState<SeedScreen> {
         const SizedBox(height: 20),
         PrimaryButton(
           label: context.l10n.seedSowAmount(formatAmount(total, c.currencySymbol)),
-          onPressed: !valid
-              ? null
-              : () async {
-                  if (!await requireLogin(context, ref, reason: context.l10n.seedLoginReason)) return;
-                  if (!context.mounted) return;
-                  final method = c.paymentMethods.firstWhere((m) => m.code == _method);
-                  // Page de paiement fournie par l'API : ouverte dans Safari (obligatoire sur iOS)
-                  final checkout = await ref.read(paymentGatewayProvider).checkoutUrl(SeedRequest(
-                        teachingId: t.id,
-                        amount: total,
-                        methodCode: method.code,
-                        message: _message.text.trim().isEmpty ? null : _message.text.trim(),
-                      ));
-                  if (checkout != null) {
-                    await launchUrl(checkout, mode: LaunchMode.inAppBrowserView);
-                    return;
-                  }
-                  if (!context.mounted) return;
-                  context.pushReplacement('/seed-pending',
-                      extra: SeedArgs(
-                        teaching: t,
-                        amount: total,
-                        methodName: method.name,
-                        symbol: c.currencySymbol,
-                        message: _message.text.trim().isEmpty ? null : _message.text.trim(),
-                      ));
-                },
+          onPressed: !valid ? null : () => _sow(context, t, c, total),
         ),
         const SizedBox(height: 10),
         Text(
@@ -241,6 +177,32 @@ class _SeedScreenState extends ConsumerState<SeedScreen> {
         ),
       ],
     );
+  }
+
+  /// Crée la semence côté API, ouvre la page de paiement FineoPay dans le navigateur intégré, puis
+  /// attend la confirmation (écran d'attente, ou lien profond eclesify://app/seed-return/ID au retour).
+  Future<void> _sow(BuildContext context, Teaching t, Country c, int total) async {
+    if (!await requireLogin(context, ref, reason: context.l10n.seedLoginReason)) return;
+    if (!context.mounted) return;
+    final message = _message.text.trim().isEmpty ? null : _message.text.trim();
+    final unavailable = context.l10n.seedPaymentUnavailable;
+    final router = GoRouter.of(context);
+    setState(() => _busy = true);
+    try {
+      final seed = await ref.read(paymentGatewayProvider).create(SeedRequest.forTarget(t.id, amount: total, message: message));
+      final url = seed.paymentUrl == null ? null : Uri.tryParse(seed.paymentUrl!);
+      if (url == null) throw ApiException(unavailable);
+      if (!mounted) return;
+      final args = SeedArgs(teaching: t, amount: total, symbol: c.currencySymbol, message: message);
+      // Le fidèle paie chez FineoPay ; l'écran d'attente interroge le statut en continu
+      router.pushReplacement('/seed-pending', extra: SeedPendingArgs(seed: seed, args: args));
+      await launchUrl(url, mode: LaunchMode.inAppBrowserView);
+    } catch (e) {
+      if (!mounted) return;
+      setState(() => _busy = false);
+      // ignore: use_build_context_synchronously
+      showToast(context, e is ApiException ? e.message : unavailable);
+    }
   }
 }
 

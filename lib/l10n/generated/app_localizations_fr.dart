@@ -2697,50 +2697,7 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String seedStepRequestSent(String method) {
-    return 'Demande envoyée à $method';
-  }
-
-  @override
-  String get seedStepConfirmCode => 'Confirmez avec votre code secret';
-
-  @override
-  String get seedStepReceiptSms => 'Reçu envoyé par SMS';
-
-  @override
   String get seedTitle => 'Semence';
-
-  @override
-  String seedStepOf(int step, int total) {
-    return 'Étape $step sur $total';
-  }
-
-  @override
-  String get seedSimulateConfirm => 'Simuler la confirmation du paiement';
-
-  @override
-  String get seedValidateOnPhone => 'Validez le paiement sur votre téléphone';
-
-  @override
-  String seedPendingRequestBefore(String method) {
-    return '$method vous envoie une demande de ';
-  }
-
-  @override
-  String get seedPendingRequestAfter =>
-      '. Saisissez votre code secret pour confirmer.';
-
-  @override
-  String seedWaiting(String time) {
-    return 'En attente de votre confirmation · $time';
-  }
-
-  @override
-  String get seedResend => 'Je n’ai rien reçu : renvoyer la demande';
-
-  @override
-  String get seedDemoBanner =>
-      'Démonstration : aucun paiement réel. Touchez le téléphone pour simuler la validation.';
 
   @override
   String get seedReceiptAmount => 'Montant';
@@ -2750,9 +2707,6 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get seedReceiptFor => 'Pour';
-
-  @override
-  String get seedReceiptMethod => 'Moyen';
 
   @override
   String get seedReceiptDate => 'Date';
@@ -2770,17 +2724,10 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get seedSuccessBlessing =>
-      'Que Dieu vous bénisse. Un reçu vous a été envoyé par SMS.';
-
-  @override
-  String get seedSuccessDemo => '(Démonstration : aucun paiement réel.)';
+      'Que Dieu vous bénisse. Votre reçu est aussi envoyé par e-mail si votre compte a une adresse.';
 
   @override
   String get seedShareReceipt => 'Partager le reçu';
-
-  @override
-  String get seedShareReceiptSoon =>
-      'Le partage du reçu arrive avec les paiements réels.';
 
   @override
   String get seedResumeListening => 'Reprendre l’écoute';
@@ -2789,19 +2736,11 @@ class AppLocalizationsFr extends AppLocalizations {
   String get seedFailedTitle => 'Votre semence n’est pas encore partie';
 
   @override
-  String seedFailedReason(String method) {
-    return 'La demande a expiré ou a été refusée par $method. ';
-  }
-
-  @override
   String get seedFailedNoCharge => 'Aucun montant n’a été débité.';
 
   @override
   String get seedFailedAdvice =>
-      'Vérifiez votre solde et que votre téléphone est allumé, puis réessayez. Vous pouvez aussi choisir un autre moyen de paiement.';
-
-  @override
-  String get seedChooseOtherMethod => 'Choisir un autre moyen';
+      'Vérifiez votre solde puis réessayez. Vous pourrez choisir un autre moyen de paiement sur la page FineoPay.';
 
   @override
   String get seedDuringLive => 'Semer pendant ce direct';
@@ -2819,9 +2758,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String seedAmountRange(String min, String max) {
     return 'Entre $min et $max.';
   }
-
-  @override
-  String get seedPaymentMethod => 'Moyen de paiement';
 
   @override
   String get seedMessagePlaceholder =>
@@ -2883,7 +2819,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get mySeedsDemo =>
-      'Démonstration : ces semences sont enregistrées sur ce téléphone, sans paiement réel.';
+      'Vos reçus sont aussi envoyés par e-mail si votre compte a une adresse e-mail.';
 
   @override
   String get playerHeaderNowPlaying => 'EN LECTURE';
@@ -4028,5 +3964,69 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String testimonyFromSeries(String title) {
     return 'Série « $title »';
+  }
+
+  @override
+  String get seedMethodsAtCheckout =>
+      'Vous choisirez Orange Money, MTN MoMo, Moov, Wave ou votre carte sur la page de paiement sécurisée.';
+
+  @override
+  String get seedPaymentUnavailable =>
+      'Le paiement n’est pas disponible pour le moment. Réessayez dans un instant.';
+
+  @override
+  String get seedStepPageOpened => 'Page de paiement ouverte';
+
+  @override
+  String get seedStepPayOnPage => 'Payez sur la page FineoPay';
+
+  @override
+  String get seedStepReceipt => 'Reçu dans Mes semences';
+
+  @override
+  String get seedPayTitle => 'Terminez votre paiement';
+
+  @override
+  String get seedPayRequestBefore => 'Payez ';
+
+  @override
+  String seedPayRequestAfter(String church) {
+    return ' à $church sur la page sécurisée de FineoPay, puis revenez ici.';
+  }
+
+  @override
+  String get seedWaitingConfirmation =>
+      'En attente de la confirmation du paiement…';
+
+  @override
+  String get seedStillWaitingTitle => 'Toujours en attente';
+
+  @override
+  String get seedStillWaitingText =>
+      'FineoPay n’a pas encore confirmé. Si vous avez payé, votre reçu arrivera dans Mes semences.';
+
+  @override
+  String get seedCheckAgain => 'Vérifier maintenant';
+
+  @override
+  String get seedReopenPayment => 'Rouvrir la page de paiement';
+
+  @override
+  String get seedReceiptNumber => 'Reçu n°';
+
+  @override
+  String get seedFailedReason => 'Le paiement n’a pas abouti. ';
+
+  @override
+  String get seedExpiredReason => 'La demande a expiré. ';
+
+  @override
+  String seedShareReceiptText(
+    String number,
+    String amount,
+    String church,
+    String date,
+  ) {
+    return 'Reçu Eclesify $number : $amount pour $church ($date).';
   }
 }
