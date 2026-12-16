@@ -5,7 +5,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../core/auth/auth_controller.dart';
 import '../../core/i18n/i18n.dart';
-import '../../core/lives/live_alerts.dart';
+import '../../core/push/push_service.dart';
 import '../../core/player/downloads.dart';
 import '../../core/player/hls_playback.dart';
 import '../../core/player/playback_options.dart';
@@ -191,7 +191,7 @@ class ProfileScreen extends ConsumerWidget {
                   onChanged: (on) {
                     ref.read(settingsProvider.notifier).toggle('notifications');
                     // Activé à la main : bon moment pour demander l'autorisation du téléphone
-                    if (on) ref.read(liveAlertsProvider).requestPermission(explicit: true);
+                    if (on) ref.read(pushProvider).enableFromSettings();
                   },
                 ),
               ),

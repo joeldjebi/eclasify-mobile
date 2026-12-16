@@ -314,7 +314,7 @@
   "profileNotifications": "Notifications",
   "profileNotificationsFooter": "Rappel 10 min avant les directs prévus. Sur iPhone, l’annonce « en direct » arrive quand Eclesify est ouverte ou vient d’être quittée.",
   "profileLiveAlerts": "Directs et nouveautés",
-  "profileLiveAlertsSubtitle": "Quand vos églises passent en direct",
+  "profileLiveAlertsSubtitle": "Directs, nouveautés et annonces de vos églises",
   "profileMySeeds": "Mes semences",
   "profileReceipts": "Reçus",
   "profileHelp": "Aide et contact",
@@ -2540,5 +2540,11 @@
         "type": "String"
       }
     }
-  }
+  },
+  "pushChannelName": "Annonces",
+  "pushChannelDescription": "Nouveautés, annonces et invitations de vos églises",
+  "pushPromptTitle": "Restez proche de votre église",
+  "pushPromptBody": "Activez les notifications pour savoir quand vos églises passent en direct, publient un nouveau message ou partagent une annonce. Vous pouvez les désactiver à tout moment dans votre profil.",
+  "pushPromptAllow": "Activer les notifications",
+  "pushDeniedHint": "Les notifications sont désactivées pour Eclesify. Activez-les dans les réglages de votre téléphone."
 }

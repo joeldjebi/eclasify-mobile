@@ -651,7 +651,8 @@ class AppLocalizationsFr extends AppLocalizations {
   String get profileLiveAlerts => 'Directs et nouveautés';
 
   @override
-  String get profileLiveAlertsSubtitle => 'Quand vos églises passent en direct';
+  String get profileLiveAlertsSubtitle =>
+      'Directs, nouveautés et annonces de vos églises';
 
   @override
   String get profileMySeeds => 'Mes semences';
@@ -4029,4 +4030,25 @@ class AppLocalizationsFr extends AppLocalizations {
   ) {
     return 'Reçu Eclesify $number : $amount pour $church ($date).';
   }
+
+  @override
+  String get pushChannelName => 'Annonces';
+
+  @override
+  String get pushChannelDescription =>
+      'Nouveautés, annonces et invitations de vos églises';
+
+  @override
+  String get pushPromptTitle => 'Restez proche de votre église';
+
+  @override
+  String get pushPromptBody =>
+      'Activez les notifications pour savoir quand vos églises passent en direct, publient un nouveau message ou partagent une annonce. Vous pouvez les désactiver à tout moment dans votre profil.';
+
+  @override
+  String get pushPromptAllow => 'Activer les notifications';
+
+  @override
+  String get pushDeniedHint =>
+      'Les notifications sont désactivées pour Eclesify. Activez-les dans les réglages de votre téléphone.';
 }

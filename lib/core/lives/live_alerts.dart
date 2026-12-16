@@ -52,7 +52,8 @@ int reminderNotificationId(String liveId) => notificationIdFor('live.reminder:$l
 String livePayload(String liveId) => '/live/$liveId';
 
 /// Lien d'app qu'une notification peut ouvrir : un direct ou une demande de prière.
-bool isAppLocation(String payload) => payload.startsWith('/live/') || payload.startsWith('/prayers/');
+bool isAppLocation(String payload) =>
+    payload.startsWith('/live/') || payload.startsWith('/prayers/') || payload.startsWith('push:');
 
 /// Accès au système de notifications du téléphone (remplacé par un faux dans les tests).
 abstract class LiveNotificationsBackend {

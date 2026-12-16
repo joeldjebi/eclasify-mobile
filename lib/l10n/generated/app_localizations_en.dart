@@ -652,7 +652,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get profileLiveAlerts => 'Lives and new messages';
 
   @override
-  String get profileLiveAlertsSubtitle => 'When your churches go live';
+  String get profileLiveAlertsSubtitle =>
+      'Lives, news and announcements from your churches';
 
   @override
   String get profileMySeeds => 'My seeds';
@@ -3986,4 +3987,25 @@ class AppLocalizationsEn extends AppLocalizations {
   ) {
     return 'Eclesify receipt $number: $amount to $church ($date).';
   }
+
+  @override
+  String get pushChannelName => 'Announcements';
+
+  @override
+  String get pushChannelDescription =>
+      'News, announcements and invitations from your churches';
+
+  @override
+  String get pushPromptTitle => 'Stay close to your church';
+
+  @override
+  String get pushPromptBody =>
+      'Turn on notifications to know when your churches go live, publish a new message or share an announcement. You can turn them off at any time in your profile.';
+
+  @override
+  String get pushPromptAllow => 'Turn on notifications';
+
+  @override
+  String get pushDeniedHint =>
+      'Notifications are turned off for Eclesify. Turn them on in your phone settings.';
 }

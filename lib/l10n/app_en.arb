@@ -182,7 +182,7 @@
   "profileNotifications": "Notifications",
   "profileNotificationsFooter": "A reminder 10 min before scheduled lives. On iPhone, the “live now” alert arrives when Eclesify is open or was just closed.",
   "profileLiveAlerts": "Lives and new messages",
-  "profileLiveAlertsSubtitle": "When your churches go live",
+  "profileLiveAlertsSubtitle": "Lives, news and announcements from your churches",
   "profileMySeeds": "My seeds",
   "profileReceipts": "Receipts",
   "profileHelp": "Help & contact",
@@ -1291,5 +1291,11 @@
         "type": "String"
       }
     }
-  }
+  },
+  "pushChannelName": "Announcements",
+  "pushChannelDescription": "News, announcements and invitations from your churches",
+  "pushPromptTitle": "Stay close to your church",
+  "pushPromptBody": "Turn on notifications to know when your churches go live, publish a new message or share an announcement. You can turn them off at any time in your profile.",
+  "pushPromptAllow": "Turn on notifications",
+  "pushDeniedHint": "Notifications are turned off for Eclesify. Turn them on in your phone settings."
 }

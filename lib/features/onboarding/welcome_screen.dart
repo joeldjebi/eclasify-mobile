@@ -6,7 +6,7 @@ import 'package:go_router/go_router.dart';
 import '../../core/api/catalog.dart';
 import '../../core/api/models.dart';
 import '../../core/i18n/i18n.dart';
-import '../../core/lives/live_alerts.dart';
+import '../../core/push/push_service.dart';
 import '../../core/storage/local_store.dart';
 import '../../ui/brand.dart';
 import '../../ui/tokens.dart';
@@ -27,7 +27,7 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
     if (follow) {
       ref.read(followsProvider.notifier).setAll(_selected.values.toList());
       // Églises suivies : leurs directs seront annoncés (demande d'autorisation, une seule fois)
-      if (_selected.isNotEmpty) ref.read(liveAlertsProvider).requestPermission();
+      if (_selected.isNotEmpty) ref.read(pushProvider).suggestPermission(delay: const Duration(milliseconds: 1500));
     }
     ref.read(onboardedProvider.notifier).done();
     if (context.canPop()) {

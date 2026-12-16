@@ -4,6 +4,7 @@ import '../api/api_client.dart';
 import '../api/models.dart';
 import '../i18n/i18n.dart';
 import '../player/downloads.dart';
+import '../push/push_service.dart';
 import '../player/player_controller.dart';
 import '../player/video_controller.dart';
 import '../storage/account_scope.dart';
@@ -178,6 +179,10 @@ class AuthController extends AsyncNotifier<Me?> {
   /// restent sur le téléphone (ils réapparaissent si le même compte se reconnecte).
   Future<void> logout() async {
     await _endPlayback();
+    // Ce téléphone ne reçoit plus les notifications du compte (avant d'effacer la session)
+    try {
+      await ref.read(pushProvider).unregister().timeout(const Duration(seconds: 4));
+    } catch (_) {}
     final refresh = await ref.read(tokenStoreProvider).refresh;
     if (refresh != null) {
       try {

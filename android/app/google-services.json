@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "2126632509",
+    "project_id": "eclesify-30049",
+    "storage_bucket": "eclesify-30049.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:2126632509:android:9c55883b5a9981c342bc54",
+        "android_client_info": {
+          "package_name": "com.eclesify.eclesify"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCdpdVBRw_42Odfj7Fgavf-5ahJfGM0aOo"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

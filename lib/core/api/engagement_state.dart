@@ -4,7 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../auth/auth_controller.dart';
-import '../lives/live_alerts.dart';
+import '../push/push_service.dart';
 import '../storage/local_store.dart';
 import '../storage/playback_history.dart';
 import 'catalog.dart';
@@ -89,7 +89,7 @@ void toggleOrgFollow(WidgetRef ref, OrgSummary org) {
   final follow = !notifier.isFollowing(org.id);
   notifier.toggle(org);
   // Bon moment pour demander l'autorisation des notifications (directs de l'église suivie)
-  if (follow) ref.read(liveAlertsProvider).requestPermission();
+  if (follow) ref.read(pushProvider).suggestPermission();
   if (ref.read(meProvider) != null) {
     ref.read(engagementProvider).setFollowOrganization(org.id, follow).catchError((Object e) => debugPrint('$e'));
   }

@@ -12,6 +12,7 @@ import 'core/lives/live_alerts.dart';
 import 'core/lives/live_models.dart';
 import 'core/lives/live_sync.dart';
 import 'core/player/playback_sync.dart';
+import 'core/push/push_service.dart';
 import 'core/prayer/prayer_alerts.dart';
 import 'core/player/progress_tracker.dart';
 import 'core/storage/account_scope.dart';
@@ -103,7 +104,8 @@ class _EclesifyAppState extends ConsumerState<EclesifyApp> with WidgetsBindingOb
   /// quand elle a lancé l'app.
   Future<void> _initLiveNotifications() async {
     final backend = ref.read(liveNotificationsBackendProvider);
-    void open(String location) => ref.read(routerProvider).push(location);
+    void open(String location) =>
+        isPushPayload(location) ? ref.read(pushProvider).openPayload(location) : ref.read(routerProvider).push(location);
     try {
       await backend.init(open);
       final launch = await backend.launchLocation();
@@ -111,12 +113,18 @@ class _EclesifyAppState extends ConsumerState<EclesifyApp> with WidgetsBindingOb
     } catch (_) {
       // Notifications indisponibles sur ce téléphone : l'app fonctionne sans
     }
+    // Push FCM (inactif sans fichiers de configuration Firebase)
+    try {
+      await ref.read(pushProvider).start();
+    } catch (_) {}
   }
 
   @override
   Widget build(BuildContext context) {
     // Directs en temps réel (connexion au premier plan, rattrapage au retour)
     ref.watch(liveSyncProvider);
+    // Notifications push : jeton enregistré selon le compte et le réglage
+    ref.watch(pushSyncProvider);
     // Synchronisation de l'historique d'écoute avec le compte (active pendant toute la vie de l'app)
     ref.watch(playbackSyncProvider);
     // Abonnements et J'aime : fusion téléphone ↔ compte à la connexion

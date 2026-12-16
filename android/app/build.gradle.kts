@@ -5,6 +5,12 @@ plugins {
     id("dev.flutter.flutter-gradle-plugin")
 }
 
+// Push FCM : le plugin google-services n'est appliqué que si le fichier de configuration Firebase
+// est présent ; sans lui, l'app compile et le push est simplement désactivé.
+if (file("google-services.json").exists()) {
+    apply(plugin = "com.google.gms.google-services")
+}
+
 android {
     namespace = "com.eclesify.eclesify"
     compileSdk = flutter.compileSdkVersion

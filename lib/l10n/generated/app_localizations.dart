@@ -1193,7 +1193,7 @@ abstract class AppLocalizations {
   /// No description provided for @profileLiveAlertsSubtitle.
   ///
   /// In fr, this message translates to:
-  /// **'Quand vos églises passent en direct'**
+  /// **'Directs, nouveautés et annonces de vos églises'**
   String get profileLiveAlertsSubtitle;
 
   /// No description provided for @profileMySeeds.
@@ -6516,6 +6516,42 @@ abstract class AppLocalizations {
     String church,
     String date,
   );
+
+  /// No description provided for @pushChannelName.
+  ///
+  /// In fr, this message translates to:
+  /// **'Annonces'**
+  String get pushChannelName;
+
+  /// No description provided for @pushChannelDescription.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nouveautés, annonces et invitations de vos églises'**
+  String get pushChannelDescription;
+
+  /// No description provided for @pushPromptTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Restez proche de votre église'**
+  String get pushPromptTitle;
+
+  /// No description provided for @pushPromptBody.
+  ///
+  /// In fr, this message translates to:
+  /// **'Activez les notifications pour savoir quand vos églises passent en direct, publient un nouveau message ou partagent une annonce. Vous pouvez les désactiver à tout moment dans votre profil.'**
+  String get pushPromptBody;
+
+  /// No description provided for @pushPromptAllow.
+  ///
+  /// In fr, this message translates to:
+  /// **'Activer les notifications'**
+  String get pushPromptAllow;
+
+  /// No description provided for @pushDeniedHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Les notifications sont désactivées pour Eclesify. Activez-les dans les réglages de votre téléphone.'**
+  String get pushDeniedHint;
 }
 
 class _AppLocalizationsDelegate
