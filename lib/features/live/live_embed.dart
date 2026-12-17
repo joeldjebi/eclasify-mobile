@@ -71,6 +71,26 @@ String liveEmbedHtml(LivePublic live) {
       '<script>setTimeout(function(){try{Eclesify.postMessage("ready")}catch(e){}},0)</script></body></html>';
 }
 
+const _iosSafariUserAgent =
+    'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1';
+
+/// Lecteur Facebook intégré, chargé comme page principale (lecture auto, plein écran permis).
+Uri facebookPlayerUri(LivePublic live) {
+  final embed = Uri.parse(live.embedUrl ?? '');
+  return embed.replace(queryParameters: {
+    ...embed.queryParameters,
+    'autoplay': 'true',
+    'show_text': 'false',
+    'allowfullscreen': 'true',
+  });
+}
+
+/// Pages du lecteur Facebook (www, m…) : elles restent dans le lecteur au lieu d'ouvrir Facebook.
+bool isFacebookPlayerUrl(String url) {
+  final u = Uri.tryParse(url);
+  return u != null && u.scheme == 'https' && (u.host == 'facebook.com' || u.host.endsWith('.facebook.com')) && u.path.startsWith('/plugins/');
+}
+
 /// Lecteur YouTube / Facebook dans une WebView : lecture en ligne et automatique, plein écran
 /// (bouton du lecteur), liens externes ouverts hors de l'app. La lecture s'arrête quand le
 /// widget disparaît (on quitte l'écran).
@@ -122,7 +142,9 @@ class _LiveWebEmbedState extends State<LiveWebEmbed> {
           onNavigationRequest: (request) {
             // Le lecteur reste dans l'app ; un lien vers la plateforme s'ouvre dans son app
             final url = request.url;
-            if (!request.isMainFrame || url.startsWith(_origin) || url == 'about:blank') return NavigationDecision.navigate;
+            if (!request.isMainFrame || url.startsWith(_origin) || url == 'about:blank' || isFacebookPlayerUrl(url)) {
+              return NavigationDecision.navigate;
+            }
             launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication);
             return NavigationDecision.prevent;
           },
@@ -133,7 +155,15 @@ class _LiveWebEmbedState extends State<LiveWebEmbed> {
       platform.setMediaPlaybackRequiresUserGesture(false);
       platform.setCustomWidgetCallbacks(onShowCustomWidget: _showFullscreen, onHideCustomWidget: _hideFullscreen);
     }
-    _controller.loadHtmlString(liveEmbedHtml(widget.live), baseUrl: _origin);
+    if (widget.live.platform == LivePlatform.facebook) {
+      // Facebook en page principale, pas en cadre tiers : sinon la WebView bloque ses cookies et
+      // le bouton lecture ne fait rien. Sur iPhone, l'identité Safari fait servir le lecteur mobile
+      // de Facebook, le seul que WKWebView sait lire.
+      if (WebViewPlatform.instance is WebKitWebViewPlatform) _controller.setUserAgent(_iosSafariUserAgent);
+      _controller.loadRequest(facebookPlayerUri(widget.live));
+    } else {
+      _controller.loadHtmlString(liveEmbedHtml(widget.live), baseUrl: _origin);
+    }
     // Rien après 25 s : on propose d'ouvrir la plateforme
     _timeout = Timer(const Duration(seconds: 25), () {
       if (_loading) _fail();

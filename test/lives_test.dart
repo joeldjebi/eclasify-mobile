@@ -111,6 +111,21 @@ void main() {
       expect(fb, contains('autoplay=true'));
       expect(fb, contains('allowfullscreen'));
     });
+
+    test('Facebook chargé en page principale : adresse du lecteur et pages autorisées', () {
+      final uri = facebookPlayerUri(live('l2', platform: 'FACEBOOK'));
+      expect(uri.toString(), startsWith('https://www.facebook.com/plugins/video.php?'));
+      expect(uri.queryParameters['href'], 'https://www.facebook.com/mipvr/videos/123456');
+      expect(uri.queryParameters['autoplay'], 'true');
+      expect(uri.queryParameters['allowfullscreen'], 'true');
+      // Redirection vers le lecteur mobile : reste dans l'app
+      expect(isFacebookPlayerUrl('https://m.facebook.com/plugins/video.php?href=x'), isTrue);
+      expect(isFacebookPlayerUrl(uri.toString()), isTrue);
+      // Le reste de Facebook (ou un faux domaine) s'ouvre hors de l'app
+      expect(isFacebookPlayerUrl('https://www.facebook.com/mipvr/videos/123456'), isFalse);
+      expect(isFacebookPlayerUrl('https://evilfacebook.com/plugins/video.php'), isFalse);
+      expect(isFacebookPlayerUrl('http://www.facebook.com/plugins/video.php'), isFalse);
+    });
   });
 
   group('état des directs', () {
