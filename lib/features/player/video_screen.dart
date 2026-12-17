@@ -969,18 +969,6 @@ class _ActionPills extends ConsumerWidget {
     final downloads = watchDownloadCount(ref, t);
     // Icônes seules (plus de libellés) : le nombre suit l'icône ; les mots restent pour VoiceOver
     final pills = <Widget>[
-      // « Ce message m'a aidé » en premier : l'impact avant la popularité
-      HelpedPill(
-        teaching: t,
-        builder: ({required icon, required count, required active, required semanticLabel, required onPressed}) => PlayerActionPill(
-          key: const ValueKey('pill-helped'),
-          icon: icon,
-          count: count,
-          active: active,
-          semanticLabel: semanticLabel,
-          onPressed: onPressed,
-        ),
-      ),
       // « Témoigner » : visible avec son mot, pas seulement une icône
       PlayerActionPill(
         key: const ValueKey('pill-testify'),

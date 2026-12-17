@@ -239,8 +239,8 @@ void main() {
         final dataMode = find.byKey(const Key('profile.dataMode'));
         await tester.scrollUntilVisible(dataMode, 200, scrollable: find.byType(Scrollable).first);
         await tester.pumpAndSettle();
-        // Rubrique « Lecture » entière à l'écran (pour les captures)
-        await Scrollable.ensureVisible(tester.element(find.text(lang == 'fr' ? 'LECTURE' : 'PLAYBACK').first), alignment: 0.05);
+        // Rubrique « Lecture et données » entière à l'écran (pour les captures)
+        await Scrollable.ensureVisible(tester.element(find.text(lang == 'fr' ? 'LECTURE ET DONNÉES' : 'PLAYBACK & DATA').first), alignment: 0.05);
         await tester.pumpAndSettle();
         expect(find.text(title), findsOneWidget);
         for (final label in [auto, eco, max]) {

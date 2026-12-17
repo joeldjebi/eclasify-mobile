@@ -416,6 +416,9 @@ void main() {
   testWidgets('Profil : apparence Automatique / Clair / Sombre, mémorisée', (tester) async {
     final c = await _pump(tester, const ProfileScreen(), scale: 1);
     expect(c.read(themeModeProvider), ThemeMode.system);
+    // Apparence : dans « Préférences », plus bas dans la page
+    await tester.scrollUntilVisible(find.text('Clair'), 200, scrollable: find.byType(Scrollable).first);
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Clair'));
     await tester.pump();
     expect(c.read(themeModeProvider), ThemeMode.light);

@@ -111,9 +111,8 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
             // Langue du message, si elle diffère de celle de l'interface
             Padding(padding: const EdgeInsets.only(top: 6), child: ContentLanguageBadge(language: t.language, trailingGap: 8)),
             Expanded(child: Text(t.title, maxLines: 2, overflow: TextOverflow.ellipsis, style: AppText.title3.copyWith(fontWeight: FontWeight.w700))),
-            // « Ce message m'a aidé » (étincelles + nombre), puis commentaires (masqués si le
-            // serveur ne les propose pas encore)
-            HelpedButton(teaching: t),
+            // Commentaires (masqués si le serveur ne les propose pas encore). Le témoignage
+            // s'ouvre par « Témoigner », sous le lecteur.
             CommentsButton(teaching: t),
             _LikeButton(teaching: t),
           ]),

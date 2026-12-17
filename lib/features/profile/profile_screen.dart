@@ -20,8 +20,8 @@ import '../../ui/widgets.dart';
 import 'avatar.dart';
 import 'language_sheet.dart';
 
-/// Profil (ouvert depuis l'avatar de l'accueil) : compte, église, apparence, téléchargements,
-/// notifications, semences, aide.
+/// Profil (ouvert depuis l'avatar de l'accueil) : compte, mon espace (semences, prières),
+/// notifications, lecture et données, préférences, aide, à propos.
 class ProfileScreen extends ConsumerWidget {
   const ProfileScreen({super.key});
 
@@ -89,33 +89,75 @@ class ProfileScreen extends ConsumerWidget {
                     ),
                 ]),
         ),
+        // Mon espace : ce que le fidèle consulte le plus, juste sous son compte
+        SliverSection(
+          child: InsetGroup(header: l10n.profileMySpace, children: [
+            InsetRow(
+                icon: CupertinoIcons.leaf_arrow_circlepath, title: l10n.profileMySeeds, value: l10n.profileReceipts, onTap: () => context.push('/home/profile/seeds')),
+            if (me != null)
+              InsetRow(
+                key: const Key('profile.prayers'),
+                icon: CupertinoIcons.hand_raised_fill,
+                iconColor: AppColors.violet,
+                title: l10n.prayerProfileMine,
+                onTap: () => context.push('/prayers'),
+              ),
+            InsetRow(
+              key: const Key('profile.prayerWall'),
+              icon: CupertinoIcons.square_grid_2x2_fill,
+              iconColor: AppColors.teal,
+              title: l10n.prayerProfileWall,
+              onTap: () => context.push('/prayer-wall'),
+            ),
+          ]),
+        ),
         SliverSection(
           child: InsetGroup(
-            header: l10n.profileAppearance,
-            footer: l10n.profileAppearanceFooter,
+            header: l10n.profileNotifications,
+            footer: notifGranted == false ? l10n.profileNotificationsOffFooter : l10n.profileLiveReminderFooter,
             children: [
-              Padding(
-                padding: const EdgeInsets.all(12),
-                child: SizedBox(
-                  width: double.infinity,
-                  child: Segmented<ThemeMode>(
-                    value: mode,
-                    segments: {for (final m in [ThemeMode.system, ThemeMode.light, ThemeMode.dark]) m: _themeModeLabel(l10n, m)},
-                    onChanged: (m) => ref.read(themeModeProvider.notifier).set(m),
-                  ),
+              // État réel : autorisation du téléphone (touché : la demande, ou les réglages du téléphone)
+              InsetRow(
+                key: const Key('profile.notificationsPhone'),
+                icon: notifGranted == false ? CupertinoIcons.bell_slash_fill : CupertinoIcons.bell_fill,
+                iconColor: notifGranted == false ? AppColors.slate : AppColors.green,
+                title: l10n.profileNotificationsPhone,
+                value: notifGranted == null ? null : (notifGranted ? l10n.profileNotificationsOn : l10n.profileNotificationsOff),
+                onTap: notifGranted == null
+                    ? null
+                    : () => notifGranted ? ref.read(pushBackendProvider).openSettings() : ref.read(pushProvider).enableFromSettings(),
+              ),
+              InsetRow(
+                icon: CupertinoIcons.dot_radiowaves_left_right,
+                iconColor: AppColors.pink,
+                title: l10n.profileLiveAlerts,
+                subtitle: l10n.profileLiveAlertsSubtitle,
+                trailing: CupertinoSwitch(
+                  key: const ValueKey('notifications-switch'),
+                  value: settings['notifications'] ?? false,
+                  activeTrackColor: c.accent,
+                  onChanged: (on) {
+                    ref.read(settingsProvider.notifier).toggle('notifications');
+                    // Activé à la main : bon moment pour demander l'autorisation du téléphone
+                    if (on) ref.read(pushProvider).enableFromSettings();
+                  },
                 ),
               ),
             ],
           ),
         ),
+        // Lecture et téléchargements réunis : tout ce qui touche aux données mobiles
         SliverSection(
           child: InsetGroup(
-            header: l10n.profilePlayback,
-            footer: switch (playback.dataMode) {
-              DataMode.auto => l10n.profileDataAutoFooter,
-              DataMode.saver => l10n.profileDataEcoFooter,
-              DataMode.max => l10n.profileDataMaxFooter,
-            },
+            header: l10n.profilePlaybackData,
+            footer: [
+              switch (playback.dataMode) {
+                DataMode.auto => l10n.profileDataAutoFooter,
+                DataMode.saver => l10n.profileDataEcoFooter,
+                DataMode.max => l10n.profileDataMaxFooter,
+              },
+              if (downloadsBytes > 0) l10n.profileDownloadsUsed(formatBytes(downloadsBytes)),
+            ].join(' '),
             children: [
               InsetRow(
                 icon: CupertinoIcons.antenna_radiowaves_left_right,
@@ -150,14 +192,6 @@ class ProfileScreen extends ConsumerWidget {
                   onChanged: (on) => ref.read(playbackOptionsProvider.notifier).setVideoAudioOnMobile(on),
                 ),
               ),
-            ],
-          ),
-        ),
-        SliverSection(
-          child: InsetGroup(
-            header: l10n.profileDownloads,
-            footer: downloadsBytes > 0 ? l10n.profileDownloadsUsed(formatBytes(downloadsBytes)) : l10n.profileDownloadsFooter,
-            children: [
               InsetRow(
                 icon: CupertinoIcons.wifi,
                 iconColor: AppColors.sky,
@@ -177,72 +211,39 @@ class ProfileScreen extends ConsumerWidget {
         ),
         SliverSection(
           child: InsetGroup(
-            header: l10n.profileNotifications,
-            footer: notifGranted == false ? l10n.profileNotificationsOffFooter : l10n.profileNotificationsFooter,
+            header: l10n.profilePreferences,
             children: [
-              // État réel : autorisation du téléphone (touché : la demande, ou les réglages du téléphone)
               InsetRow(
-                key: const Key('profile.notificationsPhone'),
-                icon: notifGranted == false ? CupertinoIcons.bell_slash_fill : CupertinoIcons.bell_fill,
-                iconColor: notifGranted == false ? AppColors.slate : AppColors.green,
-                title: l10n.profileNotificationsPhone,
-                value: notifGranted == null ? null : (notifGranted ? l10n.profileNotificationsOn : l10n.profileNotificationsOff),
-                onTap: notifGranted == null
-                    ? null
-                    : () => notifGranted ? ref.read(pushBackendProvider).openSettings() : ref.read(pushProvider).enableFromSettings(),
+                icon: CupertinoIcons.circle_lefthalf_fill,
+                iconColor: AppColors.slate,
+                title: l10n.profileAppearance,
               ),
-              InsetRow(
-                icon: CupertinoIcons.bell_fill,
-                iconColor: AppColors.pink,
-                title: l10n.profileLiveAlerts,
-                subtitle: l10n.profileLiveAlertsSubtitle,
-                trailing: CupertinoSwitch(
-                  key: const ValueKey('notifications-switch'),
-                  value: settings['notifications'] ?? false,
-                  activeTrackColor: c.accent,
-                  onChanged: (on) {
-                    ref.read(settingsProvider.notifier).toggle('notifications');
-                    // Activé à la main : bon moment pour demander l'autorisation du téléphone
-                    if (on) ref.read(pushProvider).enableFromSettings();
-                  },
+              Padding(
+                padding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
+                child: SizedBox(
+                  width: double.infinity,
+                  child: Segmented<ThemeMode>(
+                    value: mode,
+                    segments: {for (final m in [ThemeMode.system, ThemeMode.light, ThemeMode.dark]) m: _themeModeLabel(l10n, m)},
+                    onChanged: (m) => ref.read(themeModeProvider.notifier).set(m),
+                  ),
                 ),
               ),
+              InsetRow(
+                key: const Key('profile.language'),
+                icon: CupertinoIcons.globe,
+                iconColor: AppColors.indigo,
+                title: l10n.languageTitle,
+                value: languagePrefLabel(l10n, language),
+                onTap: () => showLanguageSheet(context),
+              ),
+              InsetRow(
+                  icon: CupertinoIcons.question_circle_fill,
+                  iconColor: AppColors.slate,
+                  title: l10n.profileHelp,
+                  onTap: () => context.push('/login-help')),
             ],
           ),
-        ),
-        SliverSection(
-          child: InsetGroup(children: [
-            if (me != null)
-              InsetRow(
-                key: const Key('profile.prayers'),
-                icon: CupertinoIcons.hand_raised_fill,
-                iconColor: AppColors.violet,
-                title: l10n.prayerProfileMine,
-                onTap: () => context.push('/prayers'),
-              ),
-            InsetRow(
-              key: const Key('profile.prayerWall'),
-              icon: CupertinoIcons.square_grid_2x2_fill,
-              iconColor: AppColors.teal,
-              title: l10n.prayerProfileWall,
-              onTap: () => context.push('/prayer-wall'),
-            ),
-            InsetRow(
-                icon: CupertinoIcons.leaf_arrow_circlepath, title: l10n.profileMySeeds, value: l10n.profileReceipts, onTap: () => context.push('/home/profile/seeds')),
-            InsetRow(
-              key: const Key('profile.language'),
-              icon: CupertinoIcons.globe,
-              iconColor: AppColors.indigo,
-              title: l10n.languageTitle,
-              value: languagePrefLabel(l10n, language),
-              onTap: () => showLanguageSheet(context),
-            ),
-            InsetRow(
-                icon: CupertinoIcons.question_circle_fill,
-                iconColor: AppColors.slate,
-                title: l10n.profileHelp,
-                onTap: () => context.push('/login-help')),
-          ]),
         ),
         SliverSection(
           child: InsetGroup(
