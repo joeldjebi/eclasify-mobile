@@ -88,6 +88,31 @@ void main() {
     expect(find.text('Semer 10 000 FCFA'), findsOneWidget);
   });
 
+  testWidgets('frais payés par le fidèle : pas de ligne de frais, prix, mention de l’opérateur', (tester) async {
+    final gateway = FakePaymentGateway(quoteProviderFeesByPayer: true);
+    await pumpSeed(tester, gateway);
+    await tester.pump(const Duration(milliseconds: 400));
+    await tester.pump();
+    expect(find.byKey(const ValueKey('seed-quote')), findsOneWidget);
+    expect(find.text('Frais de service'), findsNothing);
+    expect(find.text('Des frais de l’opérateur de paiement peuvent s’ajouter sur la page de paiement.'), findsOneWidget);
+    expect(find.text('Semer 10 000 FCFA'), findsOneWidget);
+  });
+
+  testWidgets('frais payés par le fidèle, en anglais', (tester) async {
+    await pumpSeed(tester, FakePaymentGateway(quoteProviderFeesByPayer: true), locale: 'en');
+    await tester.pump(const Duration(milliseconds: 400));
+    await tester.pump();
+    expect(find.text('Your payment provider may add a fee on the payment page.'), findsOneWidget);
+  });
+
+  testWidgets('sans mention quand les frais de service sont actifs', (tester) async {
+    await pumpSeed(tester, FakePaymentGateway());
+    await tester.pump(const Duration(milliseconds: 400));
+    await tester.pump();
+    expect(find.textContaining('frais de l’opérateur'), findsNothing);
+  });
+
   testWidgets('devis en échec : montant seul, paiement possible', (tester) async {
     final gateway = FakePaymentGateway(quoteError: ApiException('Réseau', 0));
     await pumpSeed(tester, gateway);

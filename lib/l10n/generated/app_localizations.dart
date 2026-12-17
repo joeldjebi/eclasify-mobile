@@ -6697,6 +6697,12 @@ abstract class AppLocalizations {
   /// **'Les frais sont pris en charge par l’église.'**
   String get seedFeeByChurch;
 
+  /// No description provided for @seedProviderFeeNote.
+  ///
+  /// In fr, this message translates to:
+  /// **'Des frais de l’opérateur de paiement peuvent s’ajouter sur la page de paiement.'**
+  String get seedProviderFeeNote;
+
   /// No description provided for @seedQuoteLoading.
   ///
   /// In fr, this message translates to:

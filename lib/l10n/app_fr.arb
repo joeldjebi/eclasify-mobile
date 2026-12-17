@@ -2571,6 +2571,7 @@
   "seedTotalPaid": "Total payé",
   "seedFeeExplain": "Les frais de service couvrent le paiement mobile et le fonctionnement d’Eclesify.",
   "seedFeeByChurch": "Les frais sont pris en charge par l’église.",
+  "seedProviderFeeNote": "Des frais de l’opérateur de paiement peuvent s’ajouter sur la page de paiement.",
   "seedQuoteLoading": "Calcul du total…",
   "mySeedsFeeIncluded": "dont {fee} de frais",
   "@mySeedsFeeIncluded": {

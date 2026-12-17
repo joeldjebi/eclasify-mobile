@@ -4129,6 +4129,10 @@ class AppLocalizationsFr extends AppLocalizations {
   String get seedFeeByChurch => 'Les frais sont pris en charge par l’église.';
 
   @override
+  String get seedProviderFeeNote =>
+      'Des frais de l’opérateur de paiement peuvent s’ajouter sur la page de paiement.';
+
+  @override
   String get seedQuoteLoading => 'Calcul du total…';
 
   @override

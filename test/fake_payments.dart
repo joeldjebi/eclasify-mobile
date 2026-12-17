@@ -3,7 +3,7 @@ import 'package:eclesify/core/api/payments.dart';
 
 /// Paiement des semences factice : réponses du contrat simulées, aucun appel réseau, jamais de vrai FineoPay.
 class FakePaymentGateway extends PaymentGateway {
-  FakePaymentGateway({this.statuses = const ['PENDING'], this.createError, List<SeedInfo> mineList = const [], this.quoteBearer = 'PAYER', this.quoteError})
+  FakePaymentGateway({this.statuses = const ['PENDING'], this.createError, List<SeedInfo> mineList = const [], this.quoteBearer = 'PAYER', this.quoteError, this.quoteProviderFeesByPayer = false})
       : mine_ = mineList,
         super(ApiClient(TokenStore()));
 
@@ -16,6 +16,9 @@ class FakePaymentGateway extends PaymentGateway {
   /// Devis simulé : 5 % arrondi au franc supérieur ; [quoteBearer] PAYER ou ORGANIZATION ; [quoteError] le fait échouer.
   final String quoteBearer;
   final Object? quoteError;
+
+  /// true : devis du compte où le fidèle paie les frais FineoPay (aucun frais de service, total = prix).
+  final bool quoteProviderFeesByPayer;
   final quotes = <int>[];
   int statusCalls = 0;
 
@@ -43,6 +46,7 @@ class FakePaymentGateway extends PaymentGateway {
   Future<SeedQuote> quote({required String branchId, required int amount}) async {
     quotes.add(amount);
     if (quoteError != null) throw quoteError!;
+    if (quoteProviderFeesByPayer) return SeedQuote(price: amount, serviceFee: 0, total: amount, net: amount, feeBearer: 'PAYER', providerFeesPaidByPayer: true);
     final fee = (amount * 0.05).ceil();
     final payer = quoteBearer == 'PAYER';
     return SeedQuote(price: amount, serviceFee: fee, total: payer ? amount + fee : amount, net: payer ? amount : amount - fee, feeBearer: quoteBearer);

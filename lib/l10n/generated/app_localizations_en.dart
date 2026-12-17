@@ -4086,6 +4086,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get seedFeeByChurch => 'The church covers the fees.';
 
   @override
+  String get seedProviderFeeNote =>
+      'Your payment provider may add a fee on the payment page.';
+
+  @override
   String get seedQuoteLoading => 'Working out the total…';
 
   @override

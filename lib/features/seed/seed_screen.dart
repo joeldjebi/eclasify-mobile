@@ -275,9 +275,9 @@ class _QuoteBox extends StatelessWidget {
         row(l10n.seedPrice, quote.price),
         if (quote.payerPaysFee) row(l10n.seedServiceFee, quote.serviceFee),
         row(l10n.seedTotal, quote.payerPaysFee ? quote.total : quote.price, bold: true),
-        if (quote.payerPaysFee || quote.churchPaysFee) ...[
+        if (quote.providerFeesPaidByPayer || quote.payerPaysFee || quote.churchPaysFee) ...[
           const SizedBox(height: 4),
-          Text(quote.churchPaysFee ? l10n.seedFeeByChurch : l10n.seedFeeExplain,
+          Text(quote.providerFeesPaidByPayer ? l10n.seedProviderFeeNote : quote.churchPaysFee ? l10n.seedFeeByChurch : l10n.seedFeeExplain,
               style: AppText.caption1.tint(context.colors.secondaryLabel).copyWith(height: 1.4)),
         ],
       ]),

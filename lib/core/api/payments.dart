@@ -28,7 +28,7 @@ class SeedRequest {
 
 /// Devis des frais de service (`GET /seeds/quote`, public) : prix choisi, frais, total à payer et qui supporte les frais.
 class SeedQuote {
-  SeedQuote({required this.price, required this.serviceFee, required this.total, required this.net, required this.feeBearer, this.symbol = 'FCFA'});
+  SeedQuote({required this.price, required this.serviceFee, required this.total, required this.net, required this.feeBearer, this.symbol = 'FCFA', this.providerFeesPaidByPayer = false});
   final int price;
   final int serviceFee;
 
@@ -40,8 +40,11 @@ class SeedQuote {
   final String feeBearer;
   final String symbol;
 
-  bool get payerPaysFee => feeBearer == 'PAYER' && serviceFee > 0;
-  bool get churchPaysFee => feeBearer == 'ORGANIZATION';
+  /// true : le fidèle paie les frais de l'opérateur sur la page de paiement, aucun frais de service (champ absent : false)
+  final bool providerFeesPaidByPayer;
+
+  bool get payerPaysFee => !providerFeesPaidByPayer && feeBearer == 'PAYER' && serviceFee > 0;
+  bool get churchPaysFee => !providerFeesPaidByPayer && feeBearer == 'ORGANIZATION';
 
   factory SeedQuote.fromJson(Map<String, dynamic> j) => SeedQuote(
         price: (j['price'] as num).round(),
@@ -50,6 +53,7 @@ class SeedQuote {
         net: ((j['net'] as num?) ?? j['price'] as num).round(),
         feeBearer: (j['feeBearer'] as String?) ?? 'PAYER',
         symbol: (j['currencySymbol'] as String?) ?? 'FCFA',
+        providerFeesPaidByPayer: j['providerFeesPaidByPayer'] == true,
       );
 }
 
