@@ -4107,4 +4107,256 @@ class AppLocalizationsEn extends AppLocalizations {
   String mySeedsFeeIncluded(String fee) {
     return 'incl. $fee in fees';
   }
+
+  @override
+  String get orgTabShop => 'Shop';
+
+  @override
+  String get profileMyPurchases => 'My purchases';
+
+  @override
+  String get profileMyPurchasesValue => 'Pickup codes';
+
+  @override
+  String get shopSearchHint => 'Search products';
+
+  @override
+  String get shopAll => 'All';
+
+  @override
+  String get shopCatBook => 'Books';
+
+  @override
+  String get shopCatMagazine => 'Magazines';
+
+  @override
+  String get shopCatMusic => 'Music';
+
+  @override
+  String get shopCatBible => 'Bibles';
+
+  @override
+  String get shopCatClothing => 'Clothing';
+
+  @override
+  String get shopCatOther => 'Other';
+
+  @override
+  String shopFromPrice(String price) {
+    return 'From $price';
+  }
+
+  @override
+  String get shopSoldOut => 'Sold out';
+
+  @override
+  String get shopNoResults => 'No product matches.';
+
+  @override
+  String get shopProductUnavailable => 'This product is no longer available.';
+
+  @override
+  String get shopChooseVariant => 'Option';
+
+  @override
+  String get shopPickupBranch => 'Pick up at church';
+
+  @override
+  String get shopPickupHelp =>
+      'You collect your order at the church you choose, with a code, once you have paid.';
+
+  @override
+  String get shopQuantity => 'Quantity';
+
+  @override
+  String shopQuantityLeft(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count available',
+      one: '1 available',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get shopQuantityLess => 'Decrease quantity';
+
+  @override
+  String get shopQuantityMore => 'Increase quantity';
+
+  @override
+  String get shopUnitPrice => 'Price';
+
+  @override
+  String get shopServiceFee => 'Service fee';
+
+  @override
+  String get shopTotal => 'Total';
+
+  @override
+  String get shopProviderFeeNote =>
+      'Payment provider fees may be added on the payment page.';
+
+  @override
+  String get shopQuoteLoading => 'Calculating the total…';
+
+  @override
+  String shopBuy(String total) {
+    return 'Buy $total';
+  }
+
+  @override
+  String get shopLoginReason => 'buy this product';
+
+  @override
+  String get shopLinkedHeader => 'Linked to this product';
+
+  @override
+  String get shopUnavailable =>
+      'The shop is unavailable right now. Please try again in a moment.';
+
+  @override
+  String get shopPayTitle => 'Complete your payment';
+
+  @override
+  String get shopPayRequestBefore => 'A secure payment page has opened for ';
+
+  @override
+  String shopPayRequestAfter(String org) {
+    return ' for your order from $org.';
+  }
+
+  @override
+  String get shopStepPageOpened => 'Payment page opened';
+
+  @override
+  String get shopStepPayOnPage => 'Pay on the payment page';
+
+  @override
+  String get shopStepCode => 'Get your pickup code';
+
+  @override
+  String get shopWaitingConfirmation => 'Waiting for confirmation…';
+
+  @override
+  String get shopStillWaitingTitle => 'Still waiting';
+
+  @override
+  String get shopStillWaitingText =>
+      'If you have paid, the confirmation may take a moment.';
+
+  @override
+  String get shopCheckAgain => 'Check the payment';
+
+  @override
+  String get shopReopenPayment => 'Reopen the payment page';
+
+  @override
+  String shopStockHeld(String time) {
+    return 'Your order is held until $time.';
+  }
+
+  @override
+  String get shopPaidTitle => 'Order paid';
+
+  @override
+  String get shopReadyTitle => 'Order ready for pickup';
+
+  @override
+  String get shopPickedUpTitle => 'Order collected';
+
+  @override
+  String get shopCancelledTitle => 'Order cancelled';
+
+  @override
+  String get shopCancelledBody =>
+      'The payment did not go through. You have not been charged.';
+
+  @override
+  String get shopExpiredTitle => 'Order expired';
+
+  @override
+  String get shopExpiredBody =>
+      'The payment time ran out. You can start your purchase again.';
+
+  @override
+  String shopOrderNumber(String number) {
+    return 'Order no. $number';
+  }
+
+  @override
+  String get shopPickupCode => 'Pickup code';
+
+  @override
+  String get shopPickupInstruction => 'Show this code at the church counter.';
+
+  @override
+  String get shopQrSemantics => 'Pickup QR code';
+
+  @override
+  String get shopPickupPlace => 'Pickup';
+
+  @override
+  String get shopOrderedItems => 'Items';
+
+  @override
+  String get shopOrderDate => 'Date';
+
+  @override
+  String get shopTotalPaid => 'Total paid';
+
+  @override
+  String get shopOfflineCopy =>
+      'Last version saved on your phone. Your code works without a connection.';
+
+  @override
+  String get shopSeeShop => 'View the shop';
+
+  @override
+  String get shopStatusPending => 'Awaiting payment';
+
+  @override
+  String get shopStatusPaid => 'Paid';
+
+  @override
+  String get shopStatusReady => 'Ready for pickup';
+
+  @override
+  String get shopStatusPickedUp => 'Collected';
+
+  @override
+  String get shopStatusCancelled => 'Cancelled';
+
+  @override
+  String get shopStatusExpired => 'Expired';
+
+  @override
+  String get shopMyOrdersTitle => 'My purchases';
+
+  @override
+  String get shopMyOrdersEmpty =>
+      'No purchases yet. Church products appear in the Shop tab of their page.';
+
+  @override
+  String get shopMyOrdersMore => 'Show more';
+
+  @override
+  String shopOrderMore(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '+ $count more items',
+      one: '+ 1 more item',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String shopBookOfMessage(String price) {
+    return '📖 The book for this message — $price';
+  }
+
+  @override
+  String get shopSeeShopLinked => '📖 View the shop';
 }

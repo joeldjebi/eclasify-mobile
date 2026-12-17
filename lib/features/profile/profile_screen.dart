@@ -94,6 +94,14 @@ class ProfileScreen extends ConsumerWidget {
           child: InsetGroup(header: l10n.profileMySpace, children: [
             InsetRow(
                 icon: CupertinoIcons.leaf_arrow_circlepath, title: l10n.profileMySeeds, value: l10n.profileReceipts, onTap: () => context.push('/home/profile/seeds')),
+            InsetRow(
+              key: const Key('profile.orders'),
+              icon: CupertinoIcons.bag_fill,
+              iconColor: AppColors.orangeMoney,
+              title: l10n.profileMyPurchases,
+              value: l10n.profileMyPurchasesValue,
+              onTap: () => context.push('/home/profile/orders'),
+            ),
             if (me != null)
               InsetRow(
                 key: const Key('profile.prayers'),

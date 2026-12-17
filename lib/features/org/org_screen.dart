@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/api/catalog.dart';
 import '../../core/api/engagement_state.dart';
 import '../../core/api/models.dart';
+import '../../core/api/shop.dart' show orgShopCountProvider, orgShopProvider;
 import '../../core/i18n/i18n.dart';
 import '../../core/lives/lives_state.dart';
 import '../../core/storage/local_store.dart';
@@ -19,19 +20,23 @@ import '../common/teaching_tiles.dart';
 import '../preacher/preacher_screen.dart' show channelStats;
 import '../common/page_skeletons.dart';
 import '../prayer/prayer_form_screen.dart' show openPrayerForm;
+import '../shop/shop_tab.dart';
 
 /// Page d'une église (le garant) : logo, nom, badge vérifié, sigle, branches, abonnés, Suivre,
 /// église locale ; onglets Messages / Séries / Pasteurs / À propos (masqués s'ils sont vides).
 /// L'en-tête se replie en défilant, les onglets restent collés en haut ; seule la liste de l'onglet actif défile.
 class OrgScreen extends ConsumerStatefulWidget {
-  const OrgScreen({super.key, required this.slug});
+  const OrgScreen({super.key, required this.slug, this.initialTab});
   final String slug;
+
+  /// Onglet ouvert d'abord (« shop » : la boutique) ; messages par défaut.
+  final String? initialTab;
   @override
   ConsumerState<OrgScreen> createState() => _OrgScreenState();
 }
 
 class _OrgScreenState extends ConsumerState<OrgScreen> {
-  String _tab = 'messages';
+  late String _tab = widget.initialTab ?? 'messages';
 
   @override
   Widget build(BuildContext context) {
@@ -58,6 +63,7 @@ class _OrgScreenState extends ConsumerState<OrgScreen> {
           'messages': l10n.orgTabMessages,
           if (d.series.isNotEmpty) 'series': l10n.orgTabSeries,
           if (preachers.isNotEmpty) 'preachers': l10n.orgTabPastors,
+          if (ref.watch(orgShopCountProvider(widget.slug)) > 0) 'shop': l10n.orgTabShop,
           'about': l10n.orgTabAbout,
         };
         final tab = tabs.containsKey(_tab) ? _tab : 'messages';
@@ -78,6 +84,7 @@ class _OrgScreenState extends ConsumerState<OrgScreen> {
                 ref.invalidate(organizationProvider(widget.slug));
                 ref.invalidate(orgTeachingsProvider(org.id));
                 ref.invalidate(orgMessagesProvider(org.id));
+                ref.invalidate(orgShopProvider);
                 await ref.read(organizationProvider(widget.slug).future).catchError((_) => d);
               }),
               SliverOverlapInjector(handle: NestedScrollView.sliverOverlapAbsorberHandleFor(ctx)),
@@ -116,6 +123,7 @@ class _OrgScreenState extends ConsumerState<OrgScreen> {
                       ]),
                     ),
                   ],
+                'shop' => [ShopTabSlivers(slug: widget.slug)],
                 _ => [SliverToBoxAdapter(child: _OrgAbout(detail: d))],
               },
             ],

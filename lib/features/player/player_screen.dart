@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../shop/shop_linked_card.dart';
 import '../../ui/spinner.dart';
 import '../../core/api/catalog.dart';
 import '../../core/api/counts.dart';
@@ -60,6 +61,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
     final previous = episodes == null ? null : neighborInSeries(episodes, t.id, -1);
     final next = episodes == null ? null : neighborInSeries(episodes, t.id, 1);
     final promptShown = ref.watch(testimonyPromptProvider.select((p) => p != null && p.id == t.id));
+    final linkedShown = ShopLinkedCard.shown(ref, t.id);
     final progress = _dragging ?? now.progress;
     final shown = now.duration * progress;
     final clockStyle = AppText.caption1.tint(c.secondaryLabel).tabular;
@@ -264,6 +266,10 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
           // Relance « Ce message vous a parlé ? » (une seule fois par message et par fidèle)
           TestimonyPromptCard(teaching: t),
           if (promptShown) const SizedBox(height: 8),
+          if (linkedShown) ...[
+            ShopLinkedCard(teachingId: t.id),
+            const SizedBox(height: 8),
+          ],
           Row(children: [
             _ShareAction(teaching: t),
             const SizedBox(width: 8),
@@ -310,7 +316,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
               child: LayoutBuilder(builder: (context, box) {
                 // Hauteur prise par tout ce qui n'est pas la pochette (texte à la taille choisie)
                 final rest = 44 + 12 + 16 + scale.scale(56) + 6 + 46 + 4 + 30 + scale.scale(16) + 64 + 6 +
-                    (52 + scale.clamp(maxScaleFactor: 1.2).scale(14)) + 10 + 48 + (now.error == null ? 0 : scale.scale(36)) + (promptShown ? 150 : 0);
+                    (52 + scale.clamp(maxScaleFactor: 1.2).scale(14)) + 10 + 48 + (now.error == null ? 0 : scale.scale(36)) + (promptShown ? 150 : 0) + (linkedShown ? scale.clamp(maxScaleFactor: 1.3).scale(44) + 8 : 0);
                 final cover = (box.maxHeight - rest).clamp(96.0, (box.maxWidth - 8).clamp(96.0, 380.0));
                 // Filet de sécurité : si la place manque encore (très petit écran), tout se réduit un peu
                 return FittedBox(

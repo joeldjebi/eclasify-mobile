@@ -4150,4 +4150,259 @@ class AppLocalizationsFr extends AppLocalizations {
   String mySeedsFeeIncluded(String fee) {
     return 'dont $fee de frais';
   }
+
+  @override
+  String get orgTabShop => 'Boutique';
+
+  @override
+  String get profileMyPurchases => 'Mes achats';
+
+  @override
+  String get profileMyPurchasesValue => 'Codes de retrait';
+
+  @override
+  String get shopSearchHint => 'Rechercher un produit';
+
+  @override
+  String get shopAll => 'Tout';
+
+  @override
+  String get shopCatBook => 'Livres';
+
+  @override
+  String get shopCatMagazine => 'Magazines';
+
+  @override
+  String get shopCatMusic => 'Musique';
+
+  @override
+  String get shopCatBible => 'Bibles';
+
+  @override
+  String get shopCatClothing => 'Vêtements';
+
+  @override
+  String get shopCatOther => 'Autres';
+
+  @override
+  String shopFromPrice(String price) {
+    return 'À partir de $price';
+  }
+
+  @override
+  String get shopSoldOut => 'Épuisé';
+
+  @override
+  String get shopNoResults => 'Aucun produit ne correspond.';
+
+  @override
+  String get shopProductUnavailable =>
+      'Ce produit n’est plus disponible pour le moment.';
+
+  @override
+  String get shopChooseVariant => 'Choix';
+
+  @override
+  String get shopPickupBranch => 'Retrait à l’église';
+
+  @override
+  String get shopPickupHelp =>
+      'Vous retirez votre commande à l’église choisie, avec un code, après le paiement.';
+
+  @override
+  String get shopQuantity => 'Quantité';
+
+  @override
+  String shopQuantityLeft(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count disponibles',
+      one: '1 disponible',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get shopQuantityLess => 'Diminuer la quantité';
+
+  @override
+  String get shopQuantityMore => 'Augmenter la quantité';
+
+  @override
+  String get shopUnitPrice => 'Prix';
+
+  @override
+  String get shopServiceFee => 'Frais de service';
+
+  @override
+  String get shopTotal => 'Total';
+
+  @override
+  String get shopProviderFeeNote =>
+      'Des frais de l’opérateur de paiement peuvent s’ajouter sur la page de paiement.';
+
+  @override
+  String get shopQuoteLoading => 'Calcul du total…';
+
+  @override
+  String shopBuy(String total) {
+    return 'Acheter $total';
+  }
+
+  @override
+  String get shopLoginReason => 'acheter ce produit';
+
+  @override
+  String get shopLinkedHeader => 'Liés à ce produit';
+
+  @override
+  String get shopUnavailable =>
+      'La boutique est indisponible pour le moment. Réessayez dans quelques instants.';
+
+  @override
+  String get shopPayTitle => 'Terminez votre paiement';
+
+  @override
+  String get shopPayRequestBefore =>
+      'Une page de paiement sécurisée s’est ouverte pour ';
+
+  @override
+  String shopPayRequestAfter(String org) {
+    return ' pour votre commande chez $org.';
+  }
+
+  @override
+  String get shopStepPageOpened => 'Page de paiement ouverte';
+
+  @override
+  String get shopStepPayOnPage => 'Payez sur la page de paiement';
+
+  @override
+  String get shopStepCode => 'Recevez votre code de retrait';
+
+  @override
+  String get shopWaitingConfirmation => 'En attente de la confirmation…';
+
+  @override
+  String get shopStillWaitingTitle => 'Toujours en attente';
+
+  @override
+  String get shopStillWaitingText =>
+      'Si vous avez payé, la confirmation peut prendre un instant.';
+
+  @override
+  String get shopCheckAgain => 'Vérifier le paiement';
+
+  @override
+  String get shopReopenPayment => 'Rouvrir la page de paiement';
+
+  @override
+  String shopStockHeld(String time) {
+    return 'Votre commande est réservée jusqu’à $time.';
+  }
+
+  @override
+  String get shopPaidTitle => 'Commande payée';
+
+  @override
+  String get shopReadyTitle => 'Commande prête au retrait';
+
+  @override
+  String get shopPickedUpTitle => 'Commande retirée';
+
+  @override
+  String get shopCancelledTitle => 'Commande annulée';
+
+  @override
+  String get shopCancelledBody =>
+      'Le paiement n’a pas abouti. Vous n’avez pas été débité.';
+
+  @override
+  String get shopExpiredTitle => 'Commande expirée';
+
+  @override
+  String get shopExpiredBody =>
+      'Le délai de paiement est dépassé. Vous pouvez recommencer votre achat.';
+
+  @override
+  String shopOrderNumber(String number) {
+    return 'Commande n° $number';
+  }
+
+  @override
+  String get shopPickupCode => 'Code de retrait';
+
+  @override
+  String get shopPickupInstruction =>
+      'Présentez ce code au comptoir de l’église.';
+
+  @override
+  String get shopQrSemantics => 'QR code de retrait';
+
+  @override
+  String get shopPickupPlace => 'Retrait';
+
+  @override
+  String get shopOrderedItems => 'Articles';
+
+  @override
+  String get shopOrderDate => 'Date';
+
+  @override
+  String get shopTotalPaid => 'Total payé';
+
+  @override
+  String get shopOfflineCopy =>
+      'Dernière version enregistrée sur votre téléphone. Votre code reste utilisable sans connexion.';
+
+  @override
+  String get shopSeeShop => 'Voir la boutique';
+
+  @override
+  String get shopStatusPending => 'En attente de paiement';
+
+  @override
+  String get shopStatusPaid => 'Payée';
+
+  @override
+  String get shopStatusReady => 'Prête au retrait';
+
+  @override
+  String get shopStatusPickedUp => 'Retirée';
+
+  @override
+  String get shopStatusCancelled => 'Annulée';
+
+  @override
+  String get shopStatusExpired => 'Expirée';
+
+  @override
+  String get shopMyOrdersTitle => 'Mes achats';
+
+  @override
+  String get shopMyOrdersEmpty =>
+      'Aucun achat pour le moment. Les produits des églises apparaissent dans l’onglet Boutique de leur page.';
+
+  @override
+  String get shopMyOrdersMore => 'Voir plus';
+
+  @override
+  String shopOrderMore(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '+ $count autres articles',
+      one: '+ 1 autre article',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String shopBookOfMessage(String price) {
+    return '📖 Le livre de ce message — $price';
+  }
+
+  @override
+  String get shopSeeShopLinked => '📖 Voir la boutique';
 }

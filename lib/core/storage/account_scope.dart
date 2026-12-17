@@ -18,6 +18,9 @@ abstract final class AccountData {
   /// Messages pour lesquels la relance « Ce message vous a parlé ? » a déjà été affichée (une seule fois).
   static const testimonyPrompted = 'eclesify.testimonyPrompted';
 
+  /// Dernières commandes de la boutique (code de retrait et QR lisibles hors connexion).
+  static const shopOrders = 'eclesify.shopOrders';
+
   /// Anciennes clés de l'historique (avant `eclesify.playbackHistory`).
   static const oldHistory = 'eclesify.history';
   static const oldPositions = 'eclesify.positions';
@@ -57,6 +60,7 @@ Future<void> forgetAccountData(SharedPreferences prefs, String userId) async {
     await prefs.remove(AccountData.key(base, userId));
   }
   await prefs.remove(AccountData.key(AccountData.testimonyPrompted, userId));
+  await prefs.remove(AccountData.key(AccountData.shopOrders, userId));
   if (prefs.getString(AccountData.ownerKey) == userId) await prefs.remove(AccountData.ownerKey);
 }
 

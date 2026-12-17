@@ -42,6 +42,11 @@ import 'package:eclesify/core/api/payments.dart';
 import 'package:eclesify/features/seed/seed_models.dart';
 import 'package:eclesify/features/seed/seed_result_screen.dart';
 import 'fake_payments.dart';
+import 'fake_shop.dart';
+import 'package:eclesify/core/api/shop.dart';
+import 'package:eclesify/features/shop/my_orders_screen.dart';
+import 'package:eclesify/features/shop/shop_order_screen.dart';
+import 'package:eclesify/features/shop/shop_product_screen.dart';
 import 'package:eclesify/features/series/series_screen.dart';
 import 'package:eclesify/ui/shell.dart';
 import 'package:eclesify/ui/theme.dart';
@@ -227,6 +232,11 @@ Future<ProviderContainer> _pump(WidgetTester tester, Widget Function() home, Bri
   final container = ProviderContainer(overrides: [
     prefsProvider.overrideWithValue(prefs),
     paymentGatewayProvider.overrideWithValue(FakePaymentGateway()),
+    shopGatewayProvider.overrideWithValue(FakeShopGateway(statuses: const ['PAID'], mineOrders: [
+      FakeShopGateway.sampleOrder('PAID'),
+      FakeShopGateway.sampleOrder('PENDING_PAYMENT', id: 'o2', number: 'CMD-0043', at: DateTime(2026, 12, 20)),
+      FakeShopGateway.sampleOrder('PICKED_UP', id: 'o3', number: 'CMD-0039', at: DateTime(2026, 12, 10)),
+    ])),
     ...impactOverrides(
       impact: FakeImpactRepository(needsItems: sampleNeeds, featuredItems: [for (final t in list.take(3)) sampleTestimony('tm-${t.id}', teaching: t)]),
       churches: cfg.empty ? [] : [_org],
@@ -396,6 +406,11 @@ void main() {
     });
   }
   shoot('eglise', () => const OrgScreen(slug: 'vie'), second: 'eglise_defile');
+  // Boutique : onglet de l'église, fiche produit, commande payée (code et QR), « Mes achats »
+  shoot('boutique_eglise', () => const OrgScreen(slug: 'vie', initialTab: 'shop'));
+  shoot('boutique_produit', () => const ShopProductScreen(id: 'p1'), cfg: _Cfg(me: _awa));
+  shoot('boutique_resultat', () => ShopOrderScreen(orderId: 'o1', order: FakeShopGateway.sampleOrder('PAID')), cfg: _Cfg(me: _awa));
+  shoot('boutique_mes_achats', () => const MyOrdersScreen(), cfg: _Cfg(me: _awa));
   // Église en direct : anneau + pastille sur l'accueil, l'exploration, bandeau sur la page de l'église
   Future<void> goLive(WidgetTester t, ProviderContainer c) async {
     c.read(livesProvider.notifier).replaceAll([live('l1')]);

@@ -64,6 +64,8 @@ dependencies:
   firebase_core: ^5.1.0
   firebase_messaging: ^17.0.1
   package_info_plus: ^10.2.2
+  # Code QR de retrait des commandes de la boutique
+  qr_flutter: ^4.1.0
 
 dev_dependencies:
   flutter_test:

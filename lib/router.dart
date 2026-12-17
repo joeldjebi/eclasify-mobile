@@ -34,11 +34,15 @@ import 'features/profile/my_seeds_screen.dart';
 import 'features/profile/phone_change_screen.dart';
 import 'features/profile/profile_screen.dart';
 import 'core/api/payments.dart';
+import 'core/api/shop.dart' show ShopOrder;
 import 'features/seed/seed_models.dart';
 import 'features/seed/seed_pending_screen.dart';
 import 'features/seed/seed_result_screen.dart';
 import 'features/seed/seed_screen.dart';
 import 'features/series/series_screen.dart';
+import 'features/shop/my_orders_screen.dart';
+import 'features/shop/shop_order_screen.dart';
+import 'features/shop/shop_product_screen.dart';
 import 'features/common/see_all.dart';
 import 'ui/banner.dart';
 import 'ui/shell.dart';
@@ -54,7 +58,7 @@ extension AppNav on BuildContext {
     return '/${_tabRoots.contains(first) ? first : 'explore'}';
   }
 
-  void openOrg(String slug) => push('$_tabRoot/org/$slug');
+  void openOrg(String slug, {String? tab}) => push('$_tabRoot/org/$slug${tab == null ? '' : '?tab=$tab'}');
 
   /// Ouvre un enseignement : lecteur vidéo pour une vidéo, lecteur audio sinon.
   void openTeaching(WidgetRef ref, Teaching t) {
@@ -90,7 +94,7 @@ extension AppNav on BuildContext {
 
 /// Pages ministère et série, disponibles dans chaque onglet (la barre d'onglets reste visible).
 List<RouteBase> _sharedRoutes() => [
-      GoRoute(path: 'org/:slug', builder: (_, s) => OrgScreen(slug: s.pathParameters['slug']!)),
+      GoRoute(path: 'org/:slug', builder: (_, s) => OrgScreen(slug: s.pathParameters['slug']!, initialTab: s.uri.queryParameters['tab'])),
       GoRoute(path: 'series/:id', builder: (_, s) => SeriesScreen(id: s.pathParameters['id']!)),
       GoRoute(path: 'preacher/:id', builder: (_, s) => PreacherScreen(id: s.pathParameters['id']!)),
       GoRoute(path: 'theme/:slug', builder: (_, s) => ThemeScreen(slug: s.pathParameters['slug']!)),
@@ -132,6 +136,7 @@ final routerProvider = Provider<GoRouter>((ref) {
               // Profil : ouvert depuis l'avatar de l'accueil
               GoRoute(path: 'profile', builder: (_, _) => const ProfileScreen(), routes: [
                 GoRoute(path: 'seeds', builder: (_, _) => const MySeedsScreen()),
+                GoRoute(path: 'orders', builder: (_, _) => const MyOrdersScreen()),
               ]),
               ..._sharedRoutes(),
             ]),
@@ -223,6 +228,25 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: '/seed-result',
         parentNavigatorKey: _rootKey,
         builder: (_, s) => SeedResultScreen(seed: s.extra as SeedInfo),
+      ),
+      // Boutique : fiche produit (aussi pour le partage) et commande (attente du paiement, puis résultat avec
+      // le code de retrait). Lien profond d'une commande : eclesify://app/shop/orders/<id> (notification,
+      // retour du paiement) ; l'identifiant peut être celui du paiement.
+      GoRoute(
+        path: '/shop/products/:id',
+        parentNavigatorKey: _rootKey,
+        builder: (_, s) => ShopProductScreen(id: s.pathParameters['id']!),
+      ),
+      GoRoute(
+        path: '/shop/orders/:id',
+        parentNavigatorKey: _rootKey,
+        builder: (_, s) => ShopOrderScreen(orderId: s.pathParameters['id']!, order: s.extra is ShopOrder ? s.extra as ShopOrder : null),
+      ),
+      // Retour de la page de paiement boutique (eclesify://app/shop-return/<id du paiement>) : attente puis résultat
+      GoRoute(
+        path: '/shop-return/:id',
+        parentNavigatorKey: _rootKey,
+        builder: (_, s) => ShopOrderScreen(orderId: s.pathParameters['id']!),
       ),
       // Demandes de prière : formulaire (feuille plein écran), mes demandes, détail, mur de prière
       GoRoute(

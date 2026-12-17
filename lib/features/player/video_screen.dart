@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:video_player/video_player.dart';
 
+import '../shop/shop_linked_card.dart';
 import '../../ui/spinner.dart';
 import '../../core/api/catalog.dart';
 import '../../core/api/counts.dart';
@@ -255,6 +256,8 @@ class _VideoInfo extends ConsumerWidget {
           padding: const EdgeInsets.fromLTRB(16, 6, 16, 0),
           child: ImpactPreviewRow(teaching: t),
         ),
+        // « Le livre de ce message » : discret, seulement s'il y a un produit lié
+        ShopLinkedCard(teachingId: t.id, padding: const EdgeInsets.fromLTRB(16, 6, 16, 0)),
         const SizedBox(height: 8),
       ],
     );
