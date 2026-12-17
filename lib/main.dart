@@ -20,6 +20,7 @@ import 'core/storage/local_store.dart';
 import 'router.dart';
 import 'ui/adaptive_blur.dart';
 import 'ui/banner.dart';
+import 'features/player/pip_overlay.dart';
 import 'ui/net_image.dart';
 import 'ui/theme.dart';
 import 'ui/tokens.dart';
@@ -157,7 +158,8 @@ class _EclesifyAppState extends ConsumerState<EclesifyApp> with WidgetsBindingOb
         child: MediaQuery.withClampedTextScaling(
           minScaleFactor: AppTextScale.min,
           maxScaleFactor: AppTextScale.max,
-          child: child!,
+          // Android en image dans l'image : toute l'activité est dans la petite fenêtre, on n'y montre que la vidéo
+          child: PipOverlay(child: child!),
         ),
       ),
     );

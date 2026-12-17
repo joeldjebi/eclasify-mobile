@@ -2045,6 +2045,8 @@
     }
   },
   "videoAudioOnlyOnBack": "Audio seul activé : revenir à la vidéo",
+  "videoPip": "Image dans l'image",
+  "videoPipActive": "Vidéo en image dans l'image",
   "videoListenAudioOnly": "Écouter en audio seul",
   "videoNoAudioTrack": "Cette vidéo n’a pas de son à écouter seul.",
   "videoSleepTimer": "Minuteur de sommeil",

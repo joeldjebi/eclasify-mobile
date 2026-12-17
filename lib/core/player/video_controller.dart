@@ -10,6 +10,7 @@ import 'background_handoff.dart';
 import 'hls_playback.dart';
 import 'prefetch.dart';
 import 'playback_options.dart';
+import 'pip.dart';
 import 'player_controller.dart';
 import 'progress_tracker.dart';
 import 'sleep_timer.dart';
@@ -46,6 +47,19 @@ class VideoController extends Notifier<VideoSession> with WidgetsBindingObserver
   late final ProgressTracker _progress = ProgressTracker(ref);
   final _handoff = BackgroundHandoff();
 
+  /// Source de la vidéo en cours (le lecteur natif du PiP iOS reprend le même lien).
+  PlaybackSource? _source;
+
+  /// Le natif gère le PiP sur cet appareil (connu après la première question).
+  bool _pipSupported = false;
+
+  /// Dernier état « armé » envoyé au natif (Android : PiP automatique en quittant l'app).
+  bool _armedSent = false;
+  bool _playingSent = false;
+
+  /// Moment où la fenêtre PiP a été fermée (Android) : l'arrêt de l'activité qui suit ne relaie pas en audio.
+  DateTime? _pipClosedAt;
+
   /// La vidéo jouait au dernier signal du contrôleur (pour repérer les pauses).
   bool _wasPlaying = false;
 
@@ -69,7 +83,11 @@ class VideoController extends Notifier<VideoSession> with WidgetsBindingObserver
       _applyLooping();
     });
     ref.listen(sleepTimerProvider, (_, _) => _applyLooping());
+    final pip = ref.read(pipServiceProvider);
+    pip.onEvent = _onPipEvent;
+    unawaited(pip.isSupported().then((v) => _pipSupported = v));
     ref.onDispose(() {
+      pip.onEvent = null;
       WidgetsBinding.instance.removeObserver(this);
       // L'état n'est plus lisible pendant la destruction : on garde le contrôleur à part
       _controller?.dispose();
@@ -134,6 +152,7 @@ class VideoController extends Notifier<VideoSession> with WidgetsBindingObserver
     if (sources.isEmpty) throw StateError('Pas de vidéo.');
     if (stale()) return;
     VideoPlayerController? controller;
+    PlaybackSource? source;
     var hls = false;
     await loadWithFallback<void>(
       sources,
@@ -158,6 +177,7 @@ class VideoController extends Notifier<VideoSession> with WidgetsBindingObserver
           rethrow;
         }
         controller = c;
+        source = src;
         hls = src.hls;
       },
       cancelled: stale,
@@ -167,6 +187,7 @@ class VideoController extends Notifier<VideoSession> with WidgetsBindingObserver
     // Fermée pendant le chargement : le contrôleur a déjà été libéré par close()
     if (c == null || stale()) return;
     _activeHls = hls;
+    _source = source;
     await c.setPlaybackSpeed(_options.speed);
     c.addListener(() => _onTick(c));
     _applyLooping();
@@ -211,7 +232,10 @@ class VideoController extends Notifier<VideoSession> with WidgetsBindingObserver
     } else if (_wasPlaying && !c.value.isCompleted) {
       _progress.save(t, c.value.position, c.value.duration, force: true);
     }
-    _wasPlaying = playing;
+    if (playing != _wasPlaying) {
+      _wasPlaying = playing;
+      _syncArmed();
+    }
   }
 
   void _watchEnd(VideoPlayerController c) {
@@ -347,6 +371,7 @@ class VideoController extends Notifier<VideoSession> with WidgetsBindingObserver
       _wasPlaying = false;
       _progress.save(t, from, c.value.duration, force: true);
       state = VideoSession(teaching: t, controller: c, audioOnly: true, autoAudio: auto);
+      _syncArmed();
       await paused;
       // L'audio part de la même seconde (lecteur audio : arrière-plan, écran verrouillé)
       if (wasPlaying || auto) await _audio.play(t, at: from);
@@ -407,6 +432,12 @@ class VideoController extends Notifier<VideoSession> with WidgetsBindingObserver
     _generation++;
     state = const VideoSession();
     _controller = null;
+    _source = null;
+    _syncArmed();
+    if (ref.read(pipModeProvider) == PipMode.floating) {
+      ref.read(pipModeProvider.notifier).set(PipMode.off);
+      unawaited(ref.read(pipServiceProvider).stop());
+    }
     if (c == null) return;
     try {
       // Lecteur natif lent à se libérer : la fermeture n'attend pas indéfiniment
@@ -414,6 +445,94 @@ class VideoController extends Notifier<VideoSession> with WidgetsBindingObserver
     } catch (e) {
       debugPrint('[Vidéo] libération : $e');
     }
+  }
+
+  /// Le PiP est-il possible maintenant (vidéo affichée, pas en audio seul) ?
+  bool get canPip {
+    final c = state.controller;
+    return _pipSupported && state.showingVideo && c != null && c.value.isInitialized && ref.read(pipModeProvider) == PipMode.off;
+  }
+
+  /// Passe la vidéo en image dans l'image. [at] et [playing] : valeurs à reprendre (sinon celles du lecteur).
+  Future<bool> startPip({Duration? at, bool? playing}) async {
+    final c = state.controller;
+    final t = state.teaching;
+    final src = _source;
+    if (c == null || t == null || src == null || !canPip) return false;
+    final position = at ?? c.value.position;
+    final isPlaying = playing ?? c.value.isPlaying;
+    final ok = await ref.read(pipServiceProvider).start(url: src.uri.toString(), position: position, playing: isPlaying, hls: src.hls);
+    if (!ok || state.controller != c) return false;
+    _progress.save(t, position, c.value.duration, force: true);
+    if (pipIsIos) {
+      // Le lecteur natif joue dans la fenêtre flottante : le lecteur Flutter se tait
+      _wasPlaying = false;
+      await c.pause();
+      ref.read(pipModeProvider.notifier).set(PipMode.floating);
+    } else {
+      ref.read(pipModeProvider.notifier).set(PipMode.activity);
+    }
+    return true;
+  }
+
+  Future<void> _pipOrAudio(Duration at) async {
+    if (await startPip(at: at, playing: true)) return;
+    if (state.controller != null && !state.audioOnly) await setAudioOnly(true, auto: true, at: at);
+  }
+
+  /// Android : l'activité peut entrer seule en PiP tant que la vidéo joue à l'écran.
+  void _syncArmed() {
+    final c = state.controller;
+    final playing = c != null && c.value.isInitialized && c.value.isPlaying;
+    final armed = state.showingVideo && playing;
+    // Dans la fenêtre PiP, l'icône lecture / pause suit aussi l'état du lecteur
+    final inPip = ref.read(pipModeProvider) == PipMode.activity;
+    if (armed == _armedSent && (!inPip || playing == _playingSent)) return;
+    _armedSent = armed;
+    _playingSent = playing;
+    unawaited(ref.read(pipServiceProvider).setArmed(armed, playing: playing));
+  }
+
+  void _onPipEvent(PipEvent e) {
+    final mode = ref.read(pipModeProvider.notifier);
+    switch (e) {
+      case PipModeChanged():
+        if (!pipIsIos) mode.set(e.active ? PipMode.activity : PipMode.off);
+      case PipClosed():
+        // Fenêtre fermée avec la croix : la lecture s'arrête (position gardée)
+        _pipClosedAt = DateTime.now();
+        mode.set(PipMode.off);
+        final c = state.controller;
+        final t = state.teaching;
+        if (c != null && t != null && c.value.isInitialized) {
+          unawaited(c.pause());
+          _progress.save(t, c.value.position, c.value.duration, force: true);
+        }
+      case PipToggle():
+        unawaited(toggle());
+      case PipStopped():
+        unawaited(_onPipStopped(e));
+    }
+  }
+
+  /// iOS : fin de la fenêtre flottante. Retour : le lecteur reprend à la seconde du PiP ; croix : arrêt.
+  Future<void> _onPipStopped(PipStopped e) async {
+    if (ref.read(pipModeProvider) != PipMode.floating) return;
+    ref.read(pipModeProvider.notifier).set(PipMode.off);
+    final c = state.controller;
+    final t = state.teaching;
+    if (c == null || t == null) return;
+    _progress.breakListen(); // le temps passé dans le PiP ne compte pas comme un saut
+    final duration = c.value.duration;
+    if (!e.restore) {
+      _progress.save(t, e.position, duration, force: true);
+      await close();
+      return;
+    }
+    await c.seekTo(e.position);
+    _progress.save(t, e.position, duration, force: true);
+    if (e.playing) await c.play();
+    if (e.openScreen) ref.read(pipRestoreOpenerProvider)();
   }
 
   @override
@@ -437,10 +556,21 @@ class VideoController extends Notifier<VideoSession> with WidgetsBindingObserver
       videoPosition: c.value.position,
       audioPosition: ref.read(playerProvider).teaching?.id == t.id ? _audio.position : c.value.position,
     );
+    // Image dans l'image en cours (ou qui vient d'être fermée) : pas de relais audio
+    final closedAt = _pipClosedAt;
+    if (ref.read(pipModeProvider) != PipMode.off ||
+        (closedAt != null && DateTime.now().difference(closedAt) < const Duration(seconds: 2))) {
+      return;
+    }
     switch (handoff.kind) {
       case HandoffKind.toAudio:
-        // Téléphone verrouillé ou app quittée : la prédication continue en audio seul, à la même seconde
-        setAudioOnly(true, auto: true, at: handoff.at);
+        // iOS : l'image dans l'image prend le relais si le système l'accepte ; sinon (et partout
+        // ailleurs) la prédication continue en audio seul, à la même seconde
+        if (pipIsIos && _pipSupported && session.showingVideo && _source != null) {
+          unawaited(_pipOrAudio(handoff.at));
+        } else {
+          setAudioOnly(true, auto: true, at: handoff.at);
+        }
       case HandoffKind.toVideo:
         // Retour dans l'app : la vidéo reprend à la seconde atteinte par l'audio
         setAudioOnly(false, at: handoff.at);

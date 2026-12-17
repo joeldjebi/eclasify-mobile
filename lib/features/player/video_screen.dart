@@ -12,6 +12,7 @@ import '../../ui/spinner.dart';
 import '../../core/api/catalog.dart';
 import '../../core/api/counts.dart';
 import '../../core/api/models.dart';
+import '../../core/player/pip.dart';
 import '../../core/player/playback_options.dart';
 import '../../core/player/player_controller.dart';
 import '../../core/player/sleep_timer.dart';
@@ -353,6 +354,21 @@ class _PlayerArea extends ConsumerWidget {
       );
     } else if (session.audioOnly) {
       child = const _AudioOnlyPanel();
+    } else if (c != null && ref.watch(pipModeProvider) == PipMode.floating) {
+      // Vidéo détachée dans la fenêtre flottante du système
+      child = Semantics(
+        label: context.l10n.videoPipActive,
+        child: ExcludeSemantics(
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              const Icon(CupertinoIcons.rectangle_on_rectangle, color: AppColors.onMedia, size: 28),
+              const SizedBox(height: 8),
+              Text(context.l10n.videoPipActive, style: AppText.subheadline.copyWith(color: AppColors.onMedia)),
+            ],
+          ),
+        ),
+      );
     } else if (c == null) {
       // Affiche de la vidéo (pochette 16:9) pendant le chargement
       child = Stack(
@@ -513,6 +529,8 @@ class _VideoControlsState extends ConsumerState<VideoControls> {
     final previous = episodes == null || t == null ? null : neighborInSeries(episodes, t.id, -1);
     final next = episodes == null || t == null ? null : neighborInSeries(episodes, t.id, 1);
     final lock = _OrientationLock.of(context);
+    // Image dans l'image : bouton seulement si l'appareil la gère (et pas déjà en cours)
+    final pipAvailable = (ref.watch(pipSupportedProvider).value ?? false) && ref.watch(pipModeProvider) == PipMode.off;
 
     return ColoredBox(
       color: AppColors.videoBackground,
@@ -543,6 +561,13 @@ class _VideoControlsState extends ConsumerState<VideoControls> {
                   else
                     const Spacer(),
                   if (options.speed != 1.0) _SpeedBadge(speed: options.speed, onTap: () => _act(() => showSpeedSheet(context))),
+                  if (pipAvailable)
+                    _OverlayButton(
+                      key: const ValueKey('pip-button'),
+                      icon: CupertinoIcons.rectangle_on_rectangle,
+                      label: context.l10n.videoPip,
+                      onTap: () => _act(() => video.startPip()),
+                    ),
                   if (fullscreen && lock != null)
                     _OverlayButton(
                       icon: lock.locked ? CupertinoIcons.lock_rotation : CupertinoIcons.lock_rotation_open,
@@ -760,7 +785,7 @@ class _CloseOverlayButton extends ConsumerWidget {
 
 /// Bouton icône posé sur l'image (44 pt de zone de touche au moins), ombré pour rester lisible.
 class _OverlayButton extends StatelessWidget {
-  const _OverlayButton({required this.icon, required this.label, required this.onTap, this.size = 24, this.color = AppColors.onMedia});
+  const _OverlayButton({super.key, required this.icon, required this.label, required this.onTap, this.size = 24, this.color = AppColors.onMedia});
   final IconData icon;
   final String label;
   final VoidCallback? onTap;

@@ -5180,6 +5180,18 @@ abstract class AppLocalizations {
   /// **'Audio seul activé : revenir à la vidéo'**
   String get videoAudioOnlyOnBack;
 
+  /// No description provided for @videoPip.
+  ///
+  /// In fr, this message translates to:
+  /// **'Image dans l\'image'**
+  String get videoPip;
+
+  /// No description provided for @videoPipActive.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vidéo en image dans l\'image'**
+  String get videoPipActive;
+
   /// No description provided for @videoListenAudioOnly.
   ///
   /// In fr, this message translates to:

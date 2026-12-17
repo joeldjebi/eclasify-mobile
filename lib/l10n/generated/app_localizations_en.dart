@@ -3181,6 +3181,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get videoAudioOnlyOnBack => 'Audio only is on: back to video';
 
   @override
+  String get videoPip => 'Picture in picture';
+
+  @override
+  String get videoPipActive => 'Video playing in picture in picture';
+
+  @override
   String get videoListenAudioOnly => 'Listen to audio only';
 
   @override

@@ -861,6 +861,8 @@
   "videoPosition": "Playback position",
   "videoPositionValue": "{position} of {duration}",
   "videoAudioOnlyOnBack": "Audio only is on: back to video",
+  "videoPip": "Picture in picture",
+  "videoPipActive": "Video playing in picture in picture",
   "videoListenAudioOnly": "Listen to audio only",
   "videoNoAudioTrack": "This video has no sound to play on its own.",
   "videoSleepTimer": "Sleep timer",
