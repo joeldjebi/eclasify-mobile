@@ -89,6 +89,9 @@ class _MySeedsScreenState extends ConsumerState<MySeedsScreen> {
                     const SizedBox(height: 2),
                     Text('${s.orgName.split(' · ').first} · ${DateFormat.MMMd(context.intlLocale).format(s.at)}',
                         maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.caption1.tint(context.colors.secondaryLabel).tabular),
+                    if (s.fee > 0)
+                      Text(context.l10n.mySeedsFeeIncluded(formatAmount(s.fee, s.symbol)),
+                          maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.caption1.tint(context.colors.tertiaryLabel).tabular),
                   ]),
                 ),
                 const SizedBox(width: 8),

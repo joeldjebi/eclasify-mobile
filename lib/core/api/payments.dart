@@ -26,6 +26,33 @@ class SeedRequest {
       };
 }
 
+/// Devis des frais de service (`GET /seeds/quote`, public) : prix choisi, frais, total à payer et qui supporte les frais.
+class SeedQuote {
+  SeedQuote({required this.price, required this.serviceFee, required this.total, required this.net, required this.feeBearer, this.symbol = 'FCFA'});
+  final int price;
+  final int serviceFee;
+
+  /// Montant réellement payé par le fidèle (= prix si l'église supporte les frais)
+  final int total;
+  final int net;
+
+  /// PAYER (le fidèle paie les frais) ou ORGANIZATION (l'église les supporte)
+  final String feeBearer;
+  final String symbol;
+
+  bool get payerPaysFee => feeBearer == 'PAYER' && serviceFee > 0;
+  bool get churchPaysFee => feeBearer == 'ORGANIZATION';
+
+  factory SeedQuote.fromJson(Map<String, dynamic> j) => SeedQuote(
+        price: (j['price'] as num).round(),
+        serviceFee: ((j['serviceFee'] as num?) ?? 0).round(),
+        total: (j['total'] as num).round(),
+        net: ((j['net'] as num?) ?? j['price'] as num).round(),
+        feeBearer: (j['feeBearer'] as String?) ?? 'PAYER',
+        symbol: (j['currencySymbol'] as String?) ?? 'FCFA',
+      );
+}
+
 /// Semence telle que l'API la renvoie (`POST /seeds`, `GET /seeds/:id`, `GET /me/seeds`).
 class SeedInfo {
   SeedInfo({
@@ -33,6 +60,8 @@ class SeedInfo {
     required this.reference,
     required this.status,
     required this.amount,
+    this.serviceFee = 0,
+    this.total,
     required this.symbol,
     required this.createdAt,
     this.paidAt,
@@ -51,7 +80,15 @@ class SeedInfo {
 
   /// INITIATED, PENDING, SUCCEEDED, FAILED, EXPIRED ou REFUNDED
   final String status;
+
+  /// Le PRIX de la semence (hors frais de service)
   final int amount;
+
+  /// Frais de service payés en plus par le fidèle (0 pour un ancien paiement ou si l'église les supporte)
+  final int serviceFee;
+
+  /// Montant réellement payé ; absent d'une API plus ancienne (alors : le prix)
+  final int? total;
   final String symbol;
   final DateTime createdAt;
   final DateTime? paidAt;
@@ -65,6 +102,9 @@ class SeedInfo {
   final String orgName;
   final String? branchName;
   final String? receiptNumber;
+
+  /// Total payé par le fidèle.
+  int get paid => total ?? amount;
 
   bool get isPending => status == 'PENDING' || status == 'INITIATED';
   bool get isSuccess => status == 'SUCCEEDED';
@@ -81,7 +121,9 @@ class SeedInfo {
       id: j['id'] as String,
       reference: j['reference'] as String,
       status: j['status'] as String,
-      amount: (j['amount'] as num).round(),
+      amount: ((j['price'] ?? j['amount']) as num).round(),
+      serviceFee: ((j['serviceFee'] as num?) ?? 0).round(),
+      total: (j['total'] as num?)?.round(),
       symbol: (j['currencySymbol'] as String?) ?? 'FCFA',
       createdAt: DateTime.parse(j['createdAt'] as String),
       paidAt: j['paidAt'] == null ? null : DateTime.parse(j['paidAt'] as String),
@@ -109,6 +151,10 @@ class PaymentGateway {
   /// Crée la semence côté API ; la réponse contient `paymentUrl`.
   Future<SeedInfo> create(SeedRequest request) async =>
       SeedInfo.fromJson(await api.post<Map<String, dynamic>>('/seeds', request.toJson()));
+
+  /// Devis des frais de service pour un prix donné (public). Peut échouer : l'appelant ne doit jamais bloquer dessus.
+  Future<SeedQuote> quote({required String branchId, required int amount}) async => SeedQuote.fromJson(
+      await api.get<Map<String, dynamic>>('/seeds/quote', query: {'branchId': branchId, 'amount': amount, 'type': 'SEED'}));
 
   /// Statut d'une semence (à interroger après le retour du paiement).
   Future<SeedInfo> status(String id) async => SeedInfo.fromJson(await api.get<Map<String, dynamic>>('/seeds/$id'));

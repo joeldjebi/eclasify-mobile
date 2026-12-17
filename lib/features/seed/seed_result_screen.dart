@@ -41,8 +41,15 @@ class _SeedResultScreenState extends ConsumerState<SeedResultScreen> {
     final l10n = context.l10n;
     final seed = widget.seed;
     final at = (seed.paidAt ?? seed.createdAt).toLocal();
+    final paid = formatAmount(seed.paid, seed.symbol);
     final rows = [
-      (l10n.seedReceiptAmount, formatAmount(seed.amount, seed.symbol)),
+      // Frais de service : détail semence + frais + total payé ; sinon (ancien paiement ou église qui les supporte) le montant seul
+      if (seed.serviceFee > 0) ...[
+        (l10n.seedPrice, formatAmount(seed.amount, seed.symbol)),
+        (l10n.seedServiceFee, formatAmount(seed.serviceFee, seed.symbol)),
+        (l10n.seedTotalPaid, paid),
+      ] else
+        (l10n.seedReceiptAmount, paid),
       (l10n.seedReceiptRecipient, seed.branchName == null ? seed.orgName : '${seed.orgName} · ${seed.branchName}'),
       (l10n.seedReceiptFor, seed.targetTitle),
       (l10n.seedReceiptDate, l10n.seedReceiptDateTime(DateFormat.yMMMd(context.intlLocale).format(at), DateFormat.jm(context.intlLocale).format(at))),
@@ -106,7 +113,7 @@ class _SeedResultScreenState extends ConsumerState<SeedResultScreen> {
               label: context.l10n.seedShareReceipt,
               icon: CupertinoIcons.share,
               onPressed: () => SharePlus.instance.share(ShareParams(
-                text: context.l10n.seedShareReceiptText(rows[4].$2, rows[0].$2, widget.seed.orgName, rows[3].$2),
+                text: context.l10n.seedShareReceiptText(rows.last.$2, paid, widget.seed.orgName, rows[rows.length - 2].$2),
               )),
             ),
             const SizedBox(height: 10),

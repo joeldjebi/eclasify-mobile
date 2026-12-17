@@ -609,6 +609,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String get profilePlayback => 'Playback';
 
   @override
+  String get profileMySpace => 'My space';
+
+  @override
+  String get profilePlaybackData => 'Playback & data';
+
+  @override
+  String get profilePreferences => 'Preferences';
+
+  @override
+  String get profileLiveReminderFooter =>
+      'A reminder 10 min before scheduled lives.';
+
+  @override
   String get profileDataSaver => 'Data saver';
 
   @override
@@ -4052,4 +4065,31 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get pushReminderEnable => 'Turn on';
+
+  @override
+  String get seedPrice => 'Seed';
+
+  @override
+  String get seedServiceFee => 'Service fee';
+
+  @override
+  String get seedTotal => 'Total';
+
+  @override
+  String get seedTotalPaid => 'Total paid';
+
+  @override
+  String get seedFeeExplain =>
+      'The service fee covers mobile payment and the running of Eclesify.';
+
+  @override
+  String get seedFeeByChurch => 'The church covers the fees.';
+
+  @override
+  String get seedQuoteLoading => 'Working out the total…';
+
+  @override
+  String mySeedsFeeIncluded(String fee) {
+    return 'incl. $fee in fees';
+  }
 }

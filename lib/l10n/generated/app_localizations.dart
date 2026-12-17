@@ -1118,6 +1118,30 @@ abstract class AppLocalizations {
   /// **'Lecture'**
   String get profilePlayback;
 
+  /// No description provided for @profileMySpace.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mon espace'**
+  String get profileMySpace;
+
+  /// No description provided for @profilePlaybackData.
+  ///
+  /// In fr, this message translates to:
+  /// **'Lecture et données'**
+  String get profilePlaybackData;
+
+  /// No description provided for @profilePreferences.
+  ///
+  /// In fr, this message translates to:
+  /// **'Préférences'**
+  String get profilePreferences;
+
+  /// No description provided for @profileLiveReminderFooter.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rappel 10 min avant les directs prévus.'**
+  String get profileLiveReminderFooter;
+
   /// No description provided for @profileDataSaver.
   ///
   /// In fr, this message translates to:
@@ -6636,6 +6660,54 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Activer'**
   String get pushReminderEnable;
+
+  /// No description provided for @seedPrice.
+  ///
+  /// In fr, this message translates to:
+  /// **'Semence'**
+  String get seedPrice;
+
+  /// No description provided for @seedServiceFee.
+  ///
+  /// In fr, this message translates to:
+  /// **'Frais de service'**
+  String get seedServiceFee;
+
+  /// No description provided for @seedTotal.
+  ///
+  /// In fr, this message translates to:
+  /// **'Total'**
+  String get seedTotal;
+
+  /// No description provided for @seedTotalPaid.
+  ///
+  /// In fr, this message translates to:
+  /// **'Total payé'**
+  String get seedTotalPaid;
+
+  /// No description provided for @seedFeeExplain.
+  ///
+  /// In fr, this message translates to:
+  /// **'Les frais de service couvrent le paiement mobile et le fonctionnement d’Eclesify.'**
+  String get seedFeeExplain;
+
+  /// No description provided for @seedFeeByChurch.
+  ///
+  /// In fr, this message translates to:
+  /// **'Les frais sont pris en charge par l’église.'**
+  String get seedFeeByChurch;
+
+  /// No description provided for @seedQuoteLoading.
+  ///
+  /// In fr, this message translates to:
+  /// **'Calcul du total…'**
+  String get seedQuoteLoading;
+
+  /// No description provided for @mySeedsFeeIncluded.
+  ///
+  /// In fr, this message translates to:
+  /// **'dont {fee} de frais'**
+  String mySeedsFeeIncluded(String fee);
 }
 
 class _AppLocalizationsDelegate

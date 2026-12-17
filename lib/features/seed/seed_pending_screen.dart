@@ -142,7 +142,7 @@ class _SeedPendingScreenState extends ConsumerState<SeedPendingScreen> with Widg
               Text.rich(
                 TextSpan(children: [
                   TextSpan(text: l10n.seedPayRequestBefore),
-                  TextSpan(text: formatAmount(seed.amount, seed.symbol), style: AppText.subheadlineEmphasized.tabular),
+                  TextSpan(text: formatAmount(seed.paid, seed.symbol), style: AppText.subheadlineEmphasized.tabular),
                   TextSpan(text: l10n.seedPayRequestAfter(seed.orgName)),
                 ]),
                 textAlign: TextAlign.center,

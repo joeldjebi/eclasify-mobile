@@ -608,6 +608,19 @@ class AppLocalizationsFr extends AppLocalizations {
   String get profilePlayback => 'Lecture';
 
   @override
+  String get profileMySpace => 'Mon espace';
+
+  @override
+  String get profilePlaybackData => 'Lecture et données';
+
+  @override
+  String get profilePreferences => 'Préférences';
+
+  @override
+  String get profileLiveReminderFooter =>
+      'Rappel 10 min avant les directs prévus.';
+
+  @override
   String get profileDataSaver => 'Économie de data';
 
   @override
@@ -4095,4 +4108,31 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get pushReminderEnable => 'Activer';
+
+  @override
+  String get seedPrice => 'Semence';
+
+  @override
+  String get seedServiceFee => 'Frais de service';
+
+  @override
+  String get seedTotal => 'Total';
+
+  @override
+  String get seedTotalPaid => 'Total payé';
+
+  @override
+  String get seedFeeExplain =>
+      'Les frais de service couvrent le paiement mobile et le fonctionnement d’Eclesify.';
+
+  @override
+  String get seedFeeByChurch => 'Les frais sont pris en charge par l’église.';
+
+  @override
+  String get seedQuoteLoading => 'Calcul du total…';
+
+  @override
+  String mySeedsFeeIncluded(String fee) {
+    return 'dont $fee de frais';
+  }
 }

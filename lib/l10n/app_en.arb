@@ -170,6 +170,10 @@
   "profileWifiOnlySubtitle": "Saves your mobile data",
   "profileAutoDownload": "Download new messages",
   "profilePlayback": "Playback",
+  "profileMySpace": "My space",
+  "profilePlaybackData": "Playback & data",
+  "profilePreferences": "Preferences",
+  "profileLiveReminderFooter": "A reminder 10 min before scheduled lives.",
   "profileDataSaver": "Data saver",
   "profileDataAuto": "Auto",
   "profileDataEco": "Saver",
@@ -1311,5 +1315,20 @@
   "profileNotificationsOff": "Off",
   "profileNotificationsOffFooter": "Notifications are turned off on this phone: tap the row to turn them on and get lives, new messages and announcements from your churches.",
   "pushReminderBody": "Turn on notifications so you never miss messages and lives from your churches.",
-  "pushReminderEnable": "Turn on"
+  "pushReminderEnable": "Turn on",
+  "seedPrice": "Seed",
+  "seedServiceFee": "Service fee",
+  "seedTotal": "Total",
+  "seedTotalPaid": "Total paid",
+  "seedFeeExplain": "The service fee covers mobile payment and the running of Eclesify.",
+  "seedFeeByChurch": "The church covers the fees.",
+  "seedQuoteLoading": "Working out the total…",
+  "mySeedsFeeIncluded": "incl. {fee} in fees",
+  "@mySeedsFeeIncluded": {
+    "placeholders": {
+      "fee": {
+        "type": "String"
+      }
+    }
+  }
 }

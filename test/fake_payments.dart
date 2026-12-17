@@ -3,7 +3,7 @@ import 'package:eclesify/core/api/payments.dart';
 
 /// Paiement des semences factice : réponses du contrat simulées, aucun appel réseau, jamais de vrai FineoPay.
 class FakePaymentGateway extends PaymentGateway {
-  FakePaymentGateway({this.statuses = const ['PENDING'], this.createError, List<SeedInfo> mineList = const []})
+  FakePaymentGateway({this.statuses = const ['PENDING'], this.createError, List<SeedInfo> mineList = const [], this.quoteBearer = 'PAYER', this.quoteError})
       : mine_ = mineList,
         super(ApiClient(TokenStore()));
 
@@ -12,13 +12,20 @@ class FakePaymentGateway extends PaymentGateway {
   final Object? createError;
   final List<SeedInfo> mine_;
   final created = <SeedRequest>[];
+
+  /// Devis simulé : 5 % arrondi au franc supérieur ; [quoteBearer] PAYER ou ORGANIZATION ; [quoteError] le fait échouer.
+  final String quoteBearer;
+  final Object? quoteError;
+  final quotes = <int>[];
   int statusCalls = 0;
 
-  static SeedInfo seed(String status, {String id = 's1', int amount = 5000, String targetType = 'TEACHING', String? paymentUrl}) => SeedInfo(
+  static SeedInfo seed(String status, {String id = 's1', int amount = 5000, int serviceFee = 0, String targetType = 'TEACHING', String? paymentUrl}) => SeedInfo(
         id: id,
         reference: 'ECL-AB12CD34-EF56GH78',
         status: status,
         amount: amount,
+        serviceFee: serviceFee,
+        total: amount + serviceFee,
         symbol: 'FCFA',
         createdAt: DateTime(2026, 12, 21, 10),
         paidAt: status == 'SUCCEEDED' ? DateTime(2026, 12, 21, 10, 1) : null,
@@ -31,6 +38,15 @@ class FakePaymentGateway extends PaymentGateway {
         branchName: 'Cocody',
         receiptNumber: status == 'SUCCEEDED' ? 'REC-202612-ABCD2345' : null,
       );
+
+  @override
+  Future<SeedQuote> quote({required String branchId, required int amount}) async {
+    quotes.add(amount);
+    if (quoteError != null) throw quoteError!;
+    final fee = (amount * 0.05).ceil();
+    final payer = quoteBearer == 'PAYER';
+    return SeedQuote(price: amount, serviceFee: fee, total: payer ? amount + fee : amount, net: payer ? amount : amount - fee, feeBearer: quoteBearer);
+  }
 
   @override
   Future<SeedInfo> create(SeedRequest request) async {

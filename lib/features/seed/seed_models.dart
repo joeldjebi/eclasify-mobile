@@ -41,19 +41,24 @@ class SeedPendingArgs {
 
 /// Semence gardée sur le téléphone (copie de « Mes semences » du serveur, lisible hors connexion).
 class SeedRecord {
-  SeedRecord({required this.reference, required this.title, required this.orgName, required this.seed, required this.amount, required this.symbol, required this.method, required this.at, required this.success});
+  SeedRecord({required this.reference, required this.title, required this.orgName, required this.seed, required this.amount, this.fee = 0, required this.symbol, required this.method, required this.at, required this.success});
   final String reference;
   final String title;
   final String orgName;
   final String seed;
+
+  /// Total payé (prix + frais de service éventuels)
   final int amount;
+
+  /// Part de frais de service dans le total (0 pour les anciens paiements)
+  final int fee;
   final String symbol;
   final String method;
   final DateTime at;
   final bool success;
 
   Map<String, dynamic> toJson() => {
-        'reference': reference, 'title': title, 'orgName': orgName, 'seed': seed, 'amount': amount,
+        'reference': reference, 'title': title, 'orgName': orgName, 'seed': seed, 'amount': amount, 'fee': fee,
         'symbol': symbol, 'method': method, 'at': at.toIso8601String(), 'success': success,
       };
 
@@ -63,6 +68,7 @@ class SeedRecord {
         orgName: j['orgName'] as String,
         seed: j['seed'] as String,
         amount: j['amount'] as int,
+        fee: (j['fee'] as int?) ?? 0,
         symbol: j['symbol'] as String,
         method: j['method'] as String,
         at: DateTime.parse(j['at'] as String),
@@ -108,7 +114,8 @@ class SeedsNotifier extends Notifier<List<SeedRecord>> {
             title: s.targetTitle,
             orgName: s.branchName == null ? s.orgName : '${s.orgName} · ${s.branchName}',
             seed: s.orgId,
-            amount: s.amount,
+            amount: s.paid,
+            fee: s.serviceFee,
             symbol: s.symbol,
             method: 'FineoPay',
             at: s.paidAt ?? s.createdAt,

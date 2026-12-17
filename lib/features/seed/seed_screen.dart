@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -39,8 +41,36 @@ class _SeedScreenState extends ConsumerState<SeedScreen> {
   final _message = TextEditingController();
   bool _busy = false;
 
+  // Devis des frais de service : demandé après un court délai, jamais bloquant (échec = montant seul)
+  SeedQuote? _quote;
+  String? _quoteKey;
+  bool _quoting = false;
+  Timer? _quoteTimer;
+
+  void _syncQuote(String? key, String branchId, int price) {
+    if (key == _quoteKey) return;
+    _quoteKey = key;
+    _quoteTimer?.cancel();
+    _quoting = key != null;
+    if (key == null) return;
+    _quoteTimer = Timer(const Duration(milliseconds: 350), () async {
+      SeedQuote? q;
+      try {
+        q = await ref.read(paymentGatewayProvider).quote(branchId: branchId, amount: price);
+      } catch (_) {
+        q = null;
+      }
+      if (!mounted || _quoteKey != key) return;
+      setState(() {
+        _quote = q;
+        _quoting = false;
+      });
+    });
+  }
+
   @override
   void dispose() {
+    _quoteTimer?.cancel();
     _custom.dispose();
     _message.dispose();
     super.dispose();
@@ -76,7 +106,11 @@ class _SeedScreenState extends ConsumerState<SeedScreen> {
     _amount ??= amounts.length > 2 ? amounts[2] : amounts.first;
     final customValue = int.tryParse(_custom.text.replaceAll(RegExp(r'\D'), ''));
     final total = customValue ?? _amount!;
-    final valid = total >= c.minAmount && total <= c.maxAmount && !_busy;
+    final inBounds = total >= c.minAmount && total <= c.maxAmount;
+    final valid = inBounds && !_busy;
+    _syncQuote(inBounds && t.branchId.isNotEmpty ? '${t.branchId}:$total' : null, t.branchId, total);
+    final quote = _quote != null && _quote!.price == total && _quoteKey != null ? _quote : null;
+    final payTotal = quote?.total ?? total;
 
     return ListView(
       padding: const EdgeInsets.fromLTRB(20, 10, 20, 20),
@@ -155,6 +189,13 @@ class _SeedScreenState extends ConsumerState<SeedScreen> {
             child: Text(context.l10n.seedAmountRange(formatAmount(c.minAmount, c.currencySymbol), formatAmount(c.maxAmount, c.currencySymbol)),
                 style: AppText.caption1.tint(context.colors.accentText).tabular),
           ),
+        if (quote != null) ...[
+          const SizedBox(height: 12),
+          _QuoteBox(quote: quote, symbol: c.currencySymbol),
+        ] else if (_quoting) ...[
+          const SizedBox(height: 10),
+          Text(context.l10n.seedQuoteLoading, style: AppText.caption1.tint(context.colors.tertiaryLabel)),
+        ],
         const SizedBox(height: 12),
         Text(context.l10n.seedMethodsAtCheckout,
             style: AppText.footnote.tint(context.colors.secondaryLabel).copyWith(height: 1.4)),
@@ -170,7 +211,7 @@ class _SeedScreenState extends ConsumerState<SeedScreen> {
         ),
         const SizedBox(height: 20),
         PrimaryButton(
-          label: context.l10n.seedSowAmount(formatAmount(total, c.currencySymbol)),
+          label: context.l10n.seedSowAmount(formatAmount(payTotal, c.currencySymbol)),
           onPressed: !valid ? null : () => _sow(context, t, c, total),
         ),
         const SizedBox(height: 10),
@@ -207,6 +248,40 @@ class _SeedScreenState extends ConsumerState<SeedScreen> {
       // ignore: use_build_context_synchronously
       showToast(context, e is ApiException ? e.message : unavailable);
     }
+  }
+}
+
+/// Détail avant paiement : semence, frais de service (si le fidèle les paie) et total.
+class _QuoteBox extends StatelessWidget {
+  const _QuoteBox({required this.quote, required this.symbol});
+  final SeedQuote quote;
+  final String symbol;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    Widget row(String label, int amount, {bool bold = false}) => Padding(
+          padding: const EdgeInsets.symmetric(vertical: 3),
+          child: Row(children: [
+            Expanded(child: Text(label, style: (bold ? AppText.subheadlineEmphasized : AppText.subheadline).tint(bold ? context.colors.label : context.colors.secondaryLabel))),
+            Text(formatAmount(amount, symbol), style: (bold ? AppText.subheadlineEmphasized : AppText.subheadline).tabular),
+          ]),
+        );
+    return Container(
+      key: const ValueKey('seed-quote'),
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+      decoration: BoxDecoration(color: context.colors.fill, borderRadius: BorderRadius.circular(AppRadius.md)),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        row(l10n.seedPrice, quote.price),
+        if (quote.payerPaysFee) row(l10n.seedServiceFee, quote.serviceFee),
+        row(l10n.seedTotal, quote.payerPaysFee ? quote.total : quote.price, bold: true),
+        if (quote.payerPaysFee || quote.churchPaysFee) ...[
+          const SizedBox(height: 4),
+          Text(quote.churchPaysFee ? l10n.seedFeeByChurch : l10n.seedFeeExplain,
+              style: AppText.caption1.tint(context.colors.secondaryLabel).copyWith(height: 1.4)),
+        ],
+      ]),
+    );
   }
 }
 

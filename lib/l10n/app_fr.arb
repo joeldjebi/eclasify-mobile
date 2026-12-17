@@ -302,6 +302,10 @@
   "profileWifiOnlySubtitle": "Préserve vos données mobiles",
   "profileAutoDownload": "Télécharger les nouveautés",
   "profilePlayback": "Lecture",
+  "profileMySpace": "Mon espace",
+  "profilePlaybackData": "Lecture et données",
+  "profilePreferences": "Préférences",
+  "profileLiveReminderFooter": "Rappel 10 min avant les directs prévus.",
   "profileDataSaver": "Économie de data",
   "profileDataAuto": "Auto",
   "profileDataEco": "Économie",
@@ -2560,5 +2564,20 @@
   "profileNotificationsOff": "Désactivées",
   "profileNotificationsOffFooter": "Les notifications sont désactivées sur ce téléphone : touchez la ligne pour les activer et recevoir les directs, nouveaux messages et annonces de vos églises.",
   "pushReminderBody": "Activez les notifications pour ne rien manquer des messages et directs de vos églises.",
-  "pushReminderEnable": "Activer"
+  "pushReminderEnable": "Activer",
+  "seedPrice": "Semence",
+  "seedServiceFee": "Frais de service",
+  "seedTotal": "Total",
+  "seedTotalPaid": "Total payé",
+  "seedFeeExplain": "Les frais de service couvrent le paiement mobile et le fonctionnement d’Eclesify.",
+  "seedFeeByChurch": "Les frais sont pris en charge par l’église.",
+  "seedQuoteLoading": "Calcul du total…",
+  "mySeedsFeeIncluded": "dont {fee} de frais",
+  "@mySeedsFeeIncluded": {
+    "placeholders": {
+      "fee": {
+        "type": "String"
+      }
+    }
+  }
 }
