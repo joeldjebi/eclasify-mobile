@@ -3,10 +3,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/api/engagement_state.dart';
 import '../../core/api/models.dart';
+import '../../core/lives/lives_state.dart';
 import '../../core/storage/local_store.dart';
 import '../../router.dart';
 import '../../ui/tokens.dart';
 import '../../ui/widgets.dart';
+import '../live/live_widgets.dart';
 import 'history_widgets.dart';
 import 'teaching_actions.dart';
 import '../../core/i18n/i18n.dart';
@@ -437,15 +439,15 @@ class RankCard extends ConsumerWidget {
 }
 
 /// Ministère en cercle, avec badge vérifié.
-class OrgCircle extends StatelessWidget {
+class OrgCircle extends ConsumerWidget {
   const OrgCircle({super.key, required this.org, this.size = 88});
   final OrgSummary org;
   final double size;
 
   @override
-  Widget build(BuildContext context) => Semantics(
+  Widget build(BuildContext context, WidgetRef ref) => Semantics(
     button: true,
-    label: org.name,
+    label: orgIsLive(ref, org.id, catalogFlag: org.isLive) ? context.l10n.liveOrgOnAirSemantics(org.name) : org.name,
     excludeSemantics: true,
     child: Pressable(
       onTap: () => context.openOrg(org.slug),
@@ -453,12 +455,14 @@ class OrgCircle extends StatelessWidget {
         width: size + 20,
         child: Column(
           children: [
-            OrgAvatar(
-              seed: org.id,
+            LiveOrgAvatar(
+              orgId: org.id,
               name: org.name,
               acronym: org.acronym,
               imageUrl: org.logoUrl,
               size: size,
+              catalogFlag: org.isLive,
+              semantics: false,
             ),
             const SizedBox(height: 8),
             // Nom complet sur deux lignes, badge « vérifié » collé au dernier mot

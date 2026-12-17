@@ -698,6 +698,16 @@
       }
     }
   },
+  "liveBadgeLabel": "EN DIRECT",
+  "liveWatchAction": "Regarder",
+  "liveOrgOnAirSemantics": "{church}, en direct",
+  "@liveOrgOnAirSemantics": {
+    "placeholders": {
+      "church": {
+        "type": "String"
+      }
+    }
+  },
   "liveNow": "En direct maintenant",
   "liveEnded": "Terminé",
   "liveEndedTitle": "Ce direct est terminé",

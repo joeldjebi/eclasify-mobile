@@ -2060,6 +2060,24 @@ abstract class AppLocalizations {
   /// **'En direct maintenant : {title}. Regarder'**
   String liveNowSemantics(String title);
 
+  /// No description provided for @liveBadgeLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'EN DIRECT'**
+  String get liveBadgeLabel;
+
+  /// No description provided for @liveWatchAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Regarder'**
+  String get liveWatchAction;
+
+  /// No description provided for @liveOrgOnAirSemantics.
+  ///
+  /// In fr, this message translates to:
+  /// **'{church}, en direct'**
+  String liveOrgOnAirSemantics(String church);
+
   /// No description provided for @liveNow.
   ///
   /// In fr, this message translates to:

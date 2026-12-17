@@ -8,6 +8,7 @@ import '../../core/i18n/i18n.dart';
 import '../../core/lives/lives_state.dart';
 import '../../core/storage/local_store.dart';
 import '../../router.dart';
+import '../../ui/logo_refresh.dart';
 import '../../ui/page.dart';
 import '../../ui/async_fade.dart';
 import '../../ui/tokens.dart';
@@ -21,7 +22,7 @@ import '../prayer/prayer_form_screen.dart' show openPrayerForm;
 
 /// Page d'une église (le garant) : logo, nom, badge vérifié, sigle, branches, abonnés, Suivre,
 /// église locale ; onglets Messages / Séries / Pasteurs / À propos (masqués s'ils sont vides).
-/// L'en-tête et les onglets restent fixes ; seule la liste de l'onglet actif défile.
+/// L'en-tête se replie en défilant, les onglets restent collés en haut ; seule la liste de l'onglet actif défile.
 class OrgScreen extends ConsumerStatefulWidget {
   const OrgScreen({super.key, required this.slug});
   final String slug;
@@ -60,23 +61,26 @@ class _OrgScreenState extends ConsumerState<OrgScreen> {
           'about': l10n.orgTabAbout,
         };
         final tab = tabs.containsKey(_tab) ? _tab : 'messages';
-        // En-tête et segments fixes ; seule la liste de l'onglet actif défile (position gardée par onglet)
-        return FixedHeaderPage(
+        // En-tête repliable ; onglets collés en haut ; seule la liste de l'onglet actif défile dessous
+        // (position gardée par onglet)
+        return CollapsingHeaderPage(
           header: _OrgHeader(detail: d, latest: list.firstOrNull),
           tabs: Padding(
             padding: const EdgeInsets.fromLTRB(16, 2, 16, 8),
             child: Segmented<String>(value: tab, segments: tabs, onChanged: (v) => setState(() => _tab = v)),
           ),
-          body: PinnedScrollBody(
+          bodyBuilder: (ctx) => PinnedScrollBody(
             key: ValueKey('org-tab-$tab'),
             storageKey: 'org-${widget.slug}-$tab',
-            onRefresh: () async {
-              ref.invalidate(organizationProvider(widget.slug));
-              ref.invalidate(orgTeachingsProvider(org.id));
-              ref.invalidate(orgMessagesProvider(org.id));
-              await ref.read(organizationProvider(widget.slug).future).catchError((_) => d);
-            },
             slivers: [
+              // Tirer pour actualiser : reçu par la liste de l'onglet (sous les onglets collés)
+              LogoSliverRefreshControl(onRefresh: () async {
+                ref.invalidate(organizationProvider(widget.slug));
+                ref.invalidate(orgTeachingsProvider(org.id));
+                ref.invalidate(orgMessagesProvider(org.id));
+                await ref.read(organizationProvider(widget.slug).future).catchError((_) => d);
+              }),
+              SliverOverlapInjector(handle: NestedScrollView.sliverOverlapAbsorberHandleFor(ctx)),
               ...switch (tab) {
                 'messages' => [
                     SliverToBoxAdapter(child: _OrgLives(orgId: org.id)),
@@ -156,7 +160,11 @@ class _OrgHeader extends ConsumerWidget {
       padding: const EdgeInsets.fromLTRB(16, 2, 16, 10),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(children: [
-          GestureDetector(
+          Semantics(
+            button: live != null,
+            label: isLive ? l10n.liveOrgOnAirSemantics(org.name) : null,
+            excludeSemantics: isLive,
+            child: GestureDetector(
             onTap: live == null ? null : () => openLive(context, live.id),
             child: LiveAvatarRing(
               live: isLive,
@@ -166,6 +174,7 @@ class _OrgHeader extends ConsumerWidget {
                 child: OrgAvatar(seed: org.id, name: org.name, acronym: org.acronym, imageUrl: org.logoUrl, size: logoSize),
               ),
             ),
+          ),
           ),
           const SizedBox(width: 12),
           Expanded(
@@ -212,6 +221,11 @@ class _OrgHeader extends ConsumerWidget {
             ),
           ],
         ]),
+        // Direct en cours (le plus récent) : bandeau « En direct maintenant … Regarder », visible sous tous les onglets
+        if (live != null) ...[
+          const SizedBox(height: 12),
+          SizedBox(width: double.infinity, child: OrgLiveBanner(live: live)),
+        ],
         if (detail.branches.length > 1)
           // « Mon église » : une ligne fine (au lieu d'une cellule), touchée pour choisir
           Semantics(
@@ -246,7 +260,7 @@ class _OrgHeader extends ConsumerWidget {
   }
 }
 
-/// En tête de l'onglet Messages : direct en cours (bandeau) et directs à venir (rappel).
+/// En tête de l'onglet Messages : directs à venir (rappel). Le direct en cours est dans l'en-tête.
 class _OrgLives extends ConsumerWidget {
   const _OrgLives({required this.orgId});
   final String orgId;
@@ -255,16 +269,12 @@ class _OrgLives extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final c = context.colors;
     final l10n = context.l10n;
-    final live = ref.watch(orgLiveProvider(orgId));
     final upcoming = ref.watch(livesProvider.select((s) => s.upcoming.where((l) => l.org.id == orgId).take(2).toList()));
-    if (live == null && upcoming.isEmpty) return const SizedBox.shrink();
+    if (upcoming.isEmpty) return const SizedBox.shrink();
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 6, 16, 8),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        if (live != null) OrgLiveBanner(live: live),
-        if (live != null && upcoming.isNotEmpty) const SizedBox(height: 8),
-        if (upcoming.isNotEmpty)
-          Container(
+        Container(
             decoration: ShapeDecoration(color: c.secondaryBackground, shape: AppRadius.shape(AppRadius.md)),
             padding: const EdgeInsets.symmetric(vertical: 4),
             child: Column(children: [

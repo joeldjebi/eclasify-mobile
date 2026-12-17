@@ -94,6 +94,7 @@ const _se = (size: Size(375, 667), top: 20.0, bottom: 0.0);
 const _iphone = (size: Size(393, 852), top: 59.0, bottom: 34.0);
 
 var _rankingCalls = 0;
+var _orgCalls = 0;
 
 Future<ProviderContainer> _pump(
   WidgetTester tester,
@@ -114,6 +115,7 @@ Future<ProviderContainer> _pump(
   });
   final prefs = await SharedPreferences.getInstance();
   _rankingCalls = 0;
+  _orgCalls = 0;
   final container = ProviderContainer(
     overrides: [
       prefsProvider.overrideWithValue(prefs),
@@ -132,7 +134,9 @@ Future<ProviderContainer> _pump(
       orgTeachingsProvider.overrideWith((ref, id) async => _teachings),
       orgMessagesProvider.overrideWith((ref, id) async => _teachings),
       organizationProvider.overrideWith(
-        (ref, slug) async => OrgDetail(
+        (ref, slug) async {
+          _orgCalls++;
+          return OrgDetail(
           org: _org,
           branches: [
             BranchSummary(id: 'b-1', name: 'Cocody', city: 'Abidjan'),
@@ -140,7 +144,8 @@ Future<ProviderContainer> _pump(
           ],
           series: [_series],
           preachers: [_preacher],
-        ),
+        );
+        },
       ),
       seriesProvider.overrideWith(
         (ref, id) async => SeriesDetail(
@@ -298,7 +303,6 @@ void main() {
   });
 
   final screens = <String, (Widget, Finder Function())>{
-    'eglise': (const OrgScreen(slug: 'vie'), () => find.text('$_longTitle 1', skipOffstage: false)),
     'serie': (const SeriesScreen(id: 's-1'), () => find.text('$_longTitle 1', skipOffstage: false)),
     'tendances': (const RankingsScreen(), () => find.text('$_longTitle 1', skipOffstage: false)),
     'bibliotheque': (const LibraryScreen(), () => find.text('$_longTitle 1', skipOffstage: false)),
@@ -334,15 +338,9 @@ void main() {
     });
   }
 
-  testWidgets('captures en sombre (église et série) et sur iPhone SE', (tester) async {
-    await _pump(tester, const OrgScreen(slug: 'vie'), brightness: Brightness.dark);
-    await _scrollAndCheck(tester, find.text('$_longTitle 1', skipOffstage: false), shotAfter: 'eglise_sombre_apres');
-    await _done(tester);
+  testWidgets('captures en sombre (série) et sur iPhone SE', (tester) async {
     await _pump(tester, const SeriesScreen(id: 's-1'), brightness: Brightness.dark);
     await _scrollAndCheck(tester, find.text('$_longTitle 1', skipOffstage: false), shotBefore: 'serie_sombre_avant');
-    await _done(tester);
-    await _pump(tester, const OrgScreen(slug: 'vie'), phone: _se);
-    await _shot(tester, 'eglise_se');
     await _done(tester);
     await _pump(
       tester,
@@ -380,18 +378,93 @@ void main() {
     await _done(tester);
   });
 
-  testWidgets('église : chaque onglet garde sa position de défilement', (tester) async {
-    await _pump(tester, const OrgScreen(slug: 'vie'));
-    await _slowDrag(tester, -400);
-    final messages = _offset(tester);
-    expect(messages, greaterThan(300));
-    await tester.tap(find.text('À propos'));
-    await tester.pump(const Duration(milliseconds: 300));
-    expect(_offset(tester), 0);
-    await tester.tap(find.text('Messages'));
-    await tester.pump(const Duration(milliseconds: 300));
-    expect(_offset(tester), closeTo(messages, 1));
-    await _done(tester);
+  group('église : en-tête repliable, onglets collés, seule la liste défile', () {
+    Finder orgScrollable() => find.descendant(of: find.byKey(CollapsingHeaderPage.bodyKey), matching: find.byType(Scrollable)).first;
+    double innerOffset(WidgetTester t) => t.state<ScrollableState>(orgScrollable()).position.pixels;
+
+    Future<void> drag(WidgetTester t, double dy) async {
+      final gesture = await t.startGesture(t.getCenter(orgScrollable()));
+      for (var i = 0; i < 10; i++) {
+        await gesture.moveBy(Offset(0, dy / 10));
+        await t.pump(const Duration(milliseconds: 16));
+      }
+      await gesture.up();
+      await t.pump(const Duration(milliseconds: 100));
+      await t.pump(const Duration(milliseconds: 600));
+    }
+
+    for (final phone in [_se, _iphone]) {
+      for (final scale in [1.0, AppTextScale.max]) {
+        for (final brightness in Brightness.values) {
+          testWidgets('onglets toujours visibles après un long défilement (${phone.size.height.toInt()} pt, $scale×, ${brightness.name})', (tester) async {
+            await _pump(tester, const OrgScreen(slug: 'vie'), scale: scale, brightness: brightness, phone: phone);
+            final tabs = find.byKey(CollapsingHeaderPage.tabsKey);
+            final before = tester.getRect(tabs);
+            final item = find.text('$_longTitle 1', skipOffstage: false);
+            final itemTop = tester.getRect(item).top;
+            expect(itemTop, greaterThanOrEqualTo(before.bottom - 0.5), reason: 'la liste commence sous les onglets');
+            if (_shotsDir != null) await _shot(tester, 'eglise_avant_${phone.size.height.toInt()}_${scale}_${brightness.name}');
+            for (var i = 0; i < 6; i++) {
+              await drag(tester, -300);
+            }
+            if (_shotsDir != null) await _shot(tester, 'eglise_apres_${phone.size.height.toInt()}_${scale}_${brightness.name}');
+            final after = tester.getRect(tabs);
+            // Collés sous la barre du haut (chevron), entièrement à l'écran, et la liste a bien défilé dessous
+            expect(after.top, lessThanOrEqualTo(phone.top + 44 + 0.5));
+            expect(after.top, greaterThanOrEqualTo(phone.top));
+            expect(after.height, before.height);
+            expect(find.text('Messages'), findsOneWidget);
+            expect(tester.getRect(find.text('Messages')).top, greaterThanOrEqualTo(phone.top + 44 - 0.5));
+            expect(innerOffset(tester), greaterThan(300), reason: 'la liste de l’onglet a défilé');
+            // L'en-tête (nom de l'église) est replié hors de l'écran
+            final h = find.byKey(CollapsingHeaderPage.headerKey);
+            expect(h.evaluate().isEmpty || tester.getRect(h).bottom <= after.top + 0.5, isTrue);
+            await _done(tester);
+          });
+        }
+      }
+    }
+
+    testWidgets('l’en-tête se replie d’abord, puis la liste défile sous les onglets', (tester) async {
+      await _pump(tester, const OrgScreen(slug: 'vie'));
+      final header = find.byKey(CollapsingHeaderPage.headerKey);
+      final top0 = tester.getRect(header).top;
+      await drag(tester, -120);
+      expect(tester.getRect(header).top, lessThan(top0 - 50), reason: 'l’en-tête se replie');
+      await _done(tester);
+    });
+
+    testWidgets('chaque onglet garde sa position de défilement', (tester) async {
+      await _pump(tester, const OrgScreen(slug: 'vie'));
+      for (var i = 0; i < 3; i++) {
+        await drag(tester, -300);
+      }
+      final messages = innerOffset(tester);
+      expect(messages, greaterThan(300));
+      await tester.tap(find.text('À propos'));
+      await tester.pump(const Duration(milliseconds: 300));
+      expect(innerOffset(tester), 0);
+      await tester.tap(find.text('Messages'));
+      await tester.pump(const Duration(milliseconds: 300));
+      expect(innerOffset(tester), closeTo(messages, 1));
+      await _done(tester);
+    });
+
+    testWidgets('tirer vers le bas en haut de page actualise (logo)', (tester) async {
+      await _pump(tester, const OrgScreen(slug: 'vie'));
+      final before = _orgCalls;
+      final gesture = await tester.startGesture(tester.getCenter(orgScrollable()));
+      for (var i = 0; i < 20; i++) {
+        await gesture.moveBy(const Offset(0, 14));
+        await tester.pump(const Duration(milliseconds: 16));
+      }
+      await gesture.up();
+      await tester.pump(const Duration(milliseconds: 300));
+      await tester.pump(const Duration(seconds: 1));
+      expect(_orgCalls, greaterThan(before));
+      await tester.pumpAndSettle();
+      await _done(tester);
+    });
   });
 
   testWidgets('Bibliothèque : retoucher l’onglet du bas remonte la liste active', (tester) async {

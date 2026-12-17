@@ -78,11 +78,20 @@ final livesProvider = NotifierProvider<LivesNotifier, LivesState>(LivesNotifier.
 /// Direct d'une église en cours (temps réel), sinon null.
 final orgLiveProvider = Provider.family<LivePublic?, String>((ref, orgId) => ref.watch(livesProvider).liveOf(orgId));
 
+/// Ids des églises actuellement en direct (liste publique des directs, statut LIVE) : suit le
+/// temps réel et le rattrapage de [livesProvider], sans appel réseau de plus. Ne notifie que si
+/// l'ensemble change.
+final liveOrgIdsProvider = Provider<Set<String>>((ref) {
+  // Clé de chaînes triées : Riverpod compare par ==, un Set recréé notifierait à chaque événement
+  final key = ref.watch(livesProvider.select((s) => (s.live.map((l) => l.org.id).toSet().toList()..sort()).join('\u0000')));
+  return key.isEmpty ? const <String>{} : key.split('\u0000').toSet();
+});
+
 /// L'église est-elle en direct ? Le temps réel fait foi dès qu'il a répondu ; avant, le
 /// `isLive` du catalogue ([catalogFlag]).
 bool orgIsLive(WidgetRef ref, String orgId, {bool catalogFlag = false}) {
-  final state = ref.watch(livesProvider);
-  return state.liveOf(orgId) != null || (!state.loaded && catalogFlag);
+  if (ref.watch(liveOrgIdsProvider).contains(orgId)) return true;
+  return catalogFlag && !ref.watch(livesProvider.select((s) => s.loaded));
 }
 
 /// Un direct pour son écran : celui de l'état global s'il est connu (mis à jour en temps réel),

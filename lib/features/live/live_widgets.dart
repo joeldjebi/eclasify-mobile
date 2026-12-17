@@ -87,13 +87,19 @@ class _LiveBadgeState extends State<LiveBadge> with SingleTickerProviderStateMix
                 ),
               ),
               SizedBox(width: widget.small ? 3 : 4),
-              Text(
-                'LIVE',
-                style: (widget.small ? AppText.caption2 : AppText.caption1).copyWith(
-                  fontWeight: FontWeight.w800,
-                  letterSpacing: 0.4,
-                  color: AppColors.onMedia,
-                  height: 1.1,
+              Flexible(
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    context.l10n.liveBadgeLabel,
+                    maxLines: 1,
+                    style: (widget.small ? AppText.caption2 : AppText.caption1).copyWith(
+                      fontWeight: FontWeight.w800,
+                      letterSpacing: 0.4,
+                      color: AppColors.onMedia,
+                      height: 1.1,
+                    ),
+                  ),
                 ),
               ),
             ],
@@ -131,10 +137,64 @@ class LiveAvatarRing extends StatelessWidget {
             ),
             child: FittedBox(child: child),
           ),
-          Positioned(bottom: 0, child: LiveBadge(small: size < 64)),
+          // Pastille centrée sur le bas de l'avatar, au plus 6 pt plus large que lui (réduite sinon)
+          Positioned(
+            left: -6,
+            right: -6,
+            bottom: 0,
+            child: Center(child: FittedBox(fit: BoxFit.scaleDown, child: LiveBadge(small: size <= 72))),
+          ),
         ],
       ),
     );
+  }
+}
+
+/// Logo d'église qui indique si elle est en direct : anneau rouge + pastille « EN DIRECT »
+/// chevauchant le bas, et toucher le logo ouvre le direct (sinon, rien : le parent agit).
+/// À utiliser pour les logos d'au moins 40 pt. Libellé : « <Église>, en direct ».
+class LiveOrgAvatar extends ConsumerWidget {
+  const LiveOrgAvatar({
+    super.key,
+    required this.orgId,
+    required this.name,
+    this.acronym,
+    this.imageUrl,
+    this.size = 48,
+    this.catalogFlag = false,
+    this.semantics = true,
+  });
+  final String orgId;
+  final String name;
+  final String? acronym;
+  final String? imageUrl;
+  final double size;
+
+  /// `isLive` du catalogue, avant la première réponse des directs.
+  final bool catalogFlag;
+
+  /// false : le parent fournit déjà le libellé sémantique.
+  final bool semantics;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final avatar = OrgAvatar(seed: orgId, name: name, acronym: acronym, imageUrl: imageUrl, size: size);
+    final live = ref.watch(orgLiveProvider(orgId));
+    if (live == null && !orgIsLive(ref, orgId, catalogFlag: catalogFlag)) return avatar;
+    Widget ring = GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: live == null ? null : () => openLive(context, live.id),
+      child: LiveAvatarRing(live: true, size: size, child: avatar),
+    );
+    if (semantics) {
+      ring = Semantics(
+        button: live != null,
+        label: context.l10n.liveOrgOnAirSemantics(name),
+        excludeSemantics: true,
+        child: ring,
+      );
+    }
+    return ring;
   }
 }
 
@@ -397,24 +457,40 @@ class OrgLiveBanner extends StatelessWidget {
           ),
           child: Row(
             children: [
-              const LiveBadge(),
-              const SizedBox(width: 10),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      context.l10n.liveNow,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: AppText.caption1.tint(c.secondaryLabel),
-                    ),
+                    Row(children: [
+                      Container(width: 8, height: 8, decoration: const BoxDecoration(color: AppColors.live, shape: BoxShape.circle)),
+                      const SizedBox(width: 6),
+                      Flexible(
+                        child: Text(
+                          context.l10n.liveNow,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: AppText.caption1Emphasized.copyWith(color: AppColors.live),
+                        ),
+                      ),
+                    ]),
                     Text(live.title, maxLines: 2, overflow: TextOverflow.ellipsis, style: AppText.subheadlineEmphasized),
                   ],
                 ),
               ),
-              const SizedBox(width: 6),
-              Icon(CupertinoIcons.play_circle_fill, size: 28, color: c.label),
+              const SizedBox(width: 8),
+              // « Regarder » : bouton visible (toute la carte est touchable)
+              MediaQuery.withClampedTextScaling(
+                maxScaleFactor: 1.2,
+                child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+                decoration: ShapeDecoration(color: AppColors.live, shape: AppRadius.shape(AppRadius.pill)),
+                child: Row(mainAxisSize: MainAxisSize.min, children: [
+                  const Icon(CupertinoIcons.play_fill, size: 12, color: AppColors.onMedia),
+                  const SizedBox(width: 4),
+                  Text(context.l10n.liveWatchAction,
+                      maxLines: 1, style: AppText.footnoteEmphasized.copyWith(color: AppColors.onMedia)),
+                ]),
+              )),
             ],
           ),
         ),

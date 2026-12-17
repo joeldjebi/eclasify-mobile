@@ -24,6 +24,10 @@ import 'package:eclesify/features/explore/search_screen.dart';
 import 'package:eclesify/features/explore/theme_screen.dart';
 import 'package:eclesify/features/home/home_screen.dart';
 import 'package:eclesify/features/library/library_screen.dart';
+import 'package:eclesify/core/lives/lives_state.dart';
+import 'package:eclesify/features/common/teaching_tiles.dart';
+import 'package:eclesify/features/live/live_widgets.dart';
+import 'package:eclesify/ui/widgets.dart';
 import 'package:eclesify/features/org/org_screen.dart';
 import 'package:eclesify/features/player/player_screen.dart';
 import 'package:eclesify/features/player/video_screen.dart';
@@ -53,6 +57,7 @@ import 'package:video_player/video_player.dart';
 
 import 'fake_comments.dart';
 import 'fake_impact.dart';
+import 'fake_lives.dart';
 import 'fake_prayer.dart';
 
 // Captures d'audit du design (clair et sombre, polices chargées) :
@@ -390,7 +395,37 @@ void main() {
       await t.pump(const Duration(milliseconds: 400));
     });
   }
-  shoot('eglise', () => const OrgScreen(slug: 'vie'));
+  shoot('eglise', () => const OrgScreen(slug: 'vie'), second: 'eglise_defile');
+  // Église en direct : anneau + pastille sur l'accueil, l'exploration, bandeau sur la page de l'église
+  Future<void> goLive(WidgetTester t, ProviderContainer c) async {
+    c.read(livesProvider.notifier).replaceAll([live('l1')]);
+    await t.pump(const Duration(milliseconds: 400));
+  }
+
+  shoot(
+    'avatars_direct',
+    () => Scaffold(
+      body: SafeArea(
+        child: Column(children: [
+          const SizedBox(height: 24),
+          Row(mainAxisAlignment: MainAxisAlignment.spaceEvenly, children: [
+            OrgCircle(org: _org),
+            OrgCircle(org: OrgSummary(id: 'org-2', name: 'Église Source de Vie', slug: 'esv', acronym: 'ESV')),
+          ]),
+          const SizedBox(height: 24),
+          OrgListTile(org: _org),
+          OrgListTile(org: OrgSummary(id: 'org-2', name: 'Église Source de Vie', slug: 'esv', acronym: 'ESV')),
+          InsetGroup(children: [
+            InsetRow(leading: LiveOrgAvatar(orgId: 'org-1', name: _org.name, acronym: 'MIPVR', size: 40), title: _org.name, subtitle: 'Ministère vérifié'),
+          ]),
+        ]),
+      ),
+    ),
+    after: goLive,
+  );
+  shoot('accueil_direct', () => const HomeScreen(), after: goLive, second: 'accueil_direct_defile');
+  shoot('explorer_direct', () => const ExploreScreen(), after: goLive);
+  shoot('eglise_direct', () => const OrgScreen(slug: 'vie'), after: goLive, second: 'eglise_direct_defile');
   shoot('serie', () => const SeriesScreen(id: 's-1'));
   shoot('lecteur_audio', () => const PlayerScreen(), cfg: _Cfg(now: playing));
   shoot('lecteur_video', () => const VideoScreen(), cfg: _Cfg(session: VideoSession(teaching: _teachings[1], controller: _readyController())));

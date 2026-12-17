@@ -1244,6 +1244,17 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String get liveBadgeLabel => 'EN DIRECT';
+
+  @override
+  String get liveWatchAction => 'Regarder';
+
+  @override
+  String liveOrgOnAirSemantics(String church) {
+    return '$church, en direct';
+  }
+
+  @override
   String get liveNow => 'En direct maintenant';
 
   @override

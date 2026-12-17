@@ -7,7 +7,6 @@ import '../../core/api/engagement.dart';
 import '../../core/api/engagement_state.dart';
 import '../../core/api/models.dart';
 import '../../core/i18n/i18n.dart';
-import '../../core/lives/lives_state.dart';
 import '../../core/storage/local_store.dart';
 import '../../router.dart';
 import '../../ui/page.dart';
@@ -230,11 +229,7 @@ class OrgListTile extends ConsumerWidget {
             scale: 0.98,
             onTap: () => context.openOrg(org.slug),
             child: Row(children: [
-              LiveAvatarRing(
-                live: orgIsLive(ref, org.id, catalogFlag: org.isLive),
-                size: 48,
-                child: OrgAvatar(seed: org.id, name: org.name, acronym: org.acronym, imageUrl: org.logoUrl),
-              ),
+              LiveOrgAvatar(orgId: org.id, name: org.name, acronym: org.acronym, imageUrl: org.logoUrl, catalogFlag: org.isLive),
               const SizedBox(width: 12),
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [

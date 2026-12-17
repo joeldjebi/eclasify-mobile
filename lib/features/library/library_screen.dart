@@ -14,6 +14,7 @@ import '../../ui/tokens.dart';
 import '../../ui/widgets.dart';
 import '../common/history_widgets.dart';
 import '../common/teaching_tiles.dart';
+import '../live/live_widgets.dart';
 import '../profile/avatar.dart';
 
 /// Onglet de la bibliothèque affiché.
@@ -99,7 +100,7 @@ class LibraryScreen extends ConsumerWidget {
                   child: InsetGroup(header: l10n.libraryChurches, dividerIndent: 68, children: [
                     for (final o in follows)
                       InsetRow(
-                        leading: OrgAvatar(seed: o.id, name: o.name, acronym: o.acronym, imageUrl: o.logoUrl, size: 40),
+                        leading: LiveOrgAvatar(orgId: o.id, name: o.name, acronym: o.acronym, imageUrl: o.logoUrl, size: 40, catalogFlag: o.isLive),
                         title: o.name,
                         subtitle: l10n.orgVerifiedMinistry,
                         onTap: () => context.openOrg(o.slug),

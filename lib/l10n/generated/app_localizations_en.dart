@@ -1249,6 +1249,17 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get liveBadgeLabel => 'LIVE';
+
+  @override
+  String get liveWatchAction => 'Watch';
+
+  @override
+  String liveOrgOnAirSemantics(String church) {
+    return '$church, live';
+  }
+
+  @override
   String get liveNow => 'Live now';
 
   @override

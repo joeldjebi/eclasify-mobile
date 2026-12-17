@@ -327,6 +327,16 @@
   "liveReminderConfirmed": "Got it! We’ll remind you 10 minutes before the live.",
   "liveReminderNeedsPermission": "Allow Eclesify notifications in your phone settings to get the reminder.",
   "liveNowSemantics": "Live now: {title}. Watch",
+  "liveBadgeLabel": "LIVE",
+  "liveWatchAction": "Watch",
+  "liveOrgOnAirSemantics": "{church}, live",
+  "@liveOrgOnAirSemantics": {
+    "placeholders": {
+      "church": {
+        "type": "String"
+      }
+    }
+  },
   "liveNow": "Live now",
   "liveEnded": "Ended",
   "liveEndedTitle": "This live has ended",

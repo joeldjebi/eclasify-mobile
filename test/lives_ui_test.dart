@@ -12,6 +12,7 @@ import 'package:eclesify/core/lives/live_models.dart';
 import 'package:eclesify/core/lives/lives_state.dart';
 import 'package:eclesify/core/player/player_controller.dart';
 import 'package:eclesify/core/storage/local_store.dart';
+import 'package:eclesify/features/common/teaching_tiles.dart';
 import 'package:eclesify/features/explore/explore_screen.dart';
 import 'package:eclesify/features/home/home_screen.dart';
 import 'package:eclesify/features/live/live_embed.dart';
@@ -269,6 +270,94 @@ void main() {
       await _done(tester);
     });
   }
+
+  group('église en direct : avatars et page détail', () {
+    var embeds = _FakeEmbeds();
+    setUp(() => embeds = _FakeEmbeds());
+    final liveName = '${_org.name}, en direct';
+
+    testWidgets('liveOrgIdsProvider : suit les directs en cours (pas les à venir ni les terminés)', (tester) async {
+      final c = await _pump(tester, const SizedBox());
+      expect(c.read(liveOrgIdsProvider), isEmpty);
+      c.read(livesProvider.notifier).upsert(live('l1'));
+      c.read(livesProvider.notifier).upsert(live('l2', orgId: 'org-2', status: 'SCHEDULED', scheduledAt: upcomingAt));
+      expect(c.read(liveOrgIdsProvider), {'org-1'});
+      c.read(livesProvider.notifier).remove('l1');
+      expect(c.read(liveOrgIdsProvider), isEmpty);
+      await _done(tester);
+    });
+
+    for (final brightness in Brightness.values) {
+      testWidgets('OrgCircle en direct : anneau, pastille « EN DIRECT », libellé, toucher ouvre le live (${brightness.name})', (tester) async {
+        final handle = tester.ensureSemantics();
+        await _pump(
+          tester,
+          Scaffold(body: Center(child: OrgCircle(org: _org))),
+          router: true,
+          brightness: brightness,
+          lives: [live('l1')],
+          extra: [liveEmbedBuilderProvider.overrideWithValue(embeds.call)],
+        );
+        expect(find.byType(LiveAvatarRing), findsOneWidget);
+        expect(find.byKey(const ValueKey('live-badge')), findsOneWidget);
+        expect(find.text('EN DIRECT'), findsOneWidget);
+        expect(find.bySemanticsLabel(liveName), findsOneWidget);
+        await tester.tap(find.byType(LiveAvatarRing));
+        await tester.pump(const Duration(milliseconds: 600));
+        expect(embeds.built, ['YOUTUBE'], reason: 'l’écran du direct s’est ouvert');
+        handle.dispose();
+        await _done(tester);
+      });
+    }
+
+    testWidgets('OrgCircle sans direct : ni anneau ni pastille, libellé simple ; il apparaît en temps réel', (tester) async {
+      final handle = tester.ensureSemantics();
+      final c = await _pump(tester, Scaffold(body: Center(child: OrgCircle(org: _org))));
+      expect(find.byType(LiveAvatarRing), findsNothing);
+      expect(find.byKey(const ValueKey('live-badge')), findsNothing);
+      expect(find.bySemanticsLabel(_org.name), findsOneWidget);
+      c.read(livesProvider.notifier).upsert(live('l1'));
+      await tester.pump();
+      expect(find.byKey(const ValueKey('live-badge')), findsOneWidget);
+      expect(find.bySemanticsLabel(liveName), findsOneWidget);
+      handle.dispose();
+      await _done(tester);
+    });
+
+    testWidgets('page d’église : bandeau « En direct » sous l’en-tête, sur tous les onglets ; Regarder ouvre le plus récent', (tester) async {
+      final older = LivePublic.fromJson({...liveJson('l-old', title: 'Ancien direct'), 'startedAt': DateTime.now().toUtc().subtract(const Duration(hours: 3)).toIso8601String()});
+      await _pump(
+        tester,
+        const OrgScreen(slug: 'vie'),
+        router: true,
+        lives: [older, live('l-new')],
+        extra: [
+          liveEmbedBuilderProvider.overrideWithValue(embeds.call),
+          organizationProvider.overrideWith((ref, slug) async => OrgDetail(org: _org, branches: const [], series: const [], preachers: const [])),
+        ],
+      );
+      expect(find.byKey(const ValueKey('org-live-banner')), findsOneWidget);
+      expect(find.text('Regarder'), findsOneWidget);
+      expect(find.textContaining('Culte d’adoration'), findsOneWidget);
+      expect(find.text('Ancien direct'), findsNothing);
+      // Visible aussi sur l'onglet « À propos »
+      await tester.tap(find.text('À propos'));
+      await tester.pump(const Duration(milliseconds: 300));
+      expect(find.byKey(const ValueKey('org-live-banner')), findsOneWidget);
+      await tester.tap(find.text('Regarder'));
+      await tester.pump(const Duration(milliseconds: 600));
+      expect(embeds.built, ['YOUTUBE'], reason: 'l’écran du direct s’est ouvert');
+      await _done(tester);
+    });
+
+    testWidgets('page d’église sans direct : pas de bandeau', (tester) async {
+      await _pump(tester, const OrgScreen(slug: 'vie'), extra: [
+        organizationProvider.overrideWith((ref, slug) async => OrgDetail(org: _org, branches: const [], series: const [], preachers: const [])),
+      ]);
+      expect(find.byKey(const ValueKey('org-live-banner')), findsNothing);
+      await _done(tester);
+    });
+  });
 
   group('écran du direct', () {
     for (final brightness in Brightness.values) {

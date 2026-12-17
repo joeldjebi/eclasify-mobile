@@ -361,3 +361,119 @@ class PinnedScrollBody extends StatelessWidget {
     return reselectTab == null ? scroll : ScrollToTopOnReselect(tab: reselectTab!, child: scroll);
   }
 }
+
+/// Page à en-tête repliable (à la Instagram) : la barre du haut (chevron retour) reste en place ;
+/// l'[header] défile et se replie, puis les [tabs] restent collés en haut pendant que seul le
+/// contenu de l'onglet ([body], en général un [PinnedScrollBody] précédé d'un
+/// [SliverOverlapInjector] — voir [bodyBuilder]) défile dessous. « Tirer pour actualiser » : un
+/// [LogoSliverRefreshControl] placé par le contenu, après l'injecteur (le tirage est reçu par la
+/// liste interne, pas par l'en-tête). Un filet apparaît sous les onglets dès
+/// qu'ils recouvrent le contenu.
+class CollapsingHeaderPage extends StatelessWidget {
+  const CollapsingHeaderPage({super.key, required this.header, required this.tabs, required this.bodyBuilder, this.trailing});
+  final Widget header;
+  final Widget tabs;
+
+  /// Contenu de l'onglet ; reçoit un contexte sous le [NestedScrollView] (pour l'injecteur de chevauchement).
+  final WidgetBuilder bodyBuilder;
+  final Widget? trailing;
+
+  static const headerKey = ValueKey('collapsing-header');
+  static const tabsKey = ValueKey('collapsing-tabs');
+  static const bodyKey = ValueKey('collapsing-body');
+
+  /// Hauteur de la barre d'onglets (segments + marges) : suit la taille de texte (bornée à 1,3×).
+  static double tabsExtent(BuildContext context) {
+    final scale = (MediaQuery.textScalerOf(context).scale(13) / 13).clamp(1.0, 1.3);
+    return 10 + 34 + 5 * ((scale - 1) / 0.3) + 1;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    final top = MediaQuery.paddingOf(context).top;
+    final canPop = Navigator.of(context).canPop();
+    final extent = tabsExtent(context);
+    return Scaffold(
+      backgroundColor: c.background,
+      body: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        Padding(
+          padding: EdgeInsets.only(top: top),
+          child: SizedBox(
+            height: 44,
+            child: MediaQuery.withClampedTextScaling(
+              maxScaleFactor: 1.2,
+              child: Row(children: [
+                if (canPop)
+                  CupertinoButton(
+                    padding: const EdgeInsets.only(left: 8, right: 4),
+                    minimumSize: const Size(44, 44),
+                    onPressed: () => Navigator.of(context).maybePop(),
+                    child: Icon(CupertinoIcons.chevron_back, size: 26, color: c.accentText, semanticLabel: context.l10n.commonBack),
+                  ),
+                const Spacer(),
+                SizedBox(width: 52, child: trailing),
+              ]),
+            ),
+          ),
+        ),
+        Expanded(
+          child: NestedScrollView(
+            physics: const BouncingScrollPhysics(parent: AlwaysScrollableScrollPhysics()),
+            headerSliverBuilder: (context, innerBoxIsScrolled) => [
+              SliverToBoxAdapter(
+                child: KeyedSubtree(
+                  key: headerKey,
+                  child: MediaQuery.withClampedTextScaling(maxScaleFactor: 1.35, child: header),
+                ),
+              ),
+              SliverOverlapAbsorber(
+                handle: NestedScrollView.sliverOverlapAbsorberHandleFor(context),
+                sliver: SliverPersistentHeader(
+                  pinned: true,
+                  delegate: _PinnedBar(extent: extent, background: c.background, line: c.separator, child: tabs),
+                ),
+              ),
+            ],
+            body: MediaQuery.removePadding(
+              context: context,
+              removeTop: true,
+              child: KeyedSubtree(key: bodyKey, child: Builder(builder: bodyBuilder)),
+            ),
+          ),
+        ),
+      ]),
+    );
+  }
+}
+
+class _PinnedBar extends SliverPersistentHeaderDelegate {
+  _PinnedBar({required this.extent, required this.background, required this.line, required this.child});
+  final double extent;
+  final Color background;
+  final Color line;
+  final Widget child;
+
+  @override
+  double get minExtent => extent;
+  @override
+  double get maxExtent => extent;
+
+  @override
+  Widget build(BuildContext context, double shrinkOffset, bool overlapsContent) => Container(
+        key: CollapsingHeaderPage.tabsKey,
+        color: background,
+        child: Column(children: [
+          Expanded(child: ClipRect(child: Align(alignment: Alignment.topCenter, child: child))),
+          AnimatedOpacity(
+            opacity: overlapsContent ? 1 : 0,
+            duration: const Duration(milliseconds: 150),
+            child: Container(height: 0.5, color: line),
+          ),
+        ]),
+      );
+
+  @override
+  bool shouldRebuild(_PinnedBar old) =>
+      old.extent != extent || old.background != background || old.line != line || old.child != child;
+}
