@@ -4951,4 +4951,473 @@ class AppLocalizationsFr extends AppLocalizations {
   String interSlotOpensSoon(String time) {
     return 'À venir · ouvre 30 min avant $time';
   }
+
+  @override
+  String get testimonyLeadAnswer =>
+      'Gloire à Dieu ! Si vous le souhaitez, racontez ce que Dieu a fait : c’est facultatif.';
+
+  @override
+  String get testimonyLead => 'Racontez ce que Dieu a fait pour vous.';
+
+  @override
+  String get testimonyPlaceholder => 'Mon témoignage (10 caractères au moins)…';
+
+  @override
+  String testimonyErrText(int min) {
+    return 'Votre témoignage doit comporter au moins $min caractères.';
+  }
+
+  @override
+  String get testimonyThanks =>
+      'Un mot de remerciement pour les intercesseurs (facultatif)';
+
+  @override
+  String get testimonyThanksHint => 'Merci d’avoir prié pour moi…';
+
+  @override
+  String get testimonyAnonymous => 'Rester anonyme';
+
+  @override
+  String get testimonyConsent =>
+      'J’accepte que mon témoignage soit publié sur la page des intercesseurs qui ont prié (après validation par Eclesify).';
+
+  @override
+  String get testimonyConfirmAnswer => 'Confirmer l’exaucement';
+
+  @override
+  String get testimonySave => 'Enregistrer';
+
+  @override
+  String get testimonyWrite => 'Écrire mon témoignage';
+
+  @override
+  String get testimonyEditTitle => 'Modifier mon témoignage';
+
+  @override
+  String get testimonyTitle => 'Mon témoignage';
+
+  @override
+  String testimonyThanksLine(String note) {
+    return 'Remerciement : $note';
+  }
+
+  @override
+  String get testimonyDelete => 'Supprimer';
+
+  @override
+  String get testimonyDeleteTitle => 'Supprimer votre témoignage ?';
+
+  @override
+  String get testimonyDeleteBody =>
+      'Il ne sera plus visible, y compris sur la page des intercesseurs.';
+
+  @override
+  String get testimonyDeleted => 'Témoignage supprimé.';
+
+  @override
+  String get testimonySaved => 'Témoignage enregistré.';
+
+  @override
+  String get testimonyPending => 'En attente de validation';
+
+  @override
+  String get testimonyPublished => 'Publié';
+
+  @override
+  String get testimonyRejected => 'Refusé';
+
+  @override
+  String get testimonyHidden => 'Masqué';
+
+  @override
+  String get testimonyPrivate => 'Privé : vous seul le voyez';
+
+  @override
+  String get interDiscover => 'Découvrir les intercesseurs';
+
+  @override
+  String get interDirectoryTitle => 'Intercesseurs';
+
+  @override
+  String get interDirectoryLead =>
+      'Des fidèles validés par Eclesify qui prient pour les autres.';
+
+  @override
+  String get interDirectorySearch => 'Rechercher un intercesseur';
+
+  @override
+  String get interSortAnswered => 'Les plus exaucés';
+
+  @override
+  String get interSortRecent => 'Récents';
+
+  @override
+  String get interDirectoryEmpty => 'Aucun intercesseur trouvé';
+
+  @override
+  String interPublicStats(int carried, int answered) {
+    return '$carried sujets portés · $answered exaucés';
+  }
+
+  @override
+  String interPublicSince(String date) {
+    return 'Intercesseur depuis $date';
+  }
+
+  @override
+  String get interPublicCarried => 'Sujets portés';
+
+  @override
+  String get interPublicAnswered => 'Exaucés';
+
+  @override
+  String get interPublicAttendance => 'Assiduité';
+
+  @override
+  String get interPublicTestimonies => 'Témoignages';
+
+  @override
+  String get interPublicNoTestimonies => 'Pas encore de témoignage publié.';
+
+  @override
+  String get interPublicMore => 'Voir plus de témoignages';
+
+  @override
+  String get interPublicPage => 'Voir ma page publique';
+
+  @override
+  String interPublicChurch(String name) {
+    return 'Église : $name';
+  }
+
+  @override
+  String get interCommitTestimony => 'Témoignage';
+
+  @override
+  String get interCommitThanks => 'Mot de remerciement';
+
+  @override
+  String get offerTitle => 'Faire une offrande';
+
+  @override
+  String offerTo(String name) {
+    return 'Pour $name';
+  }
+
+  @override
+  String offerNote(String name) {
+    return 'Une offrande est un remerciement libre, jamais une condition de la prière. Elle va directement à $name.';
+  }
+
+  @override
+  String offerAlreadyGiven(String amount) {
+    return 'Déjà donné : $amount';
+  }
+
+  @override
+  String get offerMessage => 'Un mot (facultatif)';
+
+  @override
+  String get offerMessageHint => 'Merci d’avoir prié pour moi…';
+
+  @override
+  String get offerAnonymous => 'Rester anonyme';
+
+  @override
+  String get offerAnonymousHint => 'L’intercesseur verra « Un fidèle ».';
+
+  @override
+  String offerGive(String amount) {
+    return 'Offrir $amount';
+  }
+
+  @override
+  String get offerSecureFooter =>
+      'Le paiement se fait sur la page sécurisée FineoPay. Les frais de service sont à votre charge ; l’intercesseur reçoit le montant choisi en entier.';
+
+  @override
+  String get offerReceives => 'L’intercesseur reçoit';
+
+  @override
+  String get offerFeeExplain =>
+      'Les frais de service servent au fonctionnement d’Eclesify.';
+
+  @override
+  String get offerThanksTitle => 'Merci pour votre offrande';
+
+  @override
+  String offerThanksText(String amount, String name) {
+    return 'Vos $amount ont été transmis à $name.';
+  }
+
+  @override
+  String get offerFailedTitle => 'Paiement non abouti';
+
+  @override
+  String get offerFailedText =>
+      'Aucun montant n’a été prélevé. Vous pouvez réessayer quand vous le souhaitez.';
+
+  @override
+  String offerPayRequest(String amount, String name) {
+    return 'Payez $amount pour votre offrande à $name en suivant la page de paiement.';
+  }
+
+  @override
+  String get offeringsTitle => 'Mes offrandes';
+
+  @override
+  String get offeringsEmpty => 'Aucune offrande';
+
+  @override
+  String get offeringsEmptyText =>
+      'Vos offrandes aux intercesseurs apparaîtront ici.';
+
+  @override
+  String get offerStatusDone => 'Reçue';
+
+  @override
+  String get offerStatusFailed => 'Non aboutie';
+
+  @override
+  String get offerStatusRefunded => 'Remboursée';
+
+  @override
+  String get offerStatusPending => 'En attente';
+
+  @override
+  String get interOfferAction => 'Faire une offrande';
+
+  @override
+  String get interOfferNeedTestimony =>
+      'Écrivez votre témoignage pour pouvoir faire une offrande.';
+
+  @override
+  String get interWalletLink => 'Mon portefeuille';
+
+  @override
+  String get walletTitle => 'Mon portefeuille';
+
+  @override
+  String get walletBalance => 'Solde';
+
+  @override
+  String get walletAvailable => 'Disponible';
+
+  @override
+  String get walletPending => 'En cours de retrait';
+
+  @override
+  String get walletTotalReceived => 'Total reçu';
+
+  @override
+  String get walletOfferings => 'Offrandes reçues';
+
+  @override
+  String get walletNoOfferings => 'Aucune offrande reçue pour le moment.';
+
+  @override
+  String walletFrom(String name) {
+    return 'De $name';
+  }
+
+  @override
+  String get walletWithdrawals => 'Retraits';
+
+  @override
+  String get withdrawRequest => 'Demander un retrait';
+
+  @override
+  String get withdrawManualNote =>
+      'Chaque retrait est validé manuellement par Eclesify avant le versement.';
+
+  @override
+  String get withdrawCancel => 'Annuler ce retrait';
+
+  @override
+  String get withdrawCancelTitle => 'Annuler cette demande de retrait ?';
+
+  @override
+  String get withdrawCancelYes => 'Annuler le retrait';
+
+  @override
+  String get withdrawCancelled => 'Retrait annulé.';
+
+  @override
+  String get withdrawStatusRequested => 'En attente de validation';
+
+  @override
+  String get withdrawStatusApproved => 'Approuvé';
+
+  @override
+  String get withdrawStatusPaid => 'Versé';
+
+  @override
+  String get withdrawStatusRejected => 'Refusé';
+
+  @override
+  String get withdrawStatusCancelled => 'Annulé';
+
+  @override
+  String get withdrawStatusFailed => 'Échec';
+
+  @override
+  String get withdrawBlockNotVerified =>
+      'Votre espace intercesseur doit être validé pour retirer de l’argent.';
+
+  @override
+  String get withdrawBlockKycRequired =>
+      'Vérifiez votre identité pour pouvoir demander un retrait.';
+
+  @override
+  String get withdrawBlockKycPending =>
+      'Votre identité est en cours de vérification par Eclesify.';
+
+  @override
+  String get withdrawBlockKycRejected =>
+      'Votre identité n’a pas été validée : corrigez-la pour demander un retrait.';
+
+  @override
+  String get withdrawBlockActive =>
+      'Un retrait est déjà en cours : attendez son traitement.';
+
+  @override
+  String get withdrawBlockOther =>
+      'Le retrait n’est pas disponible pour le moment (solde ou minimum insuffisant).';
+
+  @override
+  String get kycVerified => 'Identité vérifiée';
+
+  @override
+  String get kycPending => 'Identité en cours de vérification';
+
+  @override
+  String get kycRejected => 'Identité non validée';
+
+  @override
+  String get kycNone => 'Identité à vérifier';
+
+  @override
+  String get kycVerifyCta => 'Vérifier mon identité';
+
+  @override
+  String get kycTitle => 'Vérifier mon identité';
+
+  @override
+  String get kycLead =>
+      'Nécessaire avant votre premier retrait. Eclesify vérifie ces informations à la main.';
+
+  @override
+  String get kycFullName => 'Nom et prénoms';
+
+  @override
+  String get kycFullNameHint => 'Comme sur votre pièce d’identité';
+
+  @override
+  String get kycIdType => 'Type de pièce (facultatif)';
+
+  @override
+  String get kycIdTypeHint => 'Carte nationale, passeport…';
+
+  @override
+  String get kycIdNumber => 'Numéro de pièce';
+
+  @override
+  String get kycIdNumberHint => 'Numéro de votre pièce';
+
+  @override
+  String get kycSelfie => 'Selfie';
+
+  @override
+  String get kycSelfieHint =>
+      'Prenez-vous en photo maintenant, visage bien visible. La galerie n’est pas acceptée.';
+
+  @override
+  String get kycTakeSelfie => 'Prendre mon selfie';
+
+  @override
+  String get kycRetake => 'Reprendre mon selfie';
+
+  @override
+  String get kycPrivacy =>
+      'Votre numéro de pièce est chiffré et votre selfie n’est jamais public : seul le Super Admin Eclesify peut les consulter.';
+
+  @override
+  String get kycSubmit => 'Envoyer pour vérification';
+
+  @override
+  String get kycSent => 'Informations envoyées. Eclesify les vérifie.';
+
+  @override
+  String get kycErrName =>
+      'Indiquez vos nom et prénoms (3 caractères au moins).';
+
+  @override
+  String get kycErrNumber =>
+      'Indiquez le numéro de votre pièce (4 caractères au moins).';
+
+  @override
+  String get kycErrSelfie => 'Prenez votre selfie avec la caméra.';
+
+  @override
+  String get kycErrSelfieSize =>
+      'Cette photo est trop lourde (5 Mo au plus). Reprenez-la.';
+
+  @override
+  String withdrawErrMin(String min) {
+    return 'Le montant minimum d’un retrait est $min.';
+  }
+
+  @override
+  String withdrawErrAvailable(String available) {
+    return 'Vous pouvez retirer $available au plus.';
+  }
+
+  @override
+  String get withdrawErrPhone =>
+      'Indiquez un numéro Mobile Money au format +225…';
+
+  @override
+  String get withdrawSent => 'Demande de retrait envoyée.';
+
+  @override
+  String withdrawAvailableLine(String amount) {
+    return 'Disponible : $amount';
+  }
+
+  @override
+  String get withdrawAmount => 'Montant à retirer';
+
+  @override
+  String withdrawAmountHint(String min) {
+    return 'Minimum $min';
+  }
+
+  @override
+  String get withdrawPhone => 'Numéro Mobile Money';
+
+  @override
+  String get withdrawOperator => 'Opérateur';
+
+  @override
+  String get withdrawQuoteAmount => 'Montant demandé';
+
+  @override
+  String get withdrawQuoteFee => 'Frais de retrait';
+
+  @override
+  String get withdrawQuoteNet => 'Vous recevrez';
+
+  @override
+  String get withdrawContinue => 'Continuer';
+
+  @override
+  String withdrawConfirmText(String net, String operator, String phone) {
+    return 'Vous allez demander le versement de $net sur le $operator $phone. Eclesify validera la demande à la main.';
+  }
+
+  @override
+  String get withdrawConfirm => 'Confirmer la demande';
+
+  @override
+  String get profileMyOfferings => 'Mes offrandes';
 }

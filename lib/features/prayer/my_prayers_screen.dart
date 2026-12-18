@@ -8,7 +8,6 @@ import '../../core/api/api_client.dart';
 import '../../core/api/friendly_errors.dart';
 import '../../core/auth/auth_controller.dart';
 import '../../core/i18n/i18n.dart';
-import '../../core/prayer/intercession_models.dart';
 import '../../core/prayer/prayer_models.dart';
 import '../../core/prayer/prayer_repository.dart';
 import '../../core/prayer/prayer_state.dart';
@@ -18,6 +17,7 @@ import '../../ui/widgets.dart';
 import 'intercession_widgets.dart';
 import 'prayer_form_screen.dart';
 import 'prayer_widgets.dart';
+import 'testimony_widgets.dart';
 
 /// Mes demandes de prière : statut, église, date et nombre de fois où l'équipe a prié.
 /// C'est le seul écran où le texte d'une demande privée est affiché (à son auteur).
@@ -41,6 +41,7 @@ class MyPrayersScreen extends ConsumerWidget {
         const SizedBox(height: 4),
         Text(l10n.prayerMineLead, style: AppText.subheadline.tint(context.colors.secondaryLabel).copyWith(height: 1.4)),
         if (me != null) const IntercessorSpaceLink(),
+        const IntercessorDirectoryLink(),
       ]),
     );
 
@@ -250,6 +251,23 @@ class _PrayerDetailScreenState extends ConsumerState<PrayerDetailScreen> {
     });
   }
 
+  Future<void> _deleteTestimony(PrayerRequest r) async {
+    final l10n = context.l10n;
+    final yes = await showCupertinoDialog<bool>(
+      context: context,
+      builder: (d) => CupertinoAlertDialog(
+        title: Text(l10n.testimonyDeleteTitle),
+        content: Text(l10n.testimonyDeleteBody),
+        actions: [
+          CupertinoDialogAction(onPressed: () => Navigator.pop(d, false), child: Text(l10n.commonCancel)),
+          CupertinoDialogAction(isDestructiveAction: true, onPressed: () => Navigator.pop(d, true), child: Text(l10n.testimonyDelete)),
+        ],
+      ),
+    );
+    if (yes != true || !mounted) return;
+    await _run(() => ref.read(myPrayersProvider.notifier).deleteTestimony(r.id), done: l10n.testimonyDeleted);
+  }
+
   Future<void> _removeWallPost(PrayerWallLink post) async {
     final l10n = context.l10n;
     final yes = await showCupertinoDialog<bool>(
@@ -346,9 +364,26 @@ class _PrayerDetailScreenState extends ConsumerState<PrayerDetailScreen> {
             Expanded(child: Text(prayedSummary(context, r), key: const ValueKey('prayer-detail-prayed'), style: AppText.footnoteEmphasized.tint(c.accentText))),
           ]),
         ),
+        if (r.status == PrayerStatus.answered) ...[
+          const SizedBox(height: 10),
+          if (r.testimony != null)
+            TestimonyCard(
+              testimony: r.testimony!,
+              busy: _busy,
+              onEdit: () => showTestimonySheet(context, request: r, mode: TestimonySheetMode.edit),
+              onDelete: () => _deleteTestimony(r),
+            )
+          else
+            SecondaryButton(
+              key: const ValueKey('write-testimony'),
+              label: l10n.testimonyWrite,
+              icon: CupertinoIcons.pencil,
+              onPressed: () => showTestimonySheet(context, request: r, mode: TestimonySheetMode.create),
+            ),
+        ],
         if (r.toIntercessors) ...[
           const SizedBox(height: 10),
-          _IntercessorsSection(intercessors: r.intercessors),
+          _IntercessorsSection(request: r),
         ],
         if (wall != null) ...[
           const SizedBox(height: 10),
@@ -386,7 +421,13 @@ class _PrayerDetailScreenState extends ConsumerState<PrayerDetailScreen> {
             label: l10n.prayerMarkAnswered,
             icon: CupertinoIcons.checkmark_seal_fill,
             loading: _busy,
-            onPressed: () => _run(() async => notifier.markAnswered(r.id), done: l10n.prayerAnsweredThanks),
+            onPressed: _busy
+                ? null
+                : () async {
+                    final overlay = Overlay.maybeOf(context, rootOverlay: true);
+                    final done = await showTestimonySheet(context, request: r, mode: TestimonySheetMode.answer);
+                    if (done) showBanner(null, l10n.prayerAnsweredThanks, kind: BannerKind.success, overlay: overlay);
+                  },
           ),
         if (r.status.isOpen) ...[
           const SizedBox(height: 10),
@@ -421,13 +462,14 @@ String destinationLabel(AppLocalizations l10n, PrayerRequest r) {
 
 /// « Ils prient pour vous » : les intercesseurs engagés sur ma demande.
 class _IntercessorsSection extends StatelessWidget {
-  const _IntercessorsSection({required this.intercessors});
-  final List<PrayerIntercessor> intercessors;
+  const _IntercessorsSection({required this.request});
+  final PrayerRequest request;
 
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
     final l10n = context.l10n;
+    final intercessors = request.intercessors;
     return Column(key: const ValueKey('prayer-detail-intercessors'), crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       Padding(
         padding: const EdgeInsets.only(bottom: 8, top: 4),
@@ -440,7 +482,13 @@ class _IntercessorsSection extends StatelessWidget {
           child: Text(l10n.interYoursEmpty, key: const ValueKey('intercessors-empty'), style: AppText.subheadline.tint(c.secondaryLabel).copyWith(height: 1.4)),
         )
       else
-        for (final i in intercessors) Padding(padding: const EdgeInsets.only(bottom: 10), child: PrayerIntercessorCard(intercessor: i)),
+        for (final i in intercessors) Padding(padding: const EdgeInsets.only(bottom: 10), child: PrayerIntercessorCard(intercessor: i, requestId: request.id)),
+      // Exaucée sans témoignage : l'offrande n'est possible qu'après le témoignage
+      if (intercessors.isNotEmpty && request.status == PrayerStatus.answered && request.testimony == null)
+        Padding(
+          padding: const EdgeInsets.only(top: 2),
+          child: Text(l10n.interOfferNeedTestimony, key: const ValueKey('offer-need-testimony'), style: AppText.footnote.tint(c.secondaryLabel).copyWith(height: 1.4)),
+        ),
     ]);
   }
 }

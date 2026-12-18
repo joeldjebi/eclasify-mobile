@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../api/api_client.dart';
 import '../api/impact.dart' show Need;
+import 'intercession_models.dart';
 import 'prayer_models.dart';
 
 /// Accès à l'API des demandes de prière et du mur (voir eclasify-back/docs/prayer-api.md).
@@ -36,8 +37,17 @@ class PrayerRepository {
 
   Future<PrayerRequest> one(String id) async => PrayerRequest.fromJson(await api.get<Map<String, dynamic>>('/me/prayer-requests/$id'));
 
-  Future<PrayerRequest> markAnswered(String id) async =>
-      PrayerRequest.fromJson(await api.post<Map<String, dynamic>>('/me/prayer-requests/$id/answered'));
+  /// Marque la demande exaucée, avec un témoignage facultatif.
+  Future<PrayerRequest> markAnswered(String id, {TestimonyDraft? testimony}) async => PrayerRequest.fromJson(
+      await api.post<Map<String, dynamic>>('/me/prayer-requests/$id/answered', testimony == null ? null : {'testimony': testimony.toJson()}));
+
+  Future<void> createTestimony(String id, TestimonyDraft draft) =>
+      api.post<dynamic>('/me/prayer-requests/$id/testimony', draft.toJson());
+
+  Future<void> updateTestimony(String id, TestimonyDraft draft) =>
+      api.patch<dynamic>('/me/prayer-requests/$id/testimony', draft.toJson(patch: true));
+
+  Future<void> deleteTestimony(String id) => api.delete<dynamic>('/me/prayer-requests/$id/testimony');
 
   Future<PrayerRequest> close(String id) async =>
       PrayerRequest.fromJson(await api.post<Map<String, dynamic>>('/me/prayer-requests/$id/close'));

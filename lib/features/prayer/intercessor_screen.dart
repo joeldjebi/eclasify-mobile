@@ -439,7 +439,29 @@ class _SubjectsTab extends ConsumerWidget {
         SliverToBoxAdapter(
           child: Padding(
             padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
-            child: _ProfileSummary(profile: profile, onEdit: onEdit),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+              _ProfileSummary(profile: profile, onEdit: onEdit),
+              Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: CupertinoButton(
+                  key: const ValueKey('inter-public-page'),
+                  padding: EdgeInsets.zero,
+                  minimumSize: const Size(44, 40),
+                  onPressed: () => context.push('/intercessors/${profile.id}'),
+                  child: Text(l10n.interPublicPage, style: AppText.subheadlineEmphasized.tint(context.colors.accentText)),
+                ),
+              ),
+              Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: CupertinoButton(
+                  key: const ValueKey('inter-wallet'),
+                  padding: EdgeInsets.zero,
+                  minimumSize: const Size(44, 40),
+                  onPressed: () => context.push('/intercession/wallet'),
+                  child: Text(l10n.interWalletLink, style: AppText.subheadlineEmphasized.tint(context.colors.accentText)),
+                ),
+              ),
+            ]),
           ),
         ),
         if (needs.isNotEmpty)
@@ -659,6 +681,25 @@ class _CommitmentCardState extends ConsumerState<CommitmentCard> {
         if (!m.requestRemoved) ...[
           const SizedBox(height: 8),
           Text(s.text, maxLines: m.active ? 50 : 4, overflow: TextOverflow.ellipsis, style: AppText.subheadline.copyWith(height: 1.45)),
+        ],
+        if (answered && s.testimony != null) ...[
+          const SizedBox(height: 10),
+          Container(
+            key: ValueKey('commit-testimony-${m.id}'),
+            padding: const EdgeInsets.all(12),
+            decoration: ShapeDecoration(color: c.background, shape: AppRadius.shape(AppRadius.md)),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(l10n.interCommitTestimony, style: AppText.footnoteEmphasized.tint(c.accentText)),
+              const SizedBox(height: 4),
+              Text(s.testimony!.text, style: AppText.subheadline.copyWith(height: 1.45)),
+              if ((s.testimony!.thanksNote ?? '').isNotEmpty) ...[
+                const SizedBox(height: 8),
+                Text(l10n.interCommitThanks, style: AppText.footnoteEmphasized.tint(c.accentText)),
+                const SizedBox(height: 4),
+                Text(s.testimony!.thanksNote!, style: AppText.subheadline.copyWith(height: 1.45, fontStyle: FontStyle.italic)),
+              ],
+            ]),
+          ),
         ],
         const SizedBox(height: 10),
         Row(crossAxisAlignment: CrossAxisAlignment.start, children: [

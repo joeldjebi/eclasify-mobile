@@ -156,8 +156,12 @@ class PrayerRequest {
     this.intercessors = const [],
     this.committedCount = 0,
     this.maxIntercessors = 0,
+    this.testimony,
   });
   final String id;
+
+  /// Mon témoignage d'exaucement.
+  final PrayerTestimony? testimony;
 
   /// Église destinataire ; sans identifiant si la demande n'est adressée qu'aux intercesseurs.
   final PrayerChurch church;
@@ -206,6 +210,7 @@ class PrayerRequest {
         intercessors: intercessors,
         committedCount: committedCount,
         maxIntercessors: maxIntercessors,
+        testimony: testimony,
       );
 
   factory PrayerRequest.fromJson(Map<String, dynamic> j) {
@@ -235,6 +240,7 @@ class PrayerRequest {
       ],
       committedCount: _int(j['committedCount'] ?? j['prayedCount']),
       maxIntercessors: _int(j['maxIntercessors']),
+      testimony: j['testimony'] is Map ? PrayerTestimony.fromJson(Map<String, dynamic>.from(j['testimony'] as Map)) : null,
     );
   }
 }

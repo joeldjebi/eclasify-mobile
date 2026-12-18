@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../auth/auth_controller.dart';
 import '../i18n/i18n.dart';
 import '../storage/local_store.dart';
+import 'intercession_models.dart';
 import 'prayer_models.dart';
 import 'prayer_repository.dart';
 
@@ -129,10 +130,30 @@ class MyPrayersNotifier extends Notifier<PagedState<PrayerRequest>> {
     state = state.copyWith(items: items);
   }
 
-  Future<PrayerRequest> markAnswered(String id) async {
-    final r = await _repo.markAnswered(id);
+  Future<PrayerRequest> markAnswered(String id, {TestimonyDraft? testimony}) async {
+    final r = await _repo.markAnswered(id, testimony: testimony);
     if (ref.mounted) upsert(r);
     return r;
+  }
+
+  /// Écrit, modifie ou supprime mon témoignage, puis relit la demande.
+  Future<void> writeTestimony(String id, TestimonyDraft draft, {required bool update}) async {
+    if (update) {
+      await _repo.updateTestimony(id, draft);
+    } else {
+      await _repo.createTestimony(id, draft);
+    }
+    await _reload(id);
+  }
+
+  Future<void> deleteTestimony(String id) async {
+    await _repo.deleteTestimony(id);
+    await _reload(id);
+  }
+
+  Future<void> _reload(String id) async {
+    final r = await _repo.one(id);
+    if (ref.mounted) upsert(r);
   }
 
   Future<PrayerRequest> close(String id) async {

@@ -501,7 +501,11 @@ void main() {
       await _shot(tester, '06_detail_demande');
       await tester.tap(find.byKey(const ValueKey('mark-answered')));
       await _settle(tester);
+      // La feuille d'exaucement : témoignage facultatif, on confirme sans
+      await _tapVisible(tester, find.byKey(const ValueKey('answer-confirm')));
+      await _settle(tester);
       expect(repo.answeredIds, ['r2']);
+      expect(repo.answeredTestimonies, [null]);
       expect(find.text('Exaucée'), findsOneWidget);
       expect(find.byKey(const ValueKey('mark-answered')), findsNothing);
       expect(find.textContaining('Quelle joie'), findsOneWidget);

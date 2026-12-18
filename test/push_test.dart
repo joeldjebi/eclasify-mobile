@@ -111,6 +111,11 @@ void main() {
     expect(pushLocation('eclesify://app/intercession/inconnu'), isNull);
     expect(pushLocation('eclesify://app/intercession/commitments/../x'), isNull);
     expect(pushLocation('eclesify://app/prayer-wall'), '/prayer-wall');
+    expect(pushLocation('eclesify://app/intercession/wallet'), '/intercession/wallet');
+    expect(pushLocation('eclesify://app/intercession/wallet/x'), isNull);
+    expect(pushLocation('eclesify://app/intercessors/ic1'), '/intercessors/ic1');
+    expect(pushLocation('eclesify://app/intercessors'), '/intercessors');
+    expect(pushLocation('eclesify://app/intercessors/a b'), isNull);
     expect(pushLocation('https://evil.example/x'), isNull);
     expect(pushLocation('/teachings/../../x'), isNull);
     expect(pushLocation('/inconnu'), isNull);

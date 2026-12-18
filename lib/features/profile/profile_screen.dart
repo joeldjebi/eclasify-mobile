@@ -112,6 +112,14 @@ class ProfileScreen extends ConsumerWidget {
               ),
             if (me != null)
               InsetRow(
+                key: const Key('profile.offerings'),
+                icon: CupertinoIcons.gift_fill,
+                iconColor: AppColors.pink,
+                title: l10n.profileMyOfferings,
+                onTap: () => context.push('/offerings'),
+              ),
+            if (me != null)
+              InsetRow(
                 key: const Key('profile.intercessor'),
                 icon: CupertinoIcons.person_2_fill,
                 iconColor: AppColors.indigo,

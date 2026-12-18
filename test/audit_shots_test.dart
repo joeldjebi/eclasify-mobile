@@ -17,6 +17,9 @@ import 'package:eclesify/core/player/video_controller.dart';
 import 'package:eclesify/core/prayer/intercession_models.dart';
 import 'package:eclesify/core/prayer/intercession_repository.dart';
 import 'package:eclesify/features/prayer/intercessor_screen.dart';
+import 'package:eclesify/features/prayer/public_intercessor_screen.dart';
+import 'package:eclesify/features/prayer/offering_screens.dart';
+import 'package:eclesify/core/prayer/offering_models.dart';
 import 'package:eclesify/core/prayer/prayer_models.dart';
 import 'package:eclesify/core/prayer/prayer_repository.dart';
 import 'package:eclesify/core/storage/local_store.dart';
@@ -524,6 +527,69 @@ void main() {
     await t.pump(const Duration(milliseconds: 400));
   });
   shoot('priere_detail_intercesseurs', () => const PrayerDetailScreen(id: 'ri'), cfg: _Cfg(me: _awa, prayer: interPrayer, inter: inter));
+  final openReq = PrayerRequest(id: 'ro', church: _churches.first, text: 'Un emploi pour mon frère, sans travail depuis un an.', createdAt: DateTime.now().subtract(const Duration(days: 4)));
+  final answeredReq = PrayerRequest(
+    id: 'ra',
+    church: _churches.first,
+    text: 'Un emploi pour mon frère, sans travail depuis un an.',
+    status: PrayerStatus.answered,
+    createdAt: DateTime.now().subtract(const Duration(days: 4)),
+    testimony: const PrayerTestimony(id: 't', text: 'Mon frère a trouvé un emploi stable. Gloire à Dieu !', thanksNote: 'Merci à tous ceux qui ont prié.', publicConsent: true, status: TestimonyStatus.pending),
+  );
+  shoot('priere_exaucement', () => const PrayerDetailScreen(id: 'ro'), cfg: _Cfg(me: _awa, prayer: FakePrayerRepository(churchList: _churches, mine: [openReq])), after: (t, c) async {
+    await t.tap(find.byKey(const ValueKey('mark-answered')));
+    await t.pump(const Duration(milliseconds: 500));
+    await t.pump(const Duration(milliseconds: 500));
+  });
+  shoot('priere_temoignage', () => const PrayerDetailScreen(id: 'ra'), cfg: _Cfg(me: _awa, prayer: FakePrayerRepository(churchList: _churches, mine: [answeredReq])));
+  final publicInter = FakeIntercessionRepository(
+    publicDetail: PublicIntercessorDetail(
+      profile: PublicIntercessor(
+        id: 'i1',
+        displayName: 'Paul Kouassi',
+        bio: 'Intercesseur depuis vingt ans, je prie chaque matin pour les familles et les malades.',
+        church: const PrayerChurch(id: 'o', name: 'Église Source de Vie', slug: 'esv'),
+        countryName: 'Côte d’Ivoire',
+        since: DateTime(2026, 3, 5),
+        stats: const PublicStats(requestsCarried: 12, answered: 5, attendanceRate: 88),
+      ),
+      testimonies: [
+        PublicTestimony(id: 't1', text: 'Dieu a guéri ma mère après trois semaines de prière. Merci Paul !', displayName: 'Marie', createdAt: DateTime.now().subtract(const Duration(days: 9))),
+        PublicTestimony(id: 't2', text: 'Mon frère a trouvé un emploi.', displayName: 'Anonyme', createdAt: DateTime.now().subtract(const Duration(days: 20))),
+      ],
+    ),
+  );
+  shoot('intercesseur_page_publique', () => const PublicIntercessorScreen(id: 'i1'), cfg: _Cfg(me: _awa, inter: publicInter));
+  final offerReq = PrayerRequest(
+    id: 'rf',
+    church: _churches.first,
+    text: 'Un emploi pour mon frère.',
+    status: PrayerStatus.answered,
+    toIntercessors: true,
+    testimony: const PrayerTestimony(id: 't', text: 'Mon frère a trouvé un emploi.'),
+    intercessors: const [PrayerIntercessor(id: 'i1', displayName: 'Paul Kouassi', times: ['05:00'], canOffer: true, offeredTotal: 1000)],
+  );
+  final offerInter = FakeIntercessionRepository(
+    walletData: const IntercessorWallet(
+      balance: 15000,
+      available: 10000,
+      pending: 5000,
+      totalReceived: 32000,
+      kycStatus: 'VERIFIED',
+      canWithdraw: true,
+      minWithdrawal: 1000,
+      offerings: [WalletOffering(id: 'w1', amount: 5000, from: 'Marie', message: 'Merci pour vos prières !'), WalletOffering(id: 'w2', amount: 2000, from: 'Un fidèle')],
+      withdrawals: [WalletWithdrawal(id: 'x1', status: 'REQUESTED', amount: 5000, operator: 'MTN MoMo', destination: '+225 ** ** 11 22')],
+    ),
+  );
+  shoot('offrande_formulaire', () => const OfferingScreen(requestId: 'rf', intercessorId: 'i1'), cfg: _Cfg(me: _awa, prayer: FakePrayerRepository(churchList: _churches, mine: [offerReq]), inter: offerInter), after: (t, c) async {
+    await t.tap(find.byKey(const ValueKey('offer-amount-2000')));
+    for (var i = 0; i < 4; i++) {
+      await t.pump(const Duration(milliseconds: 400));
+    }
+  });
+  shoot('portefeuille', () => const IntercessorWalletScreen(), cfg: _Cfg(me: _awa, inter: offerInter));
+  shoot('identite_kyc', () => const KycScreen(), cfg: _Cfg(me: _awa, inter: offerInter));
   shoot('intercesseur_sujets', () => const IntercessorScreen(), cfg: _Cfg(me: _awa, prayer: interPrayer, inter: inter));
   shoot('intercesseur_engagements', () => const IntercessorScreen(initialTab: IntercessorTab.commitments), cfg: _Cfg(me: _awa, prayer: interPrayer, inter: inter));
   shoot('priere_mur', () => const PrayerWallScreen(), cfg: _Cfg(me: _awa, prayer: prayer));

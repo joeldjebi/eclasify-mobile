@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:eclesify/core/api/api_client.dart';
+import 'package:eclesify/core/prayer/intercession_models.dart';
 import 'package:eclesify/core/prayer/prayer_models.dart';
 import 'package:eclesify/core/prayer/prayer_repository.dart';
 
@@ -75,10 +76,58 @@ class FakePrayerRepository extends PrayerRepository {
     return mineList[i] = mineList[i].copyWith(status: status);
   }
 
+  final answeredTestimonies = <TestimonyDraft?>[];
+  final testimonyWrites = <String>[];
+
   @override
-  Future<PrayerRequest> markAnswered(String id) async {
+  Future<PrayerRequest> markAnswered(String id, {TestimonyDraft? testimony}) async {
     answeredIds.add(id);
-    return _replace(id, PrayerStatus.answered);
+    answeredTestimonies.add(testimony);
+    final r = _replace(id, PrayerStatus.answered);
+    if (testimony != null) _setTestimony(id, testimony);
+    return mineList.firstWhere((x) => x.id == r.id);
+  }
+
+  void _setTestimony(String id, TestimonyDraft d) {
+    final i = mineList.indexWhere((r) => r.id == id);
+    final o = mineList[i];
+    mineList[i] = PrayerRequest(
+      id: o.id,
+      church: o.church,
+      text: o.text,
+      status: o.status,
+      createdAt: o.createdAt,
+      toIntercessors: o.toIntercessors,
+      intercessors: o.intercessors,
+      testimony: PrayerTestimony(
+        id: 't1',
+        text: d.text.trim(),
+        anonymous: d.anonymous,
+        thanksNote: d.thanksNote,
+        publicConsent: d.publicConsent,
+        status: d.publicConsent ? TestimonyStatus.pending : null,
+      ),
+    );
+  }
+
+  @override
+  Future<void> createTestimony(String id, TestimonyDraft draft) async {
+    testimonyWrites.add('create');
+    _setTestimony(id, draft);
+  }
+
+  @override
+  Future<void> updateTestimony(String id, TestimonyDraft draft) async {
+    testimonyWrites.add('update');
+    _setTestimony(id, draft);
+  }
+
+  @override
+  Future<void> deleteTestimony(String id) async {
+    testimonyWrites.add('delete');
+    final i = mineList.indexWhere((r) => r.id == id);
+    final o = mineList[i];
+    mineList[i] = PrayerRequest(id: o.id, church: o.church, text: o.text, status: o.status, createdAt: o.createdAt);
   }
 
   @override

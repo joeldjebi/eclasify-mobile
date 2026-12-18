@@ -10,6 +10,7 @@ import '../../core/prayer/intercession_models.dart';
 import '../../core/prayer/intercession_repository.dart';
 import '../../ui/tokens.dart';
 import '../../ui/widgets.dart';
+import '../seed/seed_models.dart' show formatAmount;
 import '../common/sheets.dart';
 import 'prayer_widgets.dart';
 
@@ -90,8 +91,11 @@ IconData slotStateIcon(SlotState s) => switch (s) {
 /// assiduité (détail jour par jour dépliable), statut. « Signaler » ouvre une feuille avec la raison.
 /// Inactif ou suspendu : grisé.
 class PrayerIntercessorCard extends ConsumerStatefulWidget {
-  const PrayerIntercessorCard({super.key, required this.intercessor});
+  const PrayerIntercessorCard({super.key, required this.intercessor, this.requestId});
   final PrayerIntercessor intercessor;
+
+  /// Ma demande (pour « Faire une offrande »).
+  final String? requestId;
 
   @override
   ConsumerState<PrayerIntercessorCard> createState() => _PrayerIntercessorCardState();
@@ -119,7 +123,12 @@ class _PrayerIntercessorCardState extends ConsumerState<PrayerIntercessorCard> {
           const SizedBox(width: 12),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(i.displayName, maxLines: 2, overflow: TextOverflow.ellipsis, style: AppText.subheadlineEmphasized),
+              GestureDetector(
+                key: ValueKey('intercessor-open-${i.id}'),
+                behavior: HitTestBehavior.opaque,
+                onTap: () => context.push('/intercessors/${i.id}'),
+                child: Text(i.displayName, maxLines: 2, overflow: TextOverflow.ellipsis, style: AppText.subheadlineEmphasized.tint(c.accentText)),
+              ),
               if ((i.churchName ?? '').isNotEmpty)
                 Text(i.churchName!, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.footnote.tint(c.secondaryLabel)),
             ]),
@@ -153,10 +162,24 @@ class _PrayerIntercessorCardState extends ConsumerState<PrayerIntercessorCard> {
             key: ValueKey('report-${i.id}'),
             padding: EdgeInsets.zero,
             minimumSize: const Size(44, 36),
-            onPressed: () => showReportIntercessorSheet(context, ref, i),
+            onPressed: () => showReportSheet(context, id: i.id, name: i.displayName),
             child: Text(l10n.interReport, style: AppText.footnote.tint(c.secondaryLabel)),
           ),
         ]),
+        if (i.offeredTotal > 0) ...[
+          const SizedBox(height: 4),
+          Text(l10n.offerAlreadyGiven(formatAmount(i.offeredTotal)), key: ValueKey('offered-${i.id}'), style: AppText.footnoteEmphasized.tint(c.secondaryLabel)),
+        ],
+        if (i.canOffer && widget.requestId != null) ...[
+          const SizedBox(height: 8),
+          SecondaryButton(
+            key: ValueKey('offer-${i.id}'),
+            label: l10n.interOfferAction,
+            icon: CupertinoIcons.gift,
+            height: 44,
+            onPressed: () => context.push('/prayers/${widget.requestId}/offer/${i.id}'),
+          ),
+        ],
         if (att != null && att.days.isNotEmpty) ...[
           CupertinoButton(
             key: ValueKey('attendance-toggle-${i.id}'),
@@ -217,14 +240,15 @@ class AttendanceDays extends StatelessWidget {
 }
 
 /// Feuille « Signaler » : la raison (3 à 500 caractères), puis envoi.
-Future<void> showReportIntercessorSheet(BuildContext context, WidgetRef ref, PrayerIntercessor who) async {
-  final sent = await showAppSheet<bool>(context, _ReportSheet(who: who));
+Future<void> showReportSheet(BuildContext context, {required String id, required String name}) async {
+  final sent = await showAppSheet<bool>(context, _ReportSheet(id: id, name: name));
   if (sent == true && context.mounted) showBanner(context, context.l10n.interReported, kind: BannerKind.success);
 }
 
 class _ReportSheet extends ConsumerStatefulWidget {
-  const _ReportSheet({required this.who});
-  final PrayerIntercessor who;
+  const _ReportSheet({required this.id, required this.name});
+  final String id;
+  final String name;
 
   @override
   ConsumerState<_ReportSheet> createState() => _ReportSheetState();
@@ -253,7 +277,7 @@ class _ReportSheetState extends ConsumerState<_ReportSheet> {
       _error = null;
     });
     try {
-      await ref.read(intercessionRepositoryProvider).report(widget.who.id, text);
+      await ref.read(intercessionRepositoryProvider).report(widget.id, text);
       if (mounted) Navigator.of(context).pop(true);
     } catch (e) {
       if (!mounted) return;
@@ -272,7 +296,7 @@ class _ReportSheetState extends ConsumerState<_ReportSheet> {
       padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
       child: SingleChildScrollView(
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          Text(l10n.interReportTitle(widget.who.displayName), style: AppText.title2),
+          Text(l10n.interReportTitle(widget.name), style: AppText.title2),
           const SizedBox(height: 8),
           Text(l10n.interReportBody, style: AppText.subheadline.tint(c.secondaryLabel).copyWith(height: 1.45)),
           const SizedBox(height: 14),
@@ -307,6 +331,31 @@ class IntercessorSpaceLink extends StatelessWidget {
           Icon(CupertinoIcons.hand_raised_fill, size: 15, color: c.accentText),
           const SizedBox(width: 6),
           Flexible(child: Text(context.l10n.interSpaceLink, maxLines: 2, overflow: TextOverflow.ellipsis, style: AppText.subheadlineEmphasized.tint(c.accentText))),
+          Icon(CupertinoIcons.chevron_forward, size: 13, color: c.accentText),
+        ]),
+      ),
+    );
+  }
+}
+
+/// Lien vers l'annuaire public des intercesseurs.
+class IntercessorDirectoryLink extends StatelessWidget {
+  const IntercessorDirectoryLink({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    return Align(
+      alignment: AlignmentDirectional.centerStart,
+      child: CupertinoButton(
+        key: const ValueKey('intercessor-directory-link'),
+        padding: EdgeInsets.zero,
+        minimumSize: const Size(44, 36),
+        onPressed: () => context.push('/intercessors'),
+        child: Row(mainAxisSize: MainAxisSize.min, children: [
+          Icon(CupertinoIcons.person_2, size: 15, color: c.accentText),
+          const SizedBox(width: 6),
+          Flexible(child: Text(context.l10n.interDiscover, maxLines: 2, overflow: TextOverflow.ellipsis, style: AppText.subheadlineEmphasized.tint(c.accentText))),
           Icon(CupertinoIcons.chevron_forward, size: 13, color: c.accentText),
         ]),
       ),

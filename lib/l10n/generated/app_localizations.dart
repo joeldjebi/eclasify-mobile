@@ -8052,6 +8052,828 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'À venir · ouvre 30 min avant {time}'**
   String interSlotOpensSoon(String time);
+
+  /// No description provided for @testimonyLeadAnswer.
+  ///
+  /// In fr, this message translates to:
+  /// **'Gloire à Dieu ! Si vous le souhaitez, racontez ce que Dieu a fait : c’est facultatif.'**
+  String get testimonyLeadAnswer;
+
+  /// No description provided for @testimonyLead.
+  ///
+  /// In fr, this message translates to:
+  /// **'Racontez ce que Dieu a fait pour vous.'**
+  String get testimonyLead;
+
+  /// No description provided for @testimonyPlaceholder.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mon témoignage (10 caractères au moins)…'**
+  String get testimonyPlaceholder;
+
+  /// No description provided for @testimonyErrText.
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre témoignage doit comporter au moins {min} caractères.'**
+  String testimonyErrText(int min);
+
+  /// No description provided for @testimonyThanks.
+  ///
+  /// In fr, this message translates to:
+  /// **'Un mot de remerciement pour les intercesseurs (facultatif)'**
+  String get testimonyThanks;
+
+  /// No description provided for @testimonyThanksHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Merci d’avoir prié pour moi…'**
+  String get testimonyThanksHint;
+
+  /// No description provided for @testimonyAnonymous.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rester anonyme'**
+  String get testimonyAnonymous;
+
+  /// No description provided for @testimonyConsent.
+  ///
+  /// In fr, this message translates to:
+  /// **'J’accepte que mon témoignage soit publié sur la page des intercesseurs qui ont prié (après validation par Eclesify).'**
+  String get testimonyConsent;
+
+  /// No description provided for @testimonyConfirmAnswer.
+  ///
+  /// In fr, this message translates to:
+  /// **'Confirmer l’exaucement'**
+  String get testimonyConfirmAnswer;
+
+  /// No description provided for @testimonySave.
+  ///
+  /// In fr, this message translates to:
+  /// **'Enregistrer'**
+  String get testimonySave;
+
+  /// No description provided for @testimonyWrite.
+  ///
+  /// In fr, this message translates to:
+  /// **'Écrire mon témoignage'**
+  String get testimonyWrite;
+
+  /// No description provided for @testimonyEditTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Modifier mon témoignage'**
+  String get testimonyEditTitle;
+
+  /// No description provided for @testimonyTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mon témoignage'**
+  String get testimonyTitle;
+
+  /// No description provided for @testimonyThanksLine.
+  ///
+  /// In fr, this message translates to:
+  /// **'Remerciement : {note}'**
+  String testimonyThanksLine(String note);
+
+  /// No description provided for @testimonyDelete.
+  ///
+  /// In fr, this message translates to:
+  /// **'Supprimer'**
+  String get testimonyDelete;
+
+  /// No description provided for @testimonyDeleteTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Supprimer votre témoignage ?'**
+  String get testimonyDeleteTitle;
+
+  /// No description provided for @testimonyDeleteBody.
+  ///
+  /// In fr, this message translates to:
+  /// **'Il ne sera plus visible, y compris sur la page des intercesseurs.'**
+  String get testimonyDeleteBody;
+
+  /// No description provided for @testimonyDeleted.
+  ///
+  /// In fr, this message translates to:
+  /// **'Témoignage supprimé.'**
+  String get testimonyDeleted;
+
+  /// No description provided for @testimonySaved.
+  ///
+  /// In fr, this message translates to:
+  /// **'Témoignage enregistré.'**
+  String get testimonySaved;
+
+  /// No description provided for @testimonyPending.
+  ///
+  /// In fr, this message translates to:
+  /// **'En attente de validation'**
+  String get testimonyPending;
+
+  /// No description provided for @testimonyPublished.
+  ///
+  /// In fr, this message translates to:
+  /// **'Publié'**
+  String get testimonyPublished;
+
+  /// No description provided for @testimonyRejected.
+  ///
+  /// In fr, this message translates to:
+  /// **'Refusé'**
+  String get testimonyRejected;
+
+  /// No description provided for @testimonyHidden.
+  ///
+  /// In fr, this message translates to:
+  /// **'Masqué'**
+  String get testimonyHidden;
+
+  /// No description provided for @testimonyPrivate.
+  ///
+  /// In fr, this message translates to:
+  /// **'Privé : vous seul le voyez'**
+  String get testimonyPrivate;
+
+  /// No description provided for @interDiscover.
+  ///
+  /// In fr, this message translates to:
+  /// **'Découvrir les intercesseurs'**
+  String get interDiscover;
+
+  /// No description provided for @interDirectoryTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Intercesseurs'**
+  String get interDirectoryTitle;
+
+  /// No description provided for @interDirectoryLead.
+  ///
+  /// In fr, this message translates to:
+  /// **'Des fidèles validés par Eclesify qui prient pour les autres.'**
+  String get interDirectoryLead;
+
+  /// No description provided for @interDirectorySearch.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rechercher un intercesseur'**
+  String get interDirectorySearch;
+
+  /// No description provided for @interSortAnswered.
+  ///
+  /// In fr, this message translates to:
+  /// **'Les plus exaucés'**
+  String get interSortAnswered;
+
+  /// No description provided for @interSortRecent.
+  ///
+  /// In fr, this message translates to:
+  /// **'Récents'**
+  String get interSortRecent;
+
+  /// No description provided for @interDirectoryEmpty.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun intercesseur trouvé'**
+  String get interDirectoryEmpty;
+
+  /// No description provided for @interPublicStats.
+  ///
+  /// In fr, this message translates to:
+  /// **'{carried} sujets portés · {answered} exaucés'**
+  String interPublicStats(int carried, int answered);
+
+  /// No description provided for @interPublicSince.
+  ///
+  /// In fr, this message translates to:
+  /// **'Intercesseur depuis {date}'**
+  String interPublicSince(String date);
+
+  /// No description provided for @interPublicCarried.
+  ///
+  /// In fr, this message translates to:
+  /// **'Sujets portés'**
+  String get interPublicCarried;
+
+  /// No description provided for @interPublicAnswered.
+  ///
+  /// In fr, this message translates to:
+  /// **'Exaucés'**
+  String get interPublicAnswered;
+
+  /// No description provided for @interPublicAttendance.
+  ///
+  /// In fr, this message translates to:
+  /// **'Assiduité'**
+  String get interPublicAttendance;
+
+  /// No description provided for @interPublicTestimonies.
+  ///
+  /// In fr, this message translates to:
+  /// **'Témoignages'**
+  String get interPublicTestimonies;
+
+  /// No description provided for @interPublicNoTestimonies.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pas encore de témoignage publié.'**
+  String get interPublicNoTestimonies;
+
+  /// No description provided for @interPublicMore.
+  ///
+  /// In fr, this message translates to:
+  /// **'Voir plus de témoignages'**
+  String get interPublicMore;
+
+  /// No description provided for @interPublicPage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Voir ma page publique'**
+  String get interPublicPage;
+
+  /// No description provided for @interPublicChurch.
+  ///
+  /// In fr, this message translates to:
+  /// **'Église : {name}'**
+  String interPublicChurch(String name);
+
+  /// No description provided for @interCommitTestimony.
+  ///
+  /// In fr, this message translates to:
+  /// **'Témoignage'**
+  String get interCommitTestimony;
+
+  /// No description provided for @interCommitThanks.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mot de remerciement'**
+  String get interCommitThanks;
+
+  /// No description provided for @offerTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Faire une offrande'**
+  String get offerTitle;
+
+  /// No description provided for @offerTo.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pour {name}'**
+  String offerTo(String name);
+
+  /// No description provided for @offerNote.
+  ///
+  /// In fr, this message translates to:
+  /// **'Une offrande est un remerciement libre, jamais une condition de la prière. Elle va directement à {name}.'**
+  String offerNote(String name);
+
+  /// No description provided for @offerAlreadyGiven.
+  ///
+  /// In fr, this message translates to:
+  /// **'Déjà donné : {amount}'**
+  String offerAlreadyGiven(String amount);
+
+  /// No description provided for @offerMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Un mot (facultatif)'**
+  String get offerMessage;
+
+  /// No description provided for @offerMessageHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Merci d’avoir prié pour moi…'**
+  String get offerMessageHint;
+
+  /// No description provided for @offerAnonymous.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rester anonyme'**
+  String get offerAnonymous;
+
+  /// No description provided for @offerAnonymousHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'L’intercesseur verra « Un fidèle ».'**
+  String get offerAnonymousHint;
+
+  /// No description provided for @offerGive.
+  ///
+  /// In fr, this message translates to:
+  /// **'Offrir {amount}'**
+  String offerGive(String amount);
+
+  /// No description provided for @offerSecureFooter.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le paiement se fait sur la page sécurisée FineoPay. Les frais de service sont à votre charge ; l’intercesseur reçoit le montant choisi en entier.'**
+  String get offerSecureFooter;
+
+  /// No description provided for @offerReceives.
+  ///
+  /// In fr, this message translates to:
+  /// **'L’intercesseur reçoit'**
+  String get offerReceives;
+
+  /// No description provided for @offerFeeExplain.
+  ///
+  /// In fr, this message translates to:
+  /// **'Les frais de service servent au fonctionnement d’Eclesify.'**
+  String get offerFeeExplain;
+
+  /// No description provided for @offerThanksTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Merci pour votre offrande'**
+  String get offerThanksTitle;
+
+  /// No description provided for @offerThanksText.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vos {amount} ont été transmis à {name}.'**
+  String offerThanksText(String amount, String name);
+
+  /// No description provided for @offerFailedTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Paiement non abouti'**
+  String get offerFailedTitle;
+
+  /// No description provided for @offerFailedText.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun montant n’a été prélevé. Vous pouvez réessayer quand vous le souhaitez.'**
+  String get offerFailedText;
+
+  /// No description provided for @offerPayRequest.
+  ///
+  /// In fr, this message translates to:
+  /// **'Payez {amount} pour votre offrande à {name} en suivant la page de paiement.'**
+  String offerPayRequest(String amount, String name);
+
+  /// No description provided for @offeringsTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mes offrandes'**
+  String get offeringsTitle;
+
+  /// No description provided for @offeringsEmpty.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucune offrande'**
+  String get offeringsEmpty;
+
+  /// No description provided for @offeringsEmptyText.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vos offrandes aux intercesseurs apparaîtront ici.'**
+  String get offeringsEmptyText;
+
+  /// No description provided for @offerStatusDone.
+  ///
+  /// In fr, this message translates to:
+  /// **'Reçue'**
+  String get offerStatusDone;
+
+  /// No description provided for @offerStatusFailed.
+  ///
+  /// In fr, this message translates to:
+  /// **'Non aboutie'**
+  String get offerStatusFailed;
+
+  /// No description provided for @offerStatusRefunded.
+  ///
+  /// In fr, this message translates to:
+  /// **'Remboursée'**
+  String get offerStatusRefunded;
+
+  /// No description provided for @offerStatusPending.
+  ///
+  /// In fr, this message translates to:
+  /// **'En attente'**
+  String get offerStatusPending;
+
+  /// No description provided for @interOfferAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Faire une offrande'**
+  String get interOfferAction;
+
+  /// No description provided for @interOfferNeedTestimony.
+  ///
+  /// In fr, this message translates to:
+  /// **'Écrivez votre témoignage pour pouvoir faire une offrande.'**
+  String get interOfferNeedTestimony;
+
+  /// No description provided for @interWalletLink.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mon portefeuille'**
+  String get interWalletLink;
+
+  /// No description provided for @walletTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mon portefeuille'**
+  String get walletTitle;
+
+  /// No description provided for @walletBalance.
+  ///
+  /// In fr, this message translates to:
+  /// **'Solde'**
+  String get walletBalance;
+
+  /// No description provided for @walletAvailable.
+  ///
+  /// In fr, this message translates to:
+  /// **'Disponible'**
+  String get walletAvailable;
+
+  /// No description provided for @walletPending.
+  ///
+  /// In fr, this message translates to:
+  /// **'En cours de retrait'**
+  String get walletPending;
+
+  /// No description provided for @walletTotalReceived.
+  ///
+  /// In fr, this message translates to:
+  /// **'Total reçu'**
+  String get walletTotalReceived;
+
+  /// No description provided for @walletOfferings.
+  ///
+  /// In fr, this message translates to:
+  /// **'Offrandes reçues'**
+  String get walletOfferings;
+
+  /// No description provided for @walletNoOfferings.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucune offrande reçue pour le moment.'**
+  String get walletNoOfferings;
+
+  /// No description provided for @walletFrom.
+  ///
+  /// In fr, this message translates to:
+  /// **'De {name}'**
+  String walletFrom(String name);
+
+  /// No description provided for @walletWithdrawals.
+  ///
+  /// In fr, this message translates to:
+  /// **'Retraits'**
+  String get walletWithdrawals;
+
+  /// No description provided for @withdrawRequest.
+  ///
+  /// In fr, this message translates to:
+  /// **'Demander un retrait'**
+  String get withdrawRequest;
+
+  /// No description provided for @withdrawManualNote.
+  ///
+  /// In fr, this message translates to:
+  /// **'Chaque retrait est validé manuellement par Eclesify avant le versement.'**
+  String get withdrawManualNote;
+
+  /// No description provided for @withdrawCancel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Annuler ce retrait'**
+  String get withdrawCancel;
+
+  /// No description provided for @withdrawCancelTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Annuler cette demande de retrait ?'**
+  String get withdrawCancelTitle;
+
+  /// No description provided for @withdrawCancelYes.
+  ///
+  /// In fr, this message translates to:
+  /// **'Annuler le retrait'**
+  String get withdrawCancelYes;
+
+  /// No description provided for @withdrawCancelled.
+  ///
+  /// In fr, this message translates to:
+  /// **'Retrait annulé.'**
+  String get withdrawCancelled;
+
+  /// No description provided for @withdrawStatusRequested.
+  ///
+  /// In fr, this message translates to:
+  /// **'En attente de validation'**
+  String get withdrawStatusRequested;
+
+  /// No description provided for @withdrawStatusApproved.
+  ///
+  /// In fr, this message translates to:
+  /// **'Approuvé'**
+  String get withdrawStatusApproved;
+
+  /// No description provided for @withdrawStatusPaid.
+  ///
+  /// In fr, this message translates to:
+  /// **'Versé'**
+  String get withdrawStatusPaid;
+
+  /// No description provided for @withdrawStatusRejected.
+  ///
+  /// In fr, this message translates to:
+  /// **'Refusé'**
+  String get withdrawStatusRejected;
+
+  /// No description provided for @withdrawStatusCancelled.
+  ///
+  /// In fr, this message translates to:
+  /// **'Annulé'**
+  String get withdrawStatusCancelled;
+
+  /// No description provided for @withdrawStatusFailed.
+  ///
+  /// In fr, this message translates to:
+  /// **'Échec'**
+  String get withdrawStatusFailed;
+
+  /// No description provided for @withdrawBlockNotVerified.
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre espace intercesseur doit être validé pour retirer de l’argent.'**
+  String get withdrawBlockNotVerified;
+
+  /// No description provided for @withdrawBlockKycRequired.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vérifiez votre identité pour pouvoir demander un retrait.'**
+  String get withdrawBlockKycRequired;
+
+  /// No description provided for @withdrawBlockKycPending.
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre identité est en cours de vérification par Eclesify.'**
+  String get withdrawBlockKycPending;
+
+  /// No description provided for @withdrawBlockKycRejected.
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre identité n’a pas été validée : corrigez-la pour demander un retrait.'**
+  String get withdrawBlockKycRejected;
+
+  /// No description provided for @withdrawBlockActive.
+  ///
+  /// In fr, this message translates to:
+  /// **'Un retrait est déjà en cours : attendez son traitement.'**
+  String get withdrawBlockActive;
+
+  /// No description provided for @withdrawBlockOther.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le retrait n’est pas disponible pour le moment (solde ou minimum insuffisant).'**
+  String get withdrawBlockOther;
+
+  /// No description provided for @kycVerified.
+  ///
+  /// In fr, this message translates to:
+  /// **'Identité vérifiée'**
+  String get kycVerified;
+
+  /// No description provided for @kycPending.
+  ///
+  /// In fr, this message translates to:
+  /// **'Identité en cours de vérification'**
+  String get kycPending;
+
+  /// No description provided for @kycRejected.
+  ///
+  /// In fr, this message translates to:
+  /// **'Identité non validée'**
+  String get kycRejected;
+
+  /// No description provided for @kycNone.
+  ///
+  /// In fr, this message translates to:
+  /// **'Identité à vérifier'**
+  String get kycNone;
+
+  /// No description provided for @kycVerifyCta.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vérifier mon identité'**
+  String get kycVerifyCta;
+
+  /// No description provided for @kycTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vérifier mon identité'**
+  String get kycTitle;
+
+  /// No description provided for @kycLead.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nécessaire avant votre premier retrait. Eclesify vérifie ces informations à la main.'**
+  String get kycLead;
+
+  /// No description provided for @kycFullName.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nom et prénoms'**
+  String get kycFullName;
+
+  /// No description provided for @kycFullNameHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Comme sur votre pièce d’identité'**
+  String get kycFullNameHint;
+
+  /// No description provided for @kycIdType.
+  ///
+  /// In fr, this message translates to:
+  /// **'Type de pièce (facultatif)'**
+  String get kycIdType;
+
+  /// No description provided for @kycIdTypeHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Carte nationale, passeport…'**
+  String get kycIdTypeHint;
+
+  /// No description provided for @kycIdNumber.
+  ///
+  /// In fr, this message translates to:
+  /// **'Numéro de pièce'**
+  String get kycIdNumber;
+
+  /// No description provided for @kycIdNumberHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Numéro de votre pièce'**
+  String get kycIdNumberHint;
+
+  /// No description provided for @kycSelfie.
+  ///
+  /// In fr, this message translates to:
+  /// **'Selfie'**
+  String get kycSelfie;
+
+  /// No description provided for @kycSelfieHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Prenez-vous en photo maintenant, visage bien visible. La galerie n’est pas acceptée.'**
+  String get kycSelfieHint;
+
+  /// No description provided for @kycTakeSelfie.
+  ///
+  /// In fr, this message translates to:
+  /// **'Prendre mon selfie'**
+  String get kycTakeSelfie;
+
+  /// No description provided for @kycRetake.
+  ///
+  /// In fr, this message translates to:
+  /// **'Reprendre mon selfie'**
+  String get kycRetake;
+
+  /// No description provided for @kycPrivacy.
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre numéro de pièce est chiffré et votre selfie n’est jamais public : seul le Super Admin Eclesify peut les consulter.'**
+  String get kycPrivacy;
+
+  /// No description provided for @kycSubmit.
+  ///
+  /// In fr, this message translates to:
+  /// **'Envoyer pour vérification'**
+  String get kycSubmit;
+
+  /// No description provided for @kycSent.
+  ///
+  /// In fr, this message translates to:
+  /// **'Informations envoyées. Eclesify les vérifie.'**
+  String get kycSent;
+
+  /// No description provided for @kycErrName.
+  ///
+  /// In fr, this message translates to:
+  /// **'Indiquez vos nom et prénoms (3 caractères au moins).'**
+  String get kycErrName;
+
+  /// No description provided for @kycErrNumber.
+  ///
+  /// In fr, this message translates to:
+  /// **'Indiquez le numéro de votre pièce (4 caractères au moins).'**
+  String get kycErrNumber;
+
+  /// No description provided for @kycErrSelfie.
+  ///
+  /// In fr, this message translates to:
+  /// **'Prenez votre selfie avec la caméra.'**
+  String get kycErrSelfie;
+
+  /// No description provided for @kycErrSelfieSize.
+  ///
+  /// In fr, this message translates to:
+  /// **'Cette photo est trop lourde (5 Mo au plus). Reprenez-la.'**
+  String get kycErrSelfieSize;
+
+  /// No description provided for @withdrawErrMin.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le montant minimum d’un retrait est {min}.'**
+  String withdrawErrMin(String min);
+
+  /// No description provided for @withdrawErrAvailable.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous pouvez retirer {available} au plus.'**
+  String withdrawErrAvailable(String available);
+
+  /// No description provided for @withdrawErrPhone.
+  ///
+  /// In fr, this message translates to:
+  /// **'Indiquez un numéro Mobile Money au format +225…'**
+  String get withdrawErrPhone;
+
+  /// No description provided for @withdrawSent.
+  ///
+  /// In fr, this message translates to:
+  /// **'Demande de retrait envoyée.'**
+  String get withdrawSent;
+
+  /// No description provided for @withdrawAvailableLine.
+  ///
+  /// In fr, this message translates to:
+  /// **'Disponible : {amount}'**
+  String withdrawAvailableLine(String amount);
+
+  /// No description provided for @withdrawAmount.
+  ///
+  /// In fr, this message translates to:
+  /// **'Montant à retirer'**
+  String get withdrawAmount;
+
+  /// No description provided for @withdrawAmountHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Minimum {min}'**
+  String withdrawAmountHint(String min);
+
+  /// No description provided for @withdrawPhone.
+  ///
+  /// In fr, this message translates to:
+  /// **'Numéro Mobile Money'**
+  String get withdrawPhone;
+
+  /// No description provided for @withdrawOperator.
+  ///
+  /// In fr, this message translates to:
+  /// **'Opérateur'**
+  String get withdrawOperator;
+
+  /// No description provided for @withdrawQuoteAmount.
+  ///
+  /// In fr, this message translates to:
+  /// **'Montant demandé'**
+  String get withdrawQuoteAmount;
+
+  /// No description provided for @withdrawQuoteFee.
+  ///
+  /// In fr, this message translates to:
+  /// **'Frais de retrait'**
+  String get withdrawQuoteFee;
+
+  /// No description provided for @withdrawQuoteNet.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous recevrez'**
+  String get withdrawQuoteNet;
+
+  /// No description provided for @withdrawContinue.
+  ///
+  /// In fr, this message translates to:
+  /// **'Continuer'**
+  String get withdrawContinue;
+
+  /// No description provided for @withdrawConfirmText.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous allez demander le versement de {net} sur le {operator} {phone}. Eclesify validera la demande à la main.'**
+  String withdrawConfirmText(String net, String operator, String phone);
+
+  /// No description provided for @withdrawConfirm.
+  ///
+  /// In fr, this message translates to:
+  /// **'Confirmer la demande'**
+  String get withdrawConfirm;
+
+  /// No description provided for @profileMyOfferings.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mes offrandes'**
+  String get profileMyOfferings;
 }
 
 class _AppLocalizationsDelegate

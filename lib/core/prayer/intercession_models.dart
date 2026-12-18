@@ -14,6 +14,9 @@ const commitDaysMax = 40;
 const commitTimesMax = 3;
 const reportReasonMin = 3;
 const reportReasonMax = 500;
+const testimonyMin = 10;
+const testimonyMax = 1000;
+const thanksNoteMax = 280;
 
 DateTime? _date(Object? v) => v is String ? DateTime.tryParse(v)?.toLocal() : null;
 int _int(Object? v) => (v as num?)?.toInt() ?? 0;
@@ -209,11 +212,19 @@ class PrayerIntercessor {
     this.lastCheckInAt,
     this.endReason,
     this.attendance,
+    this.canOffer = false,
+    this.offeredTotal = 0,
   });
   final String id;
   final String displayName;
   final String? photoUrl;
   final String? churchName;
+
+  /// Le fidèle peut remercier cet intercesseur par une offrande (exaucée + témoignage).
+  final bool canOffer;
+
+  /// Offrandes réussies de cette demande à cet intercesseur.
+  final int offeredTotal;
 
   /// ANSWERED, CLOSED, REQUEST_DELETED, EXPIRED, WITHDRAWN ou SUSPENDED pour un engagement terminé.
   final String? endReason;
@@ -244,6 +255,8 @@ class PrayerIntercessor {
         lastCheckInAt: _date(j['lastCheckInAt']),
         endReason: j['endReason'] as String?,
         attendance: Attendance.fromJson(j['attendance']),
+        canOffer: j['canOffer'] == true,
+        offeredTotal: _int(j['offeredTotal']),
       );
 }
 
@@ -261,9 +274,13 @@ class IntercessionSubject {
     this.full = false,
     this.answered = false,
     this.createdAt,
+    this.testimony,
   });
   final String id;
   final String text;
+
+  /// Témoignage d'exaucement du fidèle (sur un sujet exaucé).
+  final SubjectTestimony? testimony;
   final PrayerNeed? need;
   final bool anonymous;
   final String displayName;
@@ -290,8 +307,25 @@ class IntercessionSubject {
       full: j['full'] == true,
       answered: j['answered'] == true,
       createdAt: _date(j['createdAt']),
+      testimony: j['testimony'] is Map ? SubjectTestimony.fromJson(Map<String, dynamic>.from(j['testimony'] as Map)) : null,
     );
   }
+}
+
+/// Témoignage d'exaucement, vu par l'intercesseur.
+class SubjectTestimony {
+  const SubjectTestimony({required this.text, this.anonymous = false, this.displayName = '', this.thanksNote});
+  final String text;
+  final bool anonymous;
+  final String displayName;
+  final String? thanksNote;
+
+  factory SubjectTestimony.fromJson(Map<String, dynamic> j) => SubjectTestimony(
+        text: (j['text'] as String?) ?? '',
+        anonymous: j['anonymous'] == true,
+        displayName: (j['displayName'] as String?) ?? '',
+        thanksNote: j['thanksNote'] as String?,
+      );
 }
 
 /// Mon engagement de prière pour un sujet.
@@ -377,4 +411,145 @@ class CommitDraft {
       if (patch) 'note': n.isEmpty ? null : n else if (n.isNotEmpty) 'note': n,
     };
   }
+}
+
+// ── Témoignage du fidèle (sur sa demande exaucée) ──
+
+enum TestimonyStatus {
+  pending('PENDING'),
+  approved('APPROVED'),
+  rejected('REJECTED');
+
+  const TestimonyStatus(this.api);
+  final String api;
+
+  static TestimonyStatus? parse(Object? v) => values.where((s) => s.api == v).firstOrNull;
+}
+
+class PrayerTestimony {
+  const PrayerTestimony({
+    required this.id,
+    required this.text,
+    this.anonymous = false,
+    this.thanksNote,
+    this.publicConsent = false,
+    this.status,
+    this.rejectionReason,
+    this.hidden = false,
+  });
+  final String id;
+  final String text;
+  final bool anonymous;
+  final String? thanksNote;
+  final bool publicConsent;
+
+  /// Null sans consentement de publication (témoignage privé).
+  final TestimonyStatus? status;
+  final String? rejectionReason;
+  final bool hidden;
+
+  /// Approuvé et publié : plus modifiable.
+  bool get locked => publicConsent && status == TestimonyStatus.approved;
+
+  factory PrayerTestimony.fromJson(Map<String, dynamic> j) => PrayerTestimony(
+        id: (j['id'] as String?) ?? '',
+        text: (j['text'] as String?) ?? '',
+        anonymous: j['anonymous'] == true,
+        thanksNote: j['thanksNote'] as String?,
+        publicConsent: j['publicConsent'] == true,
+        status: TestimonyStatus.parse(j['status']),
+        rejectionReason: j['rejectionReason'] as String?,
+        hidden: j['hidden'] == true,
+      );
+}
+
+class TestimonyDraft {
+  const TestimonyDraft({required this.text, this.anonymous = false, this.thanksNote, this.publicConsent = false});
+  final String text;
+  final bool anonymous;
+  final String? thanksNote;
+  final bool publicConsent;
+
+  Map<String, dynamic> toJson({bool patch = false}) {
+    final t = (thanksNote ?? '').trim();
+    return {
+      'text': text.trim(),
+      'anonymous': anonymous,
+      'publicConsent': publicConsent,
+      if (patch) 'thanksNote': t.isEmpty ? null : t else if (t.isNotEmpty) 'thanksNote': t,
+    };
+  }
+}
+
+// ── Pages publiques des intercesseurs ──
+
+class PublicStats {
+  const PublicStats({this.requestsCarried = 0, this.answered = 0, this.attendanceRate});
+  final int requestsCarried;
+  final int answered;
+  final int? attendanceRate;
+
+  factory PublicStats.fromJson(Object? j) {
+    final m = j is Map ? j : const {};
+    return PublicStats(requestsCarried: _int(m['requestsCarried']), answered: _int(m['answered']), attendanceRate: (m['attendanceRate'] as num?)?.round());
+  }
+}
+
+class PublicTestimony {
+  const PublicTestimony({required this.id, required this.text, this.displayName = '', this.createdAt});
+  final String id;
+  final String text;
+  final String displayName;
+  final DateTime? createdAt;
+
+  factory PublicTestimony.fromJson(Map<String, dynamic> j) => PublicTestimony(
+        id: (j['id'] as String?) ?? '',
+        text: (j['text'] as String?) ?? '',
+        displayName: (j['displayName'] as String?) ?? '',
+        createdAt: _date(j['createdAt']),
+      );
+}
+
+/// Un intercesseur validé, tel que montré publiquement (annuaire et page publique).
+class PublicIntercessor {
+  const PublicIntercessor({
+    required this.id,
+    required this.displayName,
+    this.photoUrl,
+    this.bio = '',
+    this.church,
+    this.countryName = '',
+    this.since,
+    this.stats = const PublicStats(),
+  });
+  final String id;
+  final String displayName;
+  final String? photoUrl;
+  final String bio;
+  final PrayerChurch? church;
+  final String countryName;
+  final DateTime? since;
+  final PublicStats stats;
+
+  factory PublicIntercessor.fromJson(Map<String, dynamic> j) {
+    final org = j['organization'];
+    final country = j['country'];
+    return PublicIntercessor(
+      id: (j['id'] as String?) ?? '',
+      displayName: (j['displayName'] as String?) ?? '',
+      photoUrl: j['photoUrl'] as String?,
+      bio: (j['bio'] as String?) ?? '',
+      church: org is Map ? PrayerChurch.fromJson(Map<String, dynamic>.from(org)) : null,
+      countryName: country is Map ? ((country['name'] as String?) ?? '') : '',
+      since: _date(j['since']),
+      stats: PublicStats.fromJson(j['stats']),
+    );
+  }
+}
+
+class PublicIntercessorDetail {
+  const PublicIntercessorDetail({required this.profile, this.testimonies = const [], this.nextCursor});
+  final PublicIntercessor profile;
+  final List<PublicTestimony> testimonies;
+  final String? nextCursor;
 }

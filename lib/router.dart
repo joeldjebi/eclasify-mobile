@@ -15,7 +15,10 @@ import 'features/auth/recover_screen.dart';
 import 'features/explore/explore_screen.dart';
 import 'features/explore/search_screen.dart';
 import 'features/explore/theme_screen.dart';
+import 'core/prayer/offering_models.dart';
 import 'features/prayer/intercessor_screen.dart';
+import 'features/prayer/offering_screens.dart';
+import 'features/prayer/public_intercessor_screen.dart';
 import 'features/prayer/my_prayers_screen.dart';
 import 'features/prayer/prayer_form_screen.dart';
 import 'features/prayer/prayer_wall_screen.dart';
@@ -259,15 +262,45 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: '/prayers',
         parentNavigatorKey: _rootKey,
         builder: (_, _) => const MyPrayersScreen(),
-        routes: [GoRoute(path: ':id', parentNavigatorKey: _rootKey, builder: (_, s) => PrayerDetailScreen(id: s.pathParameters['id']!))],
+        routes: [
+          GoRoute(
+            path: ':id',
+            parentNavigatorKey: _rootKey,
+            builder: (_, s) => PrayerDetailScreen(id: s.pathParameters['id']!),
+            routes: [
+              GoRoute(
+                path: 'offer/:iid',
+                parentNavigatorKey: _rootKey,
+                builder: (_, s) => OfferingScreen(requestId: s.pathParameters['id']!, intercessorId: s.pathParameters['iid']!),
+              ),
+            ],
+          ),
+        ],
       ),
       GoRoute(path: '/prayer-wall', parentNavigatorKey: _rootKey, builder: (_, _) => const PrayerWallScreen()),
+      // Offrandes : attente / résultat (retour de la page de paiement : eclesify://app/offering-return/<id>) et « Mes offrandes »
+      GoRoute(
+        path: '/offering-pending/:id',
+        parentNavigatorKey: _rootKey,
+        builder: (_, s) => OfferingPendingScreen(id: s.pathParameters['id']!, offering: s.extra is IntercessorOffering ? s.extra as IntercessorOffering : null),
+      ),
+      GoRoute(path: '/offering-return/:id', parentNavigatorKey: _rootKey, builder: (_, s) => OfferingPendingScreen(id: s.pathParameters['id']!)),
+      GoRoute(path: '/offerings', parentNavigatorKey: _rootKey, builder: (_, _) => const MyOfferingsScreen()),
+      // Annuaire et pages publiques des intercesseurs
+      GoRoute(
+        path: '/intercessors',
+        parentNavigatorKey: _rootKey,
+        builder: (_, _) => const IntercessorDirectoryScreen(),
+        routes: [GoRoute(path: ':id', parentNavigatorKey: _rootKey, builder: (_, s) => PublicIntercessorScreen(id: s.pathParameters['id']!))],
+      ),
       // Espace intercesseur (profil, sujets à porter, engagements)
       GoRoute(
         path: '/intercession',
         parentNavigatorKey: _rootKey,
         builder: (_, _) => const IntercessorScreen(),
         routes: [
+          GoRoute(path: 'wallet', parentNavigatorKey: _rootKey, builder: (_, _) => const IntercessorWalletScreen()),
+          GoRoute(path: 'kyc', parentNavigatorKey: _rootKey, builder: (_, _) => const KycScreen()),
           GoRoute(path: 'commitments', parentNavigatorKey: _rootKey, builder: (_, _) => const IntercessorScreen(initialTab: IntercessorTab.commitments)),
         ],
       ),

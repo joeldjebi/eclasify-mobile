@@ -5,6 +5,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../auth/auth_controller.dart';
 import '../i18n/i18n.dart';
 import 'intercession_models.dart';
+import 'offering_models.dart';
+import 'prayer_models.dart' show CursorPage;
 import 'intercession_repository.dart';
 import 'prayer_state.dart';
 
@@ -180,3 +182,99 @@ class CommitmentsNotifier extends AsyncNotifier<List<IntercessionCommitment>> {
 }
 
 final commitmentsProvider = AsyncNotifierProvider<CommitmentsNotifier, List<IntercessionCommitment>>(CommitmentsNotifier.new);
+
+// ── Annuaire public ──
+
+class DirectoryQuery {
+  const DirectoryQuery({this.q = '', this.sort = 'answered'});
+  final String q;
+
+  /// `answered` (les plus exaucés) ou `recent`.
+  final String sort;
+
+  DirectoryQuery copyWith({String? q, String? sort}) => DirectoryQuery(q: q ?? this.q, sort: sort ?? this.sort);
+}
+
+class DirectoryQueryNotifier extends Notifier<DirectoryQuery> {
+  @override
+  DirectoryQuery build() => const DirectoryQuery();
+  void set(DirectoryQuery v) => state = v;
+}
+
+final directoryQueryProvider = NotifierProvider<DirectoryQueryNotifier, DirectoryQuery>(DirectoryQueryNotifier.new);
+
+/// Annuaire paginé (le « curseur » est le numéro de la page suivante).
+class DirectoryNotifier extends Notifier<PagedState<PublicIntercessor>> {
+  int _generation = 0;
+
+  @override
+  PagedState<PublicIntercessor> build() {
+    ref.watch(appLanguageProvider);
+    final query = ref.watch(directoryQueryProvider);
+    final gen = ++_generation;
+    Future.microtask(() => _loadFirst(gen, query));
+    return const PagedState();
+  }
+
+  IntercessionRepository get _repo => ref.read(intercessionRepositoryProvider);
+
+  String? _next(int page, int count, int total) => count < total ? '${page + 1}' : null;
+
+  Future<void> _loadFirst(int gen, DirectoryQuery q) async {
+    try {
+      final r = await _repo.directory(q: q.q, sort: q.sort);
+      if (!ref.mounted || gen != _generation) return;
+      state = PagedState(items: r.items, cursor: r.items.isEmpty ? null : _next(1, r.items.length, r.total), loading: false);
+    } catch (e) {
+      if (!ref.mounted || gen != _generation) return;
+      state = state.items.isEmpty ? PagedState(loading: false, error: e) : state.copyWith(loading: false, error: null);
+    }
+  }
+
+  Future<void> refresh() {
+    if (state.items.isEmpty) state = const PagedState();
+    return _loadFirst(_generation, ref.read(directoryQueryProvider));
+  }
+
+  Future<void> loadMore() async {
+    if (!state.hasMore || state.loadingMore || state.loading) return;
+    final gen = _generation;
+    final page = int.tryParse(state.cursor ?? '') ?? 2;
+    state = state.copyWith(loadingMore: true);
+    try {
+      final q = ref.read(directoryQueryProvider);
+      final r = await _repo.directory(q: q.q, sort: q.sort, page: page);
+      if (!ref.mounted || gen != _generation) return;
+      final known = state.items.map((i) => i.id).toSet();
+      final items = [...state.items, ...r.items.where((i) => !known.contains(i.id))];
+      state = state.copyWith(items: items, cursor: r.items.isEmpty ? null : _next(page, items.length, r.total), loadingMore: false);
+    } catch (_) {
+      if (ref.mounted && gen == _generation) state = state.copyWith(loadingMore: false);
+    }
+  }
+}
+
+final directoryProvider = NotifierProvider<DirectoryNotifier, PagedState<PublicIntercessor>>(DirectoryNotifier.new);
+
+/// Page publique d'un intercesseur (sans connexion).
+final publicIntercessorProvider = FutureProvider.autoDispose.family<PublicIntercessorDetail, String>((ref, id) {
+  ref.watch(appLanguageProvider);
+  return ref.read(intercessionRepositoryProvider).publicProfile(id);
+});
+
+// ── Offrandes et portefeuille ──
+
+/// Mes offrandes (profil) : première page.
+final myOfferingsProvider = FutureProvider.autoDispose<CursorPage<IntercessorOffering>>((ref) {
+  ref.watch(appLanguageProvider);
+  return ref.read(intercessionRepositoryProvider).myOfferings();
+});
+
+/// Mon portefeuille d'intercesseur : première page des offrandes reçues.
+final walletProvider = FutureProvider.autoDispose<IntercessorWallet>((ref) {
+  ref.watch(appLanguageProvider);
+  return ref.read(intercessionRepositoryProvider).wallet();
+});
+
+/// Statut de ma vérification d'identité.
+final kycProvider = FutureProvider.autoDispose<IntercessorKyc>((ref) => ref.read(intercessionRepositoryProvider).kyc());

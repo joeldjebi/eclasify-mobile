@@ -11,7 +11,12 @@ import 'package:eclesify/core/prayer/prayer_repository.dart';
 import 'package:eclesify/core/storage/local_store.dart';
 import 'package:eclesify/features/prayer/intercessor_screen.dart';
 import 'package:eclesify/features/prayer/my_prayers_screen.dart';
+import 'package:eclesify/features/prayer/offering_screens.dart';
 import 'package:eclesify/features/prayer/prayer_form_screen.dart';
+import 'package:eclesify/core/api/catalog.dart';
+import 'package:eclesify/core/api/pay_channels.dart';
+import 'package:eclesify/core/prayer/offering_models.dart';
+import 'package:eclesify/features/prayer/public_intercessor_screen.dart';
 import 'package:eclesify/ui/theme.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
@@ -94,6 +99,7 @@ Future<void> _pump(
   FakePrayerRepository? prayer,
   FakeIntercessionRepository? inter,
   List<String> picks = const [],
+  String? selfie,
 }) async {
   tester.view.physicalSize = const Size(393, 852) * 3;
   tester.view.devicePixelRatio = 3;
@@ -109,6 +115,10 @@ Future<void> _pump(
     meProvider.overrideWithValue(_awa),
     prayerRepositoryProvider.overrideWithValue(prayer ?? FakePrayerRepository(churchList: _churches)),
     intercessionRepositoryProvider.overrideWithValue(inter ?? FakeIntercessionRepository()),
+    countriesProvider.overrideWith((ref) async => [
+          Country(iso2: 'CI', name: 'Côte d’Ivoire', phoneCode: '+225', phoneLength: 10, currencySymbol: 'FCFA', suggestedAmounts: const [500, 1000, 2000, 5000], minAmount: 100, maxAmount: 1000000, paymentMethods: const []),
+        ]),
+    pickSelfieProvider.overrideWithValue(() async => selfie),
     timePickerProvider.overrideWithValue((context, initial) async => queue.isEmpty ? null : queue.removeAt(0)),
   ]);
   addTearDown(container.dispose);
@@ -120,6 +130,14 @@ Future<void> _pump(
     ]),
     GoRoute(path: '/intercession', builder: (_, _) => const IntercessorScreen(), routes: [
       GoRoute(path: 'commitments', builder: (_, _) => const IntercessorScreen(initialTab: IntercessorTab.commitments)),
+    ]),
+    GoRoute(path: '/prayers/:id/offer/:iid', builder: (_, s) => OfferingScreen(requestId: s.pathParameters['id']!, intercessorId: s.pathParameters['iid']!)),
+    GoRoute(path: '/offering-pending/:id', builder: (_, s) => OfferingPendingScreen(id: s.pathParameters['id']!, offering: s.extra is IntercessorOffering ? s.extra as IntercessorOffering : null, pollInterval: const Duration(milliseconds: 500))),
+    GoRoute(path: '/offerings', builder: (_, _) => const MyOfferingsScreen()),
+    GoRoute(path: '/intercession/wallet', builder: (_, _) => const IntercessorWalletScreen()),
+    GoRoute(path: '/intercession/kyc', builder: (_, _) => const KycScreen()),
+    GoRoute(path: '/intercessors', builder: (_, _) => const IntercessorDirectoryScreen(), routes: [
+      GoRoute(path: ':id', builder: (_, s) => PublicIntercessorScreen(id: s.pathParameters['id']!)),
     ]),
     GoRoute(path: '/login', builder: (_, _) => const Scaffold(body: Text('CONNEXION'))),
     GoRoute(path: '/explore', builder: (_, _) => const Scaffold(body: Text('EXPLORER'))),
@@ -381,6 +399,334 @@ void main() {
       await _pump(tester, location: '/intercession/commitments', inter: inter);
       expect(find.text('Sujet retiré par le fidèle'), findsOneWidget);
       expect(find.text('Demande supprimée par le fidèle'), findsOneWidget);
+      await _done(tester);
+    });
+  });
+
+  group('étape 3 : offrandes, portefeuille, identité, retraits', () {
+    PrayerRequest answered({bool testimony = true, bool canOffer = true, int offered = 0}) => PrayerRequest(
+          id: 'r8',
+          church: _churches.first,
+          text: 'Merci.',
+          status: PrayerStatus.answered,
+          toIntercessors: true,
+          testimony: testimony ? const PrayerTestimony(id: 't', text: 'Dieu est fidèle envers nous.') : null,
+          intercessors: [
+            PrayerIntercessor(id: 'i1', displayName: 'Paul K.', times: const ['05:00'], canOffer: canOffer, offeredTotal: offered),
+          ],
+        );
+
+    testWidgets('canOffer : bouton « Faire une offrande », déjà donné', (tester) async {
+      await _pump(tester, location: '/prayers/r8', prayer: FakePrayerRepository(churchList: _churches, mine: [answered(offered: 1500)]));
+      expect(find.byKey(const ValueKey('offer-i1')), findsOneWidget);
+      expect(find.byKey(const ValueKey('offered-i1')), findsOneWidget);
+      expect(find.textContaining('Déjà donné'), findsOneWidget);
+      expect(find.byKey(const ValueKey('offer-need-testimony')), findsNothing);
+      await _done(tester);
+    });
+
+    testWidgets('exaucée sans témoignage : pas de bouton, invitation à témoigner', (tester) async {
+      await _pump(tester, location: '/prayers/r8', prayer: FakePrayerRepository(churchList: _churches, mine: [answered(testimony: false, canOffer: false)]));
+      expect(find.byKey(const ValueKey('offer-i1')), findsNothing);
+      expect(find.text('Écrivez votre témoignage pour pouvoir faire une offrande.'), findsOneWidget);
+      await _done(tester);
+    });
+
+    testWidgets('offrande : devis avec frais, création client app, attente puis remerciement', (tester) async {
+      final inter = FakeIntercessionRepository(
+        offeringStatuses: const ['PENDING', 'PENDING', 'PENDING', 'PENDING', 'SUCCEEDED'],
+        createdOffering: const IntercessorOffering(
+          id: 'of1',
+          status: 'PENDING',
+          amount: 2000,
+          total: 2100,
+          validationData: [ValidationItem(method: 'ussd', data: '*144*4#')],
+          intercessor: OfferingIntercessor(id: 'i1', displayName: 'Paul K.'),
+        ),
+      );
+      await _pump(tester, location: '/prayers/r8/offer/i1', prayer: FakePrayerRepository(churchList: _churches, mine: [answered()]), inter: inter);
+      expect(find.byKey(const ValueKey('offer-note')), findsOneWidget);
+      await _tap(tester, find.byKey(const ValueKey('offer-amount-2000')));
+      await tester.pump(const Duration(seconds: 1));
+      expect(inter.offeringQuotes.last, 'i1|2000|null');
+      expect(find.byKey(const ValueKey('offer-quote')), findsOneWidget);
+      expect(find.text('100 FCFA'), findsOneWidget);
+      expect(find.text('Offrir 2 100 FCFA'), findsOneWidget);
+      await tester.enterText(_in('offer-message'), 'Merci pour vos prières');
+      await _tap(tester, find.byKey(const ValueKey('offer-anonymous')));
+      await _tap(tester, find.byKey(const ValueKey('offer-submit')));
+      await _settle(tester);
+      final (rid, req) = inter.createdRequests.single;
+      expect(rid, 'r8');
+      expect(req.toJson(), {'intercessorId': 'i1', 'amount': 2000, 'message': 'Merci pour vos prières', 'anonymous': true, 'client': 'app'});
+      expect(find.byKey(const ValueKey('pay-instructions')), findsOneWidget);
+      await tester.pump(const Duration(seconds: 2));
+      expect(find.text('Merci pour votre offrande'), findsOneWidget);
+      await _done(tester);
+    });
+
+    testWidgets('offrande : montant hors limites, pas d’envoi', (tester) async {
+      final inter = FakeIntercessionRepository();
+      await _pump(tester, location: '/prayers/r8/offer/i1', prayer: FakePrayerRepository(churchList: _churches, mine: [answered()]), inter: inter);
+      await tester.enterText(find.byKey(const ValueKey('offer-custom')), '50');
+      await tester.pump(const Duration(milliseconds: 600));
+      expect(tester.widget<CupertinoButton>(find.descendant(of: find.byKey(const ValueKey('offer-submit')), matching: find.byType(CupertinoButton))).onPressed, isNull);
+      expect(inter.offeringQuotes.where((q) => q.contains('|50|')), isEmpty);
+      await _done(tester);
+    });
+
+    testWidgets('portefeuille : montants, identité à vérifier, offrandes, retrait annulable', (tester) async {
+      final inter = FakeIntercessionRepository(
+        walletData: const IntercessorWallet(
+          balance: 5000,
+          available: 3000,
+          pending: 2000,
+          totalReceived: 9000,
+          kycStatus: 'REJECTED',
+          kycNote: 'Photo floue.',
+          withdrawBlock: 'KYC_REJECTED',
+          offerings: [WalletOffering(id: 'wo1', amount: 1000, from: 'Marie', message: 'Merci !')],
+          withdrawals: [WalletWithdrawal(id: 'w1', status: 'REQUESTED', amount: 2000, operator: 'MTN MoMo', destination: '+225****11')],
+        ),
+      );
+      await _pump(tester, location: '/intercession/wallet', inter: inter);
+      expect(find.text('5 000 FCFA'), findsOneWidget);
+      expect(find.text('3 000 FCFA'), findsOneWidget);
+      expect(find.text('9 000 FCFA'), findsOneWidget);
+      expect(find.text('Identité non validée'), findsOneWidget);
+      expect(find.text('Motif : Photo floue.'), findsOneWidget);
+      expect(find.byKey(const ValueKey('withdraw-open')), findsNothing);
+      expect(find.byKey(const ValueKey('withdraw-block')), findsOneWidget);
+      expect(find.text('Marie'), findsOneWidget);
+      await _tap(tester, find.byKey(const ValueKey('withdraw-cancel-w1')));
+      await _settle(tester);
+      await tester.tap(find.widgetWithText(CupertinoDialogAction, 'Annuler le retrait'));
+      await _settle(tester);
+      expect(inter.cancelledWithdrawals, ['w1']);
+      await tester.pump(const Duration(seconds: 4));
+      await _done(tester);
+    });
+
+    testWidgets('identité : champs et selfie obligatoires, envoi', (tester) async {
+      final inter = FakeIntercessionRepository();
+      await _pump(tester, location: '/intercession/kyc', inter: inter, selfie: '/tmp/selfie-test.jpg');
+      await _tap(tester, find.byKey(const ValueKey('kyc-submit')));
+      expect(find.byKey(const ValueKey('kyc-error')), findsOneWidget);
+      await tester.enterText(find.byKey(const ValueKey('kyc-name')), 'Awa Konan');
+      await tester.enterText(find.byKey(const ValueKey('kyc-number')), 'CI0012345');
+      await tester.pump(const Duration(milliseconds: 300));
+      await _tap(tester, find.byKey(const ValueKey('kyc-submit')));
+      expect(find.text('Prenez votre selfie avec la caméra.'), findsOneWidget);
+      expect(inter.kycSubmissions, isEmpty);
+      await _tap(tester, find.byKey(const ValueKey('kyc-take')));
+      await tester.pump(const Duration(milliseconds: 300));
+      expect(find.byKey(const ValueKey('kyc-preview')), findsOneWidget);
+      await _tap(tester, find.byKey(const ValueKey('kyc-submit')));
+      await _settle(tester);
+      expect(inter.kycSubmissions.single, {'fullName': 'Awa Konan', 'idType': '', 'idNumber': 'CI0012345', 'selfie': '/tmp/selfie-test.jpg'});
+      await tester.pump(const Duration(seconds: 4));
+      await _done(tester);
+    });
+
+    testWidgets('retrait : minimum, devis des frais, confirmation puis demande', (tester) async {
+      final inter = FakeIntercessionRepository(
+        walletData: const IntercessorWallet(balance: 8000, available: 8000, minWithdrawal: 1000, kycStatus: 'VERIFIED', canWithdraw: true),
+      );
+      await _pump(tester, location: '/intercession/wallet', inter: inter);
+      expect(find.text('Identité vérifiée'), findsOneWidget);
+      await _tap(tester, find.byKey(const ValueKey('withdraw-open')));
+      await _settle(tester);
+      await tester.enterText(find.byKey(const ValueKey('withdraw-phone')), '+2250700000000');
+      await tester.enterText(find.byKey(const ValueKey('withdraw-amount')), '500');
+      await tester.pump(const Duration(milliseconds: 600));
+      await _tap(tester, find.byKey(const ValueKey('withdraw-continue')));
+      await _tap(tester, find.byKey(const ValueKey('withdraw-confirm')));
+      await _settle(tester);
+      expect(inter.withdrawalRequests, isEmpty);
+      expect(find.textContaining('minimum'), findsWidgets);
+      await tester.enterText(find.byKey(const ValueKey('withdraw-amount')), '5000');
+      await tester.pump(const Duration(milliseconds: 600));
+      expect(find.byKey(const ValueKey('withdraw-quote')), findsOneWidget);
+      expect(find.text('4 900 FCFA'), findsOneWidget);
+      await _tap(tester, find.byKey(const ValueKey('withdraw-confirm')));
+      await _settle(tester);
+      expect(inter.withdrawalRequests.single, (5000, '+2250700000000', 'Orange Money'));
+      await tester.pump(const Duration(seconds: 4));
+      await _done(tester);
+    });
+
+    testWidgets('mes offrandes', (tester) async {
+      await _pump(tester, location: '/offerings');
+      expect(find.byKey(const ValueKey('offering-o1')), findsOneWidget);
+      expect(find.text('2 000 FCFA'), findsOneWidget);
+      await _done(tester);
+    });
+  });
+
+  group('étape 2 : témoignage et pages publiques', () {
+    PrayerRequest open() => PrayerRequest(id: 'r5', church: _churches.first, text: 'Un emploi pour mon frère.', createdAt: _now.subtract(const Duration(days: 2)));
+
+    testWidgets('exaucement avec témoignage : validations puis envoi', (tester) async {
+      final repo = FakePrayerRepository(churchList: _churches, mine: [open()]);
+      await _pump(tester, location: '/prayers/r5', prayer: repo);
+      await _tap(tester, find.byKey(const ValueKey('mark-answered')));
+      await _settle(tester);
+      await tester.enterText(_in('answer-text'), 'Trop court');
+      await tester.enterText(_in('answer-thanks'), 'Merci à tous !');
+      await tester.pump(const Duration(milliseconds: 300));
+      await _tap(tester, find.byKey(const ValueKey('answer-anonymous')));
+      await _tap(tester, find.byKey(const ValueKey('answer-consent')));
+      await tester.enterText(_in('answer-text'), 'Mon frère a trouvé un emploi.');
+      await tester.pump(const Duration(milliseconds: 300));
+      await _tap(tester, find.byKey(const ValueKey('answer-confirm')));
+      await _settle(tester);
+      final d = repo.answeredTestimonies.single!;
+      expect(d.toJson(), {'text': 'Mon frère a trouvé un emploi.', 'anonymous': true, 'publicConsent': true, 'thanksNote': 'Merci à tous !'});
+      // Détail : témoignage et statut de publication
+      expect(find.byKey(const ValueKey('prayer-detail-testimony')), findsOneWidget);
+      expect(find.text('En attente de validation'), findsOneWidget);
+      await tester.pump(const Duration(seconds: 4));
+      await _done(tester);
+    });
+
+    testWidgets('exaucement : texte trop court refusé quand il est saisi', (tester) async {
+      final repo = FakePrayerRepository(churchList: _churches, mine: [open()]);
+      await _pump(tester, location: '/prayers/r5', prayer: repo);
+      await _tap(tester, find.byKey(const ValueKey('mark-answered')));
+      await _settle(tester);
+      await tester.enterText(_in('answer-text'), 'Court');
+      await tester.pump(const Duration(milliseconds: 300));
+      await _tap(tester, find.byKey(const ValueKey('answer-confirm')));
+      await _settle(tester);
+      expect(repo.answeredIds, isEmpty);
+      expect(find.byKey(const ValueKey('answer-error')), findsOneWidget);
+      await _done(tester);
+    });
+
+    testWidgets('exaucée sans témoignage : « Écrire mon témoignage » (privé)', (tester) async {
+      final repo = FakePrayerRepository(churchList: _churches, mine: [PrayerRequest(id: 'r6', church: _churches.first, text: 'Merci.', status: PrayerStatus.answered)]);
+      await _pump(tester, location: '/prayers/r6', prayer: repo);
+      await _tap(tester, find.byKey(const ValueKey('write-testimony')));
+      await _settle(tester);
+      await tester.enterText(_in('answer-text'), 'Dieu a été fidèle envers nous.');
+      await tester.pump(const Duration(milliseconds: 300));
+      await _tap(tester, find.byKey(const ValueKey('answer-confirm')));
+      await _settle(tester);
+      expect(repo.testimonyWrites, ['create']);
+      expect(find.text('Privé : vous seul le voyez'), findsOneWidget);
+      // Suppression avec confirmation
+      await _tap(tester, find.byKey(const ValueKey('testimony-delete')));
+      await _settle(tester);
+      await tester.tap(find.widgetWithText(CupertinoDialogAction, 'Supprimer'));
+      await _settle(tester);
+      expect(repo.testimonyWrites, ['create', 'delete']);
+      expect(find.byKey(const ValueKey('write-testimony')), findsOneWidget);
+      await tester.pump(const Duration(seconds: 4));
+      await _done(tester);
+    });
+
+    for (final (label, t, expected) in <(String, PrayerTestimony, String)>[
+      ('publié', const PrayerTestimony(id: 't', text: 'Gloire à Dieu pour tout.', publicConsent: true, status: TestimonyStatus.approved), 'Publié'),
+      ('refusé', const PrayerTestimony(id: 't', text: 'Gloire à Dieu pour tout.', publicConsent: true, status: TestimonyStatus.rejected, rejectionReason: 'Contenu inapproprié.'), 'Refusé'),
+      ('masqué', const PrayerTestimony(id: 't', text: 'Gloire à Dieu pour tout.', publicConsent: true, status: TestimonyStatus.approved, hidden: true), 'Masqué'),
+    ]) {
+      testWidgets('statut de publication : $label', (tester) async {
+        final r = PrayerRequest(id: 'r7', church: _churches.first, text: 'Merci.', status: PrayerStatus.answered, testimony: t);
+        await _pump(tester, location: '/prayers/r7', prayer: FakePrayerRepository(churchList: _churches, mine: [r]));
+        expect(find.text(expected), findsOneWidget);
+        if (t.status == TestimonyStatus.rejected) expect(find.text('Motif : Contenu inapproprié.'), findsOneWidget);
+        // Un témoignage publié (approuvé, avec consentement) n'est plus modifiable
+        expect(find.byKey(const ValueKey('testimony-edit')), t.locked ? findsNothing : findsOneWidget);
+        await _done(tester);
+      });
+    }
+
+    testWidgets('page publique : profil, stats, témoignages paginés, signaler', (tester) async {
+      final inter = FakeIntercessionRepository(
+        publicDetail: PublicIntercessorDetail(
+          profile: PublicIntercessor(
+            id: 'i1',
+            displayName: 'Paul Kouassi',
+            bio: 'Je prie depuis vingt ans.',
+            church: const PrayerChurch(id: 'o', name: 'Église Source de Vie', slug: 'esv'),
+            countryName: 'Côte d’Ivoire',
+            since: DateTime(2026, 3, 5),
+            stats: const PublicStats(requestsCarried: 12, answered: 5, attendanceRate: 88),
+          ),
+          testimonies: [PublicTestimony(id: 't1', text: 'Dieu a guéri ma mère.', displayName: 'Marie', createdAt: _now)],
+          nextCursor: 'c2',
+        ),
+        moreTestimonies: [PublicTestimony(id: 't2', text: 'Un emploi trouvé.', displayName: 'Anonyme', createdAt: _now)],
+      );
+      await _pump(tester, location: '/intercessors/i1', inter: inter);
+      expect(find.text('Paul Kouassi'), findsWidgets);
+      expect(find.text('Je prie depuis vingt ans.'), findsOneWidget);
+      expect(find.text('Église : Église Source de Vie'), findsOneWidget);
+      expect(find.textContaining('Intercesseur depuis'), findsOneWidget);
+      expect(find.text('12'), findsOneWidget);
+      expect(find.text('88 %'), findsOneWidget);
+      expect(find.byKey(const ValueKey('public-testimony-t1')), findsOneWidget);
+      await _tap(tester, find.byKey(const ValueKey('public-more')));
+      await _settle(tester);
+      expect(find.byKey(const ValueKey('public-testimony-t2')), findsOneWidget);
+      expect(find.byKey(const ValueKey('public-more')), findsNothing);
+      await _tap(tester, find.byKey(const ValueKey('public-report')));
+      await _settle(tester);
+      await tester.enterText(_in('report-reason'), 'Propos déplacés');
+      await tester.pump(const Duration(milliseconds: 300));
+      await tester.tap(find.byKey(const ValueKey('report-send')));
+      await _settle(tester);
+      expect(inter.reports.single, ('i1', 'Propos déplacés'));
+      await tester.pump(const Duration(seconds: 4));
+      await _done(tester);
+    });
+
+    testWidgets('annuaire : liste, recherche, tri, ouverture d’une page', (tester) async {
+      PublicIntercessor p(String id, String name) => PublicIntercessor(id: id, displayName: name, stats: const PublicStats(requestsCarried: 3, answered: 1));
+      final inter = FakeIntercessionRepository(
+        directoryPages: [
+          [p('a', 'Anne Kouamé'), p('b', 'Paul Kouassi')],
+        ],
+        publicDetail: PublicIntercessorDetail(profile: p('a', 'Anne Kouamé')),
+      );
+      await _pump(tester, location: '/intercessors', inter: inter);
+      expect(find.text('Anne Kouamé'), findsOneWidget);
+      expect(find.text('3 sujets portés · 1 exaucés'), findsNWidgets(2));
+      await tester.enterText(find.descendant(of: find.byKey(const ValueKey('directory-search')), matching: find.byType(EditableText)), 'Paul');
+      await tester.testTextInput.receiveAction(TextInputAction.done);
+      await _settle(tester);
+      expect(inter.directoryQueries.last, 'Paul|answered|1');
+      await tester.tap(find.text('Récents'));
+      await _settle(tester);
+      expect(inter.directoryQueries.last, 'Paul|recent|1');
+      await _tap(tester, find.byKey(const ValueKey('directory-a')));
+      await _settle(tester);
+      expect(find.text('Pas encore de témoignage publié.'), findsOneWidget);
+      await _done(tester);
+    });
+
+    testWidgets('« Ils prient pour vous » : le nom ouvre la page publique', (tester) async {
+      final inter = FakeIntercessionRepository(publicDetail: const PublicIntercessorDetail(profile: PublicIntercessor(id: 'i1', displayName: 'Paul K.')));
+      await _pump(tester, location: '/prayers/r1', prayer: FakePrayerRepository(churchList: _churches, mine: [_request()]), inter: inter);
+      await _tap(tester, find.byKey(const ValueKey('intercessor-open-i1')));
+      await _settle(tester);
+      expect(find.byKey(const ValueKey('public-stats')), findsOneWidget);
+      await _done(tester);
+    });
+
+    testWidgets('espace intercesseur : témoignage et remerciement sur un engagement exaucé', (tester) async {
+      final subject = IntercessionSubject(
+        id: 's9',
+        text: 'Guérison de ma mère.',
+        displayName: 'Marie',
+        answered: true,
+        testimony: const SubjectTestimony(text: 'Elle est guérie, gloire à Dieu.', displayName: 'Marie', thanksNote: 'Merci pour vos prières !'),
+      );
+      final inter = FakeIntercessionRepository(me: _verified, commitments: [_commitment('c3', subject, status: CommitStatus.completed)]);
+      await _pump(tester, location: '/intercession/commitments', inter: inter);
+      expect(find.byKey(const ValueKey('commit-testimony-c3')), findsOneWidget);
+      expect(find.text('Elle est guérie, gloire à Dieu.'), findsOneWidget);
+      expect(find.text('Merci pour vos prières !'), findsOneWidget);
       await _done(tester);
     });
   });
