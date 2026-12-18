@@ -1,34 +1,39 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'api_client.dart';
+import 'pay_channels.dart';
 
 /// Demande de semence : un message OU un direct, un montant et un mot facultatif.
 /// L'église bénéficiaire est déduite par l'API.
 class SeedRequest {
-  SeedRequest({this.teachingId, this.liveId, required this.amount, this.message});
+  SeedRequest({this.teachingId, this.liveId, required this.amount, this.message, this.channel});
   final String? teachingId;
   final String? liveId;
   final int amount;
   final String? message;
 
+  /// Moyen de paiement choisi (FineoPay PSP) ; absent avec FineoPay Lien
+  final String? channel;
+
   /// Un enseignement « live-ID » désigne un direct (voir liveSeedTarget).
-  factory SeedRequest.forTarget(String targetId, {required int amount, String? message}) =>
+  factory SeedRequest.forTarget(String targetId, {required int amount, String? message, String? channel}) =>
       targetId.startsWith('live-')
-          ? SeedRequest(liveId: targetId.substring(5), amount: amount, message: message)
-          : SeedRequest(teachingId: targetId, amount: amount, message: message);
+          ? SeedRequest(liveId: targetId.substring(5), amount: amount, message: message, channel: channel)
+          : SeedRequest(teachingId: targetId, amount: amount, message: message, channel: channel);
 
   Map<String, dynamic> toJson() => {
         if (teachingId != null) 'teachingId': teachingId,
         if (liveId != null) 'liveId': liveId,
         'amount': amount,
         if (message != null && message!.isNotEmpty) 'message': message,
+        'channel': ?channel,
         'client': 'app',
       };
 }
 
 /// Devis des frais de service (`GET /seeds/quote`, public) : prix choisi, frais, total à payer et qui supporte les frais.
 class SeedQuote {
-  SeedQuote({required this.price, required this.serviceFee, required this.total, required this.net, required this.feeBearer, this.symbol = 'FCFA', this.providerFeesPaidByPayer = false});
+  SeedQuote({required this.price, required this.serviceFee, required this.total, required this.net, required this.feeBearer, this.symbol = 'FCFA', this.providerFeesPaidByPayer = false, this.provider, this.channel, this.channels = const []});
   final int price;
   final int serviceFee;
 
@@ -43,6 +48,14 @@ class SeedQuote {
   /// true : le fidèle paie les frais de l'opérateur sur la page de paiement, aucun frais de service (champ absent : false)
   final bool providerFeesPaidByPayer;
 
+  /// FINEOPAY_LINK ou FINEOPAY_PSP (absent d'une API plus ancienne : comme Lien)
+  final String? provider;
+  final String? channel;
+  final List<PayChannel> channels;
+
+  /// Le fidèle choisit son moyen de paiement dans l'app
+  bool get isPsp => provider == providerFineoPsp && channels.isNotEmpty;
+
   bool get payerPaysFee => !providerFeesPaidByPayer && feeBearer == 'PAYER' && serviceFee > 0;
   bool get churchPaysFee => !providerFeesPaidByPayer && feeBearer == 'ORGANIZATION';
 
@@ -54,6 +67,9 @@ class SeedQuote {
         feeBearer: (j['feeBearer'] as String?) ?? 'PAYER',
         symbol: (j['currencySymbol'] as String?) ?? 'FCFA',
         providerFeesPaidByPayer: j['providerFeesPaidByPayer'] == true,
+        provider: j['provider'] as String?,
+        channel: j['channel'] as String?,
+        channels: parseChannels(j['channels']),
       );
 }
 
@@ -77,6 +93,9 @@ class SeedInfo {
     required this.orgName,
     this.branchName,
     this.receiptNumber,
+    this.provider,
+    this.channel,
+    this.validationData = const [],
   });
 
   final String id;
@@ -106,6 +125,11 @@ class SeedInfo {
   final String orgName;
   final String? branchName;
   final String? receiptNumber;
+  final String? provider;
+  final String? channel;
+
+  /// Instructions de paiement (FineoPay PSP, sans page de paiement) : code USSD, « validez sur votre téléphone »…
+  final List<ValidationItem> validationData;
 
   /// Total payé par le fidèle.
   int get paid => total ?? amount;
@@ -139,6 +163,9 @@ class SeedInfo {
       orgName: org['name'] as String,
       branchName: (j['branch'] as Map<String, dynamic>?)?['name'] as String?,
       receiptNumber: receipt?['number'] as String?,
+      provider: j['provider'] as String?,
+      channel: j['channel'] as String?,
+      validationData: parseValidation(j['validationData']),
     );
   }
 }
@@ -157,8 +184,8 @@ class PaymentGateway {
       SeedInfo.fromJson(await api.post<Map<String, dynamic>>('/seeds', request.toJson()));
 
   /// Devis des frais de service pour un prix donné (public). Peut échouer : l'appelant ne doit jamais bloquer dessus.
-  Future<SeedQuote> quote({required String branchId, required int amount}) async => SeedQuote.fromJson(
-      await api.get<Map<String, dynamic>>('/seeds/quote', query: {'branchId': branchId, 'amount': amount, 'type': 'SEED'}));
+  Future<SeedQuote> quote({required String branchId, required int amount, String? channel}) async => SeedQuote.fromJson(
+      await api.get<Map<String, dynamic>>('/seeds/quote', query: {'branchId': branchId, 'amount': amount, 'type': 'SEED', 'channel': ?channel}));
 
   /// Statut d'une semence (à interroger après le retour du paiement).
   Future<SeedInfo> status(String id) async => SeedInfo.fromJson(await api.get<Map<String, dynamic>>('/seeds/$id'));

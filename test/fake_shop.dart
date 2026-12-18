@@ -1,4 +1,5 @@
 import 'package:eclesify/core/api/api_client.dart';
+import 'package:eclesify/core/api/pay_channels.dart';
 import 'package:eclesify/core/api/shop.dart';
 
 /// Boutique factice : réponses du contrat simulées, aucun appel réseau, jamais de vrai FineoPay.
@@ -13,6 +14,10 @@ class FakeShopGateway extends ShopGateway {
     this.linked = const [],
     List<ShopOrder>? mineOrders,
     this.pageSize = 20,
+    this.psp = false,
+    this.channelsList = defaultChannels,
+    this.pspNoUrl = false,
+    this.validation = const [],
   })  : cards = cards ?? [card('p1', 'Le livre de la grâce', 'BOOK'), card('p2', 'Bible d’étude', 'BIBLE'), card('p3', 'T-shirt Eclesify', 'CLOTHING', available: false)],
         sample = product ?? sampleProduct(),
         mineOrders = mineOrders ?? [],
@@ -30,7 +35,22 @@ class FakeShopGateway extends ShopGateway {
   final List<ShopOrder> mineOrders;
   final int pageSize;
 
+  /// FineoPay PSP simulé : le devis renvoie `provider` + `channels` ; frais selon le type du canal (carte 8 %, Mobile Money 5 %).
+  final bool psp;
+  final List<PayChannel> channelsList;
+
+  /// PSP : la création ne renvoie pas d'URL mais [validation] (instructions)
+  final bool pspNoUrl;
+  final List<ValidationItem> validation;
+  final quoteChannels = <String?>[];
+  static const defaultChannels = [
+    PayChannel(code: 'orange_ci', name: 'Orange Money', type: 'mobile_money'),
+    PayChannel(code: 'mtn_ci', name: 'MTN MoMo', type: 'mobile_money'),
+    PayChannel(code: 'card', name: 'Carte bancaire', type: 'card'),
+  ];
+
   final created = <({String variantId, String branchId, int quantity})>[];
+  final createdChannels = <String?>[];
   final quotes = <({String variantId, String branchId, int quantity})>[];
   final listCalls = <({String? category, String q})>[];
   final orderIds = <String>[];
@@ -63,7 +83,7 @@ class FakeShopGateway extends ShopGateway {
         series: [ShopLink(id: 's-1', title: 'Les fondements de la foi')],
       );
 
-  static ShopOrder sampleOrder(String status, {String id = 'o1', int total = 5250, String number = 'CMD-0042', DateTime? at}) => ShopOrder(
+  static ShopOrder sampleOrder(String status, {String id = 'o1', int total = 5250, String number = 'CMD-0042', DateTime? at, bool noUrl = false, List<ValidationItem> validation = const []}) => ShopOrder(
         id: id,
         number: number,
         status: status,
@@ -76,7 +96,8 @@ class FakeShopGateway extends ShopGateway {
         serviceFee: 250,
         createdAt: at ?? DateTime(2026, 12, 21, 10),
         paidAt: status == 'PAID' || status == 'READY' || status == 'PICKED_UP' ? DateTime(2026, 12, 21, 10, 1) : null,
-        checkoutUrl: status == 'PENDING_PAYMENT' ? 'https://pay.fineopay.test/c/9' : null,
+        checkoutUrl: status == 'PENDING_PAYMENT' && !noUrl ? 'https://pay.fineopay.test/c/9' : null,
+        validationData: validation,
         reservedUntil: status == 'PENDING_PAYMENT' ? DateTime(2026, 12, 21, 10, 30) : null,
         pickupCode: status == 'PAID' || status == 'READY' ? 'K7M4Q9' : null,
         pickupToken: status == 'PAID' || status == 'READY' ? 'o1.sig9f2c' : null,
@@ -102,9 +123,15 @@ class FakeShopGateway extends ShopGateway {
   }
 
   @override
-  Future<ShopQuote> quote({required String variantId, required String branchId, required int quantity}) async {
+  Future<ShopQuote> quote({required String variantId, required String branchId, required int quantity, String? channel}) async {
+    quoteChannels.add(channel);
     quotes.add((variantId: variantId, branchId: branchId, quantity: quantity));
     final unit = variantId == 'v2' ? 8000 : 5000;
+    if (psp) {
+      final card = channelsList.where((c) => c.code == channel).any((c) => c.isCard);
+      final f = (unit * quantity * (card ? 0.08 : 0.05)).ceil();
+      return ShopQuote(quantity: quantity, unitPrice: unit, subtotal: unit * quantity, serviceFee: f, total: unit * quantity + f, provider: providerFineoPsp, channel: channel, channels: channelsList);
+    }
     if (quoteProviderFees) {
       return ShopQuote(quantity: quantity, unitPrice: unit, subtotal: unit * quantity, serviceFee: 0, total: unit * quantity, providerFeesPaidByPayer: true);
     }
@@ -113,10 +140,11 @@ class FakeShopGateway extends ShopGateway {
   }
 
   @override
-  Future<ShopOrder> createOrder({required String variantId, required String branchId, required int quantity}) async {
+  Future<ShopOrder> createOrder({required String variantId, required String branchId, required int quantity, String? channel}) async {
     created.add((variantId: variantId, branchId: branchId, quantity: quantity));
+    createdChannels.add(channel);
     if (createError != null) throw createError!;
-    return sampleOrder('PENDING_PAYMENT');
+    return sampleOrder('PENDING_PAYMENT', noUrl: psp && pspNoUrl, validation: psp ? validation : const []);
   }
 
   @override
@@ -125,7 +153,7 @@ class FakeShopGateway extends ShopGateway {
     if (orderError != null) throw orderError!;
     final i = orderCalls < statuses.length ? orderCalls : statuses.length - 1;
     orderCalls++;
-    return sampleOrder(statuses[i]);
+    return sampleOrder(statuses[i], noUrl: psp && pspNoUrl);
   }
 
   @override

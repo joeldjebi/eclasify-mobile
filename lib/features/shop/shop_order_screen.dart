@@ -8,10 +8,12 @@ import 'package:intl/intl.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../../core/api/pay_channels.dart';
 import '../../core/api/shop.dart';
 import '../../core/i18n/i18n.dart';
 import '../../ui/tokens.dart';
 import '../../ui/widgets.dart';
+import '../payments/pay_widgets.dart';
 import '../seed/seed_models.dart' show seedPaymentLaunchMode;
 
 /// Libellé lisible du statut d'une commande.
@@ -55,6 +57,7 @@ class _ShopOrderScreenState extends ConsumerState<ShopOrderScreen>
   static const _maxPolls = 60;
   Timer? _timer;
   ShopOrder? _order;
+  List<ValidationItem> _validation = const [];
   Object? _error;
   bool _stale = false;
   bool _checking = false;
@@ -70,6 +73,7 @@ class _ShopOrderScreenState extends ConsumerState<ShopOrderScreen>
         widget.order ??
         cache[widget.orderId] ??
         cache.values.where((o) => o.id == widget.orderId).firstOrNull;
+    _validation = widget.order?.validationData ?? const [];
     _check();
     _startTimer();
   }
@@ -108,6 +112,7 @@ class _ShopOrderScreenState extends ConsumerState<ShopOrderScreen>
       if (!o.isPending) _timer?.cancel();
       setState(() {
         _order = o;
+        if (o.validationData.isNotEmpty) _validation = o.validationData;
         _error = null;
         _stale = false;
       });
@@ -156,7 +161,7 @@ class _ShopOrderScreenState extends ConsumerState<ShopOrderScreen>
             );
     } else {
       body = o.isPending
-          ? _Waiting(order: o, gaveUp: _gaveUp, onCheckAgain: _checkAgain)
+          ? _Waiting(order: o, validation: _validation, gaveUp: _gaveUp, onCheckAgain: _checkAgain)
           : _Result(order: o, stale: _stale);
     }
     return Scaffold(
@@ -200,10 +205,12 @@ class _TopBar extends StatelessWidget {
 class _Waiting extends StatelessWidget {
   const _Waiting({
     required this.order,
+    this.validation = const [],
     required this.gaveUp,
     required this.onCheckAgain,
   });
   final ShopOrder order;
+  final List<ValidationItem> validation;
   final bool gaveUp;
   final VoidCallback onCheckAgain;
 
@@ -216,6 +223,8 @@ class _Waiting extends StatelessWidget {
       (l10n.shopStepPayOnPage, 'current'),
       (l10n.shopStepCode, 'todo'),
     ];
+    // FineoPay PSP sans page de paiement : instructions à suivre au lieu des étapes de la page
+    final instructions = order.checkoutUrl == null && validation.isNotEmpty;
     final until = order.reservedUntil?.toLocal();
     return FillScrollView(
       padding: const EdgeInsets.fromLTRB(24, 8, 24, 24),
@@ -258,13 +267,24 @@ class _Waiting extends StatelessWidget {
         ),
         const SizedBox(height: 24),
         Text(
-          gaveUp ? l10n.shopStillWaitingTitle : l10n.shopPayTitle,
+          gaveUp
+              ? l10n.shopStillWaitingTitle
+              : instructions
+              ? l10n.payInstructionsTitle
+              : l10n.shopPayTitle,
           textAlign: TextAlign.center,
           maxLines: 2,
           overflow: TextOverflow.ellipsis,
           style: AppText.title1,
         ),
         const SizedBox(height: 10),
+        if (instructions)
+          Text(
+            l10n.payInstructionsRequest(order.money(order.total), order.orgName),
+            textAlign: TextAlign.center,
+            style: AppText.subheadline.tint(c.secondaryLabel).copyWith(height: 1.5),
+          )
+        else
         Text.rich(
           TextSpan(
             children: [
@@ -290,6 +310,9 @@ class _Waiting extends StatelessWidget {
           ),
         ],
         const SizedBox(height: 20),
+        if (instructions)
+          PaymentInstructions(items: validation)
+        else
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
           decoration: BoxDecoration(
@@ -366,6 +389,8 @@ class _Waiting extends StatelessWidget {
               child: Text(
                 gaveUp
                     ? l10n.shopStillWaitingText
+                    : instructions
+                    ? l10n.payWaitingValidation
                     : l10n.shopWaitingConfirmation,
                 textAlign: TextAlign.center,
                 style: AppText.footnote.tint(c.secondaryLabel),

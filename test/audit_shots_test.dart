@@ -42,6 +42,9 @@ import 'package:eclesify/core/api/payments.dart';
 import 'package:eclesify/features/seed/seed_models.dart';
 import 'package:eclesify/features/seed/seed_result_screen.dart';
 import 'fake_payments.dart';
+import 'package:eclesify/core/api/pay_channels.dart';
+import 'package:eclesify/features/seed/seed_pending_screen.dart';
+import 'package:eclesify/features/seed/seed_screen.dart';
 import 'fake_shop.dart';
 import 'package:eclesify/core/api/shop.dart';
 import 'package:eclesify/features/shop/my_orders_screen.dart';
@@ -196,6 +199,7 @@ class _Cfg {
     this.fail = false,
     this.prayer,
     this.history = true,
+    this.psp = false,
   });
   final NowPlaying? now;
   final VideoSession? session;
@@ -204,6 +208,9 @@ class _Cfg {
   final bool fail;
   final FakePrayerRepository? prayer;
   final bool history;
+
+  /// FineoPay PSP : moyens de paiement dans le devis (le dernier utilisé, MTN, est présélectionné)
+  final bool psp;
 }
 
 Future<ProviderContainer> _pump(WidgetTester tester, Widget Function() home, Brightness brightness, _Cfg cfg, {bool shell = false}) async {
@@ -212,6 +219,7 @@ Future<ProviderContainer> _pump(WidgetTester tester, Widget Function() home, Bri
   tester.view.padding = const FakeViewPadding(top: 59 * 3, bottom: 34 * 3);
   addTearDown(tester.view.reset);
   SharedPreferences.setMockInitialValues({
+    if (cfg.psp) 'pay.last_channel': 'mtn_ci',
     if (cfg.history)
       PlaybackHistoryNotifier.keyFor(null): jsonEncode([
         for (var i = 1; i <= 8; i++)
@@ -231,8 +239,11 @@ Future<ProviderContainer> _pump(WidgetTester tester, Widget Function() home, Bri
   final list = cfg.empty ? <Teaching>[] : _teachings;
   final container = ProviderContainer(overrides: [
     prefsProvider.overrideWithValue(prefs),
-    paymentGatewayProvider.overrideWithValue(FakePaymentGateway()),
-    shopGatewayProvider.overrideWithValue(FakeShopGateway(statuses: const ['PAID'], mineOrders: [
+    paymentGatewayProvider.overrideWithValue(FakePaymentGateway(psp: cfg.psp, pspNoUrl: cfg.psp)),
+    countriesProvider.overrideWith((ref) async => [
+      Country(iso2: 'CI', name: 'Côte d’Ivoire', phoneCode: '+225', phoneLength: 10, currencySymbol: 'FCFA', suggestedAmounts: const [1000, 2000, 10000, 20000], minAmount: 100, maxAmount: 1000000, paymentMethods: const []),
+    ]),
+    shopGatewayProvider.overrideWithValue(FakeShopGateway(psp: cfg.psp, statuses: const ['PAID'], mineOrders: [
       FakeShopGateway.sampleOrder('PAID'),
       FakeShopGateway.sampleOrder('PENDING_PAYMENT', id: 'o2', number: 'CMD-0043', at: DateTime(2026, 12, 20)),
       FakeShopGateway.sampleOrder('PICKED_UP', id: 'o3', number: 'CMD-0039', at: DateTime(2026, 12, 10)),
@@ -463,6 +474,23 @@ void main() {
   shoot('priere_formulaire', () => const PrayerFormScreen(), cfg: _Cfg(me: _awa, prayer: prayer));
   shoot('priere_mes_demandes', () => const MyPrayersScreen(), cfg: _Cfg(me: _awa, prayer: prayer));
   shoot('priere_mur', () => const PrayerWallScreen(), cfg: _Cfg(me: _awa, prayer: prayer));
+  // FineoPay PSP : choix du moyen de paiement (semence, produit) et instructions sans page de paiement
+  Future<void> quotes(WidgetTester t, ProviderContainer c) async {
+    for (var i = 0; i < 4; i++) {
+      await t.pump(const Duration(milliseconds: 400));
+    }
+  }
+
+  shoot('psp_semence', () => SeedScreen(teachingId: 't-1', target: _teachings.first), cfg: _Cfg(me: _awa, psp: true), after: quotes, second: 'psp_semence_bas');
+  shoot('psp_produit', () => const ShopProductScreen(id: 'p1'), cfg: _Cfg(me: _awa, psp: true), after: quotes, second: 'psp_produit_bas');
+  shoot(
+    'psp_instructions',
+    () => SeedPendingScreen(
+      seedId: 's1',
+      seed: FakePaymentGateway.seed('PENDING', noUrl: true, provider: 'FINEOPAY_PSP', validationData: const [ValidationItem(method: 'ussd', data: '*144*4*1#')]),
+    ),
+    cfg: _Cfg(me: _awa, psp: true),
+  );
   shoot('semence_resultat', () => SeedResultScreen(seed: FakePaymentGateway.seed('SUCCEEDED', amount: 2000)), cfg: _Cfg(me: _awa));
   shoot('semences', () => const Scaffold(body: MySeedsScreen()), cfg: _Cfg(me: _awa), after: (t, c) async {
     c.read(seedsProvider.notifier).add(SeedRecord(

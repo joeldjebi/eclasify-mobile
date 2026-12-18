@@ -10,6 +10,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../core/api/api_client.dart';
 import '../../core/api/catalog.dart';
 import '../../core/api/models.dart';
+import '../../core/api/pay_channels.dart';
 import '../../core/api/payments.dart';
 import '../../core/i18n/i18n.dart';
 import '../../core/player/player_controller.dart';
@@ -17,6 +18,7 @@ import '../../ui/tokens.dart';
 import '../../ui/motion.dart';
 import '../../ui/widgets.dart';
 import '../common/sheets.dart';
+import '../payments/pay_widgets.dart';
 import 'seed_models.dart';
 
 final _teachingProvider = FutureProvider.family<Teaching, String>((ref, id) async {
@@ -44,8 +46,15 @@ class _SeedScreenState extends ConsumerState<SeedScreen> {
   // Devis des frais de service : demandé après un court délai, jamais bloquant (échec = montant seul)
   SeedQuote? _quote;
   String? _quoteKey;
+  String? _quotedKey;
   bool _quoting = false;
   Timer? _quoteTimer;
+
+  // FineoPay PSP : moyens de paiement du dernier devis et choix du fidèle (null avec FineoPay Lien)
+  List<PayChannel>? _channels;
+  String? _channel;
+  String? _badChannel; // refusé par le devis : jamais représélectionné
+  String? _payError;
 
   void _syncQuote(String? key, String branchId, int price) {
     if (key == _quoteKey) return;
@@ -55,15 +64,33 @@ class _SeedScreenState extends ConsumerState<SeedScreen> {
     if (key == null) return;
     _quoteTimer = Timer(const Duration(milliseconds: 350), () async {
       SeedQuote? q;
+      final asked = _channel;
+      var badChannel = false;
       try {
-        q = await ref.read(paymentGatewayProvider).quote(branchId: branchId, amount: price);
-      } catch (_) {
+        q = await ref.read(paymentGatewayProvider).quote(branchId: branchId, amount: price, channel: asked);
+      } catch (e) {
         q = null;
+        // Moyen de paiement refusé (inconnu) : on le retire, le fidèle en choisit un autre
+        badChannel = asked != null && e is ApiException && e.status == 400;
       }
       if (!mounted || _quoteKey != key) return;
       setState(() {
         _quote = q;
+        _quotedKey = key;
         _quoting = false;
+        if (q != null) {
+          _channels = q.isPsp ? q.channels : null;
+          if (_channels == null) {
+            _channel = null;
+          } else if (_channel == null || !_channels!.any((c) => c.code == _channel)) {
+            // Présélection du dernier moyen utilisé, s'il est proposé : relance le devis avec ce canal
+            final pre = preselectedChannel(ref, _channels!);
+            _channel = pre == _badChannel ? null : pre;
+          }
+        } else if (badChannel) {
+          _badChannel = _channel;
+          _channel = null;
+        }
       });
     });
   }
@@ -108,8 +135,10 @@ class _SeedScreenState extends ConsumerState<SeedScreen> {
     final total = customValue ?? _amount!;
     final inBounds = total >= c.minAmount && total <= c.maxAmount;
     final valid = inBounds && !_busy;
-    _syncQuote(inBounds && t.branchId.isNotEmpty ? '${t.branchId}:$total' : null, t.branchId, total);
-    final quote = _quote != null && _quote!.price == total && _quoteKey != null ? _quote : null;
+    _syncQuote(inBounds && t.branchId.isNotEmpty ? '${t.branchId}:$total:${_channel ?? ''}' : null, t.branchId, total);
+    final quote = _quote != null && _quote!.price == total && _quoteKey != null && _quotedKey == _quoteKey ? _quote : null;
+    final channels = _channels;
+    final needChannel = channels != null && _channel == null;
     final payTotal = quote?.total ?? total;
 
     return ListView(
@@ -196,9 +225,17 @@ class _SeedScreenState extends ConsumerState<SeedScreen> {
           const SizedBox(height: 10),
           Text(context.l10n.seedQuoteLoading, style: AppText.caption1.tint(context.colors.tertiaryLabel)),
         ],
-        const SizedBox(height: 12),
-        Text(context.l10n.seedMethodsAtCheckout,
-            style: AppText.footnote.tint(context.colors.secondaryLabel).copyWith(height: 1.4)),
+        if (channels != null) ...[
+          const SizedBox(height: 16),
+          ChannelPicker(channels: channels, selected: _channel, enabled: !_busy, onSelect: (code) => setState(() {
+                _channel = code;
+                _payError = null;
+              })),
+        ] else ...[
+          const SizedBox(height: 12),
+          Text(context.l10n.seedMethodsAtCheckout,
+              style: AppText.footnote.tint(context.colors.secondaryLabel).copyWith(height: 1.4)),
+        ],
         const SizedBox(height: 16),
         CupertinoTextField(
           controller: _message,
@@ -210,9 +247,17 @@ class _SeedScreenState extends ConsumerState<SeedScreen> {
           decoration: BoxDecoration(color: context.colors.fill, borderRadius: BorderRadius.circular(AppRadius.md)),
         ),
         const SizedBox(height: 20),
+        if (_payError != null) ...[
+          Text(_payError!, key: const ValueKey('pay-error'), textAlign: TextAlign.center, style: AppText.footnote.tint(context.colors.accentText).copyWith(height: 1.4)),
+          const SizedBox(height: 10),
+        ] else if (needChannel && inBounds) ...[
+          Text(context.l10n.payChooseMethod,
+              key: const ValueKey('pay-choose-hint'), textAlign: TextAlign.center, style: AppText.footnote.tint(context.colors.secondaryLabel)),
+          const SizedBox(height: 10),
+        ],
         PrimaryButton(
           label: context.l10n.seedSowAmount(formatAmount(payTotal, c.currencySymbol)),
-          onPressed: !valid ? null : () => _sow(context, t, c, total),
+          onPressed: !valid || needChannel ? null : () => _sow(context, t, c, total),
         ),
         const SizedBox(height: 10),
         Text(
@@ -232,21 +277,31 @@ class _SeedScreenState extends ConsumerState<SeedScreen> {
     final message = _message.text.trim().isEmpty ? null : _message.text.trim();
     final unavailable = context.l10n.seedPaymentUnavailable;
     final router = GoRouter.of(context);
-    setState(() => _busy = true);
+    final channel = _channel;
+    setState(() {
+      _busy = true;
+      _payError = null;
+    });
     try {
-      final seed = await ref.read(paymentGatewayProvider).create(SeedRequest.forTarget(t.id, amount: total, message: message));
+      final seed = await ref.read(paymentGatewayProvider).create(SeedRequest.forTarget(t.id, amount: total, message: message, channel: channel));
       final url = seed.paymentUrl == null ? null : Uri.tryParse(seed.paymentUrl!);
-      if (url == null) throw ApiException(unavailable);
+      // Ni page de paiement ni instructions : rien à montrer au fidèle
+      if (url == null && seed.validationData.isEmpty) throw ApiException(unavailable);
       if (!mounted) return;
+      if (channel != null) saveLastPayChannel(ref, channel);
       final args = SeedArgs(teaching: t, amount: total, symbol: c.currencySymbol, message: message);
-      // Le fidèle paie chez FineoPay ; l'écran d'attente interroge le statut en continu
+      // Le fidèle paie chez FineoPay (ou suit les instructions) ; l'écran d'attente interroge le statut en continu
       router.pushReplacement('/seed-pending', extra: SeedPendingArgs(seed: seed, args: args));
-      await launchUrl(url, mode: seedPaymentLaunchMode);
+      if (url != null) await launchUrl(url, mode: seedPaymentLaunchMode);
     } catch (e) {
       if (!mounted) return;
-      setState(() => _busy = false);
+      final msg = e is ApiException ? e.message : unavailable;
+      setState(() {
+        _busy = false;
+        _payError = channel != null ? msg : null;
+      });
       // ignore: use_build_context_synchronously
-      showToast(context, e is ApiException ? e.message : unavailable);
+      showToast(context, msg);
     }
   }
 }

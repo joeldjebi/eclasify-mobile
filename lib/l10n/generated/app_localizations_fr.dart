@@ -4411,4 +4411,50 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get shopSeeShopLinked => '📖 Voir la boutique';
+
+  @override
+  String get payMethodTitle => 'Moyen de paiement';
+
+  @override
+  String get payChooseMethod => 'Choisissez un moyen de paiement';
+
+  @override
+  String get payTypeMobileMoney => 'Mobile Money';
+
+  @override
+  String get payTypeCard => 'Carte bancaire';
+
+  @override
+  String get payInstructionsTitle => 'Validez le paiement';
+
+  @override
+  String get payInstructionsIntro =>
+      'Suivez ces étapes pour terminer le paiement.';
+
+  @override
+  String get payInstructionUssd => 'Composez ce code sur votre téléphone';
+
+  @override
+  String get payInstructionLink => 'Ouvrez la page pour valider le paiement';
+
+  @override
+  String get payInstructionCode => 'Votre code';
+
+  @override
+  String get payInstructionOpen => 'Ouvrir';
+
+  @override
+  String get payCopied => 'Copié';
+
+  @override
+  String get payWaitingValidation => 'En attente de votre validation…';
+
+  @override
+  String get payInstructionsHint =>
+      'Si vous ne voyez rien, vérifiez votre téléphone : une demande de confirmation peut s’y afficher.';
+
+  @override
+  String payInstructionsRequest(String amount, String org) {
+    return 'Payez $amount à $org en suivant les étapes ci-dessous.';
+  }
 }

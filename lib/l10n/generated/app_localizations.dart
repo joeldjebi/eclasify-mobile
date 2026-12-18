@@ -7176,6 +7176,90 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'📖 Voir la boutique'**
   String get shopSeeShopLinked;
+
+  /// No description provided for @payMethodTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Moyen de paiement'**
+  String get payMethodTitle;
+
+  /// No description provided for @payChooseMethod.
+  ///
+  /// In fr, this message translates to:
+  /// **'Choisissez un moyen de paiement'**
+  String get payChooseMethod;
+
+  /// No description provided for @payTypeMobileMoney.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mobile Money'**
+  String get payTypeMobileMoney;
+
+  /// No description provided for @payTypeCard.
+  ///
+  /// In fr, this message translates to:
+  /// **'Carte bancaire'**
+  String get payTypeCard;
+
+  /// No description provided for @payInstructionsTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Validez le paiement'**
+  String get payInstructionsTitle;
+
+  /// No description provided for @payInstructionsIntro.
+  ///
+  /// In fr, this message translates to:
+  /// **'Suivez ces étapes pour terminer le paiement.'**
+  String get payInstructionsIntro;
+
+  /// No description provided for @payInstructionUssd.
+  ///
+  /// In fr, this message translates to:
+  /// **'Composez ce code sur votre téléphone'**
+  String get payInstructionUssd;
+
+  /// No description provided for @payInstructionLink.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ouvrez la page pour valider le paiement'**
+  String get payInstructionLink;
+
+  /// No description provided for @payInstructionCode.
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre code'**
+  String get payInstructionCode;
+
+  /// No description provided for @payInstructionOpen.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ouvrir'**
+  String get payInstructionOpen;
+
+  /// No description provided for @payCopied.
+  ///
+  /// In fr, this message translates to:
+  /// **'Copié'**
+  String get payCopied;
+
+  /// No description provided for @payWaitingValidation.
+  ///
+  /// In fr, this message translates to:
+  /// **'En attente de votre validation…'**
+  String get payWaitingValidation;
+
+  /// No description provided for @payInstructionsHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Si vous ne voyez rien, vérifiez votre téléphone : une demande de confirmation peut s’y afficher.'**
+  String get payInstructionsHint;
+
+  /// No description provided for @payInstructionsRequest.
+  ///
+  /// In fr, this message translates to:
+  /// **'Payez {amount} à {org} en suivant les étapes ci-dessous.'**
+  String payInstructionsRequest(String amount, String org);
 }
 
 class _AppLocalizationsDelegate

@@ -1423,5 +1423,20 @@
   "@shopOrderMore": {"placeholders": {"count": {"type": "int"}}},
   "shopBookOfMessage": "📖 The book for this message — {price}",
   "@shopBookOfMessage": {"placeholders": {"price": {"type": "String"}}},
-  "shopSeeShopLinked": "📖 View the shop"
+  "shopSeeShopLinked": "📖 View the shop",
+  "payMethodTitle": "Payment method",
+  "payChooseMethod": "Choose a payment method",
+  "payTypeMobileMoney": "Mobile Money",
+  "payTypeCard": "Bank card",
+  "payInstructionsTitle": "Confirm your payment",
+  "payInstructionsIntro": "Follow these steps to complete the payment.",
+  "payInstructionUssd": "Dial this code on your phone",
+  "payInstructionLink": "Open the page to confirm the payment",
+  "payInstructionCode": "Your code",
+  "payInstructionOpen": "Open",
+  "payCopied": "Copied",
+  "payWaitingValidation": "Waiting for your confirmation…",
+  "payInstructionsHint": "If nothing shows up, check your phone: a confirmation request may be displayed there.",
+  "payInstructionsRequest": "Pay {amount} to {org} by following the steps below.",
+  "@payInstructionsRequest": {"placeholders": {"amount": {"type": "String"}, "org": {"type": "String"}}}
 }

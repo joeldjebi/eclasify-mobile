@@ -4365,4 +4365,50 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get shopSeeShopLinked => '📖 View the shop';
+
+  @override
+  String get payMethodTitle => 'Payment method';
+
+  @override
+  String get payChooseMethod => 'Choose a payment method';
+
+  @override
+  String get payTypeMobileMoney => 'Mobile Money';
+
+  @override
+  String get payTypeCard => 'Bank card';
+
+  @override
+  String get payInstructionsTitle => 'Confirm your payment';
+
+  @override
+  String get payInstructionsIntro =>
+      'Follow these steps to complete the payment.';
+
+  @override
+  String get payInstructionUssd => 'Dial this code on your phone';
+
+  @override
+  String get payInstructionLink => 'Open the page to confirm the payment';
+
+  @override
+  String get payInstructionCode => 'Your code';
+
+  @override
+  String get payInstructionOpen => 'Open';
+
+  @override
+  String get payCopied => 'Copied';
+
+  @override
+  String get payWaitingValidation => 'Waiting for your confirmation…';
+
+  @override
+  String get payInstructionsHint =>
+      'If nothing shows up, check your phone: a confirmation request may be displayed there.';
+
+  @override
+  String payInstructionsRequest(String amount, String org) {
+    return 'Pay $amount to $org by following the steps below.';
+  }
 }

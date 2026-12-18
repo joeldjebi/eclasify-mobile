@@ -7,6 +7,7 @@ import '../i18n/i18n.dart';
 import '../storage/account_scope.dart';
 import '../storage/local_store.dart';
 import 'api_client.dart';
+import 'pay_channels.dart';
 
 /// Montant au format « 2 000 FCFA » (« 2,000 FCFA » en anglais) ; [decimals] : décimales de la devise du pays.
 String formatMoney(num amount, String symbol, {int decimals = 0}) {
@@ -173,6 +174,9 @@ class ShopQuote {
     this.providerFeesPaidByPayer = false,
     this.symbol = 'FCFA',
     this.decimals = 0,
+    this.provider,
+    this.channel,
+    this.channels = const [],
   });
   final int quantity;
   final num unitPrice;
@@ -185,6 +189,12 @@ class ShopQuote {
   final bool providerFeesPaidByPayer;
   final String symbol;
   final int decimals;
+  final String? provider;
+  final String? channel;
+  final List<PayChannel> channels;
+
+  /// Le client choisit son moyen de paiement dans l'app (FineoPay PSP)
+  bool get isPsp => provider == providerFineoPsp && channels.isNotEmpty;
 
   bool get payerPaysFee => !providerFeesPaidByPayer && serviceFee > 0;
 
@@ -198,6 +208,9 @@ class ShopQuote {
         providerFeesPaidByPayer: j['providerFeesPaidByPayer'] == true,
         symbol: (j['currencySymbol'] as String?) ?? 'FCFA',
         decimals: ((j['currencyDecimals'] as num?) ?? 0).toInt(),
+        provider: j['provider'] as String?,
+        channel: j['channel'] as String?,
+        channels: parseChannels(j['channels']),
       );
 }
 
@@ -246,6 +259,9 @@ class ShopOrder {
     this.paidAt,
     this.pickupCode,
     this.pickupToken,
+    this.provider,
+    this.channel,
+    this.validationData = const [],
   });
   final String id;
   final String number;
@@ -269,6 +285,11 @@ class ShopOrder {
   final DateTime? paidAt;
   final String? pickupCode;
   final String? pickupToken;
+  final String? provider;
+  final String? channel;
+
+  /// Instructions de paiement (FineoPay PSP, sans page de paiement)
+  final List<ValidationItem> validationData;
 
   bool get isPending => status == 'PENDING_PAYMENT';
   bool get isPaid => status == 'PAID' || status == 'READY' || status == 'PICKED_UP';
@@ -303,6 +324,9 @@ class ShopOrder {
       paidAt: date('paidAt'),
       pickupCode: j['pickupCode'] as String?,
       pickupToken: j['pickupToken'] as String?,
+      provider: j['provider'] as String?,
+      channel: j['channel'] as String?,
+      validationData: parseValidation(j['validationData']),
     );
   }
 
@@ -362,12 +386,12 @@ class ShopGateway {
   List<ShopCard> _cards(Map<String, dynamic> j) => [for (final e in (j['items'] as List? ?? const [])) ShopCard.fromJson(e as Map<String, dynamic>)];
 
   /// Devis (public). Peut échouer : l'appelant ne doit jamais bloquer dessus.
-  Future<ShopQuote> quote({required String variantId, required String branchId, required int quantity}) async =>
-      ShopQuote.fromJson(await api.get<Map<String, dynamic>>('/shop/quote', query: {'variantId': variantId, 'branchId': branchId, 'quantity': quantity}));
+  Future<ShopQuote> quote({required String variantId, required String branchId, required int quantity, String? channel}) async =>
+      ShopQuote.fromJson(await api.get<Map<String, dynamic>>('/shop/quote', query: {'variantId': variantId, 'branchId': branchId, 'quantity': quantity, 'channel': ?channel}));
 
   /// Crée la commande (stock réservé 30 minutes) ; la réponse contient `checkoutUrl`.
-  Future<ShopOrder> createOrder({required String variantId, required String branchId, required int quantity}) async =>
-      ShopOrder.fromJson(await api.post<Map<String, dynamic>>('/shop/orders', {'variantId': variantId, 'branchId': branchId, 'quantity': quantity, 'client': 'app'}));
+  Future<ShopOrder> createOrder({required String variantId, required String branchId, required int quantity, String? channel}) async =>
+      ShopOrder.fromJson(await api.post<Map<String, dynamic>>('/shop/orders', {'variantId': variantId, 'branchId': branchId, 'quantity': quantity, 'channel': ?channel, 'client': 'app'}));
 
   /// État d'une commande ; [id] : identifiant de la commande ou du paiement (lien de retour).
   Future<ShopOrder> order(String id) async => ShopOrder.fromJson(await api.get<Map<String, dynamic>>('/shop/orders/$id'));

@@ -2672,5 +2672,20 @@
   "@shopOrderMore": {"placeholders": {"count": {"type": "int"}}},
   "shopBookOfMessage": "📖 Le livre de ce message — {price}",
   "@shopBookOfMessage": {"placeholders": {"price": {"type": "String"}}},
-  "shopSeeShopLinked": "📖 Voir la boutique"
+  "shopSeeShopLinked": "📖 Voir la boutique",
+  "payMethodTitle": "Moyen de paiement",
+  "payChooseMethod": "Choisissez un moyen de paiement",
+  "payTypeMobileMoney": "Mobile Money",
+  "payTypeCard": "Carte bancaire",
+  "payInstructionsTitle": "Validez le paiement",
+  "payInstructionsIntro": "Suivez ces étapes pour terminer le paiement.",
+  "payInstructionUssd": "Composez ce code sur votre téléphone",
+  "payInstructionLink": "Ouvrez la page pour valider le paiement",
+  "payInstructionCode": "Votre code",
+  "payInstructionOpen": "Ouvrir",
+  "payCopied": "Copié",
+  "payWaitingValidation": "En attente de votre validation…",
+  "payInstructionsHint": "Si vous ne voyez rien, vérifiez votre téléphone : une demande de confirmation peut s’y afficher.",
+  "payInstructionsRequest": "Payez {amount} à {org} en suivant les étapes ci-dessous.",
+  "@payInstructionsRequest": {"placeholders": {"amount": {"type": "String"}, "org": {"type": "String"}}}
 }

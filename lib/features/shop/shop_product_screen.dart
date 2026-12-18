@@ -7,6 +7,7 @@ import 'package:go_router/go_router.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../core/api/api_client.dart';
+import '../../core/api/pay_channels.dart';
 import '../../core/api/shop.dart';
 import '../../core/i18n/i18n.dart';
 import '../../core/storage/local_store.dart';
@@ -15,6 +16,7 @@ import '../../ui/net_image.dart';
 import '../../ui/tokens.dart';
 import '../../ui/widgets.dart';
 import '../common/sheets.dart';
+import '../payments/pay_widgets.dart';
 import '../seed/seed_models.dart' show seedPaymentLaunchMode;
 
 /// Fiche produit : photos, titre, prix, description, choix de la variante, de la branche de retrait
@@ -36,8 +38,15 @@ class _ShopProductScreenState extends ConsumerState<ShopProductScreen> {
   // Devis : demandé après un court délai, jamais bloquant (échec = prix × quantité)
   ShopQuote? _quote;
   String? _quoteKey;
+  String? _quotedKey;
   bool _quoting = false;
   Timer? _quoteTimer;
+
+  // FineoPay PSP : moyens de paiement du dernier devis et choix de l'acheteur (null avec FineoPay Lien)
+  List<PayChannel>? _channels;
+  String? _channel;
+  String? _badChannel; // refusé par le devis : jamais représélectionné
+  String? _payError;
 
   @override
   void dispose() {
@@ -58,6 +67,8 @@ class _ShopProductScreenState extends ConsumerState<ShopProductScreen> {
     if (key == null) return;
     _quoteTimer = Timer(const Duration(milliseconds: 350), () async {
       ShopQuote? q;
+      final asked = _channel;
+      var badChannel = false;
       try {
         q = await ref
             .read(shopGatewayProvider)
@@ -65,14 +76,32 @@ class _ShopProductScreenState extends ConsumerState<ShopProductScreen> {
               variantId: variantId,
               branchId: branchId,
               quantity: quantity,
+              channel: asked,
             );
-      } catch (_) {
+      } catch (e) {
         q = null;
+        // Moyen de paiement refusé (inconnu) : on le retire, l'acheteur en choisit un autre
+        badChannel = asked != null && e is ApiException && e.status == 400;
       }
       if (!mounted || _quoteKey != key) return;
       setState(() {
         _quote = q;
+        _quotedKey = key;
         _quoting = false;
+        if (q != null) {
+          _channels = q.isPsp ? q.channels : null;
+          if (_channels == null) {
+            _channel = null;
+          } else if (_channel == null ||
+              !_channels!.any((c) => c.code == _channel)) {
+            // Présélection du dernier moyen utilisé, s'il est proposé : relance le devis avec ce canal
+            final pre = preselectedChannel(ref, _channels!);
+            _channel = pre == _badChannel ? null : pre;
+          }
+        } else if (badChannel) {
+          _badChannel = _channel;
+          _channel = null;
+        }
       });
     });
   }
@@ -138,10 +167,21 @@ class _ShopProductScreenState extends ConsumerState<ShopProductScreen> {
       p.maxPerOrder ?? 100,
     );
     final qty = _quantity.clamp(1, maxQty);
-    _syncQuote('${variant.id}:${branch.id}:$qty', variant.id, branch.id, qty);
-    final quote = _quote != null && _quote!.quantity == qty && _quoteKey != null
+    _syncQuote(
+      '${variant.id}:${branch.id}:$qty:${_channel ?? ''}',
+      variant.id,
+      branch.id,
+      qty,
+    );
+    final quote =
+        _quote != null &&
+            _quote!.quantity == qty &&
+            _quoteKey != null &&
+            _quotedKey == _quoteKey
         ? _quote
         : null;
+    final channels = _channels;
+    final needChannel = channels != null && _channel == null;
     final sym = p.card.symbol;
     final dec = p.card.decimals;
     final payTotal = quote?.total ?? variant.price * qty;
@@ -159,13 +199,35 @@ class _ShopProductScreenState extends ConsumerState<ShopProductScreen> {
           16,
           MediaQuery.paddingOf(context).bottom + 10,
         ),
-        child: PrimaryButton(
-          key: const ValueKey('shop-buy'),
-          label: l10n.shopBuy(formatMoney(payTotal, sym, decimals: dec)),
-          loading: _busy,
-          onPressed: _busy
-              ? null
-              : () => _buy(context, p, variant, branch, qty),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (_payError != null) ...[
+              Text(
+                _payError!,
+                key: const ValueKey('pay-error'),
+                textAlign: TextAlign.center,
+                style: AppText.footnote.tint(c.accentText),
+              ),
+              const SizedBox(height: 8),
+            ] else if (needChannel) ...[
+              Text(
+                l10n.payChooseMethod,
+                key: const ValueKey('pay-choose-hint'),
+                textAlign: TextAlign.center,
+                style: AppText.footnote.tint(c.secondaryLabel),
+              ),
+              const SizedBox(height: 8),
+            ],
+            PrimaryButton(
+              key: const ValueKey('shop-buy'),
+              label: l10n.shopBuy(formatMoney(payTotal, sym, decimals: dec)),
+              loading: _busy,
+              onPressed: _busy || needChannel
+                  ? null
+                  : () => _buy(context, p, variant, branch, qty),
+            ),
+          ],
         ),
       ),
       child: ListView(
@@ -294,6 +356,18 @@ class _ShopProductScreenState extends ConsumerState<ShopProductScreen> {
                 decimals: dec,
               ),
             ),
+          if (channels != null) ...[
+            const SizedBox(height: 20),
+            ChannelPicker(
+              channels: channels,
+              selected: _channel,
+              enabled: !_busy,
+              onSelect: (code) => setState(() {
+                _channel = code;
+                _payError = null;
+              }),
+            ),
+          ],
           if (p.teachings.isNotEmpty || p.series.isNotEmpty) ...[
             const SizedBox(height: 24),
             InsetGroup(
@@ -336,24 +410,41 @@ class _ShopProductScreenState extends ConsumerState<ShopProductScreen> {
     if (!context.mounted) return;
     final unavailable = context.l10n.shopUnavailable;
     final router = GoRouter.of(context);
-    setState(() => _busy = true);
+    final channel = _channel;
+    setState(() {
+      _busy = true;
+      _payError = null;
+    });
     try {
       final order = await ref
           .read(shopGatewayProvider)
-          .createOrder(variantId: v.id, branchId: b.id, quantity: qty);
+          .createOrder(
+            variantId: v.id,
+            branchId: b.id,
+            quantity: qty,
+            channel: channel,
+          );
       ref.read(shopOrdersCacheProvider.notifier).save([order]);
       final url = order.checkoutUrl == null
           ? null
           : Uri.tryParse(order.checkoutUrl!);
-      if (url == null) throw ApiException(unavailable);
+      // Ni page de paiement ni instructions : rien à montrer à l'acheteur
+      if (url == null && order.validationData.isEmpty) {
+        throw ApiException(unavailable);
+      }
       if (!mounted) return;
+      if (channel != null) saveLastPayChannel(ref, channel);
       router.pushReplacement('/shop/orders/${order.id}', extra: order);
-      await launchUrl(url, mode: seedPaymentLaunchMode);
+      if (url != null) await launchUrl(url, mode: seedPaymentLaunchMode);
     } catch (e) {
       if (!mounted) return;
-      setState(() => _busy = false);
+      final msg = shopErrorMessage(e, unavailable);
+      setState(() {
+        _busy = false;
+        _payError = channel != null ? msg : null;
+      });
       // ignore: use_build_context_synchronously
-      showToast(context, shopErrorMessage(e, unavailable));
+      showToast(context, msg);
     }
   }
 }
