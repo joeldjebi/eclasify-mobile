@@ -12,6 +12,7 @@ import '../../ui/page.dart';
 import '../../ui/tokens.dart';
 import '../../ui/motion.dart';
 import '../../ui/widgets.dart';
+import 'package:go_router/go_router.dart';
 import '../common/sheets.dart';
 import 'intercession_widgets.dart';
 import 'prayer_form_screen.dart';
@@ -35,6 +36,7 @@ class PrayerWallScreen extends ConsumerWidget {
     final filters = [
       (WallFilter.all, l10n.prayerFilterAll),
       if (myChurch != null) (WallFilter.myChurch, l10n.prayerFilterMyChurch),
+      (WallFilter.intercessors, l10n.prayerFilterIntercessors),
       if (me != null) (WallFilter.mine, l10n.prayerFilterMine),
     ];
     final showFilters = filters.length > 1;
@@ -206,8 +208,17 @@ class WallPostCard extends ConsumerWidget {
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text(who, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.subheadlineEmphasized),
-              Text([l10n.prayerForChurch(post.church.name), ?date].join(' · '),
-                  maxLines: 2, overflow: TextOverflow.ellipsis, style: AppText.caption1.tint(c.secondaryLabel)),
+              if (post.hasChurch)
+                Text([l10n.prayerForChurch(post.church.name), ?date].join(' · '),
+                    maxLines: 2, overflow: TextOverflow.ellipsis, style: AppText.caption1.tint(c.secondaryLabel))
+              else
+                GestureDetector(
+                  key: ValueKey('to-intercessors-${post.id}'),
+                  behavior: HitTestBehavior.opaque,
+                  onTap: () => context.push('/intercessors'),
+                  child: Text([l10n.prayerEntrustedToIntercessors, ?date].join(' · '),
+                      maxLines: 2, overflow: TextOverflow.ellipsis, style: AppText.caption1.tint(c.accentText)),
+                ),
             ]),
           ),
           if (!post.mine)
@@ -273,8 +284,15 @@ class WallPostCard extends ConsumerWidget {
                 ? const SizedBox.shrink()
                 : Semantics(
                     liveRegion: true,
-                    child: Text(l10n.prayerPrayCount(post.prayCount),
-                        key: ValueKey('count-${post.id}'), maxLines: 2, overflow: TextOverflow.ellipsis, style: AppText.footnote.tint(c.secondaryLabel).tabular),
+                    child: Text(
+                        [
+                          l10n.prayerPrayCount(post.prayCount),
+                          if ((post.intercessorsCount ?? 0) > 0) l10n.wallIntercessorsPraying(post.intercessorsCount!),
+                        ].join(' · '),
+                        key: ValueKey('count-${post.id}'),
+                        maxLines: 3,
+                        overflow: TextOverflow.ellipsis,
+                        style: AppText.footnote.tint(c.secondaryLabel).tabular),
                   ),
           ),
           if (post.mine)

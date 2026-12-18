@@ -212,7 +212,7 @@ final prayerRequestProvider = FutureProvider.autoDispose.family<PrayerRequest, S
 
 // ── Mur de prière ──
 
-enum WallFilter { all, myChurch, mine }
+enum WallFilter { all, myChurch, intercessors, mine }
 
 class WallFilterNotifier extends Notifier<WallFilter> {
   @override
@@ -250,7 +250,11 @@ class PrayerWallNotifier extends Notifier<PagedState<WallPost>> {
 
   Future<CursorPage<WallPost>> _fetch(WallFilter filter, String? church, String? cursor) async {
     if (filter == WallFilter.mine) return CursorPage(await _repo.myPosts(), null);
-    return _repo.wall(organizationId: filter == WallFilter.myChurch ? church : null, cursor: cursor);
+    return _repo.wall(
+      organizationId: filter == WallFilter.myChurch ? church : null,
+      scope: filter == WallFilter.intercessors ? 'intercessors' : null,
+      cursor: cursor,
+    );
   }
 
   Future<void> _loadFirst(int gen, WallFilter filter, String? church) async {

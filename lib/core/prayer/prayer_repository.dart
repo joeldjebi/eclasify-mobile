@@ -74,9 +74,10 @@ class PrayerRepository {
     return DateTime.tryParse('${data['blockedUntil'] ?? ''}')?.toLocal();
   }
 
-  Future<CursorPage<WallPost>> wall({String? organizationId, String? cursor, int limit = 20}) async {
+  /// [scope] `intercessors` : seulement les demandes confiées aux intercesseurs sans église (jamais avec [organizationId]).
+  Future<CursorPage<WallPost>> wall({String? organizationId, String? scope, String? cursor, int limit = 20}) async {
     final data = await api.get<Map<String, dynamic>>('/prayer-wall',
-        query: {'organizationId': organizationId, 'cursor': cursor, 'limit': limit});
+        query: {'organizationId': organizationId, 'scope': scope, 'cursor': cursor, 'limit': limit});
     return CursorPage(_items(data['items']).map((j) => WallPost.fromJson(j)).toList(), data['nextCursor'] as String?);
   }
 

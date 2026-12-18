@@ -3020,5 +3020,15 @@
   "prayerLogCommitted": "{name} a commencé à porter ce sujet · {when}",
   "@prayerLogCommitted": {"placeholders": {"name": {"type": "String"}, "when": {"type": "String"}}},
   "prayerLogEnded": "{name} a arrêté de porter ce sujet · {when}",
-  "@prayerLogEnded": {"placeholders": {"name": {"type": "String"}, "when": {"type": "String"}}}
+  "@prayerLogEnded": {"placeholders": {"name": {"type": "String"}, "when": {"type": "String"}}},
+  "prayerShareOnWallInterHint": "Seul ce résumé est publié, après validation par l’équipe Eclesify. Le texte complet reste réservé aux intercesseurs.",
+  "prayerEntrustedToIntercessors": "Confiée aux intercesseurs",
+  "prayerFilterIntercessors": "Intercesseurs",
+  "wallIntercessorsPraying": "{count, plural, =1{1 intercesseur prie} other{{count} intercesseurs prient}}",
+  "@wallIntercessorsPraying": {"placeholders": {"count": {"type": "int"}}},
+  "prayerPostPendingEclesify": "en attente de validation par Eclesify",
+  "prayerShareOnWallInterShort": "Version courte et publique, validée par Eclesify avant d’apparaître.",
+  "prayerAnonymousHintInter": "Les intercesseurs verront « Un fidèle », sans votre nom, votre numéro ni votre photo.",
+  "prayerAnonymousHintBoth": "L’église et les intercesseurs verront « Un fidèle », sans votre nom, votre numéro ni votre photo.",
+  "prayerSentWallPendingInter": "Votre version publique apparaîtra sur le mur après validation par l’équipe Eclesify."
 }

@@ -157,7 +157,7 @@ class _RequestCard extends StatelessWidget {
             ]),
             if (r.wallPost != null) ...[
               const SizedBox(height: 6),
-              Text(l10n.prayerWallLine(wallStatusLabel(l10n, r.wallPost!)),
+              Text(l10n.prayerWallLine(wallStatusLabel(l10n, r.wallPost!, noChurch: !r.hasChurch)),
                   maxLines: 2, overflow: TextOverflow.ellipsis, style: AppText.caption1.tint(c.secondaryLabel)),
             ],
           ]),
@@ -392,7 +392,7 @@ class _PrayerDetailScreenState extends ConsumerState<PrayerDetailScreen> {
             padding: const EdgeInsets.all(16),
             decoration: ShapeDecoration(color: c.secondaryBackground, shape: AppRadius.shape(AppRadius.lg)),
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(l10n.prayerWallLine(wallStatusLabel(l10n, wall)), style: AppText.footnoteEmphasized.tint(c.secondaryLabel)),
+              Text(l10n.prayerWallLine(wallStatusLabel(l10n, wall, noChurch: !r.hasChurch)), style: AppText.footnoteEmphasized.tint(c.secondaryLabel)),
               const SizedBox(height: 6),
               Text(wall.text, style: AppText.subheadline.copyWith(height: 1.4)),
               if (wall.status == WallStatus.rejected && (wall.rejectionReason ?? '').isNotEmpty) ...[

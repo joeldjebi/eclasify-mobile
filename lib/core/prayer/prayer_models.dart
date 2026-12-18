@@ -265,9 +265,18 @@ class WallPost {
     this.status,
     this.rejectionReason,
     this.hidden = false,
+    this.toIntercessors = false,
+    this.intercessorsCount,
   });
   final String id;
   final String text;
+
+  /// Demande aussi (ou seulement) confiée aux intercesseurs ; leur nombre quand il est connu.
+  final bool toIntercessors;
+  final int? intercessorsCount;
+
+  /// Confiée aux intercesseurs seuls : pas d'église.
+  bool get hasChurch => church.id.isNotEmpty;
 
   /// Prénom de l'auteur ou « Anonyme ».
   final String displayName;
@@ -294,6 +303,8 @@ class WallPost {
         status: status,
         rejectionReason: rejectionReason,
         hidden: hidden,
+        toIntercessors: toIntercessors,
+        intercessorsCount: intercessorsCount,
       );
 
   factory WallPost.fromJson(Map<String, dynamic> j, {bool mine = false}) {
@@ -310,6 +321,8 @@ class WallPost {
       status: j['status'] == null ? null : WallStatus.parse(j['status']),
       rejectionReason: j['rejectionReason'] as String?,
       hidden: j['hidden'] == true,
+      toIntercessors: j['toIntercessors'] == true,
+      intercessorsCount: (j['intercessorsCount'] as num?)?.toInt(),
     );
   }
 }

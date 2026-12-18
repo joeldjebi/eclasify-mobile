@@ -624,6 +624,29 @@ void main() {
   shoot('identite_kyc', () => const KycScreen(), cfg: _Cfg(me: _awa, inter: offerInter));
   shoot('intercesseur_sujets', () => const IntercessorScreen(), cfg: _Cfg(me: _awa, prayer: interPrayer, inter: inter));
   shoot('intercesseur_engagements', () => const IntercessorScreen(initialTab: IntercessorTab.commitments), cfg: _Cfg(me: _awa, prayer: interPrayer, inter: inter));
+  WallPost wp(String id, String who, {bool church = false, int? count, int pray = 4}) => WallPost(
+      id: id,
+      text: 'Priez pour ma famille, nous traversons une période difficile. Que le Seigneur nous soutienne.',
+      displayName: who,
+      church: church ? _churches.first : const PrayerChurch(id: '', name: ''),
+      toIntercessors: true,
+      intercessorsCount: count,
+      prayCount: pray,
+      createdAt: DateTime.now().subtract(const Duration(hours: 5)));
+  final wallInter = FakePrayerRepository(churchList: _churches, needList: _needs, wallPages: [
+    [wp('w1', 'Marie', count: 3), wp('w2', 'Anonyme', church: true, count: 1), wp('w3', 'Jean', count: 0, pray: 9)],
+  ]);
+  shoot('mur_intercesseurs', () => const PrayerWallScreen(), cfg: _Cfg(me: _awa, prayer: wallInter));
+  shoot('priere_formulaire_mur_intercesseurs', () => const PrayerFormScreen(), cfg: _Cfg(me: _awa, prayer: wallInter), after: (t, c) async {
+    await t.tap(find.text('Les intercesseurs'));
+    await t.pump(const Duration(milliseconds: 400));
+    await t.ensureVisible(find.byKey(const ValueKey('switch-wall')));
+    await t.pump(const Duration(milliseconds: 400));
+    await t.tap(find.byKey(const ValueKey('switch-wall')));
+    await t.pump(const Duration(milliseconds: 400));
+    await t.ensureVisible(find.byKey(const ValueKey('prayer-wall-text')));
+    await t.pump(const Duration(milliseconds: 600));
+  });
   shoot('priere_mur', () => const PrayerWallScreen(), cfg: _Cfg(me: _awa, prayer: prayer));
   // FineoPay PSP : choix du moyen de paiement (semence, produit) et instructions sans page de paiement
   Future<void> quotes(WidgetTester t, ProviderContainer c) async {

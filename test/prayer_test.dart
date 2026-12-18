@@ -611,7 +611,9 @@ void main() {
       final repo = FakePrayerRepository(wallPages: [[_post('a', count: 3)]]);
       await _pump(tester, location: '/prayer-wall', repo: repo);
       expect(find.byKey(const ValueKey('wall-a')), findsOneWidget);
-      expect(find.byKey(const ValueKey('wall-filters')), findsNothing, reason: 'ni « Mon église » ni « Mes publications » sans compte');
+      expect(find.text('Intercesseurs'), findsOneWidget);
+      expect(find.text('Mon église'), findsNothing, reason: 'ni « Mon église » ni « Mes publications » sans compte');
+      expect(find.text('Mes publications'), findsNothing);
       await tester.tap(find.byKey(const ValueKey('pray-a')));
       await tester.pump(const Duration(milliseconds: 400));
       expect(find.text('Connectez-vous pour prier avec eux'), findsOneWidget);

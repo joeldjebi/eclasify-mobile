@@ -16,6 +16,7 @@ import 'package:eclesify/features/prayer/intercession_widgets.dart';
 import 'package:eclesify/ui/widgets.dart' show ErrorView;
 import 'package:eclesify/features/prayer/prayer_log_screen.dart';
 import 'package:eclesify/features/prayer/prayer_form_screen.dart';
+import 'package:eclesify/features/prayer/prayer_wall_screen.dart';
 import 'package:eclesify/core/api/catalog.dart';
 import 'package:eclesify/core/api/pay_channels.dart';
 import 'package:eclesify/core/prayer/offering_models.dart';
@@ -139,6 +140,7 @@ Future<void> _pump(
     GoRoute(path: '/offerings', builder: (_, _) => const MyOfferingsScreen()),
     GoRoute(path: '/intercession/wallet', builder: (_, _) => const IntercessorWalletScreen()),
     GoRoute(path: '/intercession/kyc', builder: (_, _) => const KycScreen()),
+    GoRoute(path: '/prayer-wall', builder: (_, _) => const PrayerWallScreen()),
     GoRoute(path: '/intercessors', builder: (_, _) => const IntercessorDirectoryScreen(), routes: [
       GoRoute(path: ':id', builder: (_, s) => PublicIntercessorScreen(id: s.pathParameters['id']!)),
     ]),
@@ -186,7 +188,7 @@ void main() {
       // Plus de choix d'église ni de visibilité ; mur et recontact désactivés
       expect(find.text('Église Source de Vie'), findsNothing);
       expect(tester.widget<CupertinoSwitch>(find.byKey(const ValueKey('switch-contact'))).onChanged, isNull);
-      expect(tester.widget<CupertinoSwitch>(find.byKey(const ValueKey('switch-wall'))).onChanged, isNull);
+      expect(tester.widget<CupertinoSwitch>(find.byKey(const ValueKey('switch-wall'))).onChanged, isNotNull, reason: 'le mur est possible sans église');
       expect(find.textContaining('J’accepte que des intercesseurs validés par Eclesify lisent le texte complet'), findsOneWidget);
       await tester.enterText(_textField, 'Priez pour moi');
       await tester.pump(const Duration(milliseconds: 600));
@@ -402,6 +404,96 @@ void main() {
       await _pump(tester, location: '/intercession/commitments', inter: inter);
       expect(find.text('Sujet retiré par le fidèle'), findsOneWidget);
       expect(find.text('Demande supprimée par le fidèle'), findsOneWidget);
+      await _done(tester);
+    });
+  });
+
+  group('mur : demandes confiées aux intercesseurs', () {
+    WallPost post(String id, {bool church = false, int? count, bool mine = false, WallStatus? status}) => WallPost(
+          id: id,
+          text: 'Priez pour ma famille.',
+          displayName: 'Marie',
+          church: church ? _churches.first : const PrayerChurch(id: '', name: ''),
+          toIntercessors: true,
+          intercessorsCount: count,
+          mine: mine,
+          status: status,
+          createdAt: _now,
+        );
+
+    testWidgets('formulaire « intercesseurs » seul : partage sur le mur avec résumé, validé par Eclesify', (tester) async {
+      final repo = FakePrayerRepository(churchList: _churches);
+      await _pump(tester, location: '/prayer/new', prayer: repo);
+      await _tap(tester, find.text('Les intercesseurs'));
+      expect(find.text('Seul ce résumé est publié, après validation par l’équipe Eclesify. Le texte complet reste réservé aux intercesseurs.'), findsOneWidget);
+      // Le recontact reste indisponible sans église
+      expect(tester.widget<CupertinoSwitch>(find.byKey(const ValueKey('switch-contact'))).onChanged, isNull);
+      await tester.enterText(_textField, 'Priez pour ma famille, nous traversons une épreuve.');
+      await tester.pump(const Duration(milliseconds: 600));
+      await _tap(tester, find.byKey(const ValueKey('switch-wall')));
+      expect(find.byKey(const ValueKey('prayer-wall-text')), findsOneWidget);
+      await _tap(tester, find.byKey(const ValueKey('switch-wall-anonymous')));
+      await _tap(tester, find.byKey(const ValueKey('consent-intercessors')));
+      await _tap(tester, find.byKey(const ValueKey('prayer-submit')));
+      await _settle(tester);
+      final j = repo.submitted.single.toJson();
+      expect(j.containsKey('organizationId'), isFalse);
+      expect(j['shareOnWall'], isTrue);
+      expect(j['wallAnonymous'], isTrue);
+      expect(j['wallText'], startsWith('Priez pour ma famille'));
+      expect(j['contactMe'], isFalse);
+      await _done(tester);
+    });
+
+    testWidgets('formulaire : sous-titre d’anonymat adapté au destinataire', (tester) async {
+      await _pump(tester, location: '/prayer/new');
+      expect(find.textContaining('L’église verra « Un fidèle »'), findsOneWidget);
+      await _tap(tester, find.text('Les intercesseurs'));
+      expect(find.text('Les intercesseurs verront « Un fidèle », sans votre nom, votre numéro ni votre photo.'), findsOneWidget);
+      expect(find.textContaining('L’église verra'), findsNothing);
+      await _tap(tester, find.text('Les deux'));
+      expect(find.text('L’église et les intercesseurs verront « Un fidèle », sans votre nom, votre numéro ni votre photo.'), findsOneWidget);
+      await _done(tester);
+    });
+
+    testWidgets('mur : « Confiée aux intercesseurs » (annuaire) et nombre d’intercesseurs', (tester) async {
+      final repo = FakePrayerRepository(churchList: _churches, wallPages: [
+        [post('a', count: 3), post('b', church: true, count: 1), post('c', church: true)],
+      ]);
+      await _pump(tester, location: '/prayer-wall', prayer: repo);
+      expect(find.text('Confiée aux intercesseurs · ${_dateLabelFree(0)}'), findsOneWidget);
+      expect(find.textContaining('3 intercesseurs prient'), findsOneWidget);
+      expect(find.textContaining('1 intercesseur prie'), findsOneWidget);
+      expect(find.byKey(const ValueKey('to-intercessors-b')), findsNothing, reason: 'post d’église : le nom de l’église');
+      expect(find.textContaining('Pour Église Source de Vie'), findsNWidgets(2));
+      await _tap(tester, find.byKey(const ValueKey('to-intercessors-a')));
+      await _settle(tester);
+      expect(find.byKey(const ValueKey('directory-search')), findsOneWidget);
+      await _done(tester);
+    });
+
+    testWidgets('filtre « Intercesseurs » : scope=intercessors, jamais avec une église', (tester) async {
+      final repo = FakePrayerRepository(churchList: _churches, wallPages: [
+        [post('a', count: 2)],
+      ]);
+      await _pump(tester, location: '/prayer-wall', prayer: repo);
+      await _tap(tester, find.text('Intercesseurs'));
+      await _settle(tester);
+      expect(repo.wallScopes.last, 'intercessors');
+      expect(repo.wallOrgIds.last, isNull);
+      await _done(tester);
+    });
+
+    testWidgets('mes demandes : publication sans église « en attente de validation par Eclesify »', (tester) async {
+      final r = PrayerRequest(
+        id: 'rw',
+        church: const PrayerChurch(id: '', name: ''),
+        text: 'Priez pour moi.',
+        toIntercessors: true,
+        wallPost: const PrayerWallLink(id: 'p', text: 'Priez pour moi.', anonymous: false, status: WallStatus.pending),
+      );
+      await _pump(tester, location: '/prayers/rw', prayer: FakePrayerRepository(churchList: _churches, mine: [r]));
+      expect(find.textContaining('en attente de validation par Eclesify'), findsOneWidget);
       await _done(tester);
     });
   });
@@ -971,8 +1063,8 @@ void main() {
   });
 }
 
-String _dateLabelFree() {
-  final d = _now.subtract(const Duration(days: 1));
+String _dateLabelFree([int daysAgo = 1]) {
+  final d = _now.subtract(Duration(days: daysAgo));
   const months = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'];
   return '${d.day} ${months[d.month - 1]}';
 }

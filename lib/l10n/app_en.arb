@@ -1771,5 +1771,15 @@
   "prayerLogCommitted": "{name} committed to pray · {when}",
   "@prayerLogCommitted": {"placeholders": {"name": {"type": "String"}, "when": {"type": "String"}}},
   "prayerLogEnded": "{name} stopped carrying this subject · {when}",
-  "@prayerLogEnded": {"placeholders": {"name": {"type": "String"}, "when": {"type": "String"}}}
+  "@prayerLogEnded": {"placeholders": {"name": {"type": "String"}, "when": {"type": "String"}}},
+  "prayerShareOnWallInterHint": "Only this summary is published, after review by the Eclesify team. The full text stays reserved for intercessors.",
+  "prayerEntrustedToIntercessors": "Entrusted to intercessors",
+  "prayerFilterIntercessors": "Intercessors",
+  "wallIntercessorsPraying": "{count, plural, =1{1 intercessor is praying} other{{count} intercessors are praying}}",
+  "@wallIntercessorsPraying": {"placeholders": {"count": {"type": "int"}}},
+  "prayerPostPendingEclesify": "awaiting review by Eclesify",
+  "prayerShareOnWallInterShort": "Short public version, reviewed by Eclesify before it appears.",
+  "prayerAnonymousHintInter": "Intercessors will see “A believer”, without your name, number or photo.",
+  "prayerAnonymousHintBoth": "The church and intercessors will see “A believer”, without your name, number or photo.",
+  "prayerSentWallPendingInter": "Your public version will appear on the wall after review by the Eclesify team."
 }

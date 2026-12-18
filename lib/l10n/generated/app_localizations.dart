@@ -8970,6 +8970,60 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'{name} a arrêté de porter ce sujet · {when}'**
   String prayerLogEnded(String name, String when);
+
+  /// No description provided for @prayerShareOnWallInterHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Seul ce résumé est publié, après validation par l’équipe Eclesify. Le texte complet reste réservé aux intercesseurs.'**
+  String get prayerShareOnWallInterHint;
+
+  /// No description provided for @prayerEntrustedToIntercessors.
+  ///
+  /// In fr, this message translates to:
+  /// **'Confiée aux intercesseurs'**
+  String get prayerEntrustedToIntercessors;
+
+  /// No description provided for @prayerFilterIntercessors.
+  ///
+  /// In fr, this message translates to:
+  /// **'Intercesseurs'**
+  String get prayerFilterIntercessors;
+
+  /// No description provided for @wallIntercessorsPraying.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =1{1 intercesseur prie} other{{count} intercesseurs prient}}'**
+  String wallIntercessorsPraying(int count);
+
+  /// No description provided for @prayerPostPendingEclesify.
+  ///
+  /// In fr, this message translates to:
+  /// **'en attente de validation par Eclesify'**
+  String get prayerPostPendingEclesify;
+
+  /// No description provided for @prayerShareOnWallInterShort.
+  ///
+  /// In fr, this message translates to:
+  /// **'Version courte et publique, validée par Eclesify avant d’apparaître.'**
+  String get prayerShareOnWallInterShort;
+
+  /// No description provided for @prayerAnonymousHintInter.
+  ///
+  /// In fr, this message translates to:
+  /// **'Les intercesseurs verront « Un fidèle », sans votre nom, votre numéro ni votre photo.'**
+  String get prayerAnonymousHintInter;
+
+  /// No description provided for @prayerAnonymousHintBoth.
+  ///
+  /// In fr, this message translates to:
+  /// **'L’église et les intercesseurs verront « Un fidèle », sans votre nom, votre numéro ni votre photo.'**
+  String get prayerAnonymousHintBoth;
+
+  /// No description provided for @prayerSentWallPendingInter.
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre version publique apparaîtra sur le mur après validation par l’équipe Eclesify.'**
+  String get prayerSentWallPendingInter;
 }
 
 class _AppLocalizationsDelegate

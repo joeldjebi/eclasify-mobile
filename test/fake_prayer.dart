@@ -45,6 +45,7 @@ class FakePrayerRepository extends PrayerRepository {
   final reportedIds = <String>[];
   final removedPosts = <String>[];
   final wallOrgIds = <String?>[];
+  final wallScopes = <String?>[];
   int mineCalls = 0;
 
   @override
@@ -180,8 +181,9 @@ class FakePrayerRepository extends PrayerRepository {
   }
 
   @override
-  Future<CursorPage<WallPost>> wall({String? organizationId, String? cursor, int limit = 20}) async {
+  Future<CursorPage<WallPost>> wall({String? organizationId, String? scope, String? cursor, int limit = 20}) async {
     wallOrgIds.add(organizationId);
+    wallScopes.add(scope);
     if (wallError != null) throw wallError!;
     if (wallPages.isEmpty) return const CursorPage([], null);
     final i = cursor == null ? 0 : int.parse(cursor);

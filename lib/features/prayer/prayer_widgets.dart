@@ -116,10 +116,10 @@ String prayerDate(BuildContext context, DateTime date) {
 String prayerFullDate(BuildContext context, DateTime date) => DateFormat.yMMMMd(context.intlLocale).format(date);
 
 /// Libellé du statut d'une publication du mur vue par son auteur.
-String wallStatusLabel(AppLocalizations l10n, PrayerWallLink post) {
+String wallStatusLabel(AppLocalizations l10n, PrayerWallLink post, {bool noChurch = false}) {
   if (post.hidden) return l10n.prayerPostHidden;
   return switch (post.status) {
-    WallStatus.pending => l10n.prayerPostPending,
+    WallStatus.pending => noChurch ? l10n.prayerPostPendingEclesify : l10n.prayerPostPending,
     WallStatus.approved => l10n.prayerPostApproved,
     WallStatus.rejected => l10n.prayerPostRejected,
   };

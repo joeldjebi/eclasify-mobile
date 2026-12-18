@@ -88,7 +88,7 @@ class _PrayerFormScreenState extends ConsumerState<PrayerFormScreen> {
     if (_toChurch && (_churchId == null || !churches.any((c) => c.id == _churchId))) return l10n.prayerErrChurchRequired;
     if (_text.text.trim().length < prayerTextMin) return l10n.prayerErrTextRequired;
     if (_toIntercessors && !_consent) return l10n.prayerErrConsent;
-    if (_toChurch && _shareOnWall && _wallText.text.trim().isEmpty) return l10n.prayerErrWallRequired;
+    if (_shareOnWall && _wallText.text.trim().isEmpty) return l10n.prayerErrWallRequired;
     return null;
   }
 
@@ -115,7 +115,7 @@ class _PrayerFormScreenState extends ConsumerState<PrayerFormScreen> {
             anonymous: _anonymous,
             contactMe: toChurch && _contactMe && !_anonymous,
             contactChannel: _channel,
-            shareOnWall: toChurch && _shareOnWall,
+            shareOnWall: _shareOnWall,
             wallText: _wallText.text,
             wallAnonymous: _effectiveWallAnonymous,
             toIntercessors: _toIntercessors,
@@ -252,7 +252,7 @@ class _SentView extends StatelessWidget {
             textAlign: TextAlign.center, style: AppText.body.copyWith(height: 1.45)),
         if (result.wallPostId != null) ...[
           const SizedBox(height: 10),
-          Text(l10n.prayerSentWallPending,
+          Text(sent.church == null ? l10n.prayerSentWallPendingInter : l10n.prayerSentWallPending,
               key: const ValueKey('sent-wall-pending'),
               textAlign: TextAlign.center,
               style: AppText.subheadline.tint(c.secondaryLabel).copyWith(height: 1.45)),
@@ -461,7 +461,6 @@ class _FormState extends ConsumerState<_Form> {
                   onTap: () => _set(() {
                     s._dest = PrayerDest.intercessors;
                     s._contactMe = false;
-                    s._shareOnWall = false;
                   }),
                 ),
                 choice(
@@ -542,7 +541,7 @@ class _FormState extends ConsumerState<_Form> {
               toggle(
                 key: const ValueKey('switch-anonymous'),
                 title: l10n.prayerAnonymous,
-                subtitle: l10n.prayerAnonymousHint,
+                subtitle: switch (s._dest) { PrayerDest.church => l10n.prayerAnonymousHint, PrayerDest.intercessors => l10n.prayerAnonymousHintInter, PrayerDest.both => l10n.prayerAnonymousHintBoth },
                 value: anonymous,
                 onChanged: (v) => _set(() {
                   s._anonymous = v;
@@ -576,15 +575,20 @@ class _FormState extends ConsumerState<_Form> {
               toggle(
                 key: const ValueKey('switch-wall'),
                 title: l10n.prayerShareOnWall,
-                subtitle: toChurch ? l10n.prayerShareOnWallHint : l10n.prayerNeedsChurchHint,
-                value: s._shareOnWall && toChurch,
-                onChanged: !toChurch ? null : (v) => _set(() {
+                subtitle: toChurch ? l10n.prayerShareOnWallHint : l10n.prayerShareOnWallInterShort,
+                value: s._shareOnWall,
+                onChanged: (v) => _set(() {
                   s._shareOnWall = v;
                   if (v && !s._wallEdited) s._syncWallText();
                 }),
               ),
             ]),
-            if (s._shareOnWall && toChurch) ...[
+            if (!toChurch)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(4, 8, 4, 0),
+                child: Text(l10n.prayerShareOnWallInterHint, key: const ValueKey('wall-inter-note'), style: AppText.footnote.tint(c.secondaryLabel).copyWith(height: 1.4)),
+              ),
+            if (s._shareOnWall) ...[
               _Label(l10n.prayerWallText),
               Padding(
                 padding: const EdgeInsets.only(bottom: 8, left: 4, right: 4),

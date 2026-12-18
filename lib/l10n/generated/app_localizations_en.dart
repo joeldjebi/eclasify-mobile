@@ -5435,4 +5435,44 @@ class AppLocalizationsEn extends AppLocalizations {
   String prayerLogEnded(String name, String when) {
     return '$name stopped carrying this subject · $when';
   }
+
+  @override
+  String get prayerShareOnWallInterHint =>
+      'Only this summary is published, after review by the Eclesify team. The full text stays reserved for intercessors.';
+
+  @override
+  String get prayerEntrustedToIntercessors => 'Entrusted to intercessors';
+
+  @override
+  String get prayerFilterIntercessors => 'Intercessors';
+
+  @override
+  String wallIntercessorsPraying(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count intercessors are praying',
+      one: '1 intercessor is praying',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get prayerPostPendingEclesify => 'awaiting review by Eclesify';
+
+  @override
+  String get prayerShareOnWallInterShort =>
+      'Short public version, reviewed by Eclesify before it appears.';
+
+  @override
+  String get prayerAnonymousHintInter =>
+      'Intercessors will see “A believer”, without your name, number or photo.';
+
+  @override
+  String get prayerAnonymousHintBoth =>
+      'The church and intercessors will see “A believer”, without your name, number or photo.';
+
+  @override
+  String get prayerSentWallPendingInter =>
+      'Your public version will appear on the wall after review by the Eclesify team.';
 }
