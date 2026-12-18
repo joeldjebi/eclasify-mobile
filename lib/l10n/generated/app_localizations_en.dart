@@ -4411,4 +4411,495 @@ class AppLocalizationsEn extends AppLocalizations {
   String payInstructionsRequest(String amount, String org) {
     return 'Pay $amount to $org by following the steps below.';
   }
+
+  @override
+  String get prayerDestTitle => 'Who should receive it?';
+
+  @override
+  String get prayerDestChurch => 'My church';
+
+  @override
+  String get prayerDestChurchHint => 'The pastor and the team receive it.';
+
+  @override
+  String get prayerDestInter => 'Intercessors';
+
+  @override
+  String get prayerDestInterHint =>
+      'Believers verified by Eclesify pray for you.';
+
+  @override
+  String get prayerDestBoth => 'Both';
+
+  @override
+  String get prayerDestBothHint => 'Your church and the intercessors.';
+
+  @override
+  String get prayerConsent =>
+      'I agree that intercessors verified by Eclesify may read the full text of my request. My phone number is never shared; if I stay anonymous, my name does not appear.';
+
+  @override
+  String get prayerErrConsent =>
+      'Tick the box to agree that intercessors may read your request.';
+
+  @override
+  String get prayerNeedsChurchHint =>
+      'Available when the request is sent to a church.';
+
+  @override
+  String get prayerFormTrustInter =>
+      'Your request is only read by intercessors verified by Eclesify, with your consent. Your phone number is never shared.';
+
+  @override
+  String get prayerNoChurchInter =>
+      'You do not follow any church: your request will be sent to the intercessors. Follow a church to send it there too.';
+
+  @override
+  String get prayerSentTextInter =>
+      'Your request was sent to the intercessors. As soon as one commits to pray, you will see them in “My prayer requests”.';
+
+  @override
+  String prayerSentTextBoth(String church) {
+    return '$church received it and it was sent to the intercessors. You will see who prays in “My prayer requests”.';
+  }
+
+  @override
+  String get prayerMineToIntercessors => 'Intercessors';
+
+  @override
+  String prayerMineChurchAndIntercessors(String church) {
+    return '$church + intercessors';
+  }
+
+  @override
+  String get interAnd => 'and';
+
+  @override
+  String get interSpaceTitle => 'Intercessor space';
+
+  @override
+  String get interSpaceLink => 'Intercessor space';
+
+  @override
+  String get interSpaceLead =>
+      'Pray for the requests other believers entrust to you.';
+
+  @override
+  String get interIntroTitle => 'Become an intercessor';
+
+  @override
+  String get interIntroText =>
+      'Intercessors are believers verified by Eclesify who pray for requests other believers entrust to them. Introduce yourself: your application will be reviewed before it is activated.';
+
+  @override
+  String get interFieldName => 'Display name';
+
+  @override
+  String get interFieldNameHint => 'E.g. Sister Mary';
+
+  @override
+  String get interFieldBio => 'About you';
+
+  @override
+  String get interFieldBioHint => 'A few words about you and your prayer life';
+
+  @override
+  String get interFieldPhoto => 'Link to your photo (optional)';
+
+  @override
+  String get interFieldChurch => 'Your church (optional)';
+
+  @override
+  String get interNoChurch => 'None';
+
+  @override
+  String get interSubmitApply => 'Send my application';
+
+  @override
+  String get interSaveProfile => 'Save';
+
+  @override
+  String get interResubmit => 'Send my application again';
+
+  @override
+  String get interEditTitle => 'My intercessor profile';
+
+  @override
+  String get interEditProfile => 'Edit my profile';
+
+  @override
+  String get interEdit => 'Edit';
+
+  @override
+  String get interErrName =>
+      'The display name must be between 2 and 80 characters.';
+
+  @override
+  String get interErrPhoto => 'The photo link must start with https://.';
+
+  @override
+  String get interErrConflict => 'This action is no longer possible right now.';
+
+  @override
+  String get interSaved => 'Profile saved.';
+
+  @override
+  String get interApplied => 'Application sent. Thank you!';
+
+  @override
+  String get interPendingTitle => 'Application under review';
+
+  @override
+  String get interPendingText =>
+      'Eclesify is reviewing your application. You will be notified as soon as it is approved.';
+
+  @override
+  String get interRejectedTitle => 'Application not accepted';
+
+  @override
+  String get interRejectedText =>
+      'You can improve your introduction and send it again.';
+
+  @override
+  String get interSuspendedTitle => 'Space suspended';
+
+  @override
+  String get interSuspendedText =>
+      'Your intercessor space is currently suspended.';
+
+  @override
+  String interReason(String note) {
+    return 'Reason: $note';
+  }
+
+  @override
+  String interStats(int active, int checkIns) {
+    return '$active ongoing · $checkIns prayers checked in';
+  }
+
+  @override
+  String get interTabSubjects => 'Subjects to carry';
+
+  @override
+  String get interTabCommitments => 'My commitments';
+
+  @override
+  String get interNeedAll => 'All';
+
+  @override
+  String get interSubjectsEmpty => 'No subjects for now';
+
+  @override
+  String get interSubjectsEmptyText =>
+      'Come back soon: new requests arrive regularly.';
+
+  @override
+  String interSubjectBy(String name) {
+    return 'Entrusted by $name';
+  }
+
+  @override
+  String interCapacity(int count, int max) {
+    return '$count / $max intercessors';
+  }
+
+  @override
+  String get interFull => 'Full';
+
+  @override
+  String get interGo => 'I will pray';
+
+  @override
+  String get interYouPray => 'You are praying for this subject';
+
+  @override
+  String get interCommitTitle => 'I will pray';
+
+  @override
+  String get interCommitEditTitle => 'Edit my commitment';
+
+  @override
+  String get interModeOnce => 'Once';
+
+  @override
+  String get interModeDaily => 'Every day';
+
+  @override
+  String get interDaysLabel => 'Number of days';
+
+  @override
+  String interDaysValue(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days days',
+      one: '1 day',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get interTimesLabel => 'Prayer times';
+
+  @override
+  String get interTimesHint => '1 to 3 times, in your local time.';
+
+  @override
+  String get interAddTime => 'Add a time';
+
+  @override
+  String interRemoveTime(String time) {
+    return 'Remove $time';
+  }
+
+  @override
+  String get interNoteLabel => 'A word for the believer (optional)';
+
+  @override
+  String get interNoteHint => 'E.g. I will pray for you in faith.';
+
+  @override
+  String get interCommitConfirm => 'Confirm my commitment';
+
+  @override
+  String get interCommitSave => 'Save';
+
+  @override
+  String get interCommitted => 'Thank you, you are praying for this subject.';
+
+  @override
+  String get interCommitUpdated => 'Commitment updated.';
+
+  @override
+  String get interErrTimes => 'Choose at least one prayer time.';
+
+  @override
+  String interScheduleOnce(String times) {
+    return 'Once, at $times';
+  }
+
+  @override
+  String interScheduleDaily(int days, String times) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days days',
+      one: '1 day',
+    );
+    return 'Every day for $_temp0 at $times';
+  }
+
+  @override
+  String get interCommitmentsEmpty => 'No commitments';
+
+  @override
+  String get interCommitmentsEmptyText =>
+      'Pick a subject in the “Subjects to carry” tab.';
+
+  @override
+  String get interSectionActive => 'Ongoing';
+
+  @override
+  String get interSectionDone => 'Finished';
+
+  @override
+  String get interStatusActive => 'Ongoing';
+
+  @override
+  String get interStatusCompleted => 'Finished';
+
+  @override
+  String get interStatusWithdrawn => 'Withdrawn';
+
+  @override
+  String interCheckInsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count prayers checked in',
+      one: '1 prayer checked in',
+      zero: 'No prayer checked in',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get interCheckIn => 'I prayed today';
+
+  @override
+  String get interCheckedToday => 'Prayer checked in today';
+
+  @override
+  String get interCheckedThanks => 'Thank you, prayer checked in.';
+
+  @override
+  String get interWithdraw => 'Withdraw';
+
+  @override
+  String get interWithdrawTitle => 'Withdraw from this subject?';
+
+  @override
+  String get interWithdrawBody =>
+      'The believer will no longer see your name among those praying for them.';
+
+  @override
+  String get interWithdrawYes => 'Withdraw';
+
+  @override
+  String get interWithdrawn => 'You withdrew from this subject.';
+
+  @override
+  String get interAnsweredBanner => 'Prayer answered, glory to God!';
+
+  @override
+  String get interYoursTitle => 'They are praying for you';
+
+  @override
+  String get interYoursEmpty =>
+      'No intercessor yet. As soon as one commits, you will see them here.';
+
+  @override
+  String get interReport => 'Report';
+
+  @override
+  String interReportTitle(String name) {
+    return 'Report $name';
+  }
+
+  @override
+  String get interReportBody =>
+      'Tell us what is wrong. Eclesify will review your message.';
+
+  @override
+  String get interReportHint => 'Your message (at least 3 characters)';
+
+  @override
+  String get interReportSend => 'Send';
+
+  @override
+  String get interReported => 'Thank you, your report was sent.';
+
+  @override
+  String get interReportedAlready => 'You already reported this intercessor.';
+
+  @override
+  String get interErrReason => 'Write a reason (at least 3 characters).';
+
+  @override
+  String get prayerFormLeadInter =>
+      'Entrust what you carry. Intercessors verified by Eclesify will pray for you.';
+
+  @override
+  String get prayerFormLeadBoth =>
+      'Entrust what you carry. Your church and intercessors verified by Eclesify will pray for you.';
+
+  @override
+  String prayerFormTrustBoth(String who) {
+    return 'Your request is seen by $who and, with your consent, by intercessors verified by Eclesify. It is never published without your consent.';
+  }
+
+  @override
+  String prayerBlockedUntil(String date) {
+    return 'You will be able to send a new request on $date.';
+  }
+
+  @override
+  String prayerDeletedBlocked(String date) {
+    return 'Request deleted. You will be able to send a new request on $date.';
+  }
+
+  @override
+  String get prayerDeleteAnyway => 'Delete anyway';
+
+  @override
+  String get prayerDeleteWarningTitle => 'Intercessors are praying for you';
+
+  @override
+  String interPrayingCount(int count, int max) {
+    return '$count/$max intercessors are praying for you';
+  }
+
+  @override
+  String interPrayingCountNoMax(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count intercessors are praying for you',
+      one: '1 intercessor is praying for you',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String interAttendance(int prayed, int planned) {
+    return '$prayed prayers out of $planned planned';
+  }
+
+  @override
+  String interAttendanceRate(int prayed, int planned, int rate) {
+    return '$prayed prayers out of $planned planned ($rate%)';
+  }
+
+  @override
+  String interAttendanceMissed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count missed',
+      one: '1 missed',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get interAttendanceNone => 'No slot due yet.';
+
+  @override
+  String get interAttendanceShow => 'Show day-by-day details';
+
+  @override
+  String get interAttendanceHide => 'Hide details';
+
+  @override
+  String get interSlotPrayed => 'Prayed';
+
+  @override
+  String get interSlotMissed => 'Missed';
+
+  @override
+  String get interSlotUpcoming => 'Upcoming';
+
+  @override
+  String interAttendancePct(int rate) {
+    return '$rate% attendance';
+  }
+
+  @override
+  String get interPrayedSlot => 'I prayed';
+
+  @override
+  String get interRequestRemoved => 'Subject removed by the believer';
+
+  @override
+  String get interEndAnswered => 'Prayer answered';
+
+  @override
+  String get interEndClosed => 'Request closed';
+
+  @override
+  String get interEndDeleted => 'Request deleted by the believer';
+
+  @override
+  String get interEndExpired => 'Period ended';
+
+  @override
+  String get interEndWithdrawn => 'Commitment withdrawn';
+
+  @override
+  String get interEndSuspended => 'Intercession suspended';
+
+  @override
+  String interSlotOpensSoon(String time) {
+    return 'Upcoming · opens 30 min before $time';
+  }
 }

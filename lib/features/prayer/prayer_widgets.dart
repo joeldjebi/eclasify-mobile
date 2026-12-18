@@ -112,6 +112,9 @@ String prayerDate(BuildContext context, DateTime date) {
   return f.format(date);
 }
 
+/// Date complète (« 12 janvier 2027 »).
+String prayerFullDate(BuildContext context, DateTime date) => DateFormat.yMMMMd(context.intlLocale).format(date);
+
 /// Libellé du statut d'une publication du mur vue par son auteur.
 String wallStatusLabel(AppLocalizations l10n, PrayerWallLink post) {
   if (post.hidden) return l10n.prayerPostHidden;

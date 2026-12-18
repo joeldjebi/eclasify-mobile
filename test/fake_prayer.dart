@@ -87,10 +87,24 @@ class FakePrayerRepository extends PrayerRepository {
     return _replace(id, PrayerStatus.closed);
   }
 
+  /// Si défini, la suppression sans confirmation échoue (409 INTERCESSORS_ACTIVE).
+  String? activeWarning;
+  DateTime? deleteBlockedUntil;
+  DateTime? eligibilityBlockedUntil;
+  final deleteConfirms = <bool>[];
+
   @override
-  Future<void> delete(String id) async {
+  Future<DateTime?> blockedUntil() async => eligibilityBlockedUntil;
+
+  @override
+  Future<DateTime?> delete(String id, {bool confirm = false}) async {
+    deleteConfirms.add(confirm);
+    if (activeWarning != null && !confirm) {
+      throw ApiException(activeWarning!, 409, {'errorCode': 'INTERCESSORS_ACTIVE', 'activeCommitments': 2, 'penaltyDays': 5});
+    }
     deletedIds.add(id);
     mineList.removeWhere((r) => r.id == id);
+    return deleteBlockedUntil;
   }
 
   @override

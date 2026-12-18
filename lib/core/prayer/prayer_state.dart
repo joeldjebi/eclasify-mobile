@@ -51,6 +51,17 @@ final prayerNeedsProvider = FutureProvider.autoDispose<List<PrayerNeed>>((ref) a
   }
 });
 
+/// Fin de la sanction qui bloque l'envoi (null : aucune, ou indisponible : l'API tranchera à l'envoi).
+final prayerBlockedUntilProvider = FutureProvider.autoDispose<DateTime?>((ref) async {
+  if (ref.watch(meProvider.select((m) => m?.id)) == null) return null;
+  try {
+    final until = await ref.read(prayerRepositoryProvider).blockedUntil();
+    return until != null && until.isAfter(DateTime.now()) ? until : null;
+  } catch (_) {
+    return null;
+  }
+});
+
 // ── Mes demandes ──
 
 class MyPrayersNotifier extends Notifier<PagedState<PrayerRequest>> {
@@ -130,10 +141,12 @@ class MyPrayersNotifier extends Notifier<PagedState<PrayerRequest>> {
     return r;
   }
 
-  Future<void> delete(String id) async {
-    await _repo.delete(id);
-    if (!ref.mounted) return;
+  Future<DateTime?> delete(String id, {bool confirm = false}) async {
+    final blocked = await _repo.delete(id, confirm: confirm);
+    if (!ref.mounted) return blocked;
     state = state.copyWith(items: state.items.where((r) => r.id != id).toList());
+    if (blocked != null) ref.invalidate(prayerBlockedUntilProvider);
+    return blocked;
   }
 
   /// La publication du mur liée à une demande a été retirée.

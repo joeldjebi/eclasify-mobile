@@ -7260,6 +7260,798 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Payez {amount} à {org} en suivant les étapes ci-dessous.'**
   String payInstructionsRequest(String amount, String org);
+
+  /// No description provided for @prayerDestTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'À qui l’adresser ?'**
+  String get prayerDestTitle;
+
+  /// No description provided for @prayerDestChurch.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mon église'**
+  String get prayerDestChurch;
+
+  /// No description provided for @prayerDestChurchHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le pasteur et son équipe la reçoivent.'**
+  String get prayerDestChurchHint;
+
+  /// No description provided for @prayerDestInter.
+  ///
+  /// In fr, this message translates to:
+  /// **'Les intercesseurs'**
+  String get prayerDestInter;
+
+  /// No description provided for @prayerDestInterHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Des fidèles validés par Eclesify prient pour vous.'**
+  String get prayerDestInterHint;
+
+  /// No description provided for @prayerDestBoth.
+  ///
+  /// In fr, this message translates to:
+  /// **'Les deux'**
+  String get prayerDestBoth;
+
+  /// No description provided for @prayerDestBothHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre église et les intercesseurs.'**
+  String get prayerDestBothHint;
+
+  /// No description provided for @prayerConsent.
+  ///
+  /// In fr, this message translates to:
+  /// **'J’accepte que des intercesseurs validés par Eclesify lisent le texte complet de ma demande. Mon numéro n’est jamais partagé ; si je reste anonyme, mon nom n’apparaît pas.'**
+  String get prayerConsent;
+
+  /// No description provided for @prayerErrConsent.
+  ///
+  /// In fr, this message translates to:
+  /// **'Cochez la case pour accepter que les intercesseurs lisent votre demande.'**
+  String get prayerErrConsent;
+
+  /// No description provided for @prayerNeedsChurchHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Disponible quand la demande est adressée à une église.'**
+  String get prayerNeedsChurchHint;
+
+  /// No description provided for @prayerFormTrustInter.
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre demande n’est lue que par des intercesseurs validés par Eclesify, avec votre accord. Votre numéro n’est jamais partagé.'**
+  String get prayerFormTrustInter;
+
+  /// No description provided for @prayerNoChurchInter.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous ne suivez aucune église : votre demande sera adressée aux intercesseurs. Suivez une église pour pouvoir aussi la lui adresser.'**
+  String get prayerNoChurchInter;
+
+  /// No description provided for @prayerSentTextInter.
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre demande a été transmise aux intercesseurs. Dès que l’un d’eux s’engage à prier, vous le verrez dans « Mes demandes de prière ».'**
+  String get prayerSentTextInter;
+
+  /// No description provided for @prayerSentTextBoth.
+  ///
+  /// In fr, this message translates to:
+  /// **'{church} l’a reçue et elle a été transmise aux intercesseurs. Vous verrez ceux qui prient dans « Mes demandes de prière ».'**
+  String prayerSentTextBoth(String church);
+
+  /// No description provided for @prayerMineToIntercessors.
+  ///
+  /// In fr, this message translates to:
+  /// **'Intercesseurs'**
+  String get prayerMineToIntercessors;
+
+  /// No description provided for @prayerMineChurchAndIntercessors.
+  ///
+  /// In fr, this message translates to:
+  /// **'{church} + intercesseurs'**
+  String prayerMineChurchAndIntercessors(String church);
+
+  /// No description provided for @interAnd.
+  ///
+  /// In fr, this message translates to:
+  /// **'et'**
+  String get interAnd;
+
+  /// No description provided for @interSpaceTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Espace intercesseur'**
+  String get interSpaceTitle;
+
+  /// No description provided for @interSpaceLink.
+  ///
+  /// In fr, this message translates to:
+  /// **'Espace intercesseur'**
+  String get interSpaceLink;
+
+  /// No description provided for @interSpaceLead.
+  ///
+  /// In fr, this message translates to:
+  /// **'Priez pour les demandes que d’autres fidèles vous confient.'**
+  String get interSpaceLead;
+
+  /// No description provided for @interIntroTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Devenir intercesseur'**
+  String get interIntroTitle;
+
+  /// No description provided for @interIntroText.
+  ///
+  /// In fr, this message translates to:
+  /// **'Les intercesseurs sont des fidèles validés par Eclesify qui prient pour les demandes que d’autres fidèles leur confient. Présentez-vous : votre candidature sera examinée avant d’être activée.'**
+  String get interIntroText;
+
+  /// No description provided for @interFieldName.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nom affiché'**
+  String get interFieldName;
+
+  /// No description provided for @interFieldNameHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ex : Sœur Marie'**
+  String get interFieldNameHint;
+
+  /// No description provided for @interFieldBio.
+  ///
+  /// In fr, this message translates to:
+  /// **'Présentation'**
+  String get interFieldBio;
+
+  /// No description provided for @interFieldBioHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Quelques mots sur vous et votre vie de prière'**
+  String get interFieldBioHint;
+
+  /// No description provided for @interFieldPhoto.
+  ///
+  /// In fr, this message translates to:
+  /// **'Lien de votre photo (facultatif)'**
+  String get interFieldPhoto;
+
+  /// No description provided for @interFieldChurch.
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre église (facultatif)'**
+  String get interFieldChurch;
+
+  /// No description provided for @interNoChurch.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucune'**
+  String get interNoChurch;
+
+  /// No description provided for @interSubmitApply.
+  ///
+  /// In fr, this message translates to:
+  /// **'Envoyer ma candidature'**
+  String get interSubmitApply;
+
+  /// No description provided for @interSaveProfile.
+  ///
+  /// In fr, this message translates to:
+  /// **'Enregistrer'**
+  String get interSaveProfile;
+
+  /// No description provided for @interResubmit.
+  ///
+  /// In fr, this message translates to:
+  /// **'Renvoyer ma candidature'**
+  String get interResubmit;
+
+  /// No description provided for @interEditTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mon profil d’intercesseur'**
+  String get interEditTitle;
+
+  /// No description provided for @interEditProfile.
+  ///
+  /// In fr, this message translates to:
+  /// **'Modifier mon profil'**
+  String get interEditProfile;
+
+  /// No description provided for @interEdit.
+  ///
+  /// In fr, this message translates to:
+  /// **'Modifier'**
+  String get interEdit;
+
+  /// No description provided for @interErrName.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le nom affiché doit comporter entre 2 et 80 caractères.'**
+  String get interErrName;
+
+  /// No description provided for @interErrPhoto.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le lien de la photo doit commencer par https://.'**
+  String get interErrPhoto;
+
+  /// No description provided for @interErrConflict.
+  ///
+  /// In fr, this message translates to:
+  /// **'Cette action n’est plus possible pour le moment.'**
+  String get interErrConflict;
+
+  /// No description provided for @interSaved.
+  ///
+  /// In fr, this message translates to:
+  /// **'Profil enregistré.'**
+  String get interSaved;
+
+  /// No description provided for @interApplied.
+  ///
+  /// In fr, this message translates to:
+  /// **'Candidature envoyée. Merci !'**
+  String get interApplied;
+
+  /// No description provided for @interPendingTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Candidature en cours d’examen'**
+  String get interPendingTitle;
+
+  /// No description provided for @interPendingText.
+  ///
+  /// In fr, this message translates to:
+  /// **'Eclesify examine votre candidature. Vous serez prévenu dès qu’elle sera validée.'**
+  String get interPendingText;
+
+  /// No description provided for @interRejectedTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Candidature non retenue'**
+  String get interRejectedTitle;
+
+  /// No description provided for @interRejectedText.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous pouvez corriger votre présentation puis la renvoyer.'**
+  String get interRejectedText;
+
+  /// No description provided for @interSuspendedTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Espace suspendu'**
+  String get interSuspendedTitle;
+
+  /// No description provided for @interSuspendedText.
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre espace d’intercesseur est suspendu pour le moment.'**
+  String get interSuspendedText;
+
+  /// No description provided for @interReason.
+  ///
+  /// In fr, this message translates to:
+  /// **'Motif : {note}'**
+  String interReason(String note);
+
+  /// No description provided for @interStats.
+  ///
+  /// In fr, this message translates to:
+  /// **'{active} en cours · {checkIns} prières pointées'**
+  String interStats(int active, int checkIns);
+
+  /// No description provided for @interTabSubjects.
+  ///
+  /// In fr, this message translates to:
+  /// **'Sujets à porter'**
+  String get interTabSubjects;
+
+  /// No description provided for @interTabCommitments.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mes engagements'**
+  String get interTabCommitments;
+
+  /// No description provided for @interNeedAll.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tous'**
+  String get interNeedAll;
+
+  /// No description provided for @interSubjectsEmpty.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun sujet pour le moment'**
+  String get interSubjectsEmpty;
+
+  /// No description provided for @interSubjectsEmptyText.
+  ///
+  /// In fr, this message translates to:
+  /// **'Revenez bientôt : de nouvelles demandes arrivent régulièrement.'**
+  String get interSubjectsEmptyText;
+
+  /// No description provided for @interSubjectBy.
+  ///
+  /// In fr, this message translates to:
+  /// **'Confiée par {name}'**
+  String interSubjectBy(String name);
+
+  /// No description provided for @interCapacity.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count} / {max} intercesseurs'**
+  String interCapacity(int count, int max);
+
+  /// No description provided for @interFull.
+  ///
+  /// In fr, this message translates to:
+  /// **'Complet'**
+  String get interFull;
+
+  /// No description provided for @interGo.
+  ///
+  /// In fr, this message translates to:
+  /// **'Je vais prier'**
+  String get interGo;
+
+  /// No description provided for @interYouPray.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous priez pour ce sujet'**
+  String get interYouPray;
+
+  /// No description provided for @interCommitTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Je vais prier'**
+  String get interCommitTitle;
+
+  /// No description provided for @interCommitEditTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Modifier mon engagement'**
+  String get interCommitEditTitle;
+
+  /// No description provided for @interModeOnce.
+  ///
+  /// In fr, this message translates to:
+  /// **'Une fois'**
+  String get interModeOnce;
+
+  /// No description provided for @interModeDaily.
+  ///
+  /// In fr, this message translates to:
+  /// **'Chaque jour'**
+  String get interModeDaily;
+
+  /// No description provided for @interDaysLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nombre de jours'**
+  String get interDaysLabel;
+
+  /// No description provided for @interDaysValue.
+  ///
+  /// In fr, this message translates to:
+  /// **'{days, plural, =1{1 jour} other{{days} jours}}'**
+  String interDaysValue(int days);
+
+  /// No description provided for @interTimesLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Heures de prière'**
+  String get interTimesLabel;
+
+  /// No description provided for @interTimesHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'1 à 3 heures, à votre heure locale.'**
+  String get interTimesHint;
+
+  /// No description provided for @interAddTime.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajouter une heure'**
+  String get interAddTime;
+
+  /// No description provided for @interRemoveTime.
+  ///
+  /// In fr, this message translates to:
+  /// **'Retirer {time}'**
+  String interRemoveTime(String time);
+
+  /// No description provided for @interNoteLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Un mot pour le fidèle (facultatif)'**
+  String get interNoteLabel;
+
+  /// No description provided for @interNoteHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ex : Je prierai avec foi pour vous.'**
+  String get interNoteHint;
+
+  /// No description provided for @interCommitConfirm.
+  ///
+  /// In fr, this message translates to:
+  /// **'Confirmer mon engagement'**
+  String get interCommitConfirm;
+
+  /// No description provided for @interCommitSave.
+  ///
+  /// In fr, this message translates to:
+  /// **'Enregistrer'**
+  String get interCommitSave;
+
+  /// No description provided for @interCommitted.
+  ///
+  /// In fr, this message translates to:
+  /// **'Merci, vous priez pour ce sujet.'**
+  String get interCommitted;
+
+  /// No description provided for @interCommitUpdated.
+  ///
+  /// In fr, this message translates to:
+  /// **'Engagement mis à jour.'**
+  String get interCommitUpdated;
+
+  /// No description provided for @interErrTimes.
+  ///
+  /// In fr, this message translates to:
+  /// **'Choisissez au moins une heure de prière.'**
+  String get interErrTimes;
+
+  /// No description provided for @interScheduleOnce.
+  ///
+  /// In fr, this message translates to:
+  /// **'Une fois, à {times}'**
+  String interScheduleOnce(String times);
+
+  /// No description provided for @interScheduleDaily.
+  ///
+  /// In fr, this message translates to:
+  /// **'Chaque jour pendant {days, plural, =1{1 jour} other{{days} jours}} à {times}'**
+  String interScheduleDaily(int days, String times);
+
+  /// No description provided for @interCommitmentsEmpty.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun engagement'**
+  String get interCommitmentsEmpty;
+
+  /// No description provided for @interCommitmentsEmptyText.
+  ///
+  /// In fr, this message translates to:
+  /// **'Choisissez un sujet dans l’onglet « Sujets à porter ».'**
+  String get interCommitmentsEmptyText;
+
+  /// No description provided for @interSectionActive.
+  ///
+  /// In fr, this message translates to:
+  /// **'En cours'**
+  String get interSectionActive;
+
+  /// No description provided for @interSectionDone.
+  ///
+  /// In fr, this message translates to:
+  /// **'Terminés'**
+  String get interSectionDone;
+
+  /// No description provided for @interStatusActive.
+  ///
+  /// In fr, this message translates to:
+  /// **'En cours'**
+  String get interStatusActive;
+
+  /// No description provided for @interStatusCompleted.
+  ///
+  /// In fr, this message translates to:
+  /// **'Terminé'**
+  String get interStatusCompleted;
+
+  /// No description provided for @interStatusWithdrawn.
+  ///
+  /// In fr, this message translates to:
+  /// **'Retiré'**
+  String get interStatusWithdrawn;
+
+  /// No description provided for @interCheckInsCount.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =0{Aucune prière pointée} =1{1 prière pointée} other{{count} prières pointées}}'**
+  String interCheckInsCount(int count);
+
+  /// No description provided for @interCheckIn.
+  ///
+  /// In fr, this message translates to:
+  /// **'J’ai prié aujourd’hui'**
+  String get interCheckIn;
+
+  /// No description provided for @interCheckedToday.
+  ///
+  /// In fr, this message translates to:
+  /// **'Prière pointée aujourd’hui'**
+  String get interCheckedToday;
+
+  /// No description provided for @interCheckedThanks.
+  ///
+  /// In fr, this message translates to:
+  /// **'Merci, prière pointée.'**
+  String get interCheckedThanks;
+
+  /// No description provided for @interWithdraw.
+  ///
+  /// In fr, this message translates to:
+  /// **'Me retirer'**
+  String get interWithdraw;
+
+  /// No description provided for @interWithdrawTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous retirer de ce sujet ?'**
+  String get interWithdrawTitle;
+
+  /// No description provided for @interWithdrawBody.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le fidèle ne verra plus votre nom parmi ceux qui prient pour lui.'**
+  String get interWithdrawBody;
+
+  /// No description provided for @interWithdrawYes.
+  ///
+  /// In fr, this message translates to:
+  /// **'Me retirer'**
+  String get interWithdrawYes;
+
+  /// No description provided for @interWithdrawn.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous vous êtes retiré de ce sujet.'**
+  String get interWithdrawn;
+
+  /// No description provided for @interAnsweredBanner.
+  ///
+  /// In fr, this message translates to:
+  /// **'Prière exaucée, gloire à Dieu !'**
+  String get interAnsweredBanner;
+
+  /// No description provided for @interYoursTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ils prient pour vous'**
+  String get interYoursTitle;
+
+  /// No description provided for @interYoursEmpty.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pas encore d’intercesseur. Dès qu’un intercesseur s’engage, vous le verrez ici.'**
+  String get interYoursEmpty;
+
+  /// No description provided for @interReport.
+  ///
+  /// In fr, this message translates to:
+  /// **'Signaler'**
+  String get interReport;
+
+  /// No description provided for @interReportTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Signaler {name}'**
+  String interReportTitle(String name);
+
+  /// No description provided for @interReportBody.
+  ///
+  /// In fr, this message translates to:
+  /// **'Dites-nous ce qui ne va pas. Eclesify examinera votre message.'**
+  String get interReportBody;
+
+  /// No description provided for @interReportHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre message (3 caractères au moins)'**
+  String get interReportHint;
+
+  /// No description provided for @interReportSend.
+  ///
+  /// In fr, this message translates to:
+  /// **'Envoyer'**
+  String get interReportSend;
+
+  /// No description provided for @interReported.
+  ///
+  /// In fr, this message translates to:
+  /// **'Merci, votre signalement a été transmis.'**
+  String get interReported;
+
+  /// No description provided for @interReportedAlready.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous avez déjà signalé cet intercesseur.'**
+  String get interReportedAlready;
+
+  /// No description provided for @interErrReason.
+  ///
+  /// In fr, this message translates to:
+  /// **'Écrivez une raison (3 caractères au moins).'**
+  String get interErrReason;
+
+  /// No description provided for @prayerFormLeadInter.
+  ///
+  /// In fr, this message translates to:
+  /// **'Confiez ce que vous portez. Des intercesseurs validés par Eclesify prieront pour vous.'**
+  String get prayerFormLeadInter;
+
+  /// No description provided for @prayerFormLeadBoth.
+  ///
+  /// In fr, this message translates to:
+  /// **'Confiez ce que vous portez. Votre église et des intercesseurs validés par Eclesify prieront pour vous.'**
+  String get prayerFormLeadBoth;
+
+  /// No description provided for @prayerFormTrustBoth.
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre demande est vue par {who} et, avec votre accord, par des intercesseurs validés par Eclesify. Elle n’est jamais publiée sans votre accord.'**
+  String prayerFormTrustBoth(String who);
+
+  /// No description provided for @prayerBlockedUntil.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous pourrez envoyer une nouvelle demande le {date}.'**
+  String prayerBlockedUntil(String date);
+
+  /// No description provided for @prayerDeletedBlocked.
+  ///
+  /// In fr, this message translates to:
+  /// **'Demande supprimée. Vous pourrez envoyer une nouvelle demande le {date}.'**
+  String prayerDeletedBlocked(String date);
+
+  /// No description provided for @prayerDeleteAnyway.
+  ///
+  /// In fr, this message translates to:
+  /// **'Supprimer quand même'**
+  String get prayerDeleteAnyway;
+
+  /// No description provided for @prayerDeleteWarningTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Des intercesseurs prient pour vous'**
+  String get prayerDeleteWarningTitle;
+
+  /// No description provided for @interPrayingCount.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count}/{max} intercesseurs prient pour vous'**
+  String interPrayingCount(int count, int max);
+
+  /// No description provided for @interPrayingCountNoMax.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =1{1 intercesseur prie pour vous} other{{count} intercesseurs prient pour vous}}'**
+  String interPrayingCountNoMax(int count);
+
+  /// No description provided for @interAttendance.
+  ///
+  /// In fr, this message translates to:
+  /// **'{prayed} prières sur {planned} prévues'**
+  String interAttendance(int prayed, int planned);
+
+  /// No description provided for @interAttendanceRate.
+  ///
+  /// In fr, this message translates to:
+  /// **'{prayed} prières sur {planned} prévues ({rate} %)'**
+  String interAttendanceRate(int prayed, int planned, int rate);
+
+  /// No description provided for @interAttendanceMissed.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =1{1 manquée} other{{count} manquées}}'**
+  String interAttendanceMissed(int count);
+
+  /// No description provided for @interAttendanceNone.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pas encore de créneau échu.'**
+  String get interAttendanceNone;
+
+  /// No description provided for @interAttendanceShow.
+  ///
+  /// In fr, this message translates to:
+  /// **'Voir le détail jour par jour'**
+  String get interAttendanceShow;
+
+  /// No description provided for @interAttendanceHide.
+  ///
+  /// In fr, this message translates to:
+  /// **'Masquer le détail'**
+  String get interAttendanceHide;
+
+  /// No description provided for @interSlotPrayed.
+  ///
+  /// In fr, this message translates to:
+  /// **'Prié'**
+  String get interSlotPrayed;
+
+  /// No description provided for @interSlotMissed.
+  ///
+  /// In fr, this message translates to:
+  /// **'Manqué'**
+  String get interSlotMissed;
+
+  /// No description provided for @interSlotUpcoming.
+  ///
+  /// In fr, this message translates to:
+  /// **'À venir'**
+  String get interSlotUpcoming;
+
+  /// No description provided for @interAttendancePct.
+  ///
+  /// In fr, this message translates to:
+  /// **'{rate} % d’assiduité'**
+  String interAttendancePct(int rate);
+
+  /// No description provided for @interPrayedSlot.
+  ///
+  /// In fr, this message translates to:
+  /// **'J’ai prié'**
+  String get interPrayedSlot;
+
+  /// No description provided for @interRequestRemoved.
+  ///
+  /// In fr, this message translates to:
+  /// **'Sujet retiré par le fidèle'**
+  String get interRequestRemoved;
+
+  /// No description provided for @interEndAnswered.
+  ///
+  /// In fr, this message translates to:
+  /// **'Prière exaucée'**
+  String get interEndAnswered;
+
+  /// No description provided for @interEndClosed.
+  ///
+  /// In fr, this message translates to:
+  /// **'Demande close'**
+  String get interEndClosed;
+
+  /// No description provided for @interEndDeleted.
+  ///
+  /// In fr, this message translates to:
+  /// **'Demande supprimée par le fidèle'**
+  String get interEndDeleted;
+
+  /// No description provided for @interEndExpired.
+  ///
+  /// In fr, this message translates to:
+  /// **'Période terminée'**
+  String get interEndExpired;
+
+  /// No description provided for @interEndWithdrawn.
+  ///
+  /// In fr, this message translates to:
+  /// **'Engagement retiré'**
+  String get interEndWithdrawn;
+
+  /// No description provided for @interEndSuspended.
+  ///
+  /// In fr, this message translates to:
+  /// **'Intercession suspendue'**
+  String get interEndSuspended;
+
+  /// No description provided for @interSlotOpensSoon.
+  ///
+  /// In fr, this message translates to:
+  /// **'À venir · ouvre 30 min avant {time}'**
+  String interSlotOpensSoon(String time);
 }
 
 class _AppLocalizationsDelegate

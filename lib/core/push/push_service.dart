@@ -53,6 +53,14 @@ String? pushLocation(String? route) {
     case 'lives' || 'live':
       final i = id();
       return i == null ? null : '/live/$i';
+    // eclesify://app/prayer/requests/<id> : le détail de ma demande de prière
+    case 'prayer' when seg.length == 3 && seg[1] == 'requests':
+      return _safeId.hasMatch(seg[2]) ? '/prayers/${Uri.encodeComponent(seg[2])}' : null;
+    // eclesify://app/intercession/commitments[/<id>] : mes engagements ; …/profile : l'espace intercesseur
+    case 'intercession' when seg.length == 1 || (seg.length == 2 && seg[1] == 'profile'):
+      return '/intercession';
+    case 'intercession' when seg[1] == 'commitments' && (seg.length == 2 || (seg.length == 3 && _safeId.hasMatch(seg[2]))):
+      return '/intercession/commitments';
     case 'prayer' || 'prayer-wall':
       return '/prayer-wall';
     case 'prayers':

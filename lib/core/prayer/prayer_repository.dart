@@ -42,7 +42,18 @@ class PrayerRepository {
   Future<PrayerRequest> close(String id) async =>
       PrayerRequest.fromJson(await api.post<Map<String, dynamic>>('/me/prayer-requests/$id/close'));
 
-  Future<void> delete(String id) => api.delete<dynamic>('/me/prayer-requests/$id');
+  /// Supprime une demande ; renvoie la date jusqu'à laquelle l'envoi est bloqué (sanction), s'il y en a une.
+  /// Des intercesseurs engagés : 409 INTERCESSORS_ACTIVE tant que [confirm] n'est pas vrai.
+  Future<DateTime?> delete(String id, {bool confirm = false}) async {
+    final data = await api.delete<dynamic>('/me/prayer-requests/$id${confirm ? '?confirm=true' : ''}');
+    return data is Map ? DateTime.tryParse('${data['blockedUntil'] ?? ''}')?.toLocal() : null;
+  }
+
+  /// Fin de la sanction qui bloque l'envoi de demandes (null : aucune).
+  Future<DateTime?> blockedUntil() async {
+    final data = await api.get<Map<String, dynamic>>('/me/prayer-requests/eligibility');
+    return DateTime.tryParse('${data['blockedUntil'] ?? ''}')?.toLocal();
+  }
 
   Future<CursorPage<WallPost>> wall({String? organizationId, String? cursor, int limit = 20}) async {
     final data = await api.get<Map<String, dynamic>>('/prayer-wall',

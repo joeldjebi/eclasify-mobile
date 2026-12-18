@@ -389,7 +389,8 @@ void main() {
     testWidgets('aucune église suivie : on propose d’en trouver une', (tester) async {
       final repo = FakePrayerRepository();
       await _pump(tester, location: '/prayer/new', repo: repo, me: _awa);
-      expect(find.text('Suivez une église pour lui adresser une demande de prière.'), findsOneWidget);
+      expect(find.byKey(const ValueKey('no-church-note')), findsOneWidget);
+      expect(find.textContaining('votre demande sera adressée aux intercesseurs'), findsOneWidget);
       await tester.tap(find.text('Trouver une église'));
       await _settle(tester);
       expect(find.text('EXPLORER'), findsOneWidget);

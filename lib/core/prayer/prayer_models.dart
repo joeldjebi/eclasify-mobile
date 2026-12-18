@@ -5,6 +5,7 @@
 // il n'existe qu'en mémoire, dans « Mes demandes » (et sa version publique sur le mur).
 
 import '../i18n/i18n.dart';
+import 'intercession_models.dart';
 
 const prayerTextMax = 500;
 const prayerTextMin = 3;
@@ -151,8 +152,14 @@ class PrayerRequest {
     this.closedAt,
     this.createdAt,
     this.wallPost,
+    this.toIntercessors = false,
+    this.intercessors = const [],
+    this.committedCount = 0,
+    this.maxIntercessors = 0,
   });
   final String id;
+
+  /// Église destinataire ; sans identifiant si la demande n'est adressée qu'aux intercesseurs.
   final PrayerChurch church;
   final PrayerNeed? need;
   final String text;
@@ -167,6 +174,16 @@ class PrayerRequest {
   final DateTime? closedAt;
   final DateTime? createdAt;
   final PrayerWallLink? wallPost;
+
+  /// Soumise aux intercesseurs (et ceux qui prient pour elle).
+  final bool toIntercessors;
+  final List<PrayerIntercessor> intercessors;
+
+  /// Intercesseurs engagés / maximum autorisé.
+  final int committedCount;
+  final int maxIntercessors;
+
+  bool get hasChurch => church.id.isNotEmpty;
 
   PrayerRequest copyWith({PrayerStatus? status, int? prayedCount, DateTime? lastPrayedAt, PrayerWallLink? wallPost, bool dropWallPost = false}) =>
       PrayerRequest(
@@ -185,6 +202,10 @@ class PrayerRequest {
         closedAt: closedAt,
         createdAt: createdAt,
         wallPost: dropWallPost ? null : (wallPost ?? this.wallPost),
+        toIntercessors: toIntercessors,
+        intercessors: intercessors,
+        committedCount: committedCount,
+        maxIntercessors: maxIntercessors,
       );
 
   factory PrayerRequest.fromJson(Map<String, dynamic> j) {
@@ -207,6 +228,13 @@ class PrayerRequest {
       closedAt: _date(j['closedAt']),
       createdAt: _date(j['createdAt']),
       wallPost: wall is Map ? PrayerWallLink.fromJson(Map<String, dynamic>.from(wall)) : null,
+      toIntercessors: j['toIntercessors'] == true,
+      intercessors: [
+        for (final i in (j['intercessors'] as List?) ?? const [])
+          if (i is Map) PrayerIntercessor.fromJson(Map<String, dynamic>.from(i)),
+      ],
+      committedCount: _int(j['committedCount'] ?? j['prayedCount']),
+      maxIntercessors: _int(j['maxIntercessors']),
     );
   }
 }
@@ -286,7 +314,7 @@ class HelpLine {
 /// Demande à envoyer.
 class PrayerDraft {
   const PrayerDraft({
-    required this.organizationId,
+    this.organizationId,
     this.needSlug,
     required this.text,
     this.visibility = PrayerVisibility.pastorOnly,
@@ -296,8 +324,12 @@ class PrayerDraft {
     this.shareOnWall = false,
     this.wallText,
     this.wallAnonymous,
+    this.toIntercessors = false,
+    this.intercessorConsent = false,
   });
-  final String organizationId;
+
+  /// Facultatif si la demande n'est adressée qu'aux intercesseurs.
+  final String? organizationId;
   final String? needSlug;
   final String text;
   final PrayerVisibility visibility;
@@ -307,9 +339,13 @@ class PrayerDraft {
   final bool shareOnWall;
   final String? wallText;
   final bool? wallAnonymous;
+  final bool toIntercessors;
+
+  /// Consentement du fidèle à ce que des intercesseurs lisent le texte complet.
+  final bool intercessorConsent;
 
   Map<String, dynamic> toJson() => {
-        'organizationId': organizationId,
+        'organizationId': ?organizationId,
         'needSlug': needSlug,
         'text': text.trim(),
         'visibility': visibility.api,
@@ -320,13 +356,16 @@ class PrayerDraft {
         'shareOnWall': shareOnWall,
         if (shareOnWall) 'wallText': (wallText ?? '').trim(),
         if (shareOnWall) 'wallAnonymous': wallAnonymous ?? anonymous,
+        'toIntercessors': toIntercessors,
+        if (toIntercessors) 'intercessorConsent': intercessorConsent,
       };
 }
 
 /// Réponse à l'envoi d'une demande.
 class PrayerSubmitResult {
-  const PrayerSubmitResult({required this.id, this.wallPostId, this.distress = false, this.helpLines = const []});
+  const PrayerSubmitResult({required this.id, this.wallPostId, this.distress = false, this.helpLines = const [], this.toIntercessors = false});
   final String id;
+  final bool toIntercessors;
   final String? wallPostId;
 
   /// Le texte évoque une grande détresse : l'app affiche un message d'aide.
@@ -339,6 +378,7 @@ class PrayerSubmitResult {
       id: (j['id'] as String?) ?? '',
       wallPostId: wall is Map ? wall['id'] as String? : null,
       distress: j['distress'] == true,
+      toIntercessors: j['toIntercessors'] == true,
       helpLines: [
         for (final l in (j['helpLines'] as List?) ?? const [])
           if (l is Map && (l['phone'] as String?)?.trim().isNotEmpty == true) HelpLine.fromJson(Map<String, dynamic>.from(l)),

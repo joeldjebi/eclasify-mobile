@@ -1,17 +1,21 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:intl/intl.dart';
 
 import '../../ui/spinner.dart';
+import '../../core/api/api_client.dart';
 import '../../core/api/friendly_errors.dart';
 import '../../core/auth/auth_controller.dart';
 import '../../core/i18n/i18n.dart';
+import '../../core/prayer/intercession_models.dart';
 import '../../core/prayer/prayer_models.dart';
 import '../../core/prayer/prayer_repository.dart';
 import '../../core/prayer/prayer_state.dart';
 import '../../ui/page.dart';
 import '../../ui/tokens.dart';
 import '../../ui/widgets.dart';
+import 'intercession_widgets.dart';
 import 'prayer_form_screen.dart';
 import 'prayer_widgets.dart';
 
@@ -36,6 +40,7 @@ class MyPrayersScreen extends ConsumerWidget {
         ),
         const SizedBox(height: 4),
         Text(l10n.prayerMineLead, style: AppText.subheadline.tint(context.colors.secondaryLabel).copyWith(height: 1.4)),
+        if (me != null) const IntercessorSpaceLink(),
       ]),
     );
 
@@ -104,7 +109,9 @@ class MyPrayersScreen extends ConsumerWidget {
 }
 
 /// Texte « Portée en prière 3 fois » (et dernière prière).
-String prayedSummary(BuildContext context, PrayerRequest r) => r.prayedCount == 0 || r.lastPrayedAt == null
+String prayedSummary(BuildContext context, PrayerRequest r) => r.toIntercessors && r.committedCount > 0
+    ? (r.maxIntercessors > 0 ? context.l10n.interPrayingCount(r.committedCount, r.maxIntercessors) : context.l10n.interPrayingCountNoMax(r.committedCount))
+    : r.prayedCount == 0 || r.lastPrayedAt == null
     ? context.l10n.prayerPrayedTimes(r.prayedCount)
     : '${context.l10n.prayerPrayedTimes(r.prayedCount)} · ${prayerDate(context, r.lastPrayedAt!)}';
 
@@ -118,7 +125,7 @@ class _RequestCard extends StatelessWidget {
     final l10n = context.l10n;
     final r = request;
     final date = r.createdAt == null ? null : prayerDate(context, r.createdAt!);
-    final meta = [r.church.name, ?date].join(' · ');
+    final meta = [destinationLabel(l10n, r), ?date].join(' · ');
     return Semantics(
       button: true,
       label: '${r.status.label}. $meta. ${prayedSummary(context, r)}',
@@ -172,6 +179,18 @@ class PrayerDetailScreen extends ConsumerStatefulWidget {
 class _PrayerDetailScreenState extends ConsumerState<PrayerDetailScreen> {
   bool _busy = false;
 
+  @override
+  void initState() {
+    super.initState();
+    // Ouverte depuis une notification : on relit la demande pour voir les intercesseurs à jour
+    Future.microtask(() async {
+      try {
+        final fresh = await ref.read(prayerRepositoryProvider).one(widget.id);
+        if (mounted) ref.read(myPrayersProvider.notifier).upsert(fresh);
+      } catch (_) {}
+    });
+  }
+
   Future<void> _run(Future<void> Function() action, {String? done}) async {
     if (_busy) return;
     setState(() => _busy = true);
@@ -200,13 +219,35 @@ class _PrayerDetailScreenState extends ConsumerState<PrayerDetailScreen> {
       ),
     );
     if (yes != true || !mounted) return;
-    final done = l10n.prayerDeleted;
     final router = GoRouter.of(context);
     final notifier = ref.read(myPrayersProvider.notifier);
+    final overlay = Overlay.maybeOf(context, rootOverlay: true);
+    final locale = context.intlLocale;
     await _run(() async {
-      await notifier.delete(widget.id);
+      DateTime? blocked;
+      try {
+        blocked = await notifier.delete(widget.id);
+      } on ApiException catch (e) {
+        // Des intercesseurs prient : l'avertissement de l'API, puis « Supprimer quand même »
+        if (e.status != 409 || e.body?['errorCode'] != 'INTERCESSORS_ACTIVE' || !mounted) rethrow;
+        final really = await showCupertinoDialog<bool>(
+          context: context,
+          builder: (d) => CupertinoAlertDialog(
+            title: Text(l10n.prayerDeleteWarningTitle),
+            content: Text(e.message),
+            actions: [
+              CupertinoDialogAction(onPressed: () => Navigator.pop(d, false), child: Text(l10n.commonCancel)),
+              CupertinoDialogAction(isDestructiveAction: true, onPressed: () => Navigator.pop(d, true), child: Text(l10n.prayerDeleteAnyway)),
+            ],
+          ),
+        );
+        if (really != true || !mounted) return;
+        blocked = await notifier.delete(widget.id, confirm: true);
+      }
+      final message = blocked == null ? l10n.prayerDeleted : l10n.prayerDeletedBlocked(DateFormat.yMMMMd(locale).format(blocked));
       if (router.canPop()) router.pop();
-    }, done: done);
+      showBanner(null, message, kind: BannerKind.success, overlay: overlay);
+    });
   }
 
   Future<void> _removeWallPost(PrayerWallLink post) async {
@@ -265,9 +306,9 @@ class _PrayerDetailScreenState extends ConsumerState<PrayerDetailScreen> {
     final date = r.createdAt == null ? null : prayerDate(context, r.createdAt!);
     final channel = r.contactChannel == PrayerChannel.whatsapp ? l10n.prayerChannelWhatsapp : l10n.prayerChannelCall;
     final facts = [
-      (CupertinoIcons.building_2_fill, [r.church.name, ?date].join(' · ')),
+      (r.hasChurch ? CupertinoIcons.building_2_fill : CupertinoIcons.person_2_fill, [destinationLabel(l10n, r), ?date].join(' · ')),
       if (r.need != null) (CupertinoIcons.tag_fill, r.need!.label),
-      (CupertinoIcons.lock_fill, r.visibility == PrayerVisibility.prayerTeam ? l10n.prayerVisibilityTeam : l10n.prayerVisibilityPastor),
+      if (r.hasChurch) (CupertinoIcons.lock_fill, r.visibility == PrayerVisibility.prayerTeam ? l10n.prayerVisibilityTeam : l10n.prayerVisibilityPastor),
       if (r.anonymous) (CupertinoIcons.eye_slash_fill, l10n.prayerAnonymousName),
       if (r.contactMe) (CupertinoIcons.phone_fill, l10n.prayerContactLine(channel)),
     ];
@@ -305,6 +346,10 @@ class _PrayerDetailScreenState extends ConsumerState<PrayerDetailScreen> {
             Expanded(child: Text(prayedSummary(context, r), key: const ValueKey('prayer-detail-prayed'), style: AppText.footnoteEmphasized.tint(c.accentText))),
           ]),
         ),
+        if (r.toIntercessors) ...[
+          const SizedBox(height: 10),
+          _IntercessorsSection(intercessors: r.intercessors),
+        ],
         if (wall != null) ...[
           const SizedBox(height: 10),
           Container(
@@ -364,5 +409,38 @@ class _PrayerDetailScreenState extends ConsumerState<PrayerDetailScreen> {
         Text(l10n.prayerRetention, textAlign: TextAlign.center, style: AppText.caption1.tint(c.tertiaryLabel)),
       ]),
     );
+  }
+}
+
+
+/// « Mon église », « Intercesseurs » ou « Mon église + intercesseurs ».
+String destinationLabel(AppLocalizations l10n, PrayerRequest r) {
+  if (!r.hasChurch) return l10n.prayerMineToIntercessors;
+  return r.toIntercessors ? l10n.prayerMineChurchAndIntercessors(r.church.name) : r.church.name;
+}
+
+/// « Ils prient pour vous » : les intercesseurs engagés sur ma demande.
+class _IntercessorsSection extends StatelessWidget {
+  const _IntercessorsSection({required this.intercessors});
+  final List<PrayerIntercessor> intercessors;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    final l10n = context.l10n;
+    return Column(key: const ValueKey('prayer-detail-intercessors'), crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      Padding(
+        padding: const EdgeInsets.only(bottom: 8, top: 4),
+        child: Semantics(header: true, child: Text(l10n.interYoursTitle, style: AppText.headline)),
+      ),
+      if (intercessors.isEmpty)
+        Container(
+          padding: const EdgeInsets.all(14),
+          decoration: ShapeDecoration(color: c.secondaryBackground, shape: AppRadius.shape(AppRadius.lg)),
+          child: Text(l10n.interYoursEmpty, key: const ValueKey('intercessors-empty'), style: AppText.subheadline.tint(c.secondaryLabel).copyWith(height: 1.4)),
+        )
+      else
+        for (final i in intercessors) Padding(padding: const EdgeInsets.only(bottom: 10), child: PrayerIntercessorCard(intercessor: i)),
+    ]);
   }
 }

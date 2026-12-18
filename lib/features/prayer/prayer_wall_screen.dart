@@ -13,6 +13,7 @@ import '../../ui/tokens.dart';
 import '../../ui/motion.dart';
 import '../../ui/widgets.dart';
 import '../common/sheets.dart';
+import 'intercession_widgets.dart';
 import 'prayer_form_screen.dart';
 import 'prayer_widgets.dart';
 
@@ -48,6 +49,7 @@ class PrayerWallScreen extends ConsumerWidget {
         ),
         const SizedBox(height: 4),
         Text(l10n.prayerWallLead, style: AppText.subheadline.tint(c.secondaryLabel).copyWith(height: 1.4)),
+        if (me != null) const IntercessorSpaceLink(),
       ]),
     );
 

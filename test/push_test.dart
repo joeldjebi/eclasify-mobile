@@ -99,6 +99,18 @@ void main() {
     expect(pushLocation('eclesify://app/home'), '/home');
     expect(pushLocation('eclesify://app/live/l1'), '/live/l1');
     expect(pushLocation('eclesify://teachings/t9'), '/t/t9');
+    // Intercesseurs
+    expect(pushLocation('eclesify://app/prayer/requests/r1'), '/prayers/r1');
+    expect(pushLocation('/prayer/requests/r1'), '/prayers/r1');
+    expect(pushLocation('eclesify://app/prayer/requests/../x'), '/prayer-wall'); // normalisé en /prayer/x
+    expect(pushLocation('eclesify://app/prayer/requests/a b'), isNull);
+    expect(pushLocation('eclesify://app/intercession/commitments'), '/intercession/commitments');
+    expect(pushLocation('eclesify://app/intercession/commitments/c9'), '/intercession/commitments');
+    expect(pushLocation('eclesify://app/intercession/profile'), '/intercession');
+    expect(pushLocation('eclesify://app/intercession'), '/intercession');
+    expect(pushLocation('eclesify://app/intercession/inconnu'), isNull);
+    expect(pushLocation('eclesify://app/intercession/commitments/../x'), isNull);
+    expect(pushLocation('eclesify://app/prayer-wall'), '/prayer-wall');
     expect(pushLocation('https://evil.example/x'), isNull);
     expect(pushLocation('/teachings/../../x'), isNull);
     expect(pushLocation('/inconnu'), isNull);

@@ -15,6 +15,7 @@ import 'features/auth/recover_screen.dart';
 import 'features/explore/explore_screen.dart';
 import 'features/explore/search_screen.dart';
 import 'features/explore/theme_screen.dart';
+import 'features/prayer/intercessor_screen.dart';
 import 'features/prayer/my_prayers_screen.dart';
 import 'features/prayer/prayer_form_screen.dart';
 import 'features/prayer/prayer_wall_screen.dart';
@@ -261,6 +262,15 @@ final routerProvider = Provider<GoRouter>((ref) {
         routes: [GoRoute(path: ':id', parentNavigatorKey: _rootKey, builder: (_, s) => PrayerDetailScreen(id: s.pathParameters['id']!))],
       ),
       GoRoute(path: '/prayer-wall', parentNavigatorKey: _rootKey, builder: (_, _) => const PrayerWallScreen()),
+      // Espace intercesseur (profil, sujets à porter, engagements)
+      GoRoute(
+        path: '/intercession',
+        parentNavigatorKey: _rootKey,
+        builder: (_, _) => const IntercessorScreen(),
+        routes: [
+          GoRoute(path: 'commitments', parentNavigatorKey: _rootKey, builder: (_, _) => const IntercessorScreen(initialTab: IntercessorTab.commitments)),
+        ],
+      ),
       GoRoute(path: '/login', parentNavigatorKey: _rootKey, pageBuilder: (_, s) => _sheetPage(s, const LoginScreen())),
       GoRoute(
         path: '/login-help',

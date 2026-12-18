@@ -110,6 +110,14 @@ class ProfileScreen extends ConsumerWidget {
                 title: l10n.prayerProfileMine,
                 onTap: () => context.push('/prayers'),
               ),
+            if (me != null)
+              InsetRow(
+                key: const Key('profile.intercessor'),
+                icon: CupertinoIcons.person_2_fill,
+                iconColor: AppColors.indigo,
+                title: l10n.interSpaceLink,
+                onTap: () => context.push('/intercession'),
+              ),
             InsetRow(
               key: const Key('profile.prayerWall'),
               icon: CupertinoIcons.square_grid_2x2_fill,

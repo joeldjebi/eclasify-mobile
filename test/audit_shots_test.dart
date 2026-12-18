@@ -14,6 +14,9 @@ import 'package:eclesify/core/auth/auth_controller.dart';
 import 'package:eclesify/core/i18n/i18n.dart';
 import 'package:eclesify/core/player/player_controller.dart';
 import 'package:eclesify/core/player/video_controller.dart';
+import 'package:eclesify/core/prayer/intercession_models.dart';
+import 'package:eclesify/core/prayer/intercession_repository.dart';
+import 'package:eclesify/features/prayer/intercessor_screen.dart';
 import 'package:eclesify/core/prayer/prayer_models.dart';
 import 'package:eclesify/core/prayer/prayer_repository.dart';
 import 'package:eclesify/core/storage/local_store.dart';
@@ -66,6 +69,7 @@ import 'package:video_player/video_player.dart';
 import 'fake_comments.dart';
 import 'fake_impact.dart';
 import 'fake_lives.dart';
+import 'fake_intercession.dart';
 import 'fake_prayer.dart';
 
 // Captures d'audit du design (clair et sombre, polices chargées) :
@@ -198,6 +202,7 @@ class _Cfg {
     this.empty = false,
     this.fail = false,
     this.prayer,
+    this.inter,
     this.history = true,
     this.psp = false,
   });
@@ -207,6 +212,7 @@ class _Cfg {
   final bool empty;
   final bool fail;
   final FakePrayerRepository? prayer;
+  final FakeIntercessionRepository? inter;
   final bool history;
 
   /// FineoPay PSP : moyens de paiement dans le devis (le dernier utilisé, MTN, est présélectionné)
@@ -287,6 +293,7 @@ Future<ProviderContainer> _pump(WidgetTester tester, Widget Function() home, Bri
     playerProvider.overrideWith(() => _FakePlayer(cfg.now ?? const NowPlaying())),
     videoProvider.overrideWith(() => _FakeVideo(cfg.session ?? const VideoSession())),
     if (cfg.prayer != null) prayerRepositoryProvider.overrideWithValue(cfg.prayer!),
+    if (cfg.inter != null) intercessionRepositoryProvider.overrideWithValue(cfg.inter!),
   ]);
   addTearDown(container.dispose);
   final router = GoRouter(
@@ -473,6 +480,52 @@ void main() {
   );
   shoot('priere_formulaire', () => const PrayerFormScreen(), cfg: _Cfg(me: _awa, prayer: prayer));
   shoot('priere_mes_demandes', () => const MyPrayersScreen(), cfg: _Cfg(me: _awa, prayer: prayer));
+  // Intercesseurs : formulaire (consentement), mes demandes avec « Ils prient pour vous », espace intercesseur
+  final withInter = PrayerRequest(
+    id: 'ri',
+    church: const PrayerChurch(id: '', name: ''),
+    text: 'Je confie la guérison de ma mère, hospitalisée depuis une semaine. Que la paix de Dieu nous garde.',
+    toIntercessors: true,
+    committedCount: 2,
+    maxIntercessors: 3,
+    createdAt: DateTime.now().subtract(const Duration(days: 1)),
+    intercessors: const [
+      PrayerIntercessor(
+          id: 'i1', displayName: 'Paul Kouassi', churchName: 'Église Source de Vie', mode: CommitMode.daily, days: 7, times: ['05:00', '21:00'], note: 'Je prie avec foi pour votre maman.', checkIns: 3,
+          attendance: Attendance(planned: 12, due: 12, prayed: 9, missed: 3, rate: 75)),
+      PrayerIntercessor(id: 'i2', displayName: 'Ruth Amani', mode: CommitMode.once, times: ['20:00'], inactive: true, status: CommitStatus.completed, endReason: 'ANSWERED', checkIns: 1),
+    ],
+  );
+  final interPrayer = FakePrayerRepository(churchList: _churches, needList: _needs, mine: [withInter]);
+  const subject = IntercessionSubject(
+    id: 's1',
+    text: 'Je confie la guérison de ma mère, hospitalisée depuis une semaine. Que la paix de Dieu nous garde.',
+    need: PrayerNeed(slug: 'sante', label: 'Santé'),
+    displayName: 'Marie',
+    committedCount: 1,
+    maxIntercessors: 3,
+  );
+  const fullSubject = IntercessionSubject(id: 's2', text: 'Un emploi pour mon frère.', displayName: 'Un fidèle', committedCount: 3, maxIntercessors: 3, full: true);
+  final inter = FakeIntercessionRepository(
+    me: const Intercessor(id: 'ic', displayName: 'Sœur Marie', status: IntercessorStatus.verified, stats: IntercessorStats(activeCommitments: 1, checkIns: 4, attendanceRate: 75)),
+    subjectPages: [
+      [subject, fullSubject],
+    ],
+    commitments: [
+      IntercessionCommitment(id: 'c1', subject: subject, mode: CommitMode.daily, days: 7, times: const ['05:00', '12:00', '21:00'], checkInsCount: 2,
+          attendance: const Attendance(planned: 21, due: 4, prayed: 3, missed: 1, rate: 75),
+          todaySlots: const [PrayerSlot(time: '05:00', state: SlotState.prayed), PrayerSlot(time: '12:00', state: SlotState.missed), PrayerSlot(time: '18:00', open: true), PrayerSlot(time: '21:00')]),
+    ],
+  );
+  shoot('priere_formulaire_intercesseurs', () => const PrayerFormScreen(), cfg: _Cfg(me: _awa, prayer: interPrayer), after: (t, c) async {
+    await t.tap(find.text('Les deux'));
+    await t.pump(const Duration(milliseconds: 400));
+    await t.tap(find.byKey(const ValueKey('consent-intercessors')));
+    await t.pump(const Duration(milliseconds: 400));
+  });
+  shoot('priere_detail_intercesseurs', () => const PrayerDetailScreen(id: 'ri'), cfg: _Cfg(me: _awa, prayer: interPrayer, inter: inter));
+  shoot('intercesseur_sujets', () => const IntercessorScreen(), cfg: _Cfg(me: _awa, prayer: interPrayer, inter: inter));
+  shoot('intercesseur_engagements', () => const IntercessorScreen(initialTab: IntercessorTab.commitments), cfg: _Cfg(me: _awa, prayer: interPrayer, inter: inter));
   shoot('priere_mur', () => const PrayerWallScreen(), cfg: _Cfg(me: _awa, prayer: prayer));
   // FineoPay PSP : choix du moyen de paiement (semence, produit) et instructions sans page de paiement
   Future<void> quotes(WidgetTester t, ProviderContainer c) async {

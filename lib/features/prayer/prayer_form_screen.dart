@@ -16,6 +16,9 @@ import '../../ui/tokens.dart';
 import '../../ui/widgets.dart';
 import 'prayer_widgets.dart';
 
+/// À qui adresser la demande.
+enum PrayerDest { church, intercessors, both }
+
 /// Demander la prière : un seul écran (feuille plein écran), sobre et rassurant. Le texte saisi
 /// n'est ni enregistré sur le téléphone ni journalisé ; il n'est envoyé qu'à l'église choisie.
 /// Après l'envoi : un écran de confirmation (avec un message d'aide si `distress`).
@@ -33,6 +36,9 @@ class _PrayerFormScreenState extends ConsumerState<PrayerFormScreen> {
   final _text = TextEditingController();
   final _wallText = TextEditingController();
   String? _churchId;
+  PrayerDest _dest = PrayerDest.church;
+  bool _consent = false;
+  DateTime? _blockedUntil;
   String? _needSlug;
   PrayerVisibility _visibility = PrayerVisibility.pastorOnly;
   bool _anonymous = false;
@@ -43,7 +49,7 @@ class _PrayerFormScreenState extends ConsumerState<PrayerFormScreen> {
   bool _wallAnonymous = false;
   bool _sending = false;
   String? _error;
-  ({PrayerSubmitResult result, String church})? _sent;
+  ({PrayerSubmitResult result, String? church})? _sent;
 
   @override
   void initState() {
@@ -72,13 +78,17 @@ class _PrayerFormScreenState extends ConsumerState<PrayerFormScreen> {
     return '${cut.trimRight()}…';
   }
 
+  bool get _toChurch => _dest != PrayerDest.intercessors;
+  bool get _toIntercessors => _dest != PrayerDest.church;
+
   bool get _effectiveWallAnonymous => _anonymous || _wallAnonymous;
 
   String? _validate(List<PrayerChurch> churches) {
     final l10n = context.l10n;
-    if (_churchId == null || !churches.any((c) => c.id == _churchId)) return l10n.prayerErrChurchRequired;
+    if (_toChurch && (_churchId == null || !churches.any((c) => c.id == _churchId))) return l10n.prayerErrChurchRequired;
     if (_text.text.trim().length < prayerTextMin) return l10n.prayerErrTextRequired;
-    if (_shareOnWall && _wallText.text.trim().isEmpty) return l10n.prayerErrWallRequired;
+    if (_toIntercessors && !_consent) return l10n.prayerErrConsent;
+    if (_toChurch && _shareOnWall && _wallText.text.trim().isEmpty) return l10n.prayerErrWallRequired;
     return null;
   }
 
@@ -90,23 +100,26 @@ class _PrayerFormScreenState extends ConsumerState<PrayerFormScreen> {
       Haptics.light();
       return;
     }
-    final church = churches.firstWhere((c) => c.id == _churchId);
+    final church = _toChurch ? churches.firstWhere((c) => c.id == _churchId) : null;
+    final toChurch = _toChurch;
     setState(() {
       _sending = true;
       _error = null;
     });
     try {
       final result = await ref.read(prayerRepositoryProvider).submit(PrayerDraft(
-            organizationId: church.id,
+            organizationId: church?.id,
             needSlug: _needSlug,
             text: _text.text,
             visibility: _visibility,
             anonymous: _anonymous,
-            contactMe: _contactMe && !_anonymous,
+            contactMe: toChurch && _contactMe && !_anonymous,
             contactChannel: _channel,
-            shareOnWall: _shareOnWall,
+            shareOnWall: toChurch && _shareOnWall,
             wallText: _wallText.text,
             wallAnonymous: _effectiveWallAnonymous,
+            toIntercessors: _toIntercessors,
+            intercessorConsent: _toIntercessors && _consent,
           ));
       if (!mounted) return;
       // Le texte n'a plus de raison de rester en mémoire
@@ -116,12 +129,17 @@ class _PrayerFormScreenState extends ConsumerState<PrayerFormScreen> {
       Haptics.medium();
       setState(() {
         _sending = false;
-        _sent = (result: result, church: church.name);
+        _sent = (result: result, church: church?.name);
       });
     } catch (e) {
       if (!mounted) return;
       final limited = e is ApiException && e.status == 429;
+      // Sanction après une suppression : le formulaire se désactive avec la date
+      final blocked = e is ApiException && e.status == 403 && e.body?['errorCode'] == 'PRAYER_BLOCKED'
+          ? DateTime.tryParse('${e.body?['blockedUntil'] ?? ''}')?.toLocal()
+          : null;
       setState(() {
+        if (blocked != null) _blockedUntil = blocked;
         _sending = false;
         _error = limited ? context.l10n.prayerErrDailyLimit : friendlyMessage(e);
       });
@@ -206,7 +224,7 @@ class _GuestView extends StatelessWidget {
 /// Confirmation chaleureuse après l'envoi.
 class _SentView extends StatelessWidget {
   const _SentView({required this.sent});
-  final ({PrayerSubmitResult result, String church}) sent;
+  final ({PrayerSubmitResult result, String? church}) sent;
 
   @override
   Widget build(BuildContext context) {
@@ -226,7 +244,12 @@ class _SentView extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 18),
-        Text(l10n.prayerSentText(sent.church), textAlign: TextAlign.center, style: AppText.body.copyWith(height: 1.45)),
+        Text(
+            sent.church == null
+                ? l10n.prayerSentTextInter
+                : (result.toIntercessors ? l10n.prayerSentTextBoth(sent.church!) : l10n.prayerSentText(sent.church!)),
+            key: const ValueKey('sent-text'),
+            textAlign: TextAlign.center, style: AppText.body.copyWith(height: 1.45)),
         if (result.wallPostId != null) ...[
           const SizedBox(height: 10),
           Text(l10n.prayerSentWallPending,
@@ -277,7 +300,7 @@ class _FormBody extends ConsumerWidget {
     return churches.when(
       loading: () => const _FormSkeleton(),
       error: (e, _) => ErrorView(error: e, onRetry: () => ref.invalidate(prayerChurchesProvider)),
-      data: (list) => list.isEmpty ? const _NoChurch() : _Form(state: state, churches: list),
+      data: (list) => _Form(state: state, churches: list),
     );
   }
 }
@@ -304,27 +327,31 @@ class _FormSkeleton extends StatelessWidget {
       );
 }
 
-/// Aucune église suivie : on invite à en trouver une.
-class _NoChurch extends StatelessWidget {
-  const _NoChurch();
+/// Aucune église suivie : la demande ira aux intercesseurs ; on propose de trouver une église.
+class _NoChurchNote extends StatelessWidget {
+  const _NoChurchNote();
 
   @override
   Widget build(BuildContext context) {
+    final c = context.colors;
     final l10n = context.l10n;
-    return Center(
-      child: SingleChildScrollView(
-        child: EmptyState(
-          icon: CupertinoIcons.building_2_fill,
-          title: l10n.prayerChurch,
-          message: l10n.prayerNoChurch,
-          action: l10n.prayerFindChurch,
-          onAction: () {
+    return Container(
+      key: const ValueKey('no-church-note'),
+      padding: const EdgeInsets.all(14),
+      decoration: ShapeDecoration(color: c.secondaryBackground, shape: AppRadius.shape(AppRadius.md)),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Text(l10n.prayerNoChurchInter, style: AppText.subheadline.tint(c.secondaryLabel).copyWith(height: 1.4)),
+        CupertinoButton(
+          padding: EdgeInsets.zero,
+          minimumSize: const Size(44, 44),
+          onPressed: () {
             final router = GoRouter.of(context);
             Navigator.of(context).maybePop();
             router.go('/explore');
           },
+          child: Text(l10n.prayerFindChurch, style: AppText.subheadlineEmphasized.tint(c.accentText)),
         ),
-      ),
+      ]),
     );
   }
 }
@@ -346,7 +373,9 @@ class _FormState extends ConsumerState<_Form> {
     super.initState();
     // Église par défaut : celle de la page d'où l'on vient, sinon la première
     final ids = widget.churches.map((c) => c.id);
-    s._churchId ??= ids.contains(s.widget.initialOrgId) ? s.widget.initialOrgId : widget.churches.first.id;
+    // Sans église suivie : seuls les intercesseurs peuvent recevoir la demande
+    if (widget.churches.isEmpty) s._dest = PrayerDest.intercessors;
+    s._churchId ??= ids.contains(s.widget.initialOrgId) ? s.widget.initialOrgId : widget.churches.firstOrNull?.id;
   }
 
   void _set(VoidCallback f) {
@@ -359,6 +388,9 @@ class _FormState extends ConsumerState<_Form> {
     final c = context.colors;
     final l10n = context.l10n;
     final needs = ref.watch(prayerNeedsProvider).value ?? const <PrayerNeed>[];
+    final toChurch = s._toChurch;
+    final blockedUntil = s._blockedUntil ?? ref.watch(prayerBlockedUntilProvider).value;
+    final blockedText = blockedUntil == null ? null : l10n.prayerBlockedUntil(prayerFullDate(context, blockedUntil));
     final who = s._visibility == PrayerVisibility.prayerTeam ? l10n.prayerWhoTeam : l10n.prayerWhoPastor;
     final anonymous = s._anonymous;
     final contactOn = s._contactMe && !anonymous;
@@ -396,7 +428,8 @@ class _FormState extends ConsumerState<_Form> {
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 4),
-              child: Text(l10n.prayerFormLead, style: AppText.callout.tint(c.secondaryLabel).copyWith(height: 1.45)),
+              child: Text(switch (s._dest) { PrayerDest.church => l10n.prayerFormLead, PrayerDest.intercessors => l10n.prayerFormLeadInter, PrayerDest.both => l10n.prayerFormLeadBoth },
+                  key: const ValueKey('prayer-lead'), style: AppText.callout.tint(c.secondaryLabel).copyWith(height: 1.45)),
             ),
             const SizedBox(height: 14),
             // Phrase de confiance, avec un cadenas
@@ -407,9 +440,38 @@ class _FormState extends ConsumerState<_Form> {
               child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Padding(padding: const EdgeInsets.only(top: 1), child: Icon(CupertinoIcons.lock_fill, size: 18, color: c.accentText)),
                 const SizedBox(width: 10),
-                Expanded(child: Text(l10n.prayerFormTrust(who), style: AppText.subheadline.copyWith(height: 1.4))),
+                Expanded(child: Text(switch (s._dest) { PrayerDest.church => l10n.prayerFormTrust(who), PrayerDest.intercessors => l10n.prayerFormTrustInter, PrayerDest.both => l10n.prayerFormTrustBoth(who) }, style: AppText.subheadline.copyWith(height: 1.4))),
               ]),
             ),
+            _Label(l10n.prayerDestTitle),
+            if (widget.churches.isEmpty)
+              const _NoChurchNote()
+            else
+              InsetGroup(margin: EdgeInsets.zero, children: [
+                choice(
+                  title: l10n.prayerDestChurch,
+                  subtitle: l10n.prayerDestChurchHint,
+                  selected: s._dest == PrayerDest.church,
+                  onTap: () => _set(() => s._dest = PrayerDest.church),
+                ),
+                choice(
+                  title: l10n.prayerDestInter,
+                  subtitle: l10n.prayerDestInterHint,
+                  selected: s._dest == PrayerDest.intercessors,
+                  onTap: () => _set(() {
+                    s._dest = PrayerDest.intercessors;
+                    s._contactMe = false;
+                    s._shareOnWall = false;
+                  }),
+                ),
+                choice(
+                  title: l10n.prayerDestBoth,
+                  subtitle: l10n.prayerDestBothHint,
+                  selected: s._dest == PrayerDest.both,
+                  onTap: () => _set(() => s._dest = PrayerDest.both),
+                ),
+              ]),
+            if (toChurch) ...[
             _Label(l10n.prayerChurch),
             InsetGroup(margin: EdgeInsets.zero, children: [
               for (final church in widget.churches)
@@ -420,6 +482,7 @@ class _FormState extends ConsumerState<_Form> {
                   onTap: widget.churches.length == 1 ? null : () => _set(() => s._churchId = church.id),
                 ),
             ]),
+            ],
             _Label(l10n.prayerSubject),
             Wrap(spacing: 8, runSpacing: 8, children: [
               for (final n in needs)
@@ -434,6 +497,30 @@ class _FormState extends ConsumerState<_Form> {
               maxLength: prayerTextMax,
               minLines: 5,
             ),
+            if (s._toIntercessors) ...[
+              const SizedBox(height: 14),
+              Semantics(
+                checked: s._consent,
+                child: Pressable(
+                  key: const ValueKey('consent-intercessors'),
+                  onTap: () {
+                    Haptics.selection();
+                    _set(() => s._consent = !s._consent);
+                  },
+                  child: Container(
+                    padding: const EdgeInsets.all(14),
+                    decoration: ShapeDecoration(color: c.secondaryBackground, shape: AppRadius.shape(AppRadius.md)),
+                    child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      Icon(s._consent ? CupertinoIcons.checkmark_square_fill : CupertinoIcons.square,
+                          key: ValueKey('consent-${s._consent}'), size: 24, color: s._consent ? c.accent : c.secondaryLabel),
+                      const SizedBox(width: 12),
+                      Expanded(child: Text(l10n.prayerConsent, style: AppText.subheadline.copyWith(height: 1.4))),
+                    ]),
+                  ),
+                ),
+              ),
+            ],
+            if (toChurch) ...[
             _Label(l10n.prayerVisibility),
             InsetGroup(margin: EdgeInsets.zero, children: [
               choice(
@@ -449,6 +536,7 @@ class _FormState extends ConsumerState<_Form> {
                 onTap: () => _set(() => s._visibility = PrayerVisibility.prayerTeam),
               ),
             ]),
+            ],
             const SizedBox(height: 22),
             InsetGroup(margin: EdgeInsets.zero, children: [
               toggle(
@@ -465,11 +553,11 @@ class _FormState extends ConsumerState<_Form> {
               toggle(
                 key: const ValueKey('switch-contact'),
                 title: l10n.prayerContactMe,
-                subtitle: anonymous ? l10n.prayerContactMeOff : l10n.prayerContactMeHint,
-                value: contactOn,
-                onChanged: anonymous ? null : (v) => _set(() => s._contactMe = v),
+                subtitle: !toChurch ? l10n.prayerNeedsChurchHint : (anonymous ? l10n.prayerContactMeOff : l10n.prayerContactMeHint),
+                value: contactOn && toChurch,
+                onChanged: anonymous || !toChurch ? null : (v) => _set(() => s._contactMe = v),
               ),
-              if (contactOn)
+              if (contactOn && toChurch)
                 Padding(
                   padding: const EdgeInsets.fromLTRB(16, 4, 16, 14),
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -488,15 +576,15 @@ class _FormState extends ConsumerState<_Form> {
               toggle(
                 key: const ValueKey('switch-wall'),
                 title: l10n.prayerShareOnWall,
-                subtitle: l10n.prayerShareOnWallHint,
-                value: s._shareOnWall,
-                onChanged: (v) => _set(() {
+                subtitle: toChurch ? l10n.prayerShareOnWallHint : l10n.prayerNeedsChurchHint,
+                value: s._shareOnWall && toChurch,
+                onChanged: !toChurch ? null : (v) => _set(() {
                   s._shareOnWall = v;
                   if (v && !s._wallEdited) s._syncWallText();
                 }),
               ),
             ]),
-            if (s._shareOnWall) ...[
+            if (s._shareOnWall && toChurch) ...[
               _Label(l10n.prayerWallText),
               Padding(
                 padding: const EdgeInsets.only(bottom: 8, left: 4, right: 4),
@@ -527,7 +615,16 @@ class _FormState extends ConsumerState<_Form> {
         padding: EdgeInsets.fromLTRB(16, 10, 16, bottom + 12),
         decoration: BoxDecoration(color: c.background, border: Border(top: BorderSide(color: c.separator, width: 0.5))),
         child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          if (s._error != null)
+          if (blockedText != null)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 10),
+              child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Icon(CupertinoIcons.clock_fill, size: 18, color: c.secondaryLabel),
+                const SizedBox(width: 8),
+                Expanded(child: Text(blockedText, key: const ValueKey('prayer-blocked'), style: AppText.footnote.tint(c.label).copyWith(height: 1.35))),
+              ]),
+            )
+          else if (s._error != null)
             Padding(
               padding: const EdgeInsets.only(bottom: 10),
               child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -546,7 +643,7 @@ class _FormState extends ConsumerState<_Form> {
             label: l10n.prayerSubmit,
             icon: CupertinoIcons.paperplane_fill,
             loading: s._sending,
-            onPressed: () => s._submit(widget.churches),
+            onPressed: blockedText != null ? null : () => s._submit(widget.churches),
           ),
         ]),
       ),
