@@ -8874,6 +8874,102 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Mes offrandes'**
   String get profileMyOfferings;
+
+  /// No description provided for @interTimezoneNote.
+  ///
+  /// In fr, this message translates to:
+  /// **'heure de {tz}'**
+  String interTimezoneNote(String tz);
+
+  /// No description provided for @interNextPrayer.
+  ///
+  /// In fr, this message translates to:
+  /// **'Prochaine prière : {when}'**
+  String interNextPrayer(String when);
+
+  /// No description provided for @interWhenToday.
+  ///
+  /// In fr, this message translates to:
+  /// **'aujourd’hui à {time}'**
+  String interWhenToday(String time);
+
+  /// No description provided for @interWhenTomorrow.
+  ///
+  /// In fr, this message translates to:
+  /// **'demain à {time}'**
+  String interWhenTomorrow(String time);
+
+  /// No description provided for @interWhenDate.
+  ///
+  /// In fr, this message translates to:
+  /// **'le {date} à {time}'**
+  String interWhenDate(String date, String time);
+
+  /// No description provided for @prayerNotifyEach.
+  ///
+  /// In fr, this message translates to:
+  /// **'Me notifier à chaque prière'**
+  String get prayerNotifyEach;
+
+  /// No description provided for @prayerNotifyEachHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous recevez une notification quand un intercesseur pointe une prière.'**
+  String get prayerNotifyEachHint;
+
+  /// No description provided for @prayerLogTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Historique des prières'**
+  String get prayerLogTitle;
+
+  /// No description provided for @prayerLogLead.
+  ///
+  /// In fr, this message translates to:
+  /// **'Les engagements et les prières des intercesseurs pour votre demande.'**
+  String get prayerLogLead;
+
+  /// No description provided for @prayerLogEmpty.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pas encore d’historique'**
+  String get prayerLogEmpty;
+
+  /// No description provided for @prayerLogEmptyText.
+  ///
+  /// In fr, this message translates to:
+  /// **'Dès qu’un intercesseur s’engage ou prie, vous le verrez ici.'**
+  String get prayerLogEmptyText;
+
+  /// No description provided for @prayerLogAt.
+  ///
+  /// In fr, this message translates to:
+  /// **'à'**
+  String get prayerLogAt;
+
+  /// No description provided for @prayerLogPrayed.
+  ///
+  /// In fr, this message translates to:
+  /// **'{name} a prié · {when}'**
+  String prayerLogPrayed(String name, String when);
+
+  /// No description provided for @prayerLogPrayedSlot.
+  ///
+  /// In fr, this message translates to:
+  /// **'{name} a prié · {when} (créneau de {slot})'**
+  String prayerLogPrayedSlot(String name, String when, String slot);
+
+  /// No description provided for @prayerLogCommitted.
+  ///
+  /// In fr, this message translates to:
+  /// **'{name} a commencé à porter ce sujet · {when}'**
+  String prayerLogCommitted(String name, String when);
+
+  /// No description provided for @prayerLogEnded.
+  ///
+  /// In fr, this message translates to:
+  /// **'{name} a arrêté de porter ce sujet · {when}'**
+  String prayerLogEnded(String name, String when);
 }
 
 class _AppLocalizationsDelegate

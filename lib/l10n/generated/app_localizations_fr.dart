@@ -5420,4 +5420,73 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get profileMyOfferings => 'Mes offrandes';
+
+  @override
+  String interTimezoneNote(String tz) {
+    return 'heure de $tz';
+  }
+
+  @override
+  String interNextPrayer(String when) {
+    return 'Prochaine prière : $when';
+  }
+
+  @override
+  String interWhenToday(String time) {
+    return 'aujourd’hui à $time';
+  }
+
+  @override
+  String interWhenTomorrow(String time) {
+    return 'demain à $time';
+  }
+
+  @override
+  String interWhenDate(String date, String time) {
+    return 'le $date à $time';
+  }
+
+  @override
+  String get prayerNotifyEach => 'Me notifier à chaque prière';
+
+  @override
+  String get prayerNotifyEachHint =>
+      'Vous recevez une notification quand un intercesseur pointe une prière.';
+
+  @override
+  String get prayerLogTitle => 'Historique des prières';
+
+  @override
+  String get prayerLogLead =>
+      'Les engagements et les prières des intercesseurs pour votre demande.';
+
+  @override
+  String get prayerLogEmpty => 'Pas encore d’historique';
+
+  @override
+  String get prayerLogEmptyText =>
+      'Dès qu’un intercesseur s’engage ou prie, vous le verrez ici.';
+
+  @override
+  String get prayerLogAt => 'à';
+
+  @override
+  String prayerLogPrayed(String name, String when) {
+    return '$name a prié · $when';
+  }
+
+  @override
+  String prayerLogPrayedSlot(String name, String when, String slot) {
+    return '$name a prié · $when (créneau de $slot)';
+  }
+
+  @override
+  String prayerLogCommitted(String name, String when) {
+    return '$name a commencé à porter ce sujet · $when';
+  }
+
+  @override
+  String prayerLogEnded(String name, String when) {
+    return '$name a arrêté de porter ce sujet · $when';
+  }
 }

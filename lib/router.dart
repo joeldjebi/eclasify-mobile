@@ -18,6 +18,7 @@ import 'features/explore/theme_screen.dart';
 import 'core/prayer/offering_models.dart';
 import 'features/prayer/intercessor_screen.dart';
 import 'features/prayer/offering_screens.dart';
+import 'features/prayer/prayer_log_screen.dart';
 import 'features/prayer/public_intercessor_screen.dart';
 import 'features/prayer/my_prayers_screen.dart';
 import 'features/prayer/prayer_form_screen.dart';
@@ -268,6 +269,7 @@ final routerProvider = Provider<GoRouter>((ref) {
             parentNavigatorKey: _rootKey,
             builder: (_, s) => PrayerDetailScreen(id: s.pathParameters['id']!),
             routes: [
+              GoRoute(path: 'log', parentNavigatorKey: _rootKey, builder: (_, s) => PrayerLogScreen(id: s.pathParameters['id']!)),
               GoRoute(
                 path: 'offer/:iid',
                 parentNavigatorKey: _rootKey,

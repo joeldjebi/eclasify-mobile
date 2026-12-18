@@ -214,11 +214,15 @@ class PrayerIntercessor {
     this.attendance,
     this.canOffer = false,
     this.offeredTotal = 0,
+    this.nextSlotAt,
   });
   final String id;
   final String displayName;
   final String? photoUrl;
   final String? churchName;
+
+  /// Prochain créneau de prière (heure locale de l'appareil).
+  final DateTime? nextSlotAt;
 
   /// Le fidèle peut remercier cet intercesseur par une offrande (exaucée + témoignage).
   final bool canOffer;
@@ -257,6 +261,7 @@ class PrayerIntercessor {
         attendance: Attendance.fromJson(j['attendance']),
         canOffer: j['canOffer'] == true,
         offeredTotal: _int(j['offeredTotal']),
+        nextSlotAt: _date(j['nextSlotAt']),
       );
 }
 
@@ -552,4 +557,46 @@ class PublicIntercessorDetail {
   final PublicIntercessor profile;
   final List<PublicTestimony> testimonies;
   final String? nextCursor;
+}
+
+// ── Historique des prières d'une demande ──
+
+enum PrayerLogType { committed, prayed, ended }
+
+class PrayerLogEntry {
+  const PrayerLogEntry({required this.id, required this.type, this.at, required this.intercessor, this.slotTime, this.endReason});
+  final String id;
+  final PrayerLogType type;
+  final DateTime? at;
+  final OfferingLogWho intercessor;
+
+  /// Heure du créneau prié (« 21:00 »).
+  final String? slotTime;
+  final String? endReason;
+
+  factory PrayerLogEntry.fromJson(Map<String, dynamic> j) {
+    final i = j['intercessor'];
+    final slot = j['slot'];
+    return PrayerLogEntry(
+      id: (j['id'] as String?) ?? '',
+      type: switch (j['type']) { 'PRAYED' => PrayerLogType.prayed, 'ENDED' => PrayerLogType.ended, _ => PrayerLogType.committed },
+      at: _date(j['at']),
+      intercessor: i is Map ? OfferingLogWho(id: (i['id'] as String?) ?? '', displayName: (i['displayName'] as String?) ?? '', photoUrl: i['photoUrl'] as String?) : const OfferingLogWho(id: ''),
+      slotTime: slot is Map ? slot['time'] as String? : null,
+      endReason: j['endReason'] as String?,
+    );
+  }
+}
+
+class OfferingLogWho {
+  const OfferingLogWho({required this.id, this.displayName = '', this.photoUrl});
+  final String id;
+  final String displayName;
+  final String? photoUrl;
+}
+
+class PrayerLogPage {
+  const PrayerLogPage(this.items, this.nextBefore);
+  final List<PrayerLogEntry> items;
+  final String? nextBefore;
 }

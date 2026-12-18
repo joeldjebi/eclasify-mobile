@@ -461,12 +461,12 @@ String destinationLabel(AppLocalizations l10n, PrayerRequest r) {
 }
 
 /// « Ils prient pour vous » : les intercesseurs engagés sur ma demande.
-class _IntercessorsSection extends StatelessWidget {
+class _IntercessorsSection extends ConsumerWidget {
   const _IntercessorsSection({required this.request});
   final PrayerRequest request;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final c = context.colors;
     final l10n = context.l10n;
     final intercessors = request.intercessors;
@@ -483,6 +483,35 @@ class _IntercessorsSection extends StatelessWidget {
         )
       else
         for (final i in intercessors) Padding(padding: const EdgeInsets.only(bottom: 10), child: PrayerIntercessorCard(intercessor: i, requestId: request.id)),
+      // Historique des prières et notification à chaque prière
+      if (intercessors.isNotEmpty)
+        InsetGroup(margin: EdgeInsets.zero, children: [
+          InsetRow(
+            key: const ValueKey('prayer-log-open'),
+            icon: CupertinoIcons.clock_fill,
+            iconColor: c.accent,
+            title: l10n.prayerLogTitle,
+            onTap: () => context.push('/prayers/${request.id}/log'),
+          ),
+          if (request.status.isOpen)
+            InsetRow(
+              title: l10n.prayerNotifyEach,
+              subtitle: l10n.prayerNotifyEachHint,
+              chevron: false,
+              trailing: CupertinoSwitch(
+                key: const ValueKey('switch-notify'),
+                value: request.notifyOnPrayer,
+                activeTrackColor: c.accent,
+                onChanged: (v) async {
+                  try {
+                    await ref.read(myPrayersProvider.notifier).setNotify(request.id, v);
+                  } catch (e) {
+                    if (context.mounted) showBanner(context, friendlyMessage(e), kind: BannerKind.notice);
+                  }
+                },
+              ),
+            ),
+        ]),
       // Exaucée sans témoignage : l'offrande n'est possible qu'après le témoignage
       if (intercessors.isNotEmpty && request.status == PrayerStatus.answered && request.testimony == null)
         Padding(

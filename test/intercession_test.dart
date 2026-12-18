@@ -12,6 +12,9 @@ import 'package:eclesify/core/storage/local_store.dart';
 import 'package:eclesify/features/prayer/intercessor_screen.dart';
 import 'package:eclesify/features/prayer/my_prayers_screen.dart';
 import 'package:eclesify/features/prayer/offering_screens.dart';
+import 'package:eclesify/features/prayer/intercession_widgets.dart';
+import 'package:eclesify/ui/widgets.dart' show ErrorView;
+import 'package:eclesify/features/prayer/prayer_log_screen.dart';
 import 'package:eclesify/features/prayer/prayer_form_screen.dart';
 import 'package:eclesify/core/api/catalog.dart';
 import 'package:eclesify/core/api/pay_channels.dart';
@@ -126,7 +129,7 @@ Future<void> _pump(
     GoRoute(path: '/', builder: (_, _) => const Scaffold(body: Text('ACCUEIL'))),
     GoRoute(path: '/prayer/new', builder: (_, _) => const PrayerFormScreen()),
     GoRoute(path: '/prayers', builder: (_, _) => const MyPrayersScreen(), routes: [
-      GoRoute(path: ':id', builder: (_, s) => PrayerDetailScreen(id: s.pathParameters['id']!)),
+      GoRoute(path: ':id', builder: (_, s) => PrayerDetailScreen(id: s.pathParameters['id']!), routes: [GoRoute(path: 'log', builder: (_, s) => PrayerLogScreen(id: s.pathParameters['id']!))]),
     ]),
     GoRoute(path: '/intercession', builder: (_, _) => const IntercessorScreen(), routes: [
       GoRoute(path: 'commitments', builder: (_, _) => const IntercessorScreen(initialTab: IntercessorTab.commitments)),
@@ -399,6 +402,119 @@ void main() {
       await _pump(tester, location: '/intercession/commitments', inter: inter);
       expect(find.text('Sujet retiré par le fidèle'), findsOneWidget);
       expect(find.text('Demande supprimée par le fidèle'), findsOneWidget);
+      await _done(tester);
+    });
+  });
+
+  group('programme, historique, notifications', () {
+    PrayerRequest withSchedule({bool notify = true, PrayerStatus status = PrayerStatus.received}) {
+      final tomorrow = DateTime.now().add(const Duration(days: 1));
+      return PrayerRequest(
+        id: 'r9',
+        church: const PrayerChurch(id: '', name: ''),
+        text: 'Priez pour moi.',
+        toIntercessors: true,
+        status: status,
+        notifyOnPrayer: notify,
+        committedCount: 2,
+        maxIntercessors: 3,
+        intercessors: [
+          PrayerIntercessor(
+            id: 'i1', displayName: 'Dje-Bi', mode: CommitMode.daily, days: 7, times: const ['06:00', '21:00'], timezone: 'Pacific/Auckland',
+            nextSlotAt: DateTime(tomorrow.year, tomorrow.month, tomorrow.day, 6, 0).toUtc(),
+          ),
+          PrayerIntercessor(id: 'i2', displayName: 'Ruth', mode: CommitMode.once, times: const ['20:00'], inactive: true, status: CommitStatus.completed, nextSlotAt: DateTime.now().add(const Duration(hours: 1)).toUtc()),
+        ],
+      );
+    }
+
+    testWidgets('programme : prochaine prière en heure locale, fuseau seulement s’il diffère', (tester) async {
+      await _pump(tester, location: '/prayers/r9', prayer: FakePrayerRepository(churchList: _churches, mine: [withSchedule()]));
+      expect(find.text('Prochaine prière : demain à 06:00'), findsOneWidget);
+      expect(find.textContaining('heure de Pacific/Auckland'), findsOneWidget);
+      // Intercesseur terminé : pas de prochaine prière
+      expect(find.byKey(const ValueKey('next-prayer-i2')), findsNothing);
+      await _done(tester);
+    });
+
+    testWidgets('prochaine prière : aujourd’hui et date', (tester) async {
+      late BuildContext ctx;
+      await _pump(tester, location: '/prayers/r9', prayer: FakePrayerRepository(churchList: _churches, mine: [withSchedule()]));
+      ctx = tester.element(find.byType(PrayerDetailScreen));
+      final now = DateTime(2026, 12, 18, 10);
+      expect(nextPrayerWhen(ctx, DateTime(2026, 12, 18, 21), now: now), 'aujourd’hui à 21:00');
+      expect(nextPrayerWhen(ctx, DateTime(2026, 12, 19, 6), now: now), 'demain à 06:00');
+      expect(nextPrayerWhen(ctx, DateTime(2027, 1, 3, 21), now: now), contains('à 21:00'));
+      expect(nextPrayerWhen(ctx, DateTime(2027, 1, 3, 21), now: now), startsWith('le 3'));
+      await _done(tester);
+    });
+
+    testWidgets('interrupteur de notification : optimiste, retour arrière si erreur', (tester) async {
+      final repo = FakePrayerRepository(churchList: _churches, mine: [withSchedule()]);
+      await _pump(tester, location: '/prayers/r9', prayer: repo);
+      expect(tester.widget<CupertinoSwitch>(find.byKey(const ValueKey('switch-notify'))).value, isTrue);
+      await _tap(tester, find.byKey(const ValueKey('switch-notify')));
+      await _settle(tester);
+      expect(repo.notifyCalls, [false]);
+      expect(tester.widget<CupertinoSwitch>(find.byKey(const ValueKey('switch-notify'))).value, isFalse);
+      repo.notifyError = ApiException('Impossible pour le moment.', 400);
+      await _tap(tester, find.byKey(const ValueKey('switch-notify')));
+      await _settle(tester);
+      expect(repo.notifyCalls, [false, true]);
+      expect(tester.widget<CupertinoSwitch>(find.byKey(const ValueKey('switch-notify'))).value, isFalse, reason: 'retour arrière');
+      expect(find.text('Impossible pour le moment.'), findsOneWidget);
+      await tester.pump(const Duration(seconds: 4));
+      await _done(tester);
+    });
+
+    testWidgets('interrupteur absent si la demande est exaucée', (tester) async {
+      await _pump(tester, location: '/prayers/r9', prayer: FakePrayerRepository(churchList: _churches, mine: [withSchedule(status: PrayerStatus.answered)]));
+      expect(find.byKey(const ValueKey('switch-notify')), findsNothing);
+      expect(find.byKey(const ValueKey('prayer-log-open')), findsOneWidget);
+      await _done(tester);
+    });
+
+    PrayerLogEntry entry(String id, PrayerLogType t, {String? slot, String? reason, int hoursAgo = 1}) => PrayerLogEntry(
+          id: id,
+          type: t,
+          at: DateTime(2026, 12, 18, 21, 4).subtract(Duration(hours: hoursAgo)),
+          intercessor: const OfferingLogWho(id: 'i1', displayName: 'Dje-Bi'),
+          slotTime: slot,
+          endReason: reason,
+        );
+
+    testWidgets('historique : lignes, pagination par défilement, motif d’arrêt', (tester) async {
+      final repo = FakePrayerRepository(churchList: _churches, mine: [withSchedule()])
+        ..logPages = [
+          [entry('l1', PrayerLogType.prayed, slot: '21:00', hoursAgo: 0), entry('l2', PrayerLogType.ended, reason: 'ANSWERED')],
+          [entry('l3', PrayerLogType.committed, hoursAgo: 48)],
+        ];
+      await _pump(tester, location: '/prayers/r9/log', prayer: repo);
+      expect(find.text('Dje-Bi a prié · 18 déc. à 21:04 (créneau de 21:00)'), findsOneWidget);
+      expect(find.textContaining('a arrêté de porter ce sujet'), findsOneWidget);
+      expect(find.text('Motif : Prière exaucée'), findsOneWidget);
+      // La suite se charge sans action (liste courte : fin atteinte)
+      await tester.pump(const Duration(seconds: 1));
+      expect(find.textContaining('a commencé à porter ce sujet'), findsOneWidget);
+      await _done(tester);
+    });
+
+    testWidgets('historique : vide et erreur', (tester) async {
+      await _pump(tester, location: '/prayers/r9/log', prayer: FakePrayerRepository(churchList: _churches, mine: [withSchedule()]));
+      expect(find.text('Pas encore d’historique'), findsOneWidget);
+      await _done(tester);
+      final bad = FakePrayerRepository(churchList: _churches, mine: [withSchedule()])..logError = ApiException('Indisponible', 500);
+      await _pump(tester, location: '/prayers/r9/log', prayer: bad);
+      expect(find.byType(ErrorView), findsOneWidget);
+      await _done(tester);
+    });
+
+    testWidgets('historique ouvert depuis le détail', (tester) async {
+      final repo = FakePrayerRepository(churchList: _churches, mine: [withSchedule()])..logPages = [[entry('l1', PrayerLogType.committed)]];
+      await _pump(tester, location: '/prayers/r9', prayer: repo);
+      await _tap(tester, find.byKey(const ValueKey('prayer-log-open')));
+      await _settle(tester);
+      expect(find.byKey(const ValueKey('log-l1')), findsOneWidget);
       await _done(tester);
     });
   });

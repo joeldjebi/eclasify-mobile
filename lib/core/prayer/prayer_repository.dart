@@ -41,6 +41,15 @@ class PrayerRepository {
   Future<PrayerRequest> markAnswered(String id, {TestimonyDraft? testimony}) async => PrayerRequest.fromJson(
       await api.post<Map<String, dynamic>>('/me/prayer-requests/$id/answered', testimony == null ? null : {'testimony': testimony.toJson()}));
 
+  /// Historique des prières des intercesseurs, du plus récent au plus ancien (page suivante : [before] = `nextBefore`).
+  Future<PrayerLogPage> prayerLog(String id, {String? before, int limit = 20}) async {
+    final data = await api.get<Map<String, dynamic>>('/me/prayer-requests/$id/prayer-log', query: {'before': before, 'limit': limit});
+    return PrayerLogPage(_items(data['items']).map(PrayerLogEntry.fromJson).toList(), data['nextBefore'] as String?);
+  }
+
+  Future<PrayerRequest> setNotifyOnPrayer(String id, bool value) async =>
+      PrayerRequest.fromJson(await api.patch<Map<String, dynamic>>('/me/prayer-requests/$id/notifications', {'notifyOnPrayer': value}));
+
   Future<void> createTestimony(String id, TestimonyDraft draft) =>
       api.post<dynamic>('/me/prayer-requests/$id/testimony', draft.toJson());
 

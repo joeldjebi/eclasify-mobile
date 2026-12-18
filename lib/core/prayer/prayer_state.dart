@@ -146,6 +146,20 @@ class MyPrayersNotifier extends Notifier<PagedState<PrayerRequest>> {
     await _reload(id);
   }
 
+  /// « Me notifier à chaque prière » : tout de suite à l'écran ; en cas d'échec, retour arrière et erreur relancée.
+  Future<void> setNotify(String id, bool value) async {
+    final old = byId(id);
+    if (old == null || old.notifyOnPrayer == value) return;
+    upsert(old.copyWith(notifyOnPrayer: value));
+    try {
+      final r = await _repo.setNotifyOnPrayer(id, value);
+      if (ref.mounted) upsert(r);
+    } catch (_) {
+      if (ref.mounted) upsert(old);
+      rethrow;
+    }
+  }
+
   Future<void> deleteTestimony(String id) async {
     await _repo.deleteTestimony(id);
     await _reload(id);

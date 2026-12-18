@@ -157,8 +157,12 @@ class PrayerRequest {
     this.committedCount = 0,
     this.maxIntercessors = 0,
     this.testimony,
+    this.notifyOnPrayer = true,
   });
   final String id;
+
+  /// Notification à chaque prière d'un intercesseur.
+  final bool notifyOnPrayer;
 
   /// Mon témoignage d'exaucement.
   final PrayerTestimony? testimony;
@@ -189,7 +193,7 @@ class PrayerRequest {
 
   bool get hasChurch => church.id.isNotEmpty;
 
-  PrayerRequest copyWith({PrayerStatus? status, int? prayedCount, DateTime? lastPrayedAt, PrayerWallLink? wallPost, bool dropWallPost = false}) =>
+  PrayerRequest copyWith({bool? notifyOnPrayer, PrayerStatus? status, int? prayedCount, DateTime? lastPrayedAt, PrayerWallLink? wallPost, bool dropWallPost = false}) =>
       PrayerRequest(
         id: id,
         church: church,
@@ -211,6 +215,7 @@ class PrayerRequest {
         committedCount: committedCount,
         maxIntercessors: maxIntercessors,
         testimony: testimony,
+        notifyOnPrayer: notifyOnPrayer ?? this.notifyOnPrayer,
       );
 
   factory PrayerRequest.fromJson(Map<String, dynamic> j) {
@@ -240,6 +245,7 @@ class PrayerRequest {
       ],
       committedCount: _int(j['committedCount'] ?? j['prayedCount']),
       maxIntercessors: _int(j['maxIntercessors']),
+      notifyOnPrayer: j['notifyOnPrayer'] != false,
       testimony: j['testimony'] is Map ? PrayerTestimony.fromJson(Map<String, dynamic>.from(j['testimony'] as Map)) : null,
     );
   }

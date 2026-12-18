@@ -19,6 +19,7 @@ import 'package:eclesify/core/prayer/intercession_repository.dart';
 import 'package:eclesify/features/prayer/intercessor_screen.dart';
 import 'package:eclesify/features/prayer/public_intercessor_screen.dart';
 import 'package:eclesify/features/prayer/offering_screens.dart';
+import 'package:eclesify/features/prayer/prayer_log_screen.dart';
 import 'package:eclesify/core/prayer/offering_models.dart';
 import 'package:eclesify/core/prayer/prayer_models.dart';
 import 'package:eclesify/core/prayer/prayer_repository.dart';
@@ -526,6 +527,37 @@ void main() {
     await t.tap(find.byKey(const ValueKey('consent-intercessors')));
     await t.pump(const Duration(milliseconds: 400));
   });
+  final tmr = DateTime.now().add(const Duration(days: 1));
+  final scheduled = PrayerRequest(
+    id: 'rs',
+    church: const PrayerChurch(id: '', name: ''),
+    text: 'Je confie la guérison de ma mère, hospitalisée depuis une semaine.',
+    toIntercessors: true,
+    committedCount: 2,
+    maxIntercessors: 3,
+    createdAt: DateTime.now().subtract(const Duration(days: 3)),
+    intercessors: [
+      PrayerIntercessor(id: 'i1', displayName: 'Dje-Bi Koné', churchName: 'Église Source de Vie', mode: CommitMode.daily, days: 7, times: const ['06:00', '21:00'], timezone: 'Pacific/Auckland', checkIns: 4,
+          attendance: const Attendance(planned: 14, due: 5, prayed: 4, missed: 1, rate: 80), nextSlotAt: DateTime(tmr.year, tmr.month, tmr.day, 6).toUtc()),
+      PrayerIntercessor(id: 'i2', displayName: 'Ruth Amani', mode: CommitMode.once, times: const ['20:00'], nextSlotAt: DateTime.now().add(const Duration(minutes: 30)).toUtc()),
+    ],
+  );
+  PrayerLogEntry logE(String id, PrayerLogType t, int h, {String? slot, String? reason, String who = 'Dje-Bi Koné'}) => PrayerLogEntry(
+      id: id, type: t, at: DateTime(2026, 12, 18, 21, 4).subtract(Duration(hours: h)), intercessor: OfferingLogWho(id: 'i1', displayName: who), slotTime: slot, endReason: reason);
+  final logPrayer = FakePrayerRepository(churchList: _churches, mine: [scheduled])
+    ..logPages = [
+      [
+        logE('a', PrayerLogType.prayed, 0, slot: '21:00'),
+        logE('b', PrayerLogType.prayed, 15, slot: '06:00'),
+        logE('c', PrayerLogType.committed, 40, who: 'Ruth Amani'),
+        logE('d', PrayerLogType.ended, 70, reason: 'WITHDRAWN', who: 'Marc Yao'),
+      ],
+    ];
+  shoot('priere_programme', () => const PrayerDetailScreen(id: 'rs'), cfg: _Cfg(me: _awa, prayer: logPrayer, inter: inter), after: (t, c) async {
+    await t.drag(find.byType(CustomScrollView).first, const Offset(0, -380));
+    await t.pump(const Duration(milliseconds: 400));
+  });
+  shoot('priere_historique', () => const PrayerLogScreen(id: 'rs'), cfg: _Cfg(me: _awa, prayer: logPrayer, inter: inter));
   shoot('priere_detail_intercesseurs', () => const PrayerDetailScreen(id: 'ri'), cfg: _Cfg(me: _awa, prayer: interPrayer, inter: inter));
   final openReq = PrayerRequest(id: 'ro', church: _churches.first, text: 'Un emploi pour mon frère, sans travail depuis un an.', createdAt: DateTime.now().subtract(const Duration(days: 4)));
   final answeredReq = PrayerRequest(

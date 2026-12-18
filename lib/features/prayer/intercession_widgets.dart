@@ -2,6 +2,8 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
+import 'package:timezone/data/latest.dart' as tzdata;
+import 'package:timezone/timezone.dart' as tz;
 
 import '../../core/api/api_client.dart';
 import '../../core/api/friendly_errors.dart';
@@ -25,6 +27,37 @@ String joinTimes(AppLocalizations l10n, List<String> times) {
 String scheduleText(AppLocalizations l10n, CommitMode mode, int days, List<String> times) {
   final t = joinTimes(l10n, times);
   return mode == CommitMode.daily ? l10n.interScheduleDaily(days, t) : l10n.interScheduleOnce(t);
+}
+
+bool _tzReady = false;
+
+/// Le fuseau de l'intercesseur diffère-t-il de celui de l'appareil ? (faux si inconnu)
+bool timezoneDiffers(String zone) {
+  if (zone.isEmpty) return false;
+  try {
+    if (!_tzReady) {
+      tzdata.initializeTimeZones();
+      _tzReady = true;
+    }
+    final now = DateTime.now();
+    return tz.getLocation(zone).timeZone(now.millisecondsSinceEpoch).offset != now.timeZoneOffset;
+  } catch (_) {
+    return false;
+  }
+}
+
+/// « aujourd'hui à 21:00 », « demain à 06:00 » ou « le 3 janv. à 21:00 » (heure locale de l'appareil).
+String nextPrayerWhen(BuildContext context, DateTime at, {DateTime? now}) {
+  final l10n = context.l10n;
+  final n = now ?? DateTime.now();
+  final local = at.toLocal();
+  final time = DateFormat.Hm(context.intlLocale).format(local);
+  final day = DateTime(local.year, local.month, local.day);
+  final today = DateTime(n.year, n.month, n.day);
+  final diff = day.difference(today).inDays;
+  if (diff == 0) return l10n.interWhenToday(time);
+  if (diff == 1) return l10n.interWhenTomorrow(time);
+  return l10n.interWhenDate(DateFormat.MMMd(context.intlLocale).format(local), time);
 }
 
 /// Message d'erreur lisible pour les actions des intercesseurs (conflits expliqués).
@@ -140,8 +173,21 @@ class _PrayerIntercessorCardState extends ConsumerState<PrayerIntercessorCard> {
         Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Icon(CupertinoIcons.clock, size: 14, color: c.secondaryLabel),
           const SizedBox(width: 8),
-          Expanded(child: Text(scheduleText(l10n, i.mode, i.days, i.times), key: const ValueKey('intercessor-schedule'), style: AppText.footnote.tint(c.label).copyWith(height: 1.35))),
+          Expanded(
+            child: Text(
+              [scheduleText(l10n, i.mode, i.days, i.times), if (timezoneDiffers(i.timezone)) l10n.interTimezoneNote(i.timezone)].join(' · '),
+              key: const ValueKey('intercessor-schedule'),
+              style: AppText.footnote.tint(c.label).copyWith(height: 1.35),
+            ),
+          ),
         ]),
+        if (i.nextSlotAt != null && !ended) ...[
+          const SizedBox(height: 4),
+          Padding(
+            padding: const EdgeInsets.only(left: 22),
+            child: Text(l10n.interNextPrayer(nextPrayerWhen(context, i.nextSlotAt!)), key: ValueKey('next-prayer-${i.id}'), style: AppText.footnoteEmphasized.tint(c.accentText)),
+          ),
+        ],
         if (endText != null) ...[
           const SizedBox(height: 4),
           Text(endText, key: ValueKey('end-reason-${i.id}'), style: AppText.footnoteEmphasized.tint(c.secondaryLabel)),

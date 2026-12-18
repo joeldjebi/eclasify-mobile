@@ -110,6 +110,29 @@ class FakePrayerRepository extends PrayerRepository {
     );
   }
 
+  /// Pages successives de l'historique (curseur « before » = index de la page suivante).
+  List<List<PrayerLogEntry>> logPages = const [];
+  Object? logError;
+  Object? notifyError;
+  final notifyCalls = <bool>[];
+
+  @override
+  Future<PrayerLogPage> prayerLog(String id, {String? before, int limit = 20}) async {
+    if (logError != null) throw logError!;
+    if (logPages.isEmpty) return const PrayerLogPage([], null);
+    final i = before == null ? 0 : int.parse(before);
+    return PrayerLogPage(logPages[i], i + 1 < logPages.length ? '${i + 1}' : null);
+  }
+
+  @override
+  Future<PrayerRequest> setNotifyOnPrayer(String id, bool value) async {
+    notifyCalls.add(value);
+    await Future<void>.delayed(const Duration(milliseconds: 50));
+    if (notifyError != null) throw notifyError!;
+    final i = mineList.indexWhere((r) => r.id == id);
+    return mineList[i] = mineList[i].copyWith(notifyOnPrayer: value);
+  }
+
   @override
   Future<void> createTestimony(String id, TestimonyDraft draft) async {
     testimonyWrites.add('create');
