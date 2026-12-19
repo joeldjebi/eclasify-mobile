@@ -86,7 +86,7 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
             if (!compact)
               const Padding(
                 padding: EdgeInsets.only(bottom: 20),
-                child: Center(child: BrandLogo.vertical(width: 96)),
+                child: Center(child: BrandLogo.vertical(width: 72)),
               ),
             Text(l10n.welcomeTitle, maxLines: 2, overflow: TextOverflow.ellipsis, style: AppText.largeTitle),
             const SizedBox(height: 8),

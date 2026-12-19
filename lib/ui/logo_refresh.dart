@@ -2,19 +2,18 @@ import 'dart:math' as math;
 
 import 'package:flutter/cupertino.dart';
 
-import 'tokens.dart';
 import 'motion.dart';
 import '../core/i18n/i18n.dart';
 
-/// « Tirer pour actualiser » avec le symbole Eclesify (le livre ouvert et ses deux ondes).
+/// « Tirer pour actualiser » avec le symbole Eclesify (les mains qui tiennent le téléphone).
 ///
 /// À placer dans un [CustomScrollView] (physique rebondissante), juste sous la barre du haut
 /// (barre de navigation épinglée, ou [SliverTopInset]), comme un [CupertinoSliverRefreshControl]
 /// dont il reprend la mécanique :
-/// - en tirant, le symbole apparaît (grandit et se dévoile, le livre puis les ondes) ;
+/// - en tirant, le symbole apparaît (grandit, se dévoile et monte à sa place) ;
 /// - au seuil, un retour haptique (impact du système) marque le déclenchement ;
-/// - pendant l'actualisation, le livre et les deux ondes se soulèvent l'un après l'autre, en
-///   boucle (immobile si « Réduire les animations » est activé) ;
+/// - pendant l'actualisation, le symbole se soulève doucement, en boucle (immobile si
+///   « Réduire les animations » est activé) ;
 /// - à la fin, le symbole s'efface avec le repli.
 class LogoSliverRefreshControl extends StatelessWidget {
   const LogoSliverRefreshControl({super.key, required this.onRefresh});
@@ -127,8 +126,7 @@ class _LogoRefreshIndicatorState extends State<LogoRefreshIndicator> with Single
       RefreshIndicatorMode.done => (widget.pulledExtent / widget.indicatorExtent).clamp(0.0, 1.0),
       _ => 1.0,
     };
-    final color = context.colors.isDark ? const Color(0xFFFFFFFF) : const Color(0xFF000000);
-    final logoHeight = LogoRefreshIndicator.logoWidth / EclesifySymbolPainter.aspectRatio;
+    final logoHeight = LogoRefreshIndicator.logoWidth / RefreshSymbol.aspectRatio;
 
     return Semantics(
       liveRegion: _refreshing,
@@ -146,14 +144,11 @@ class _LogoRefreshIndicatorState extends State<LogoRefreshIndicator> with Single
                   scale: 0.55 + 0.45 * AppMotion.enter.transform(reveal),
                   child: AnimatedBuilder(
                     animation: _loop,
-                    builder: (context, _) => CustomPaint(
+                    builder: (context, _) => RefreshSymbol(
                       key: const ValueKey('logo-refresh'),
-                      size: Size(LogoRefreshIndicator.logoWidth, logoHeight),
-                      painter: EclesifySymbolPainter(
-                        color: color,
-                        reveal: widget.mode == RefreshIndicatorMode.drag ? reveal : 1,
-                        phase: _loop.isAnimating ? _loop.value : null,
-                      ),
+                      width: LogoRefreshIndicator.logoWidth,
+                      reveal: widget.mode == RefreshIndicatorMode.drag ? reveal : 1,
+                      phase: _loop.isAnimating ? _loop.value : null,
                     ),
                   ),
                 ),
@@ -166,91 +161,36 @@ class _LogoRefreshIndicatorState extends State<LogoRefreshIndicator> with Single
   }
 }
 
-/// Symbole Eclesify dessiné en trois parties (livre, onde du milieu, onde du haut), d'après
-/// assets/brand/eclesify-symbole-noir.svg (viewBox 4 19.74 92 70.27).
+/// Symbole Eclesify (assets/brand/eclesify-symbole.png) animé pour « tirer pour actualiser ».
 ///
-/// [reveal] (0 → 1) : les parties apparaissent l'une après l'autre en montant à leur place.
-/// [phase] (0 → 1, en boucle) : chaque partie se soulève à tour de rôle ; null = immobile.
-class EclesifySymbolPainter extends CustomPainter {
-  EclesifySymbolPainter({required this.color, this.reveal = 1, this.phase});
+/// [reveal] (0 → 1) : le symbole monte à sa place en apparaissant.
+/// [phase] (0 → 1, en boucle) : il se soulève puis redescend ; null = immobile.
+class RefreshSymbol extends StatelessWidget {
+  const RefreshSymbol({super.key, required this.width, this.reveal = 1, this.phase});
 
-  final Color color;
+  final double width;
   final double reveal;
   final double? phase;
 
-  static const aspectRatio = 92 / 70.27;
+  /// Largeur / hauteur de l'image du symbole.
+  static const aspectRatio = 482 / 512;
 
-  static final Path _book = Path()
-    ..moveTo(20, 62.5)
-    ..cubicTo(31.4, 56, 43.4, 57, 50, 70)
-    ..cubicTo(56.6, 57, 68.6, 56, 80, 62.5)
-    ..lineTo(80, 80.5)
-    ..cubicTo(68.6, 74, 56.6, 75, 50, 88)
-    ..cubicTo(43.4, 75, 31.4, 74, 20, 80.5)
-    ..close();
-
-  static final Path _middle = Path()
-    ..moveTo(14, 45.75)
-    ..cubicTo(27.68, 38.6, 42.08, 39.7, 50, 54)
-    ..cubicTo(57.92, 39.7, 72.32, 38.6, 86, 45.75);
-
-  static final Path _top = Path()
-    ..moveTo(8, 28.62)
-    ..cubicTo(23.96, 20.5, 40.76, 21.75, 50, 38)
-    ..cubicTo(59.24, 21.75, 76.04, 20.5, 92, 28.62);
-
-  /// Visibilité (0 → 1) de la partie [i] (0 livre, 1 onde du milieu, 2 onde du haut).
-  double partReveal(int i) => ((reveal - i * 0.22) / 0.56).clamp(0.0, 1.0);
-
-  /// Soulèvement (0 → 1 → 0) de la partie [i] à l'instant [phase] : le livre, puis les ondes.
-  double partLift(int i) {
-    final p = phase;
-    if (p == null) return 0;
-    final local = ((p - i * 0.16) / 0.52);
-    if (local <= 0 || local >= 1) return 0;
-    return math.sin(math.pi * local);
-  }
+  /// Soulèvement (0 → 1 → 0) à l'instant [phase] : une montée douce par période.
+  static double liftAt(double? phase) => phase == null ? 0 : math.sin(math.pi * phase.clamp(0.0, 1.0));
 
   @override
-  void paint(Canvas canvas, Size size) {
-    final scale = math.min(size.width / 92, size.height / 70.27);
-    canvas.save();
-    canvas.translate((size.width - 92 * scale) / 2, (size.height - 70.27 * scale) / 2);
-    canvas.scale(scale);
-    canvas.translate(-4, -19.74);
-
-    void part(int i, Path path, Paint paint, [Paint? fill]) {
-      final v = partReveal(i);
-      if (v <= 0) return;
-      final lift = partLift(i);
-      final alpha = v * (1 - 0.3 * lift);
-      canvas.save();
-      // Montée à sa place en apparaissant ; petit soulèvement pendant l'actualisation
-      canvas.translate(0, (1 - v) * 10 - lift * 6);
-      if (fill != null) canvas.drawPath(path, fill..color = color.withValues(alpha: alpha));
-      canvas.drawPath(path, paint..color = color.withValues(alpha: alpha));
-      canvas.restore();
-    }
-
-    part(
-      0,
-      _book,
-      Paint()
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 4
-        ..strokeJoin = StrokeJoin.round,
-      Paint()..style = PaintingStyle.fill,
+  Widget build(BuildContext context) {
+    final lift = liftAt(phase);
+    return SizedBox(
+      width: width,
+      height: width / aspectRatio,
+      child: Transform.translate(
+        offset: Offset(0, (1 - reveal) * 8 - lift * 4),
+        child: Transform.scale(
+          scale: 1 + 0.05 * lift,
+          child: Image.asset('assets/brand/eclesify-symbole.png', fit: BoxFit.contain, filterQuality: FilterQuality.medium),
+        ),
+      ),
     );
-    final wave = Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 8
-      ..strokeCap = StrokeCap.round
-      ..strokeJoin = StrokeJoin.round;
-    part(1, _middle, wave);
-    part(2, _top, wave);
-    canvas.restore();
   }
-
-  @override
-  bool shouldRepaint(EclesifySymbolPainter old) => old.color != color || old.reveal != reveal || old.phase != phase;
 }

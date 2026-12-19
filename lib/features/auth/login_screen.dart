@@ -308,7 +308,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                     children: [
                       Row(
                         children: [
-                          BrandLogo.horizontal(width: compact ? 120 : 144),
+                          BrandLogo.horizontal(width: compact ? 100 : 120),
                           const Spacer(),
                           CupertinoButton(
                             padding: const EdgeInsets.symmetric(horizontal: 4),

@@ -292,7 +292,7 @@ class ProfileScreen extends ConsumerWidget {
                             BlurMode.full => l10n.profileBlurFull,
                           });
                     },
-                    child: const BrandLogo.vertical(width: 96),
+                    child: const BrandLogo.vertical(width: 72),
                   ),
                   const SizedBox(height: 12),
                   Text(l10n.loginTagline,

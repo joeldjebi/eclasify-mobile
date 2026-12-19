@@ -63,7 +63,7 @@ void main() {
       await gesture.moveBy(const Offset(0, 40));
       await tester.pump();
       expect(find.byKey(const ValueKey('logo-refresh')), findsOneWidget);
-      final partial = tester.widget<CustomPaint>(find.byKey(const ValueKey('logo-refresh'))).painter! as EclesifySymbolPainter;
+      final partial = tester.widget<RefreshSymbol>(find.byKey(const ValueKey('logo-refresh')));
       expect(partial.reveal, inExclusiveRange(0, 1));
       expect(partial.phase, isNull);
       expect(calls, 0);
@@ -77,9 +77,9 @@ void main() {
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 400));
       expect(calls, 1);
-      final spinning = tester.widget<CustomPaint>(find.byKey(const ValueKey('logo-refresh'))).painter! as EclesifySymbolPainter;
+      final spinning = tester.widget<RefreshSymbol>(find.byKey(const ValueKey('logo-refresh')));
       expect(spinning.reveal, 1);
-      expect(spinning.phase, isNotNull, reason: 'les ondes se soulèvent pendant l’actualisation');
+      expect(spinning.phase, isNotNull, reason: 'le symbole se soulève pendant l’actualisation');
       expect(find.bySemanticsLabel('Actualisation en cours'), findsOneWidget);
 
       // Fin : le logo s'efface et la liste reprend sa place
@@ -106,9 +106,8 @@ void main() {
       await tester.drag(find.text('Ligne 0'), const Offset(0, 220));
       // Aucune animation en boucle : l'écran se stabilise malgré l'actualisation en cours
       await tester.pumpAndSettle();
-      final painter = tester.widget<CustomPaint>(find.byKey(const ValueKey('logo-refresh'))).painter! as EclesifySymbolPainter;
-      expect(painter.phase, isNull);
-      expect(painter.color, const Color(0xFFFFFFFF), reason: 'symbole blanc en sombre');
+      final symbol = tester.widget<RefreshSymbol>(find.byKey(const ValueKey('logo-refresh')));
+      expect(symbol.phase, isNull);
       done.complete();
       await tester.pumpAndSettle();
       expect(find.byKey(const ValueKey('logo-refresh')), findsNothing);
@@ -137,12 +136,12 @@ void main() {
       expect(tester.getTopLeft(find.text('Ligne 0')).dy, 59);
     });
 
-    test('les ondes se soulèvent l’une après l’autre', () {
-      final p = EclesifySymbolPainter(color: const Color(0xFF000000), phase: 0.2);
-      expect(p.partLift(0), greaterThan(p.partLift(1)));
-      expect(p.partLift(1), greaterThan(p.partLift(2)));
-      final reveal = EclesifySymbolPainter(color: const Color(0xFF000000), reveal: 0.4);
-      expect(reveal.partReveal(0), greaterThan(reveal.partReveal(2)));
+    test('le symbole se soulève puis redescend sur une période', () {
+      expect(RefreshSymbol.liftAt(null), 0);
+      expect(RefreshSymbol.liftAt(0), closeTo(0, 1e-9));
+      expect(RefreshSymbol.liftAt(0.5), closeTo(1, 1e-9));
+      expect(RefreshSymbol.liftAt(0.25), lessThan(RefreshSymbol.liftAt(0.5)));
+      expect(RefreshSymbol.liftAt(1), closeTo(0, 1e-9));
     });
   });
 

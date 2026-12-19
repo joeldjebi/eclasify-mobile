@@ -4,7 +4,7 @@ import 'dart:typed_data';
 import 'dart:ui' as ui;
 
 import 'package:flutter/painting.dart';
-import 'package:flutter_svg/flutter_svg.dart';
+import 'package:flutter/services.dart' show rootBundle;
 import 'package:path_provider/path_provider.dart';
 
 import '../../core/config.dart';
@@ -67,13 +67,13 @@ class _Metrics {
   final double bandGap, bandPad, bandRadius, iconSize, taglineSize, lineSize;
 
   static const chat = _Metrics(
-    pad: 76, top: 76, bottom: 60, logoWidth: 300, logoGap: 48, labelSize: 23, labelGap: 36,
+    pad: 76, top: 76, bottom: 60, logoWidth: 214, logoGap: 48, labelSize: 23, labelGap: 36,
     verseMax: 74, verseMin: 26, referenceSize: 27, referenceGap: 30,
     bandGap: 48, bandPad: 28, bandRadius: 40, iconSize: 112, taglineSize: 32, lineSize: 23,
   );
 
   static const status = _Metrics(
-    pad: 84, top: 220, bottom: 210, logoWidth: 400, logoGap: 72, labelSize: 29, labelGap: 48,
+    pad: 84, top: 220, bottom: 210, logoWidth: 284, logoGap: 72, labelSize: 29, labelGap: 48,
     verseMax: 96, verseMin: 30, referenceSize: 33, referenceGap: 40,
     bandGap: 72, bandPad: 32, bandRadius: 46, iconSize: 128, taglineSize: 37, lineSize: 27,
   );
@@ -91,9 +91,9 @@ final _paleBlue = Color.lerp(_p.background, _p.accentSoft, 0.62)!;
 /// Plus petite taille du verset avant de déclarer l'image impossible à composer.
 const _verseFloor = 14.0;
 
-/// Proportions des dessins du logo (viewBox des SVG de la charte).
-const _horizontalLogoRatio = 467.44 / 110.25;
-const _symbolRatio = 92 / 70.27;
+/// Proportions des images du logo (assets/brand, charte brand/nouveau-logo).
+const _horizontalLogoRatio = 579 / 192;
+const _symbolRatio = 482 / 512;
 
 /// Mise en page calculée d'une image de verset (exposée pour les tests : rien ne déborde).
 class VerseCardLayout {
@@ -248,22 +248,28 @@ VerseCardLayout layoutVerseCard(Verse verse, VerseCardFormat format,
   );
 }
 
-/// Dessins de la charte (SVG des assets), chargés une fois.
-Future<PictureInfo>? _horizontalLogo;
-Future<PictureInfo>? _symbol;
+/// Images de la charte (PNG des assets), décodées une fois.
+Future<ui.Image>? _horizontalLogo;
+Future<ui.Image>? _symbol;
 
-Future<PictureInfo> _loadSvg(String asset) => vg.loadPicture(SvgAssetLoader(asset), null);
-
-void _drawPicture(Canvas canvas, PictureInfo info, Rect rect) {
-  canvas.save();
-  canvas.translate(rect.left, rect.top);
-  canvas.scale(rect.width / info.size.width, rect.height / info.size.height);
-  canvas.drawPicture(info.picture);
-  canvas.restore();
+Future<ui.Image> _loadImage(String asset) async {
+  final data = await rootBundle.load(asset);
+  final codec = await ui.instantiateImageCodec(data.buffer.asUint8List());
+  try {
+    return (await codec.getNextFrame()).image;
+  } finally {
+    codec.dispose();
+  }
 }
 
+void _drawImage(Canvas canvas, ui.Image image, Rect rect) => canvas.drawImageRect(
+    image,
+    Rect.fromLTWH(0, 0, image.width.toDouble(), image.height.toDouble()),
+    rect,
+    Paint()..filterQuality = FilterQuality.high);
+
 /// Dessine l'image du verset dans [canvas] (mêmes couleurs quel que soit le mode du téléphone).
-void paintVerseCard(Canvas canvas, VerseCardLayout l, {required PictureInfo logo, required PictureInfo symbol}) {
+void paintVerseCard(Canvas canvas, VerseCardLayout l, {required ui.Image logo, required ui.Image symbol}) {
   final size = l.format.size;
   final w = size.width, h = size.height;
   final full = Offset.zero & size;
@@ -294,7 +300,7 @@ void paintVerseCard(Canvas canvas, VerseCardLayout l, {required PictureInfo logo
   }
 
   // En-tête
-  _drawPicture(canvas, logo, l.logo);
+  _drawImage(canvas, logo, l.logo);
   final rule = Paint()
     ..color = _p.accent.withValues(alpha: 0.5)
     ..strokeWidth = w / 540;
@@ -320,7 +326,7 @@ void paintVerseCard(Canvas canvas, VerseCardLayout l, {required PictureInfo logo
       RSuperellipse.fromRectAndRadius(l.icon, Radius.circular(l.icon.width * 0.225)), Paint()..color = _p.background);
   final symbolWidth = l.icon.width * 0.66;
   final symbolHeight = symbolWidth / _symbolRatio;
-  _drawPicture(canvas, symbol,
+  _drawImage(canvas, symbol,
       Rect.fromCenter(center: l.icon.center, width: symbolWidth, height: symbolHeight));
   p[3].paint(canvas, l.tagline.topLeft);
   p[4].paint(canvas, l.line.topLeft);
@@ -330,8 +336,8 @@ void paintVerseCard(Canvas canvas, VerseCardLayout l, {required PictureInfo logo
 /// capture d'écran), à la taille exacte du format.
 Future<Uint8List> renderVerseCardPng(Verse verse, VerseCardFormat format,
     {StoreLinks links = storeLinks, String? fontFamily}) async {
-  final logo = await (_horizontalLogo ??= _loadSvg('assets/brand/eclesify-horizontal-fond-clair.svg'));
-  final symbol = await (_symbol ??= _loadSvg('assets/brand/eclesify-symbole-couleur-fond-clair.svg'));
+  final logo = await (_horizontalLogo ??= _loadImage('assets/brand/eclesify-horizontal-clair.png'));
+  final symbol = await (_symbol ??= _loadImage('assets/brand/eclesify-symbole.png'));
   final layout = layoutVerseCard(verse, format, links: links, fontFamily: fontFamily);
   final recorder = ui.PictureRecorder();
   try {

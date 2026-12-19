@@ -52,7 +52,6 @@ dependencies:
   image_picker: ^1.2.3
   url_launcher: ^6.3.2
   connectivity_plus: ^7.0.0
-  flutter_svg: ^2.3.0
   socket_io_client: ^3.1.6
   flutter_local_notifications: ^22.3.3
   timezone: ^0.11.2
@@ -132,7 +131,7 @@ flutter:
   # For details regarding fonts from package dependencies,
   # see https://flutter.dev/to/font-from-package
 
-# Icône de l'app (logo « La Parole qui résonne ») : `dart run flutter_launcher_icons`
+# Icône de l’app (logo « Se connecter à la vie », brand/nouveau-logo) : `dart run flutter_launcher_icons`
 flutter_launcher_icons:
   android: "ic_launcher"
   ios: true
