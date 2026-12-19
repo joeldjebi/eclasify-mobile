@@ -25,6 +25,8 @@ import '../../ui/motion.dart';
 import '../../ui/widgets.dart';
 import '../common/sheets.dart';
 import 'leave_player.dart';
+import 'subtitles_ui.dart';
+import '../../core/player/subtitles.dart';
 import 'playback_sheets.dart';
 import '../../core/api/engagement_state.dart';
 import '../../core/player/downloads.dart';
@@ -163,6 +165,10 @@ class _VideoInfo extends ConsumerWidget {
               if (ContentLanguageBadge.shows(t.language, context.l10n.localeName)) ...[
                 const SizedBox(height: 4),
                 Align(alignment: AlignmentDirectional.centerStart, child: ContentLanguageBadge(language: t.language, trailingGap: 0)),
+              ],
+              if (t.subtitles.isNotEmpty) ...[
+                const SizedBox(height: 6),
+                Align(alignment: AlignmentDirectional.centerStart, child: SubtitlesBadge(teaching: t)),
               ],
               if (meta.isNotEmpty) ...[
                 const SizedBox(height: 3),
@@ -568,6 +574,14 @@ class _VideoControlsState extends ConsumerState<VideoControls> {
                       label: context.l10n.videoPip,
                       onTap: () => _act(() => video.startPip()),
                     ),
+                  if (t != null && t.subtitles.isNotEmpty)
+                    _OverlayButton(
+                      key: const ValueKey('subtitles-button'),
+                      icon: CupertinoIcons.captions_bubble,
+                      label: context.l10n.subtitlesTitle,
+                      color: subtitleLanguageFor(ref, t) != null ? AppColors.mediaAccent : AppColors.onMedia,
+                      onTap: () => _act(() => showSubtitlesSheet(context, ref, t)),
+                    ),
                   if (fullscreen && lock != null)
                     _OverlayButton(
                       icon: lock.locked ? CupertinoIcons.lock_rotation : CupertinoIcons.lock_rotation_open,
@@ -689,6 +703,13 @@ class _VideoControlsState extends ConsumerState<VideoControls> {
                     )
                   else if (t != null)
                     VideoPoster(teaching: t),
+                  // Sous-titres : ligne au-dessus des commandes quand elles sont visibles
+                  // (petit lecteur : masquée pendant que les commandes couvrent l'image, faute de place)
+                  // (toujours présent dans la pile : insérer un enfant plus tard réinitialiserait les suivants)
+                  if (t != null && v.isInitialized)
+                    SubtitleOverlay(teaching: t, position: v.position, show: !_visible || fullscreen, bottom: _visible ? 100 : 28, large: fullscreen)
+                  else
+                    const SizedBox.shrink(),
                   // Zones de touche : gauche / droite (touche : commandes ; double-touche : saut)
                   Row(
                     children: [

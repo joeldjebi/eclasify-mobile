@@ -1781,5 +1781,16 @@
   "prayerShareOnWallInterShort": "Short public version, reviewed by Eclesify before it appears.",
   "prayerAnonymousHintInter": "Intercessors will see “A believer”, without your name, number or photo.",
   "prayerAnonymousHintBoth": "The church and intercessors will see “A believer”, without your name, number or photo.",
-  "prayerSentWallPendingInter": "Your public version will appear on the wall after review by the Eclesify team."
+  "prayerSentWallPendingInter": "Your public version will appear on the wall after review by the Eclesify team.",
+  "subtitlesTitle": "Subtitles",
+  "subtitlesOff": "Off",
+  "subtitlesAutoNote": "Automatically generated subtitles.",
+  "subtitlesAutoTranslation": "automatic translation",
+  "subtitlesBadge": "Subtitles {codes}",
+  "@subtitlesBadge": {"placeholders": {"codes": {"type": "String"}}},
+  "subtitlesBadgeSemantics": "Subtitles available: {codes}",
+  "@subtitlesBadgeSemantics": {"placeholders": {"codes": {"type": "String"}}},
+  "transcriptShort": "Text",
+  "transcriptTitle": "Transcript",
+  "transcriptUnavailable": "The transcript is not available right now."
 }

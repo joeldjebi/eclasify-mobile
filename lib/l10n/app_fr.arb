@@ -3030,5 +3030,16 @@
   "prayerShareOnWallInterShort": "Version courte et publique, validée par Eclesify avant d’apparaître.",
   "prayerAnonymousHintInter": "Les intercesseurs verront « Un fidèle », sans votre nom, votre numéro ni votre photo.",
   "prayerAnonymousHintBoth": "L’église et les intercesseurs verront « Un fidèle », sans votre nom, votre numéro ni votre photo.",
-  "prayerSentWallPendingInter": "Votre version publique apparaîtra sur le mur après validation par l’équipe Eclesify."
+  "prayerSentWallPendingInter": "Votre version publique apparaîtra sur le mur après validation par l’équipe Eclesify.",
+  "subtitlesTitle": "Sous-titres",
+  "subtitlesOff": "Désactivés",
+  "subtitlesAutoNote": "Sous-titres générés automatiquement.",
+  "subtitlesAutoTranslation": "traduction automatique",
+  "subtitlesBadge": "Sous-titres {codes}",
+  "@subtitlesBadge": {"placeholders": {"codes": {"type": "String"}}},
+  "subtitlesBadgeSemantics": "Sous-titres disponibles : {codes}",
+  "@subtitlesBadgeSemantics": {"placeholders": {"codes": {"type": "String"}}},
+  "transcriptShort": "Texte",
+  "transcriptTitle": "Transcription",
+  "transcriptUnavailable": "La transcription n’est pas disponible pour le moment."
 }

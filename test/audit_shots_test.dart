@@ -13,6 +13,7 @@ import 'package:eclesify/core/api/models.dart';
 import 'package:eclesify/core/auth/auth_controller.dart';
 import 'package:eclesify/core/i18n/i18n.dart';
 import 'package:eclesify/core/player/player_controller.dart';
+import 'package:eclesify/core/player/subtitles.dart';
 import 'package:eclesify/core/player/video_controller.dart';
 import 'package:eclesify/core/prayer/intercession_models.dart';
 import 'package:eclesify/core/prayer/intercession_repository.dart';
@@ -115,6 +116,44 @@ final _preachers = [
   Preacher(id: 'p-1', name: _preacher.fullName, title: 'Pasteur principal', churches: [_org], followerCount: 12800, teachingCount: 146),
   Preacher(id: 'p-2', name: 'Grâce Bamba', churches: [_org], followerCount: 950, teachingCount: 12),
 ];
+
+const _sampleVtt = '''WEBVTT
+
+00:11:58.000 --> 00:12:03.000
+La grâce de Dieu ne dépend pas de nos efforts,
+
+00:12:03.500 --> 00:12:09.000
+elle nous est offerte gratuitement en Jésus-Christ.
+
+00:12:09.500 --> 00:12:14.000
+C'est pourquoi nous pouvons nous approcher avec confiance.
+
+00:12:14.500 --> 00:12:19.000
+Lisons ensemble Romains 8, verset 28.
+''';
+
+Teaching _withSubs(Teaching t) => Teaching(
+      id: t.id,
+      title: t.title,
+      description: t.description,
+      bibleReferences: t.bibleReferences,
+      episodeNumber: t.episodeNumber,
+      publishedAt: t.publishedAt,
+      preacher: t.preacher,
+      series: t.series,
+      branchId: t.branchId,
+      branchName: t.branchName,
+      org: t.org,
+      durationSec: t.durationSec,
+      mediaKind: t.mediaKind,
+      streamUrl: t.streamUrl,
+      videoUrl: t.videoUrl,
+      language: 'en',
+      subtitles: const [
+        SubtitleTrack(language: 'fr', label: 'Français', translated: true, url: '/api/v1/teachings/t-2/subtitles/fr.vtt'),
+        SubtitleTrack(language: 'en', label: 'English', url: '/api/v1/teachings/t-2/subtitles/en.vtt'),
+      ],
+    );
 
 class _Offline extends EngagementRepository {
   _Offline() : super(ApiClient(TokenStore()), CatalogRepository(ApiClient(TokenStore())));
@@ -294,6 +333,7 @@ Future<ProviderContainer> _pump(WidgetTester tester, Widget Function() home, Bri
           teachings: list,
         )),
     commentsRepositoryProvider.overrideWithValue(FakeComments(page: sampleComments())),
+    subtitleFetcherProvider.overrideWithValue((_) async => _sampleVtt),
     playerProvider.overrideWith(() => _FakePlayer(cfg.now ?? const NowPlaying())),
     videoProvider.overrideWith(() => _FakeVideo(cfg.session ?? const VideoSession())),
     if (cfg.prayer != null) prayerRepositoryProvider.overrideWithValue(cfg.prayer!),
@@ -466,6 +506,23 @@ void main() {
   shoot('serie', () => const SeriesScreen(id: 's-1'));
   shoot('lecteur_audio', () => const PlayerScreen(), cfg: _Cfg(now: playing));
   shoot('lecteur_video', () => const VideoScreen(), cfg: _Cfg(session: VideoSession(teaching: _teachings[1], controller: _readyController())));
+  // Sous-titres automatiques : vidéo (langue du message : anglais, app en français : activés par défaut), audio avec transcription, menu
+  shoot('sous_titres_video', () => const VideoScreen(), cfg: _Cfg(session: VideoSession(teaching: _withSubs(_teachings[1]), controller: _readyController())), after: (t, c) async {
+    // Commandes masquées (touche sur l'image) : la ligne de sous-titre est bien visible
+    await t.tapAt(const Offset(100, 200));
+    await t.pump(const Duration(milliseconds: 600));
+    await t.pump(const Duration(milliseconds: 600));
+  });
+  shoot('sous_titres_menu', () => const VideoScreen(), cfg: _Cfg(session: VideoSession(teaching: _withSubs(_teachings[1]), controller: _readyController())), after: (t, c) async {
+    await t.tap(find.byKey(const ValueKey('subtitles-button')));
+    await t.pump(const Duration(milliseconds: 500));
+    await t.pump(const Duration(milliseconds: 500));
+  });
+  shoot('sous_titres_audio_transcription', () => const PlayerScreen(), cfg: _Cfg(now: NowPlaying(teaching: _withSubs(_teachings[1]), playing: true, position: const Duration(minutes: 12, seconds: 5), duration: const Duration(minutes: 68))), after: (t, c) async {
+    await t.tap(find.byKey(const ValueKey('transcript-button')));
+    await t.pump(const Duration(milliseconds: 500));
+    await t.pump(const Duration(milliseconds: 500));
+  });
   shoot('mini_lecteur', () => const HomeScreen(), shell: true, cfg: _Cfg(now: playing));
   shoot('profil', () => const ProfileScreen(), cfg: _Cfg(me: _awa));
   shoot('langue', () => const ProfileScreen(), cfg: _Cfg(me: _awa), after: (t, c) async {

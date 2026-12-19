@@ -256,6 +256,30 @@ class ThemeInfo {
       );
 }
 
+/// Piste de sous-titres d'un message (VTT servi par l'API).
+class SubtitleTrack {
+  const SubtitleTrack({required this.language, this.label = '', this.auto = true, this.translated = false, required this.url});
+  final String language;
+  final String label;
+
+  /// Générés automatiquement (transcription).
+  final bool auto;
+
+  /// Traduction automatique d'une autre langue.
+  final bool translated;
+
+  /// Adresse relative à l'hôte de l'API (« /api/v1/teachings/:id/subtitles/fr.vtt »).
+  final String url;
+
+  factory SubtitleTrack.fromJson(Map<String, dynamic> j) => SubtitleTrack(
+        language: ((j['language'] as String?) ?? '').toLowerCase(),
+        label: (j['label'] as String?) ?? '',
+        auto: j['auto'] != false,
+        translated: j['translated'] == true,
+        url: (j['url'] as String?) ?? '',
+      );
+}
+
 class Teaching {
   Teaching({
     required this.id,
@@ -293,7 +317,14 @@ class Teaching {
     this.helpedCount,
     this.rank,
     this.language,
+    this.subtitles = const [],
   });
+
+  /// Pistes de sous-titres disponibles (vide si aucune ou API plus ancienne).
+  final List<SubtitleTrack> subtitles;
+
+  /// Piste dans la langue [code], si elle existe.
+  SubtitleTrack? subtitleIn(String code) => subtitles.where((s) => s.language == code && s.url.isNotEmpty).firstOrNull;
 
   /// Langue du message (« fr », « en ») ; null si l'API ne la donne pas.
   final String? language;
@@ -415,6 +446,7 @@ class Teaching {
         shareCount: shareCount,
         periodOpenedShares: shares ?? periodOpenedShares,
         language: language,
+        subtitles: subtitles,
         downloadCount: downloadCount,
         commentCount: commentCount,
         helpedCount: helpedCount,
@@ -463,6 +495,10 @@ class Teaching {
       helpedCount: count(j['helpedCount'] ?? metrics?['helped']),
       rank: count(j['rank']),
       language: j['language'] as String?,
+      subtitles: [
+        for (final s in (j['subtitles'] as List?) ?? const [])
+          if (s is Map && (s['url'] as String?)?.isNotEmpty == true) SubtitleTrack.fromJson(Map<String, dynamic>.from(s)),
+      ],
     );
   }
 }

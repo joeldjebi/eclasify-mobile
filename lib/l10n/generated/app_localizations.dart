@@ -9024,6 +9024,60 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Votre version publique apparaîtra sur le mur après validation par l’équipe Eclesify.'**
   String get prayerSentWallPendingInter;
+
+  /// No description provided for @subtitlesTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Sous-titres'**
+  String get subtitlesTitle;
+
+  /// No description provided for @subtitlesOff.
+  ///
+  /// In fr, this message translates to:
+  /// **'Désactivés'**
+  String get subtitlesOff;
+
+  /// No description provided for @subtitlesAutoNote.
+  ///
+  /// In fr, this message translates to:
+  /// **'Sous-titres générés automatiquement.'**
+  String get subtitlesAutoNote;
+
+  /// No description provided for @subtitlesAutoTranslation.
+  ///
+  /// In fr, this message translates to:
+  /// **'traduction automatique'**
+  String get subtitlesAutoTranslation;
+
+  /// No description provided for @subtitlesBadge.
+  ///
+  /// In fr, this message translates to:
+  /// **'Sous-titres {codes}'**
+  String subtitlesBadge(String codes);
+
+  /// No description provided for @subtitlesBadgeSemantics.
+  ///
+  /// In fr, this message translates to:
+  /// **'Sous-titres disponibles : {codes}'**
+  String subtitlesBadgeSemantics(String codes);
+
+  /// No description provided for @transcriptShort.
+  ///
+  /// In fr, this message translates to:
+  /// **'Texte'**
+  String get transcriptShort;
+
+  /// No description provided for @transcriptTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Transcription'**
+  String get transcriptTitle;
+
+  /// No description provided for @transcriptUnavailable.
+  ///
+  /// In fr, this message translates to:
+  /// **'La transcription n’est pas disponible pour le moment.'**
+  String get transcriptUnavailable;
 }
 
 class _AppLocalizationsDelegate

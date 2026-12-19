@@ -12,6 +12,8 @@ import '../api/models.dart';
 import '../storage/account_scope.dart';
 import '../storage/local_store.dart';
 import 'hls_playback.dart';
+import 'subtitles.dart';
+import '../i18n/i18n.dart';
 
 /// Enseignement disponible hors ligne.
 class Download {
@@ -181,6 +183,8 @@ class DownloadsNotifier extends Notifier<Map<String, Download>> {
     await dir.create(recursive: true);
     final path = '${dir.path}/${full.id}.${source.ext}';
     await Dio().download(source.url, path);
+    // Sous-titres de la langue de l'app : petite piste, pour qu'ils marchent sans réseau
+    await downloadSubtitlesFor(full, path, AppLanguage.current, fetch: ref.read(subtitleDownloaderProvider));
     final d = Download(
       id: full.id,
       path: path,
@@ -203,6 +207,7 @@ class DownloadsNotifier extends Notifier<Map<String, Download>> {
     if (userId == null || d == null) return;
     final f = File(d.path);
     if (await f.exists()) await f.delete();
+    await deleteSubtitleFiles(d.path);
     if (!ref.mounted || _userId != userId) return;
     state = {...state}..remove(id);
     _store(ref.read(prefsProvider), userId, state);

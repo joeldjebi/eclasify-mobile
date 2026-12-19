@@ -5475,4 +5475,36 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get prayerSentWallPendingInter =>
       'Your public version will appear on the wall after review by the Eclesify team.';
+
+  @override
+  String get subtitlesTitle => 'Subtitles';
+
+  @override
+  String get subtitlesOff => 'Off';
+
+  @override
+  String get subtitlesAutoNote => 'Automatically generated subtitles.';
+
+  @override
+  String get subtitlesAutoTranslation => 'automatic translation';
+
+  @override
+  String subtitlesBadge(String codes) {
+    return 'Subtitles $codes';
+  }
+
+  @override
+  String subtitlesBadgeSemantics(String codes) {
+    return 'Subtitles available: $codes';
+  }
+
+  @override
+  String get transcriptShort => 'Text';
+
+  @override
+  String get transcriptTitle => 'Transcript';
+
+  @override
+  String get transcriptUnavailable =>
+      'The transcript is not available right now.';
 }

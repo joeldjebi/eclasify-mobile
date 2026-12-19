@@ -5530,4 +5530,36 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get prayerSentWallPendingInter =>
       'Votre version publique apparaîtra sur le mur après validation par l’équipe Eclesify.';
+
+  @override
+  String get subtitlesTitle => 'Sous-titres';
+
+  @override
+  String get subtitlesOff => 'Désactivés';
+
+  @override
+  String get subtitlesAutoNote => 'Sous-titres générés automatiquement.';
+
+  @override
+  String get subtitlesAutoTranslation => 'traduction automatique';
+
+  @override
+  String subtitlesBadge(String codes) {
+    return 'Sous-titres $codes';
+  }
+
+  @override
+  String subtitlesBadgeSemantics(String codes) {
+    return 'Sous-titres disponibles : $codes';
+  }
+
+  @override
+  String get transcriptShort => 'Texte';
+
+  @override
+  String get transcriptTitle => 'Transcription';
+
+  @override
+  String get transcriptUnavailable =>
+      'La transcription n’est pas disponible pour le moment.';
 }

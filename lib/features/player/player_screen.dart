@@ -30,6 +30,7 @@ import 'playback_sheets.dart';
 import 'leave_player.dart';
 import '../../core/i18n/i18n.dart';
 import '../../ui/language_badge.dart';
+import 'subtitles_ui.dart';
 
 /// Lecteur audio plein écran, sans défilement : la pochette se dimensionne selon la hauteur
 /// disponible pour que les commandes, les options et « Semer » restent toujours visibles.
@@ -42,6 +43,7 @@ class PlayerScreen extends ConsumerStatefulWidget {
 
 class _PlayerScreenState extends ConsumerState<PlayerScreen> {
   double? _dragging;
+  bool _transcript = false;
 
   @override
   Widget build(BuildContext context) {
@@ -99,6 +101,9 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
     Widget content(double cover) => Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           topBar,
           const SizedBox(height: 12),
+          if (_transcript && t.subtitles.isNotEmpty)
+            TranscriptPanel(teaching: t, position: shown, height: cover)
+          else
           Center(
             child: DecoratedBox(
               decoration: ShapeDecoration(
@@ -251,6 +256,17 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
                 child: const Icon(CupertinoIcons.list_bullet),
               ),
             ),
+            if (t.subtitles.isNotEmpty)
+              Expanded(
+                child: PlayerShortcut(
+                  key: const ValueKey('transcript-button'),
+                  label: context.l10n.transcriptShort,
+                  semanticLabel: context.l10n.transcriptTitle,
+                  active: _transcript,
+                  onPressed: () => setState(() => _transcript = !_transcript),
+                  child: const Icon(CupertinoIcons.captions_bubble),
+                ),
+              ),
             Expanded(
               child: PlayerShortcut(
                 label: context.l10n.playerMoreShort,
