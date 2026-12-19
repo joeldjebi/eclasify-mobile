@@ -7,7 +7,9 @@ import '../../core/config.dart';
 import '../api/models.dart';
 import '../i18n/i18n.dart';
 import '../storage/local_store.dart';
+import 'audio_language.dart';
 import 'downloads.dart';
+import 'player_controller.dart';
 
 // Sous-titres automatiques (VTT servis par l'API : `Teaching.subtitles`). Affichés par nos soins
 // (vidéo : ligne sur l'image ; audio : transcription) à partir de la position de lecture, sans
@@ -137,12 +139,19 @@ class SubtitleChoiceNotifier extends Notifier<String?> {
 final subtitleChoiceProvider = NotifierProvider<SubtitleChoiceNotifier, String?>(SubtitleChoiceNotifier.new);
 
 /// Langue à afficher pour [t] selon le choix mémorisé et la langue de l'app (à appeler dans un `build`).
-String? subtitleLanguageFor(WidgetRef ref, Teaching t) => resolveSubtitleLanguage(
-      choice: ref.watch(subtitleChoiceProvider),
-      teachingLanguage: t.language,
-      appLanguage: ref.watch(appLanguageProvider),
-      tracks: t.subtitles,
-    );
+/// Le défaut compare avec la langue du SON joué (version doublée comprise), pas celle du message.
+/// [offlineFile] : le son joué est le fichier téléchargé (lecteur audio), dans sa propre langue.
+String? subtitleLanguageFor(WidgetRef ref, Teaching t, {bool offlineFile = false}) {
+  final loaded = offlineFile ? ref.watch(playerProvider.select((n) => n.teaching?.id == t.id ? n.audioLanguage : null)) : null;
+  final local = offlineFile && loaded == null ? ref.watch(downloadsProvider)[t.id] : null;
+  final audio = loaded ?? local?.language ?? playedAudioLanguage(t, ref.watch(audioLanguageProvider));
+  return resolveSubtitleLanguage(
+    choice: ref.watch(subtitleChoiceProvider),
+    teachingLanguage: audio,
+    appLanguage: ref.watch(appLanguageProvider),
+    tracks: t.subtitles,
+  );
+}
 
 /// Fichier des sous-titres rangé à côté d'un téléchargement (`<id>.m4a` → `<id>.fr.vtt`).
 String subtitlePathFor(String mediaPath, String language) {

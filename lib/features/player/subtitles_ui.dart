@@ -139,7 +139,7 @@ class TranscriptPanel extends ConsumerWidget {
     final c = context.colors;
     final l10n = context.l10n;
     final app = ref.watch(appLanguageProvider);
-    final lang = transcriptLanguage(resolved: subtitleLanguageFor(ref, teaching), appLanguage: app, tracks: teaching.subtitles);
+    final lang = transcriptLanguage(resolved: subtitleLanguageFor(ref, teaching, offlineFile: true), appLanguage: app, tracks: teaching.subtitles);
     final track = lang == null ? null : teaching.subtitleIn(lang);
     Widget body;
     if (track == null) {

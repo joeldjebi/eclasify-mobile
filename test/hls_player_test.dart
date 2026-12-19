@@ -2,8 +2,11 @@ import 'dart:async';
 
 import 'package:eclesify/core/api/catalog.dart';
 import 'package:eclesify/core/api/models.dart';
+import 'package:eclesify/core/player/audio_language.dart';
+import 'package:eclesify/core/player/downloads.dart';
 import 'package:eclesify/core/player/hls_playback.dart';
 import 'package:eclesify/core/player/player_controller.dart';
+import 'package:eclesify/core/player/playback_options.dart';
 import 'package:eclesify/core/player/video_controller.dart';
 import 'package:eclesify/core/storage/local_store.dart';
 import 'package:flutter/services.dart';
@@ -210,7 +213,9 @@ class _Catalog implements CatalogRepository {
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
-Teaching _t({bool video = false, bool hls = true, bool audioHls = true, bool stream = true, String id = 't-1'}) => Teaching(
+Teaching _t({bool video = false, bool hls = true, bool audioHls = true, bool stream = true, String id = 't-1', List<AudioTrack>? tracks}) => Teaching(
+      audioTracks: tracks,
+      language: 'fr',
       id: id,
       title: 'La croix',
       bibleReferences: const [],
@@ -454,4 +459,181 @@ void main() {
       expect(c.read(videoProvider).audioOnly, isFalse);
     });
   });
+
+  group('langue audio (doublage)', () {
+    const base = 'https://api.exemple.test/api/v1/hls/jeton';
+    List<AudioTrack> tracks({bool video = false}) => [
+          AudioTrack(language: 'fr', hlsUrl: '$base/${video ? 'video' : 'audio'}/master.m3u8', audioHlsUrl: video ? '$base/audio/master.m3u8' : null),
+          AudioTrack(
+              language: 'en',
+              original: false,
+              dubbed: true,
+              hlsUrl: '$base/en/${video ? 'video' : 'audio'}/master.m3u8',
+              audioHlsUrl: video ? '$base/en/audio/master.m3u8' : null),
+        ];
+
+    test('audio : la langue préférée a une version doublée, elle est lue (sans repli sur le fichier d’origine)', () async {
+      await setup(prefs: {'audio.language': 'en'});
+      await c.read(playerProvider.notifier).play(_t(tracks: tracks()));
+      expect(audio.loads.map((l) => l.uri), ['$base/en/audio/master.m3u8']);
+      expect(c.read(playerProvider).audioLanguage, 'en');
+      c.dispose();
+      audio.failing.add('.m3u8');
+      await setup(prefs: {'audio.language': 'en'});
+      audio.failing.add('.m3u8');
+      await c.read(playerProvider.notifier).play(_t(tracks: tracks()));
+      expect(audio.loads.map((l) => l.uri), ['$base/en/audio/master.m3u8']); // pas de m4a (langue de l'original)
+      expect(c.read(playerProvider).error, isNotNull);
+    });
+
+    test('audio : langue de l’app = langue de l’original, ou pas de doublage dans la langue : l’original', () async {
+      await setup();
+      await c.read(playerProvider.notifier).play(_t(tracks: tracks()));
+      expect(audio.loads.single.uri, '$base/audio/master.m3u8');
+      c.dispose();
+      await setup(prefs: {'audio.language': 'de'});
+      await c.read(playerProvider.notifier).play(_t(tracks: tracks()));
+      expect(audio.loads.single.uri, '$base/audio/master.m3u8');
+    });
+
+    test('audio : changer de langue en lecture recharge la source à la même position, la lecture continue', () async {
+      await setup();
+      final p = c.read(playerProvider.notifier);
+      await p.play(_t(tracks: tracks()));
+      await settle();
+      audio.players.last.moveTo(const Duration(minutes: 20, seconds: 7));
+      await settle();
+      expect(audio.players.last.playing, isTrue);
+      c.read(audioLanguageChoiceProvider.notifier).set('en');
+      await settle();
+      expect(audio.loads.map((l) => l.uri), ['$base/audio/master.m3u8', '$base/en/audio/master.m3u8']);
+      expect(audio.loads.last.initialPosition!.inSeconds, inInclusiveRange(1207, 1209));
+      final now = c.read(playerProvider);
+      expect(now.teaching?.id, 't-1'); // même message : file « à suivre » et fiche intactes
+      expect(now.audioLanguage, 'en');
+      expect(now.error, isNull);
+      expect(audio.players.last.playing, isTrue);
+      // Retour à l'original
+      c.read(audioLanguageChoiceProvider.notifier).set('fr');
+      await settle();
+      expect(audio.loads.last.uri, '$base/audio/master.m3u8');
+      // Un autre réglage sans effet (même version) ne recharge rien
+      final n = audio.loads.length;
+      c.read(audioLanguageChoiceProvider.notifier).set('fr');
+      await settle();
+      expect(audio.loads.length, n);
+    });
+
+    test('audio : en pause, le changement de langue reste en pause', () async {
+      await setup();
+      final p = c.read(playerProvider.notifier);
+      await p.play(_t(tracks: tracks()), at: const Duration(minutes: 5));
+      await settle();
+      await p.pause();
+      await settle();
+      c.read(audioLanguageChoiceProvider.notifier).set('en');
+      await settle();
+      expect(audio.loads.length, 2);
+      expect(audio.loads.last.initialPosition!.inSeconds, inInclusiveRange(300, 301));
+      expect(audio.players.last.playing, isFalse);
+    });
+
+    test('vidéo : la vidéo doublée se charge à la même position, même état lecture, même vitesse', () async {
+      await setup();
+      final v = c.read(videoProvider.notifier);
+      await v.open(_t(video: true, id: 'v-1', tracks: tracks(video: true)));
+      expect(video.created.single.uri, '$base/video/master.m3u8');
+      final first = c.read(videoProvider).controller!;
+      await first.seekTo(const Duration(minutes: 33, seconds: 10));
+      c.read(playbackOptionsProvider.notifier).setSpeed(1.5);
+      await settle();
+      c.read(audioLanguageChoiceProvider.notifier).set('en');
+      await settle();
+      expect(video.created.map((e) => e.uri), ['$base/video/master.m3u8', '$base/en/video/master.m3u8']);
+      expect(video.positions[2], const Duration(minutes: 33, seconds: 10));
+      expect(video.playing[2], isTrue);
+      final s = c.read(videoProvider);
+      expect(s.showingVideo, isTrue);
+      expect(s.teaching?.id, 'v-1');
+      expect(s.controller!.value.playbackSpeed, 1.5);
+      expect(video.disposed, 1);
+      // En pause : le changement ne relance pas la lecture
+      await v.pause();
+      c.read(audioLanguageChoiceProvider.notifier).set('fr');
+      await settle();
+      expect(video.created.length, 3);
+      expect(video.playing[3], isNot(true));
+      expect(video.positions[3]!.inSeconds, greaterThan(1900));
+    });
+
+    test('vidéo en « audio seul » : l’audio recharge la bonne langue, l’image est rechargée à la demande dans cette langue', () async {
+      await setup();
+      final v = c.read(videoProvider.notifier);
+      await v.open(_t(video: true, id: 'v-1', tracks: tracks(video: true)));
+      await v.setAudioOnly(true);
+      expect(audio.loads.single.uri, '$base/audio/master.m3u8');
+      await settle();
+      c.read(audioLanguageChoiceProvider.notifier).set('en');
+      await settle();
+      expect(audio.loads.last.uri, '$base/en/audio/master.m3u8');
+      expect(c.read(videoProvider).audioOnly, isTrue);
+      await v.setAudioOnly(false);
+      expect(video.created.last.uri, '$base/en/video/master.m3u8');
+      expect(c.read(videoProvider).showingVideo, isTrue);
+    });
+
+    test('hors ligne : message téléchargé en français, réseau coupé : on reste sur le fichier ; avec réseau : la version choisie en flux', () async {
+      final local = Download(
+          id: 't-1',
+          path: '/tmp/t-1.m4a',
+          title: 'La croix',
+          orgName: 'O',
+          preacher: 'P',
+          sizeBytes: 1,
+          language: 'fr',
+          audioTracks: const [AudioTrack(language: 'fr'), AudioTrack(language: 'en', original: false, dubbed: true)]);
+      Future<void> setupLocal() async {
+        await setup(detail: _t(tracks: tracks()));
+        c.dispose();
+        c = ProviderContainer(overrides: [
+          prefsProvider.overrideWithValue(await SharedPreferences.getInstance()),
+          networkKindProvider.overrideWith(_Net.new),
+          catalogProvider.overrideWithValue(_Catalog({'t-1': _t(tracks: tracks())})),
+          downloadsProvider.overrideWith(() => _FakeDownloads({'t-1': local})),
+        ]);
+        addTearDown(c.dispose);
+      }
+
+      await setupLocal();
+      // Liste : fiche sans versions ; le fichier est lu
+      final bare = _t(hls: false, stream: false);
+      await c.read(playerProvider.notifier).play(bare);
+      expect(audio.loads.single.uri, startsWith('file:'));
+      expect(c.read(playerProvider).audioLanguage, 'fr');
+      await settle();
+      _Net.kind = NetworkKind.offline;
+      c.invalidate(networkKindProvider);
+      c.read(networkKindProvider);
+      c.read(audioLanguageChoiceProvider.notifier).set('en');
+      await settle();
+      expect(audio.loads.length, 1); // rien n'est rechargé sans réseau
+      expect(c.read(playerProvider).error, isNull);
+      _Net.kind = NetworkKind.wifi;
+      c.invalidate(networkKindProvider);
+      c.read(networkKindProvider);
+      c.read(audioLanguageChoiceProvider.notifier).set('fr'); // revient au français : fichier déjà chargé, rien à faire
+      await settle();
+      expect(audio.loads.length, 1);
+      c.read(audioLanguageChoiceProvider.notifier).set('en');
+      await settle();
+      expect(audio.loads.last.uri, '$base/en/audio/master.m3u8');
+    });
+  });
+}
+
+class _FakeDownloads extends DownloadsNotifier {
+  _FakeDownloads(this.initial);
+  final Map<String, Download> initial;
+  @override
+  Map<String, Download> build() => initial;
 }

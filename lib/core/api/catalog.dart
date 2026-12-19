@@ -11,6 +11,14 @@ import 'models.dart';
 import '../i18n/i18n.dart';
 
 /// Accès au catalogue public (aucune connexion requise).
+/// Réponse de la route de téléchargement pour une langue donnée.
+class DownloadVersion {
+  const DownloadVersion({this.url, this.size, this.total});
+  final String? url;
+  final int? size;
+  final int? total;
+}
+
 class CatalogRepository {
   CatalogRepository(this.api);
   final ApiClient api;
@@ -94,6 +102,24 @@ class CatalogRepository {
     try {
       final data = await api.post<dynamic>('/catalog/teachings/$teachingId/downloads', {'deviceId': ?deviceId});
       return data is Map ? (data['downloadCount'] as num?)?.toInt() : null;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  /// Téléchargement d'une version doublée : la route accepte `language` et renvoie le fichier de cette
+  /// langue (`downloadUrl` ou `streamUrl`, avec `downloadSize`) en plus du total. Null : pas de version
+  /// dans cette langue (API plus ancienne, réseau) : l'appelant télécharge l'original.
+  Future<DownloadVersion?> downloadVersion(String teachingId, String language, {String? deviceId}) async {
+    try {
+      final data = await api.post<dynamic>('/catalog/teachings/$teachingId/downloads', {'language': language, 'deviceId': ?deviceId});
+      if (data is! Map) return null;
+      final url = (data['downloadUrl'] ?? data['streamUrl']) as String?;
+      return DownloadVersion(
+        url: url == null || url.isEmpty ? null : url,
+        size: (data['downloadSize'] as num?)?.toInt(),
+        total: (data['downloadCount'] as num?)?.toInt(),
+      );
     } catch (_) {
       return null;
     }

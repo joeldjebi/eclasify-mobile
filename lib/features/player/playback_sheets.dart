@@ -16,6 +16,8 @@ import '../../ui/tokens.dart';
 import '../../ui/widgets.dart';
 import '../../core/api/impact.dart';
 import '../common/teaching_actions.dart';
+import 'audio_language_ui.dart';
+import '../../core/player/audio_language.dart';
 import '../impact/impact_widgets.dart';
 import '../../core/i18n/i18n.dart';
 
@@ -851,6 +853,14 @@ Future<void> showPlayerOptions(
             label: context.l10n.commonShare,
             onPressed: () => then(() => shareTeaching(context, ref, t)),
           ),
+          if (hasAudioChoice(ref, t))
+            OptionAction(
+              key: const ValueKey('audio-language-option'),
+              icon: CupertinoIcons.globe,
+              label: context.l10n.audioLanguageTitle,
+              value: audioLanguageName(currentAudioLanguage(ref, t, audio: true) ?? ''),
+              onPressed: () => then(() => showAudioLanguageSheet(context, ref, t, audio: true)),
+            ),
           if (!isVideo)
             OptionAction(
               icon: downloaded ? CupertinoIcons.trash : CupertinoIcons.arrow_down_circle,

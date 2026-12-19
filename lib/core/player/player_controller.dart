@@ -10,6 +10,8 @@ import '../api/engagement.dart';
 import '../auth/auth_controller.dart';
 import '../storage/local_store.dart';
 import '../api/models.dart';
+import '../i18n/i18n.dart';
+import 'audio_language.dart';
 import 'downloads.dart';
 import 'hls_playback.dart';
 import 'prefetch.dart';
@@ -29,6 +31,7 @@ class NowPlaying {
     this.duration = Duration.zero,
     this.speed = 1.0,
     this.error,
+    this.audioLanguage,
   });
 
   final Teaching? teaching;
@@ -38,6 +41,9 @@ class NowPlaying {
   final Duration duration;
   final double speed;
   final String? error;
+
+  /// Langue du son chargé (« Langue audio ») ; null tant que rien n'est chargé.
+  final String? audioLanguage;
 
   double get progress =>
       duration.inMilliseconds == 0 ? 0 : (position.inMilliseconds / duration.inMilliseconds).clamp(0, 1).toDouble();
@@ -50,6 +56,7 @@ class NowPlaying {
     Duration? duration,
     double? speed,
     String? error,
+    String? audioLanguage,
     bool clearError = false,
   }) =>
       NowPlaying(
@@ -60,6 +67,7 @@ class NowPlaying {
         duration: duration ?? this.duration,
         speed: speed ?? this.speed,
         error: clearError ? null : (error ?? this.error),
+        audioLanguage: audioLanguage ?? this.audioLanguage,
       );
 }
 
@@ -79,6 +87,9 @@ class PlayerController extends Notifier<NowPlaying> with WidgetsBindingObserver 
   /// Sources de repli non encore essayées pour la piste chargée (HLS d'abord, fichier ensuite).
   List<PlaybackSource> _fallbacks = [];
   bool _recovering = false;
+
+  /// Langue du son chargé dans le lecteur (change avec « Langue audio »).
+  String? _loadedLanguage;
 
   /// Épisode dont la fin a déjà été traitée (le flux d'état peut répéter « terminé »).
   String? _endedId;
@@ -107,6 +118,9 @@ class PlayerController extends Notifier<NowPlaying> with WidgetsBindingObserver 
       _applyLoopMode();
     });
     ref.listen(sleepTimerProvider, (_, _) => _applyLoopMode());
+    // « Langue audio » changée pendant l'écoute : autre source, même position
+    ref.listen(audioLanguageChoiceProvider, (_, _) => unawaited(_reloadForLanguage()));
+    ref.listen(appLanguageProvider, (_, _) => unawaited(_reloadForLanguage()));
     _subs.addAll([
       _player.playerStateStream.listen((s) {
         final loading = s.processingState == ProcessingState.loading || s.processingState == ProcessingState.buffering;
@@ -242,9 +256,10 @@ class PlayerController extends Notifier<NowPlaying> with WidgetsBindingObserver 
         album: full.org.name,
         artUri: full.coverUrl == null ? null : Uri.parse(full.coverUrl!),
       );
+      final preferred = preferredAudioLanguage(ref);
       final sources = local != null
           ? [PlaybackSource(Uri.file(local.path), hls: false, label: 'local')]
-          : await resolvePlaybackSources(full, video: false, mode: _options.dataMode, network: ref.read(networkKindProvider));
+          : await resolvePlaybackSources(full, video: false, mode: _options.dataMode, network: ref.read(networkKindProvider), audioLanguage: preferred);
       if (sources.isEmpty) throw StateError('Pas de piste audio.');
       if (stale()) return;
       state = state.copyWith(teaching: full);
@@ -266,6 +281,8 @@ class PlayerController extends Notifier<NowPlaying> with WidgetsBindingObserver 
       // Lecture fermée (ou autre épisode lancé) pendant le chargement : on ne relance rien
       if (stale()) return;
       _sourceId = full.id;
+      _loadedLanguage = local != null ? (local.language ?? playedAudioLanguage(full, null)) : playedAudioLanguage(full, preferred);
+      state = state.copyWith(audioLanguage: _loadedLanguage);
       await _player.setSpeed(_options.speed);
       if (stale()) return;
       _applyLoopMode();
@@ -273,6 +290,83 @@ class PlayerController extends Notifier<NowPlaying> with WidgetsBindingObserver 
     } catch (e) {
       if (stale()) return;
       debugPrint('[Lecture] $e');
+      state = state.copyWith(loading: false, error: troubleKind(e) == TroubleKind.offline ? FriendlyMessages.offline : FriendlyMessages.playback);
+    }
+  }
+
+  /// Le son joué est-il le fichier téléchargé, dans une autre langue que [language] ? (hors ligne :
+  /// on ne peut pas changer de langue sans réseau, l'interface l'explique)
+  bool needsNetworkFor(Teaching t, String language) {
+    final local = ref.read(downloadsProvider)[t.id];
+    return local != null && !_localMatches(local, t, language);
+  }
+
+  bool _localMatches(Download local, Teaching t, String language) {
+    final have = local.language ?? t.audioTracks.where((a) => a.original).firstOrNull?.language ?? t.language;
+    return have == null || have.isEmpty || have == language;
+  }
+
+  /// « Langue audio » : recharge la version de la langue choisie à la même position, dans le même état
+  /// (lecture ou pause) et à la même vitesse ; l'enseignement, la file « à suivre », l'arrière-plan et
+  /// l'écran verrouillé (même lecteur, même fiche) comme le compteur d'écoute (même message, saut oublié) restent intacts.
+  Future<void> _reloadForLanguage() async {
+    final t = state.teaching;
+    if (t == null || _sourceId != t.id) return;
+    final preferred = preferredAudioLanguage(ref);
+    final local = ref.read(downloadsProvider)[t.id];
+    var full = t;
+    var want = playedAudioLanguage(full, preferred);
+    // Fiche venue d'une liste (téléchargement) : pas de versions, on demande le détail
+    if (full.audioTracks.length < 2 && (local?.audioTracks.length ?? 0) > 1) {
+      try {
+        full = await ref.read(catalogProvider).teaching(t.id);
+        want = playedAudioLanguage(full, preferred);
+      } catch (_) {
+        return; // hors ligne : la version téléchargée continue
+      }
+    }
+    if (want == null || want == _loadedLanguage || _sourceId != t.id) return;
+    final useLocal = local != null && _localMatches(local, full, want);
+    if (local != null && !useLocal && ref.read(networkKindProvider) == NetworkKind.offline) return;
+    final generation = ++_generation;
+    bool stale() => generation != _generation;
+    final at = _player.position;
+    final wasPlaying = _player.playing;
+    final tag = _player.sequenceState.currentSource?.tag;
+    _sourceId = null; // pas d'enregistrement de position (zéro) ni d'écoute pendant le changement
+    _progress.breakListen();
+    state = state.copyWith(loading: true, clearError: true);
+    try {
+      final sources = useLocal
+          ? [PlaybackSource(Uri.file(local.path), hls: false, label: 'local')]
+          : await resolvePlaybackSources(full, video: false, mode: _options.dataMode, network: ref.read(networkKindProvider), audioLanguage: preferred);
+      if (sources.isEmpty) throw StateError('Pas de piste audio.');
+      if (stale()) return;
+      _fallbacks = [];
+      await loadWithFallback<Duration?>(
+        sources,
+        (src) {
+          _fallbacks = sources.skip(sources.indexOf(src) + 1).toList();
+          return _player.setAudioSource(useLocal ? AudioSource.file(local.path, tag: tag) : AudioSource.uri(src.uri, tag: tag), initialPosition: at);
+        },
+        cancelled: stale,
+        onFailure: (s, e) => debugPrint('[Lecture] ${s.label} impossible, repli : $e'),
+      );
+      if (stale()) return;
+      _sourceId = t.id;
+      _loadedLanguage = want;
+      state = state.copyWith(teaching: full, loading: false, audioLanguage: want);
+      await _player.setSpeed(_options.speed);
+      if (stale()) return;
+      if (wasPlaying) {
+        unawaited(_player.play());
+      } else {
+        await _player.pause();
+      }
+    } catch (e) {
+      if (stale()) return;
+      debugPrint('[Lecture] changement de langue audio : $e');
+      _sourceId = t.id;
       state = state.copyWith(loading: false, error: troubleKind(e) == TroubleKind.offline ? FriendlyMessages.offline : FriendlyMessages.playback);
     }
   }

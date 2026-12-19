@@ -5562,4 +5562,36 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get transcriptUnavailable =>
       'La transcription n’est pas disponible pour le moment.';
+
+  @override
+  String get audioLanguageTitle => 'Langue audio';
+
+  @override
+  String get audioLanguageNote =>
+      'Choix mémorisé pour tous les messages. Les versions doublées sont fournies par l’église.';
+
+  @override
+  String audioLanguageOriginal(String language) {
+    return '$language (original)';
+  }
+
+  @override
+  String audioLanguageDubbed(String language) {
+    return '$language (doublé)';
+  }
+
+  @override
+  String audioLanguageOffline(String language) {
+    return 'Ce message est téléchargé en $language. Connectez-vous à internet pour l’écouter dans une autre langue.';
+  }
+
+  @override
+  String dubbedBadge(String codes) {
+    return 'Doublé $codes';
+  }
+
+  @override
+  String dubbedBadgeSemantics(String codes) {
+    return 'Version doublée disponible : $codes';
+  }
 }

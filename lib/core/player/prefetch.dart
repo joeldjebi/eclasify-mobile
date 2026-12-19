@@ -3,6 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../api/catalog.dart';
 import '../api/models.dart';
+import '../i18n/i18n.dart';
+import 'audio_language.dart';
 import 'hls_playback.dart';
 import 'playback_options.dart';
 
@@ -56,6 +58,7 @@ class NextEpisodePrefetcher {
         video: full.isVideo,
         mode: options.dataMode,
         network: network,
+        audioLanguage: _ref.read(audioLanguageChoiceProvider) ?? _ref.read(appLanguageProvider),
       );
       if (sources.isNotEmpty) await _warm(sources.first);
     } catch (_) {

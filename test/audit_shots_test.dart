@@ -61,6 +61,7 @@ import 'package:eclesify/features/shop/shop_product_screen.dart';
 import 'package:eclesify/features/series/series_screen.dart';
 import 'package:eclesify/ui/shell.dart';
 import 'package:eclesify/ui/theme.dart';
+import 'package:flutter/cupertino.dart' show CupertinoIcons;
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
@@ -152,6 +153,32 @@ Teaching _withSubs(Teaching t) => Teaching(
       subtitles: const [
         SubtitleTrack(language: 'fr', label: 'Français', translated: true, url: '/api/v1/teachings/t-2/subtitles/fr.vtt'),
         SubtitleTrack(language: 'en', label: 'English', url: '/api/v1/teachings/t-2/subtitles/en.vtt'),
+      ],
+    );
+
+/// Message en français avec une version doublée en anglais (doublage humain).
+Teaching _withDub(Teaching t) => Teaching(
+      id: t.id,
+      title: t.title,
+      description: t.description,
+      bibleReferences: t.bibleReferences,
+      episodeNumber: t.episodeNumber,
+      publishedAt: t.publishedAt,
+      preacher: t.preacher,
+      series: t.series,
+      branchId: t.branchId,
+      branchName: t.branchName,
+      org: t.org,
+      durationSec: t.durationSec,
+      mediaKind: t.mediaKind,
+      streamUrl: t.streamUrl,
+      videoUrl: t.videoUrl,
+      language: 'fr',
+      hlsUrl: 'https://api.exemple.test/hls/jeton/video/master.m3u8',
+      subtitles: const [SubtitleTrack(language: 'en', label: 'English', translated: true, url: '/api/v1/teachings/t-2/subtitles/en.vtt')],
+      audioTracks: const [
+        AudioTrack(language: 'fr', hlsUrl: 'https://api.exemple.test/hls/jeton/video/master.m3u8'),
+        AudioTrack(language: 'en', original: false, dubbed: true, hlsUrl: 'https://api.exemple.test/hls/jeton/en/video/master.m3u8'),
       ],
     );
 
@@ -523,6 +550,23 @@ void main() {
     await t.pump(const Duration(milliseconds: 500));
     await t.pump(const Duration(milliseconds: 500));
   });
+  // Doublage humain : menu « Langue audio » (vidéo et audio) et badge « Doublé EN » sur la fiche
+  shoot('doublage_menu_video', () => const VideoScreen(), cfg: _Cfg(session: VideoSession(teaching: _withDub(_teachings[1]), controller: _readyController())), after: (t, c) async {
+    await t.tap(find.byKey(const ValueKey('audio-language-button')));
+    await t.pump(const Duration(milliseconds: 500));
+    await t.pump(const Duration(milliseconds: 500));
+  });
+  shoot('doublage_menu_audio', () => const PlayerScreen(),
+      cfg: _Cfg(now: NowPlaying(teaching: _withDub(_teachings[1]), playing: true, position: const Duration(minutes: 12, seconds: 5), duration: const Duration(minutes: 68), audioLanguage: 'fr')),
+      after: (t, c) async {
+    await t.tap(find.byIcon(CupertinoIcons.ellipsis));
+    await t.pump(const Duration(milliseconds: 500));
+    await t.pump(const Duration(milliseconds: 500));
+    await t.tap(find.byKey(const ValueKey('audio-language-option')));
+    await t.pump(const Duration(milliseconds: 500));
+    await t.pump(const Duration(milliseconds: 500));
+  });
+  shoot('doublage_badge', () => const VideoScreen(), cfg: _Cfg(session: VideoSession(teaching: _withDub(_teachings[1]), controller: _readyController())));
   shoot('mini_lecteur', () => const HomeScreen(), shell: true, cfg: _Cfg(now: playing));
   shoot('profil', () => const ProfileScreen(), cfg: _Cfg(me: _awa));
   shoot('langue', () => const ProfileScreen(), cfg: _Cfg(me: _awa), after: (t, c) async {

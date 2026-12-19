@@ -280,6 +280,37 @@ class SubtitleTrack {
       );
 }
 
+/// Version audio d'un message : l'original, ou une piste doublée par l'église (autre langue).
+/// Chaque piste a son propre master HLS (le lecteur ne sait pas choisir une piste audio : on change de source).
+class AudioTrack {
+  const AudioTrack({required this.language, this.original = true, this.dubbed = false, this.hlsUrl, this.audioHlsUrl});
+  final String language;
+  final bool original;
+  final bool dubbed;
+
+  /// Master HLS (vidéo + son de cette langue pour une vidéo ; audio pour un enseignement audio).
+  final String? hlsUrl;
+
+  /// Master audio seul de cette langue.
+  final String? audioHlsUrl;
+
+  bool get hasSource => hlsUrl != null || audioHlsUrl != null;
+
+  factory AudioTrack.fromJson(Map<String, dynamic> j) {
+    final dubbed = j['dubbed'] == true;
+    return AudioTrack(
+      language: ((j['language'] as String?) ?? '').toLowerCase(),
+      original: j['original'] != null ? j['original'] == true : !dubbed,
+      dubbed: dubbed,
+      hlsUrl: j['hlsUrl'] as String?,
+      audioHlsUrl: j['audioHlsUrl'] as String?,
+    );
+  }
+
+  /// Sans les liens (mémorisé avec un téléchargement pour proposer le menu hors ligne).
+  Map<String, dynamic> toJson() => {'language': language, 'original': original, 'dubbed': dubbed};
+}
+
 class Teaching {
   Teaching({
     required this.id,
@@ -318,7 +349,21 @@ class Teaching {
     this.rank,
     this.language,
     this.subtitles = const [],
-  });
+    List<AudioTrack>? audioTracks,
+  }) : _audioTracks = audioTracks;
+
+  final List<AudioTrack>? _audioTracks;
+
+  /// Versions audio du message, l'original en premier. Absent du JSON (API plus ancienne) : seulement
+  /// l'original, construit à partir des liens existants ; vide si le message n'a pas de média lisible.
+  List<AudioTrack> get audioTracks =>
+      _audioTracks ??
+      (hlsUrl == null && audioHlsUrl == null
+          ? const []
+          : [AudioTrack(language: language ?? '', hlsUrl: hlsUrl, audioHlsUrl: audioHlsUrl)]);
+
+  /// Au moins une version doublée (badge « Doublé EN »).
+  List<AudioTrack> get dubbedTracks => audioTracks.where((a) => a.dubbed).toList();
 
   /// Pistes de sous-titres disponibles (vide si aucune ou API plus ancienne).
   final List<SubtitleTrack> subtitles;
@@ -447,6 +492,7 @@ class Teaching {
         periodOpenedShares: shares ?? periodOpenedShares,
         language: language,
         subtitles: subtitles,
+        audioTracks: _audioTracks,
         downloadCount: downloadCount,
         commentCount: commentCount,
         helpedCount: helpedCount,
@@ -499,6 +545,12 @@ class Teaching {
         for (final s in (j['subtitles'] as List?) ?? const [])
           if (s is Map && (s['url'] as String?)?.isNotEmpty == true) SubtitleTrack.fromJson(Map<String, dynamic>.from(s)),
       ],
+      audioTracks: j['audioTracks'] is List
+          ? [
+              for (final a in j['audioTracks'] as List)
+                if (a is Map) AudioTrack.fromJson(Map<String, dynamic>.from(a)),
+            ]
+          : null,
     );
   }
 }

@@ -1792,5 +1792,17 @@
   "@subtitlesBadgeSemantics": {"placeholders": {"codes": {"type": "String"}}},
   "transcriptShort": "Text",
   "transcriptTitle": "Transcript",
-  "transcriptUnavailable": "The transcript is not available right now."
+  "transcriptUnavailable": "The transcript is not available right now.",
+  "audioLanguageTitle": "Audio language",
+  "audioLanguageNote": "Your choice is remembered for all messages. Dubbed versions are provided by the church.",
+  "audioLanguageOriginal": "{language} (original)",
+  "@audioLanguageOriginal": {"placeholders": {"language": {"type": "String"}}},
+  "audioLanguageDubbed": "{language} (dubbed)",
+  "@audioLanguageDubbed": {"placeholders": {"language": {"type": "String"}}},
+  "audioLanguageOffline": "This message is downloaded in {language}. Connect to the internet to listen in another language.",
+  "@audioLanguageOffline": {"placeholders": {"language": {"type": "String"}}},
+  "dubbedBadge": "Dubbed {codes}",
+  "@dubbedBadge": {"placeholders": {"codes": {"type": "String"}}},
+  "dubbedBadgeSemantics": "Dubbed version available: {codes}",
+  "@dubbedBadgeSemantics": {"placeholders": {"codes": {"type": "String"}}}
 }

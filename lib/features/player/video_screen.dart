@@ -26,6 +26,7 @@ import '../../ui/widgets.dart';
 import '../common/sheets.dart';
 import 'leave_player.dart';
 import 'subtitles_ui.dart';
+import 'audio_language_ui.dart';
 import '../../core/player/subtitles.dart';
 import 'playback_sheets.dart';
 import '../../core/api/engagement_state.dart';
@@ -166,9 +167,12 @@ class _VideoInfo extends ConsumerWidget {
                 const SizedBox(height: 4),
                 Align(alignment: AlignmentDirectional.centerStart, child: ContentLanguageBadge(language: t.language, trailingGap: 0)),
               ],
-              if (t.subtitles.isNotEmpty) ...[
+              if (t.subtitles.isNotEmpty || t.dubbedTracks.isNotEmpty) ...[
                 const SizedBox(height: 6),
-                Align(alignment: AlignmentDirectional.centerStart, child: SubtitlesBadge(teaching: t)),
+                Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: Wrap(spacing: 6, runSpacing: 4, children: [SubtitlesBadge(teaching: t), DubbedBadge(teaching: t)]),
+                ),
               ],
               if (meta.isNotEmpty) ...[
                 const SizedBox(height: 3),
@@ -581,6 +585,13 @@ class _VideoControlsState extends ConsumerState<VideoControls> {
                       label: context.l10n.subtitlesTitle,
                       color: subtitleLanguageFor(ref, t) != null ? AppColors.mediaAccent : AppColors.onMedia,
                       onTap: () => _act(() => showSubtitlesSheet(context, ref, t)),
+                    ),
+                  if (t != null && hasAudioChoice(ref, t))
+                    _OverlayButton(
+                      key: const ValueKey('audio-language-button'),
+                      icon: CupertinoIcons.globe,
+                      label: context.l10n.audioLanguageTitle,
+                      onTap: () => _act(() => showAudioLanguageSheet(context, ref, t)),
                     ),
                   if (fullscreen && lock != null)
                     _OverlayButton(

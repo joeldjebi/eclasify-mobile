@@ -11,13 +11,24 @@ import '../api/counts.dart';
 import '../api/models.dart';
 import '../storage/account_scope.dart';
 import '../storage/local_store.dart';
+import 'audio_language.dart';
 import 'hls_playback.dart';
 import 'subtitles.dart';
 import '../i18n/i18n.dart';
 
 /// Enseignement disponible hors ligne.
 class Download {
-  Download({required this.id, required this.path, required this.title, required this.orgName, required this.preacher, this.durationSec, required this.sizeBytes});
+  Download({
+    required this.id,
+    required this.path,
+    required this.title,
+    required this.orgName,
+    required this.preacher,
+    this.durationSec,
+    required this.sizeBytes,
+    this.language,
+    this.audioTracks = const [],
+  });
   final String id;
   final String path;
   final String title;
@@ -26,12 +37,30 @@ class Download {
   final int? durationSec;
   final int sizeBytes;
 
+  /// Langue du son téléchargé (« fr », « en ») ; null pour un téléchargement d'avant le doublage
+  /// (version originale).
+  final String? language;
+
+  /// Versions audio du message au moment du téléchargement (sans liens) : le menu « Langue audio »
+  /// reste proposé hors ligne.
+  final List<AudioTrack> audioTracks;
+
   Download copyWith({String? path}) => Download(
-      id: id, path: path ?? this.path, title: title, orgName: orgName, preacher: preacher, durationSec: durationSec, sizeBytes: sizeBytes);
+      id: id,
+      path: path ?? this.path,
+      title: title,
+      orgName: orgName,
+      preacher: preacher,
+      durationSec: durationSec,
+      sizeBytes: sizeBytes,
+      language: language,
+      audioTracks: audioTracks);
 
   Map<String, dynamic> toJson() => {
         'id': id, 'path': path, 'title': title, 'orgName': orgName,
         'preacher': preacher, 'durationSec': durationSec, 'sizeBytes': sizeBytes,
+        'language': language,
+        'audioTracks': [for (final a in audioTracks) a.toJson()],
       };
 
   factory Download.fromJson(Map<String, dynamic> j) => Download(
@@ -42,6 +71,11 @@ class Download {
         preacher: j['preacher'] as String,
         durationSec: j['durationSec'] as int?,
         sizeBytes: j['sizeBytes'] as int,
+        language: j['language'] as String?,
+        audioTracks: [
+          for (final a in (j['audioTracks'] as List?) ?? const [])
+            if (a is Map) AudioTrack.fromJson(Map<String, dynamic>.from(a)),
+        ],
       );
 }
 
@@ -177,7 +211,26 @@ class DownloadsNotifier extends Notifier<Map<String, Download>> {
     final userId = _userId;
     if (userId == null || state.containsKey(teaching.id)) return;
     final full = teaching.hasPlaybackLinks ? teaching : await ref.read(catalogProvider).teaching(teaching.id);
-    final source = downloadSourceFor(full);
+    // Langue audio préférée : version doublée si elle existe (la route de téléchargement renvoie le fichier
+    // de cette langue), sinon l'original
+    final preferred = preferredAudioLanguage(ref);
+    final track = resolveAudioTrack(full, preferred);
+    var language = track != null && track.language.isNotEmpty ? track.language : full.language;
+    ({String url, int? size, String ext})? source;
+    int? dubbedTotal;
+    var gotDubbed = false;
+    if (track != null && track.dubbed) {
+      final receipt = await ref.read(catalogProvider).downloadVersion(full.id, track.language, deviceId: ref.read(deviceIdProvider));
+      final url = receipt?.url;
+      if (url != null) {
+        source = (url: url, size: receipt?.size, ext: Uri.parse(url).path.toLowerCase().endsWith('.mp4') ? 'mp4' : 'm4a');
+        dubbedTotal = receipt?.total;
+        gotDubbed = true;
+      } else {
+        language = (full.audioTracks.where((a) => a.original).firstOrNull)?.language ?? full.language;
+      }
+    }
+    source ??= downloadSourceFor(full);
     if (source == null) throw StateError('Pas de fichier à télécharger.');
     final dir = await ref.read(downloadsDirProvider)(userId);
     await dir.create(recursive: true);
@@ -193,11 +246,14 @@ class DownloadsNotifier extends Notifier<Map<String, Download>> {
       preacher: full.preacher.fullName,
       durationSec: full.durationSec,
       sizeBytes: await File(path).length(),
+      language: language,
+      audioTracks: full.audioTracks,
     );
     if (!ref.mounted) return;
     _put(userId, [d]);
-    // Compteur public : le serveur compte chaque personne une fois (sans bloquer en cas d'échec)
-    final total = await ref.read(catalogProvider).recordDownload(d.id, deviceId: ref.read(deviceIdProvider));
+    // Compteur public : le serveur compte chaque personne une fois (sans bloquer en cas d'échec) ;
+    // pour une version doublée, la demande de fichier l'a déjà compté
+    final total = gotDubbed ? dubbedTotal : await ref.read(catalogProvider).recordDownload(d.id, deviceId: ref.read(deviceIdProvider));
     if (total != null && ref.mounted) ref.read(countOverridesProvider.notifier).downloaded(d.id, total);
   }
 

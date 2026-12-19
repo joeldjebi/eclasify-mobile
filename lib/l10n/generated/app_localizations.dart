@@ -9078,6 +9078,48 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'La transcription n’est pas disponible pour le moment.'**
   String get transcriptUnavailable;
+
+  /// No description provided for @audioLanguageTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Langue audio'**
+  String get audioLanguageTitle;
+
+  /// No description provided for @audioLanguageNote.
+  ///
+  /// In fr, this message translates to:
+  /// **'Choix mémorisé pour tous les messages. Les versions doublées sont fournies par l’église.'**
+  String get audioLanguageNote;
+
+  /// No description provided for @audioLanguageOriginal.
+  ///
+  /// In fr, this message translates to:
+  /// **'{language} (original)'**
+  String audioLanguageOriginal(String language);
+
+  /// No description provided for @audioLanguageDubbed.
+  ///
+  /// In fr, this message translates to:
+  /// **'{language} (doublé)'**
+  String audioLanguageDubbed(String language);
+
+  /// No description provided for @audioLanguageOffline.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce message est téléchargé en {language}. Connectez-vous à internet pour l’écouter dans une autre langue.'**
+  String audioLanguageOffline(String language);
+
+  /// No description provided for @dubbedBadge.
+  ///
+  /// In fr, this message translates to:
+  /// **'Doublé {codes}'**
+  String dubbedBadge(String codes);
+
+  /// No description provided for @dubbedBadgeSemantics.
+  ///
+  /// In fr, this message translates to:
+  /// **'Version doublée disponible : {codes}'**
+  String dubbedBadgeSemantics(String codes);
 }
 
 class _AppLocalizationsDelegate

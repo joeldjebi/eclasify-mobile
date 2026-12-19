@@ -6,6 +6,8 @@ import 'package:video_player/video_player.dart';
 
 import '../api/catalog.dart';
 import '../api/models.dart';
+import '../i18n/i18n.dart';
+import 'audio_language.dart';
 import 'background_handoff.dart';
 import 'hls_playback.dart';
 import 'prefetch.dart';
@@ -50,6 +52,9 @@ class VideoController extends Notifier<VideoSession> with WidgetsBindingObserver
   /// Source de la vidéo en cours (le lecteur natif du PiP iOS reprend le même lien).
   PlaybackSource? _source;
 
+  /// Langue du son de la vidéo chargée (change avec « Langue audio »).
+  String? _videoLanguage;
+
   /// Le natif gère le PiP sur cet appareil (connu après la première question).
   bool _pipSupported = false;
 
@@ -83,6 +88,8 @@ class VideoController extends Notifier<VideoSession> with WidgetsBindingObserver
       _applyLooping();
     });
     ref.listen(sleepTimerProvider, (_, _) => _applyLooping());
+    ref.listen(audioLanguageChoiceProvider, (_, _) => unawaited(_onAudioLanguage()));
+    ref.listen(appLanguageProvider, (_, _) => unawaited(_onAudioLanguage()));
     final pip = ref.read(pipServiceProvider);
     pip.onEvent = _onPipEvent;
     unawaited(pip.isSupported().then((v) => _pipSupported = v));
@@ -147,8 +154,10 @@ class VideoController extends Notifier<VideoSession> with WidgetsBindingObserver
   /// Reprise à la position enregistrée (ou [at]) dès le chargement, avant le lancement de l'image.
   Future<void> _startVideo(Teaching full, int generation, NetworkKind network, {Duration? at, bool autoplay = true}) async {
     bool stale() => generation != _generation;
-    var sources = await resolvePlaybackSources(full, video: true, mode: _options.dataMode, network: network);
-    if (_hlsFailed.contains(full.id)) sources = sources.where((s) => !s.hls).toList();
+    final preferred = preferredAudioLanguage(ref);
+    var sources = await resolvePlaybackSources(full, video: true, mode: _options.dataMode, network: network, audioLanguage: preferred);
+    // (une version doublée n'a pas de MP4 de repli : on réessaie son HLS plutôt que de n'avoir rien)
+    if (_hlsFailed.contains(full.id) && sources.any((s) => !s.hls)) sources = sources.where((s) => !s.hls).toList();
     if (sources.isEmpty) throw StateError('Pas de vidéo.');
     if (stale()) return;
     VideoPlayerController? controller;
@@ -188,6 +197,7 @@ class VideoController extends Notifier<VideoSession> with WidgetsBindingObserver
     if (c == null || stale()) return;
     _activeHls = hls;
     _source = source;
+    _videoLanguage = playedAudioLanguage(full, preferred);
     await c.setPlaybackSpeed(_options.speed);
     c.addListener(() => _onTick(c));
     _applyLooping();
@@ -202,6 +212,45 @@ class VideoController extends Notifier<VideoSession> with WidgetsBindingObserver
     if (autoplay) await c.play();
     if (stale() || state.controller != c) return; // fermée ou autre vidéo ouverte entre-temps
     state = VideoSession(teaching: full, controller: c);
+  }
+
+  /// « Langue audio » changée : l'autre version se charge à la même position, dans le même état
+  /// (lecture ou pause) et à la même vitesse ; l'écoute du message se poursuit (même message : le
+  /// cumul continue, le saut n'est pas compté, rien n'est compté deux fois).
+  Future<void> _onAudioLanguage() async {
+    final t = state.teaching;
+    if (t == null) return;
+    final want = playedAudioLanguage(t, preferredAudioLanguage(ref));
+    if (want == null || want == _videoLanguage) return;
+    final c = state.controller;
+    if (state.audioOnly) {
+      // Le lecteur audio recharge sa source ; l'image, restée sur l'ancienne langue, sera rechargée au retour
+      if (c == null) return;
+      _videoLanguage = null;
+      _controller = null;
+      _source = null;
+      state = VideoSession(teaching: t, audioOnly: true, autoAudio: state.autoAudio);
+      try {
+        await c.dispose().timeout(disposeTimeout);
+      } catch (_) {}
+      return;
+    }
+    if (c == null || !c.value.isInitialized || ref.read(pipModeProvider) == PipMode.floating) return;
+    final at = c.value.position;
+    final wasPlaying = c.value.isPlaying;
+    _progress.breakListen();
+    final closing = close(); // enregistre la position et libère l'ancien contrôleur
+    final generation = _generation;
+    state = VideoSession(teaching: t);
+    await closing;
+    if (generation != _generation) return;
+    try {
+      _wasPlaying = false;
+      await _startVideo(t, generation, ref.read(networkKindProvider), at: at, autoplay: wasPlaying);
+    } catch (_) {
+      if (generation != _generation) return;
+      state = VideoSession(teaching: t, error: FriendlyMessages.playback);
+    }
   }
 
   void _applyLooping() {

@@ -5,6 +5,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../api/models.dart';
+import 'audio_language.dart';
 
 // Lecture HLS adaptatif (contrat : eclasify-back/docs/playback-hls.md) : choix de la source,
 // plafonnement du débit selon le mode « Économie de data », repli sur les fichiers historiques.
@@ -229,9 +230,16 @@ Future<List<PlaybackSource>> resolvePlaybackSources(
   required DataMode mode,
   required NetworkKind network,
   MasterFetcher? fetchMaster,
+  String? audioLanguage,
 }) async {
-  final masterUrl = video ? t.hlsUrl : (t.isVideo ? t.audioHlsUrl : t.hlsUrl);
-  final fileUrl = video ? t.videoUrl : t.streamUrl;
+  // Version doublée dans la langue audio préférée : son propre master, sans repli sur les fichiers
+  // historiques (ils sont dans la langue de l'original)
+  final track = audioLanguage == null ? null : resolveAudioTrack(t, audioLanguage);
+  final dubbed = track != null && track.dubbed;
+  final masterUrl = dubbed
+      ? (video ? track.hlsUrl : (t.isVideo ? track.audioHlsUrl : track.hlsUrl))
+      : (video ? t.hlsUrl : (t.isVideo ? t.audioHlsUrl : t.hlsUrl));
+  final fileUrl = dubbed ? null : (video ? t.videoUrl : t.streamUrl);
   final out = <PlaybackSource>[];
   if (masterUrl != null) {
     final master = Uri.parse(masterUrl);

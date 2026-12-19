@@ -3041,5 +3041,17 @@
   "@subtitlesBadgeSemantics": {"placeholders": {"codes": {"type": "String"}}},
   "transcriptShort": "Texte",
   "transcriptTitle": "Transcription",
-  "transcriptUnavailable": "La transcription n’est pas disponible pour le moment."
+  "transcriptUnavailable": "La transcription n’est pas disponible pour le moment.",
+  "audioLanguageTitle": "Langue audio",
+  "audioLanguageNote": "Choix mémorisé pour tous les messages. Les versions doublées sont fournies par l’église.",
+  "audioLanguageOriginal": "{language} (original)",
+  "@audioLanguageOriginal": {"placeholders": {"language": {"type": "String"}}},
+  "audioLanguageDubbed": "{language} (doublé)",
+  "@audioLanguageDubbed": {"placeholders": {"language": {"type": "String"}}},
+  "audioLanguageOffline": "Ce message est téléchargé en {language}. Connectez-vous à internet pour l’écouter dans une autre langue.",
+  "@audioLanguageOffline": {"placeholders": {"language": {"type": "String"}}},
+  "dubbedBadge": "Doublé {codes}",
+  "@dubbedBadge": {"placeholders": {"codes": {"type": "String"}}},
+  "dubbedBadgeSemantics": "Version doublée disponible : {codes}",
+  "@dubbedBadgeSemantics": {"placeholders": {"codes": {"type": "String"}}}
 }
