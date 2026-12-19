@@ -30,6 +30,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'package:eclesify/core/api/impact.dart' show TestimonyFormat, impactRepositoryProvider;
+import 'package:eclesify/core/testimony/recording.dart';
+
+import 'fake_impact.dart';
 import 'fake_intercession.dart';
 import 'fake_prayer.dart';
 
@@ -105,6 +109,7 @@ Future<void> _pump(
   FakeIntercessionRepository? inter,
   List<String> picks = const [],
   String? selfie,
+  FakeImpactRepository? impact,
 }) async {
   tester.view.physicalSize = const Size(393, 852) * 3;
   tester.view.devicePixelRatio = 3;
@@ -124,6 +129,8 @@ Future<void> _pump(
           Country(iso2: 'CI', name: 'Côte d’Ivoire', phoneCode: '+225', phoneLength: 10, currencySymbol: 'FCFA', suggestedAmounts: const [500, 1000, 2000, 5000], minAmount: 100, maxAmount: 1000000, paymentMethods: const []),
         ]),
     pickSelfieProvider.overrideWithValue(() async => selfie),
+    impactRepositoryProvider.overrideWithValue(impact ?? FakeImpactRepository()),
+    voiceRecorderFactoryProvider.overrideWithValue(_FakeVoice.new),
     timePickerProvider.overrideWithValue((context, initial) async => queue.isEmpty ? null : queue.removeAt(0)),
   ]);
   addTearDown(container.dispose);
@@ -190,6 +197,21 @@ Future<void> _tap(WidgetTester tester, Finder f) async {
 }
 
 Finder get _textField => find.descendant(of: find.byKey(const ValueKey('prayer-text')), matching: find.byType(CupertinoTextField));
+/// Micro simulé : trois secondes de note vocale.
+class _FakeVoice implements VoiceRecorder {
+  @override
+  Stream<double> get level => const Stream.empty();
+  @override
+  Future<bool> start() async => true;
+  @override
+  Future<RecordedMedia?> stop() async =>
+      const RecordedMedia(format: TestimonyFormat.voice, path: '/tmp/temoignage-priere.m4a', durationSec: 3, mime: 'audio/mp4', sizeBytes: 90000);
+  @override
+  Future<void> cancel() async {}
+  @override
+  Future<void> dispose() async {}
+}
+
 Finder _in(String key) => find.descendant(of: find.byKey(ValueKey(key)), matching: find.byType(CupertinoTextField));
 
 void main() {
@@ -787,6 +809,65 @@ void main() {
   group('étape 2 : témoignage et pages publiques', () {
     PrayerRequest open() => PrayerRequest(id: 'r5', church: _churches.first, text: 'Un emploi pour mon frère.', createdAt: _now.subtract(const Duration(days: 2)));
 
+    testWidgets('clavier ouvert : le bouton d’envoi reste visible au-dessus du clavier', (tester) async {
+      final repo = FakePrayerRepository(churchList: _churches, mine: [open()]);
+      await _pump(tester, location: '/prayers/r5', prayer: repo);
+      await _tap(tester, find.byKey(const ValueKey('mark-answered')));
+      await _settle(tester);
+      // Clavier iOS (336 pt) ouvert pendant la saisie d'un long témoignage
+      tester.view.viewInsets = const FakeViewPadding(bottom: 336 * 3);
+      await tester.enterText(_in('answer-text'), 'Mon frère a trouvé un emploi. ' * 12);
+      await _settle(tester);
+      final button = tester.getRect(find.byKey(const ValueKey('answer-confirm')));
+      expect(button.bottom, lessThanOrEqualTo(852 - 336));
+      expect(button.top, greaterThan(0));
+      expect(find.byKey(const ValueKey('answer-confirm')).hitTestable(), findsOneWidget);
+      // Feuille ouverte au-dessus du clavier : rien ne déborde
+      expect(tester.takeException(), isNull);
+      await tester.tap(find.byKey(const ValueKey('answer-confirm')));
+      // Le clavier se ferme avec la feuille
+      tester.view.resetViewInsets();
+      await _settle(tester);
+      expect(repo.answeredTestimonies.single!.text, startsWith('Mon frère'));
+      await _done(tester);
+    });
+
+    testWidgets('témoignage en note vocale : enregistrement, consentement, envoi du fichier puis du témoignage', (tester) async {
+      final repo = FakePrayerRepository(churchList: _churches, mine: [open()]);
+      final impact = FakeImpactRepository();
+      await _pump(tester, location: '/prayers/r5', prayer: repo, impact: impact);
+      await _tap(tester, find.byKey(const ValueKey('mark-answered')));
+      await _settle(tester);
+      await _tap(tester, find.text('Note vocale'));
+      await _settle(tester);
+      // Pas d'anonymat pour la voix : l'interrupteur disparaît, la raison est donnée
+      expect(find.byKey(const ValueKey('answer-anonymous')), findsNothing);
+      expect(find.byKey(const ValueKey('answer-no-anonymous')), findsOneWidget);
+      await _tap(tester, find.byKey(const ValueKey('record-start')));
+      await tester.pump(const Duration(seconds: 1));
+      await _tap(tester, find.byKey(const ValueKey('record-stop')));
+      await _settle(tester);
+      // Sans consentement : rien n'est envoyé
+      await _tap(tester, find.byKey(const ValueKey('answer-confirm')));
+      await _settle(tester);
+      expect(find.byKey(const ValueKey('answer-error')), findsOneWidget);
+      expect(impact.uploads, isEmpty);
+      await _tap(tester, find.byKey(const ValueKey('answer-media-consent')));
+      await _tap(tester, find.byKey(const ValueKey('answer-consent')));
+      expect(find.byKey(const ValueKey('answer-media-review')), findsOneWidget);
+      await _tap(tester, find.byKey(const ValueKey('answer-confirm')));
+      await _settle(tester);
+      expect(impact.uploads.single.format, TestimonyFormat.voice);
+      expect(repo.answeredTestimonies.single!.toJson(), {
+        'anonymous': false,
+        'publicConsent': true,
+        'format': 'VOICE',
+        'mediaId': 'media-1',
+        'consentMedia': true,
+      });
+      await _done(tester);
+    });
+
     testWidgets('exaucement avec témoignage : validations puis envoi', (tester) async {
       final repo = FakePrayerRepository(churchList: _churches, mine: [open()]);
       await _pump(tester, location: '/prayers/r5', prayer: repo);
@@ -802,7 +883,7 @@ void main() {
       await _tap(tester, find.byKey(const ValueKey('answer-confirm')));
       await _settle(tester);
       final d = repo.answeredTestimonies.single!;
-      expect(d.toJson(), {'text': 'Mon frère a trouvé un emploi.', 'anonymous': true, 'publicConsent': true, 'thanksNote': 'Merci à tous !'});
+      expect(d.toJson(), {'text': 'Mon frère a trouvé un emploi.', 'anonymous': true, 'publicConsent': true, 'thanksNote': 'Merci à tous !', 'format': 'TEXT'});
       // Détail : témoignage et statut de publication
       expect(find.byKey(const ValueKey('prayer-detail-testimony')), findsOneWidget);
       expect(find.text('En attente de validation'), findsOneWidget);

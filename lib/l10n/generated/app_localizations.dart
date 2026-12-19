@@ -8347,6 +8347,42 @@ abstract class AppLocalizations {
   /// **'J’accepte que mon témoignage soit publié dans l’app Eclesify (accueil et page des intercesseurs qui ont prié). Je peux le retirer à tout moment.'**
   String get testimonyConsent;
 
+  /// No description provided for @testimonyConsentVoice.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ma voix pourra être entendue par les intercesseurs qui ont prié pour moi, et dans l’app si mon témoignage est publié.'**
+  String get testimonyConsentVoice;
+
+  /// No description provided for @testimonyConsentVideo.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mon visage pourra être vu par les intercesseurs qui ont prié pour moi, et dans l’app si mon témoignage est publié.'**
+  String get testimonyConsentVideo;
+
+  /// No description provided for @testimonyMediaReview.
+  ///
+  /// In fr, this message translates to:
+  /// **'Une note vocale ou une vidéo est écoutée par l’équipe Eclesify avant d’être publiée.'**
+  String get testimonyMediaReview;
+
+  /// No description provided for @testimonyMediaPending.
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre enregistrement est en cours de préparation. Il sera disponible dans un instant.'**
+  String get testimonyMediaPending;
+
+  /// No description provided for @testimonyFormatLabelVoice.
+  ///
+  /// In fr, this message translates to:
+  /// **'Note vocale'**
+  String get testimonyFormatLabelVoice;
+
+  /// No description provided for @testimonyFormatLabelVideo.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vidéo'**
+  String get testimonyFormatLabelVideo;
+
   /// No description provided for @testimonyConfirmAnswer.
   ///
   /// In fr, this message translates to:

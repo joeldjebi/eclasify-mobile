@@ -15,6 +15,7 @@ import '../../ui/widgets.dart';
 import '../common/sheets.dart';
 import 'intercession_widgets.dart';
 import 'prayer_widgets.dart';
+import 'testimony_widgets.dart' show PrayerTestimonyMediaView;
 
 /// Sélecteur d'heure (remplacé dans les tests) : renvoie « HH:mm » ou null si annulé.
 final timePickerProvider = Provider<Future<String?> Function(BuildContext context, String initial)>((_) => _pickTime);
@@ -691,7 +692,11 @@ class _CommitmentCardState extends ConsumerState<CommitmentCard> {
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text(l10n.interCommitTestimony, style: AppText.footnoteEmphasized.tint(c.accentText)),
               const SizedBox(height: 4),
-              Text(s.testimony!.text, style: AppText.subheadline.copyWith(height: 1.45)),
+              if (s.testimony!.format.isMedia) ...[
+                PrayerTestimonyMediaView(testimony: s.testimony!),
+                if (s.testimony!.text.isNotEmpty) const SizedBox(height: 8),
+              ],
+              if (s.testimony!.text.isNotEmpty) Text(s.testimony!.text, style: AppText.subheadline.copyWith(height: 1.45)),
               if ((s.testimony!.thanksNote ?? '').isNotEmpty) ...[
                 const SizedBox(height: 8),
                 Text(l10n.interCommitThanks, style: AppText.footnoteEmphasized.tint(c.accentText)),

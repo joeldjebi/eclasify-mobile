@@ -4,6 +4,7 @@
 // Discrétion : le texte complet d'un sujet n'est visible que d'un intercesseur validé ; il n'est
 // ni journalisé ni mis dans une notification. Le numéro du fidèle n'est jamais partagé.
 
+import '../api/impact.dart' show TestimonyFormat, TestimonyMedia, TestimonyPublic;
 import 'prayer_models.dart';
 
 const intercessorNameMin = 2;
@@ -17,6 +18,24 @@ const reportReasonMax = 500;
 const testimonyMin = 10;
 const testimonyMax = 1000;
 const thanksNoteMax = 280;
+
+/// Témoignage d'exaucement en note vocale ou en vidéo : format et fichier (URL temporaire).
+mixin PrayerTestimonyMedia {
+  String get id;
+  String get text;
+  TestimonyFormat get format;
+  TestimonyMedia? get media;
+
+  /// Nom affiché sous la vidéo et lu par VoiceOver.
+  String get mediaAuthor => '';
+
+  /// Voix ou vidéo prête à être écoutée / regardée.
+  bool get hasMedia => format.isMedia && media != null && (media!.url ?? '').isNotEmpty;
+
+  /// Le même témoignage, dans le format des lecteurs voix / vidéo des témoignages.
+  TestimonyPublic get asPlayable =>
+      TestimonyPublic(id: id, text: text, reasons: const [], authorName: mediaAuthor, format: format, media: media);
+}
 
 DateTime? _date(Object? v) => v is String ? DateTime.tryParse(v)?.toLocal() : null;
 int _int(Object? v) => (v as num?)?.toInt() ?? 0;
@@ -318,18 +337,30 @@ class IntercessionSubject {
 }
 
 /// Témoignage d'exaucement, vu par l'intercesseur.
-class SubjectTestimony {
-  const SubjectTestimony({required this.text, this.anonymous = false, this.displayName = '', this.thanksNote});
+class SubjectTestimony with PrayerTestimonyMedia {
+  const SubjectTestimony(
+      {required this.text, this.anonymous = false, this.displayName = '', this.thanksNote, this.format = TestimonyFormat.text, this.media});
+  @override
   final String text;
   final bool anonymous;
   final String displayName;
   final String? thanksNote;
+  @override
+  final TestimonyFormat format;
+  @override
+  final TestimonyMedia? media;
+  @override
+  String get id => media?.id ?? '';
+  @override
+  String get mediaAuthor => displayName;
 
   factory SubjectTestimony.fromJson(Map<String, dynamic> j) => SubjectTestimony(
         text: (j['text'] as String?) ?? '',
         anonymous: j['anonymous'] == true,
         displayName: (j['displayName'] as String?) ?? '',
         thanksNote: j['thanksNote'] as String?,
+        format: TestimonyFormat.parse(j['format']),
+        media: TestimonyMedia.parse(j['media']),
       );
 }
 
@@ -431,10 +462,12 @@ enum TestimonyStatus {
   static TestimonyStatus? parse(Object? v) => values.where((s) => s.api == v).firstOrNull;
 }
 
-class PrayerTestimony {
+class PrayerTestimony with PrayerTestimonyMedia {
   const PrayerTestimony({
     required this.id,
     required this.text,
+    this.format = TestimonyFormat.text,
+    this.media,
     this.anonymous = false,
     this.thanksNote,
     this.publicConsent = false,
@@ -442,8 +475,14 @@ class PrayerTestimony {
     this.rejectionReason,
     this.hidden = false,
   });
+  @override
   final String id;
+  @override
   final String text;
+  @override
+  final TestimonyFormat format;
+  @override
+  final TestimonyMedia? media;
   final bool anonymous;
   final String? thanksNote;
   final bool publicConsent;
@@ -459,6 +498,8 @@ class PrayerTestimony {
   factory PrayerTestimony.fromJson(Map<String, dynamic> j) => PrayerTestimony(
         id: (j['id'] as String?) ?? '',
         text: (j['text'] as String?) ?? '',
+        format: TestimonyFormat.parse(j['format']),
+        media: TestimonyMedia.parse(j['media']),
         anonymous: j['anonymous'] == true,
         thanksNote: j['thanksNote'] as String?,
         publicConsent: j['publicConsent'] == true,
@@ -469,19 +510,36 @@ class PrayerTestimony {
 }
 
 class TestimonyDraft {
-  const TestimonyDraft({required this.text, this.anonymous = false, this.thanksNote, this.publicConsent = false});
+  const TestimonyDraft({
+    required this.text,
+    this.anonymous = false,
+    this.thanksNote,
+    this.publicConsent = false,
+    this.format = TestimonyFormat.text,
+    this.mediaId,
+    this.consentMedia = false,
+  });
   final String text;
   final bool anonymous;
   final String? thanksNote;
   final bool publicConsent;
 
+  /// Écrit, note vocale ou vidéo. Voix / vidéo : jamais anonyme ; [mediaId] (fichier envoyé par
+  /// /testimonies/media) avec [consentMedia] ; sans [mediaId], le fichier déjà joint est gardé.
+  final TestimonyFormat format;
+  final String? mediaId;
+  final bool consentMedia;
+
   Map<String, dynamic> toJson({bool patch = false}) {
     final t = (thanksNote ?? '').trim();
+    final media = format.isMedia;
     return {
-      'text': text.trim(),
-      'anonymous': anonymous,
+      if (!media) 'text': text.trim(),
+      'anonymous': media ? false : anonymous,
       'publicConsent': publicConsent,
       if (patch) 'thanksNote': t.isEmpty ? null : t else if (t.isNotEmpty) 'thanksNote': t,
+      'format': format.api,
+      if (media && mediaId != null) ...{'mediaId': mediaId, 'consentMedia': consentMedia},
     };
   }
 }
@@ -500,16 +558,26 @@ class PublicStats {
   }
 }
 
-class PublicTestimony {
-  const PublicTestimony({required this.id, required this.text, this.displayName = '', this.createdAt});
+class PublicTestimony with PrayerTestimonyMedia {
+  const PublicTestimony({required this.id, required this.text, this.displayName = '', this.createdAt, this.format = TestimonyFormat.text, this.media});
+  @override
   final String id;
+  @override
   final String text;
   final String displayName;
   final DateTime? createdAt;
+  @override
+  final TestimonyFormat format;
+  @override
+  final TestimonyMedia? media;
+  @override
+  String get mediaAuthor => displayName;
 
   factory PublicTestimony.fromJson(Map<String, dynamic> j) => PublicTestimony(
         id: (j['id'] as String?) ?? '',
         text: (j['text'] as String?) ?? '',
+        format: TestimonyFormat.parse(j['format']),
+        media: TestimonyMedia.parse(j['media']),
         displayName: (j['displayName'] as String?) ?? '',
         createdAt: _date(j['createdAt']),
       );
@@ -548,17 +616,28 @@ class IntercessorFace {
       );
 }
 
-class HighlightTestimony {
-  const HighlightTestimony({required this.id, required this.text, this.displayName = '', this.createdAt, this.intercessorsCount = 0});
+class HighlightTestimony with PrayerTestimonyMedia {
+  const HighlightTestimony(
+      {required this.id, required this.text, this.displayName = '', this.createdAt, this.intercessorsCount = 0, this.format = TestimonyFormat.text, this.media});
+  @override
   final String id;
+  @override
   final String text;
   final String displayName;
   final DateTime? createdAt;
   final int intercessorsCount;
+  @override
+  final TestimonyFormat format;
+  @override
+  final TestimonyMedia? media;
+  @override
+  String get mediaAuthor => displayName;
 
   factory HighlightTestimony.fromJson(Map<String, dynamic> j) => HighlightTestimony(
         id: (j['id'] as String?) ?? '',
         text: (j['text'] as String?) ?? '',
+        format: TestimonyFormat.parse(j['format']),
+        media: TestimonyMedia.parse(j['media']),
         displayName: (j['displayName'] as String?) ?? '',
         createdAt: _date(j['createdAt']),
         intercessorsCount: _int(j['intercessorsCount']),

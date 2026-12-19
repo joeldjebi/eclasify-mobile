@@ -5169,6 +5169,28 @@ class AppLocalizationsFr extends AppLocalizations {
       'J’accepte que mon témoignage soit publié dans l’app Eclesify (accueil et page des intercesseurs qui ont prié). Je peux le retirer à tout moment.';
 
   @override
+  String get testimonyConsentVoice =>
+      'Ma voix pourra être entendue par les intercesseurs qui ont prié pour moi, et dans l’app si mon témoignage est publié.';
+
+  @override
+  String get testimonyConsentVideo =>
+      'Mon visage pourra être vu par les intercesseurs qui ont prié pour moi, et dans l’app si mon témoignage est publié.';
+
+  @override
+  String get testimonyMediaReview =>
+      'Une note vocale ou une vidéo est écoutée par l’équipe Eclesify avant d’être publiée.';
+
+  @override
+  String get testimonyMediaPending =>
+      'Votre enregistrement est en cours de préparation. Il sera disponible dans un instant.';
+
+  @override
+  String get testimonyFormatLabelVoice => 'Note vocale';
+
+  @override
+  String get testimonyFormatLabelVideo => 'Vidéo';
+
+  @override
   String get testimonyConfirmAnswer => 'Confirmer l’exaucement';
 
   @override

@@ -14,6 +14,7 @@ import '../../ui/tokens.dart';
 import '../../ui/widgets.dart';
 import 'intercession_widgets.dart';
 import 'prayer_widgets.dart';
+import 'testimony_widgets.dart' show PrayerTestimonyMediaView;
 
 /// Page publique d'un intercesseur validé : présentation, église, statistiques, témoignages
 /// publiés (paginés), « Signaler » pour un fidèle connecté. Lisible sans compte.
@@ -132,7 +133,11 @@ class _PublicIntercessorScreenState extends ConsumerState<PublicIntercessorScree
                 padding: const EdgeInsets.all(14),
                 decoration: ShapeDecoration(color: c.secondaryBackground, shape: AppRadius.shape(AppRadius.lg)),
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text(t.text, style: AppText.subheadline.copyWith(height: 1.45)),
+                  if (t.format.isMedia) ...[
+                    PrayerTestimonyMediaView(testimony: t),
+                    if (t.text.isNotEmpty) const SizedBox(height: 8),
+                  ],
+                  if (t.text.isNotEmpty) Text(t.text, style: AppText.subheadline.copyWith(height: 1.45)),
                   const SizedBox(height: 6),
                   Text([t.displayName, if (t.createdAt != null) prayerDate(context, t.createdAt!)].where((e) => e.isNotEmpty).join(' · '), style: AppText.caption1.tint(c.secondaryLabel)),
                 ]),

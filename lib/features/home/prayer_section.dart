@@ -12,6 +12,7 @@ import '../../ui/tokens.dart';
 import '../../ui/widgets.dart';
 import '../prayer/prayer_form_screen.dart' show openPrayerForm;
 import '../prayer/testify_flow.dart';
+import '../prayer/testimony_widgets.dart' show PrayerTestimonyMediaView;
 
 /// Bloc « Prière » de l'accueil : intercesseurs et derniers témoignages d'exaucement publics.
 final prayerHighlightsProvider = FutureProvider<PrayerHighlights>((ref) async {
@@ -474,10 +475,12 @@ class _AnsweredCard extends StatelessWidget {
       t.displayName,
       if (t.intercessorsCount > 0) l10n.prayerHomeCarriedBy(t.intercessorsCount),
     ].where((s) => s.isNotEmpty).join(' · ');
+    final media = t.format.isMedia;
     return Semantics(
       container: true,
-      label: l10n.prayerHomeTestimonySemantics(t.displayName, t.text),
-      excludeSemantics: true,
+      // Voix ou vidéo : le lecteur garde sa propre description (lecture, durée)
+      label: media ? null : l10n.prayerHomeTestimonySemantics(t.displayName, t.text),
+      excludeSemantics: !media,
       child: Container(
         key: ValueKey('home-prayer-testimony-${t.id}'),
         padding: const EdgeInsets.all(14),
@@ -505,7 +508,10 @@ class _AnsweredCard extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 10),
-            Text(t.text, maxLines: 4, overflow: TextOverflow.ellipsis, style: AppText.subheadline.copyWith(height: 1.45)),
+            if (media)
+              PrayerTestimonyMediaView(testimony: t, compact: true)
+            else
+              Text(t.text, maxLines: 4, overflow: TextOverflow.ellipsis, style: AppText.subheadline.copyWith(height: 1.45)),
             const Spacer(),
             if (meta.isNotEmpty) ...[
               const SizedBox(height: 10),

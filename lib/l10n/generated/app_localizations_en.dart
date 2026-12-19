@@ -5120,6 +5120,28 @@ class AppLocalizationsEn extends AppLocalizations {
       'I agree that my testimony be published in the Eclesify app (home and page of the intercessors who prayed). I can remove it at any time.';
 
   @override
+  String get testimonyConsentVoice =>
+      'My voice may be heard by the intercessors who prayed for me, and in the app if my testimony is published.';
+
+  @override
+  String get testimonyConsentVideo =>
+      'My face may be seen by the intercessors who prayed for me, and in the app if my testimony is published.';
+
+  @override
+  String get testimonyMediaReview =>
+      'Voice notes and videos are reviewed by the Eclesify team before being published.';
+
+  @override
+  String get testimonyMediaPending =>
+      'Your recording is being prepared. It will be available in a moment.';
+
+  @override
+  String get testimonyFormatLabelVoice => 'Voice note';
+
+  @override
+  String get testimonyFormatLabelVideo => 'Video';
+
+  @override
   String get testimonyConfirmAnswer => 'Confirm the answered prayer';
 
   @override
