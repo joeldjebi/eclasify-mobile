@@ -60,17 +60,16 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   group('liens de l’app (constante unique)', () {
-    test('app pas encore publiée : un message à la place du lien de téléchargement', () {
-      expect(storeLinks.available, isFalse);
-      expect(storeLinks.appStoreUrl, isNull);
+    test('app publiée sur l’App Store (Google Play à venir) : lien de la fiche iPhone', () {
+      expect(storeLinks.available, isTrue);
+      expect(storeLinks.appStoreUrl, 'https://apps.apple.com/app/eclesify/id6848227623');
       expect(storeLinks.playStoreUrl, isNull);
       expect(storeLinks.webUrl, 'https://eclesify.com');
       expect(StoreLinks.tagline, 'Écoutez les prédications de vos églises sur Eclesify');
-      expect(storeLinks.imageLine, 'Bientôt sur l’App Store et Google Play · En attendant : eclesify.com');
+      expect(storeLinks.imageLine, 'Téléchargez l’app : eclesify.com');
       expect(storeLinks.imageUrl, 'eclesify.com');
       expect(storeLinks.shareLine,
-          'Écoutez les prédications de vos églises sur Eclesify — bientôt sur l’App Store et Google Play. '
-          'En attendant : https://eclesify.com');
+          'Écoutez les prédications de vos églises sur Eclesify — téléchargez l’app : App Store : https://apps.apple.com/app/eclesify/id6848227623');
     });
 
     test('app publiée : « Téléchargez l’app » et les liens des stores', () {
@@ -95,8 +94,7 @@ void main() {
     expect(verseShareText(_verse('Lm 3.22-23')),
         '«\u00A0Les bontés de l’Éternel ne sont pas épuisées, Ses compassions ne sont pas à leur terme ; '
         'Elles se renouvellent chaque matin. Oh ! que ta fidélité est grande !\u00A0» — Lamentations 3.22-23 (LSG)\n'
-        'Écoutez les prédications de vos églises sur Eclesify — bientôt sur l’App Store et Google Play. '
-        'En attendant : https://eclesify.com');
+        'Écoutez les prédications de vos églises sur Eclesify — téléchargez l’app : App Store : https://apps.apple.com/app/eclesify/id6848227623');
   });
 
   group('image du verset', () {

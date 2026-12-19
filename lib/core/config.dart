@@ -104,10 +104,11 @@ class StoreLinks {
 }
 
 /// Liens de l'app : à mettre à jour à la publication sur les stores
-/// (`available: true` et les adresses des fiches).
+/// (`available: true` et les adresses des fiches). App Store : publiée le 19/12/2026 ;
+/// Google Play : à ajouter dès la publication.
 const storeLinks = StoreLinks(
-  available: false,
-  appStoreUrl: null,
+  available: true,
+  appStoreUrl: 'https://apps.apple.com/app/eclesify/id6848227623',
   playStoreUrl: null,
   downloadUrl: null,
   webUrl: 'https://eclesify.com',
