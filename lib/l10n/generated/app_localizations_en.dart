@@ -5128,10 +5128,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'My face may be seen by the intercessors who prayed for me, and in the app if my testimony is published.';
 
   @override
-  String get testimonyMediaReview =>
-      'Voice notes and videos are reviewed by the Eclesify team before being published.';
-
-  @override
   String get testimonyMediaPending =>
       'Your recording is being prepared. It will be available in a moment.';
 

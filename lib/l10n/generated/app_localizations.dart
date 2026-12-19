@@ -8359,12 +8359,6 @@ abstract class AppLocalizations {
   /// **'Mon visage pourra être vu par les intercesseurs qui ont prié pour moi, et dans l’app si mon témoignage est publié.'**
   String get testimonyConsentVideo;
 
-  /// No description provided for @testimonyMediaReview.
-  ///
-  /// In fr, this message translates to:
-  /// **'Une note vocale ou une vidéo est écoutée par l’équipe Eclesify avant d’être publiée.'**
-  String get testimonyMediaReview;
-
   /// No description provided for @testimonyMediaPending.
   ///
   /// In fr, this message translates to:

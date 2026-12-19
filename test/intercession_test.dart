@@ -854,7 +854,6 @@ void main() {
       expect(impact.uploads, isEmpty);
       await _tap(tester, find.byKey(const ValueKey('answer-media-consent')));
       await _tap(tester, find.byKey(const ValueKey('answer-consent')));
-      expect(find.byKey(const ValueKey('answer-media-review')), findsOneWidget);
       await _tap(tester, find.byKey(const ValueKey('answer-confirm')));
       await _settle(tester);
       expect(impact.uploads.single.format, TestimonyFormat.voice);

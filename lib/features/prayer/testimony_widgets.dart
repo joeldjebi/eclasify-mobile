@@ -276,10 +276,6 @@ class _TestimonySheetState extends ConsumerState<_TestimonySheet> {
                   label: l10n.testimonyConsent,
                   onTap: () => setState(() => _consent = !_consent),
                 ),
-                if (media && _consent) ...[
-                  const SizedBox(height: 8),
-                  Text(l10n.testimonyMediaReview, key: const ValueKey('answer-media-review'), style: AppText.footnote.tint(c.secondaryLabel).copyWith(height: 1.4)),
-                ],
                 const SizedBox(height: 4),
               ]),
             ),
