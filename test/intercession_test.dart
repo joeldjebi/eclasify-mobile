@@ -434,11 +434,11 @@ void main() {
           createdAt: _now,
         );
 
-    testWidgets('formulaire « intercesseurs » seul : partage sur le mur avec résumé, validé par Eclesify', (tester) async {
+    testWidgets('formulaire « intercesseurs » seul : partage sur le mur avec résumé, publié sans lien ni numéro', (tester) async {
       final repo = FakePrayerRepository(churchList: _churches);
       await _pump(tester, location: '/prayer/new', prayer: repo);
       await _tap(tester, find.text('Les intercesseurs'));
-      expect(find.text('Seul ce résumé est publié, après validation par l’équipe Eclesify. Le texte complet reste réservé aux intercesseurs.'), findsOneWidget);
+      expect(find.textContaining('Seul ce résumé est publié. Sans lien ni numéro de téléphone'), findsOneWidget);
       // Le recontact reste indisponible sans église
       expect(tester.widget<CupertinoSwitch>(find.byKey(const ValueKey('switch-contact'))).onChanged, isNull);
       await tester.enterText(_textField, 'Priez pour ma famille, nous traversons une épreuve.');
@@ -994,13 +994,114 @@ void main() {
       await _done(tester);
     });
 
-    testWidgets('sans intercesseur ni témoignage : texte et bouton seulement, jamais vide', (tester) async {
+    testWidgets('sans intercesseur ni témoignage : texte, bouton et invitation à témoigner, jamais vide', (tester) async {
       await _pump(tester, location: '/home-block');
       expect(find.text('Vous n’êtes pas seul.'), findsOneWidget);
       expect(find.byKey(const ValueKey('home-prayer-ask')), findsOneWidget);
       expect(find.byKey(const ValueKey('home-prayer-intercessors')), findsNothing);
-      expect(find.text('Prières exaucées'), findsNothing);
+      expect(find.text('Prières exaucées'), findsOneWidget);
+      expect(find.byKey(const ValueKey('home-prayer-answered-empty')), findsOneWidget);
+      expect(find.byKey(const ValueKey('home-prayer-testify')), findsOneWidget);
       expect(find.byKey(const ValueKey('home-prayer-wall')), findsOneWidget);
+      await _done(tester);
+    });
+
+    testWidgets('suivi : demande en cours à la place de l’intro, qui a prié, jamais le texte', (tester) async {
+      final repo = FakePrayerRepository(mine: [_request()]);
+      await _pump(tester, location: '/home-block', prayer: repo, inter: FakeIntercessionRepository(highlightsData: highlights));
+      expect(find.byKey(const ValueKey('home-prayer-follow-r1')), findsOneWidget);
+      expect(find.text('Vous n’êtes pas seul.'), findsNothing);
+      expect(find.text('VOTRE DEMANDE DE PRIÈRE'), findsOneWidget);
+      expect(find.text('Voir le journal'), findsOneWidget);
+      expect(find.text('1 intercesseur a prié pour vous'), findsOneWidget);
+      expect(find.textContaining(RegExp(r'^envoyée .+ aux intercesseurs$')), findsOneWidget);
+      expect(find.textContaining('Priez pour ma famille'), findsNothing, reason: 'le texte de la demande n’apparaît jamais à l’accueil');
+      expect(find.byKey(const ValueKey('home-prayer-follow-more')), findsNothing);
+      // Les témoignages restent visibles sous le suivi
+      expect(find.byKey(const ValueKey('home-prayer-testimony-t1')), findsOneWidget);
+      await _tap(tester, find.byKey(const ValueKey('home-prayer-follow-open')));
+      await _settle(tester);
+      expect(find.byType(PrayerLogScreen), findsOneWidget, reason: '« Voir le journal » ouvre l’historique des prières');
+      await _done(tester);
+    });
+
+    testWidgets('suivi : demande reçue sans intercesseur, autres demandes en cours', (tester) async {
+      PrayerRequest req(String id, int daysAgo) => PrayerRequest(
+          id: id, church: const PrayerChurch(id: '', name: ''), text: 'Secret.', toIntercessors: true, createdAt: _now.subtract(Duration(days: daysAgo)));
+      final repo = FakePrayerRepository(mine: [req('a', 1), req('b', 3), req('c', 5)]);
+      await _pump(tester, location: '/home-block', prayer: repo);
+      expect(find.byKey(const ValueKey('home-prayer-follow-a')), findsOneWidget);
+      expect(find.text('Votre demande est bien reçue'), findsOneWidget);
+      expect(find.text('Des intercesseurs vont la porter dans la prière.'), findsOneWidget);
+      expect(find.text('+ 2 autres demandes en cours'), findsOneWidget);
+      await _tap(tester, find.byKey(const ValueKey('home-prayer-follow-more')));
+      await _settle(tester);
+      expect(find.byType(MyPrayersScreen), findsOneWidget);
+      await _done(tester);
+    });
+
+    testWidgets('témoigner : choix du sujet (ouvertes et exaucées sans témoignage), texte obligatoire, exaucée du même coup', (tester) async {
+      final repo = FakePrayerRepository(mine: [
+        PrayerRequest(id: 'o1', church: _churches.first, text: 'Un emploi pour mon frère.', createdAt: _now.subtract(const Duration(days: 2))),
+        PrayerRequest(id: 'a1', church: _churches.first, text: 'Guérison.', status: PrayerStatus.answered),
+        PrayerRequest(
+          id: 'a2',
+          church: _churches.first,
+          text: 'Déjà témoigné.',
+          status: PrayerStatus.answered,
+          testimony: const PrayerTestimony(id: 'tm', text: 'Merci Seigneur pour tout.'),
+        ),
+      ]);
+      await _pump(tester, location: '/home-block', prayer: repo);
+      await _tap(tester, find.byKey(const ValueKey('home-prayer-testify')));
+      await _settle(tester);
+      expect(find.byKey(const ValueKey('testify-subject-o1')), findsOneWidget);
+      expect(find.byKey(const ValueKey('testify-subject-a1')), findsOneWidget);
+      expect(find.byKey(const ValueKey('testify-subject-a2')), findsNothing, reason: 'déjà un témoignage');
+      await _tap(tester, find.byKey(const ValueKey('testify-subject-o1')));
+      await _settle(tester);
+      expect(find.byKey(const ValueKey('testify-marks-answered')), findsOneWidget);
+      // Sans texte : rien n'est envoyé
+      await _tap(tester, find.byKey(const ValueKey('answer-confirm')));
+      await _settle(tester);
+      expect(repo.answeredIds, isEmpty);
+      expect(find.byKey(const ValueKey('answer-error')), findsOneWidget);
+      await tester.enterText(_in('answer-text'), 'Mon frère a trouvé un emploi.');
+      await _settle(tester);
+      await _tap(tester, find.byKey(const ValueKey('answer-consent')));
+      await _tap(tester, find.byKey(const ValueKey('answer-confirm')));
+      await _settle(tester);
+      expect(repo.answeredIds, ['o1']);
+      expect(repo.answeredTestimonies.single!.toJson()['publicConsent'], isTrue);
+      await tester.pump(const Duration(seconds: 4));
+      await _done(tester);
+    });
+
+    testWidgets('témoigner : demande déjà exaucée → témoignage créé', (tester) async {
+      final repo = FakePrayerRepository(mine: [PrayerRequest(id: 'a1', church: _churches.first, text: 'Guérison.', status: PrayerStatus.answered)]);
+      await _pump(tester, location: '/home-block', prayer: repo);
+      await _tap(tester, find.byKey(const ValueKey('home-prayer-testify')));
+      await _settle(tester);
+      await _tap(tester, find.byKey(const ValueKey('testify-subject-a1')));
+      await _settle(tester);
+      expect(find.byKey(const ValueKey('testify-marks-answered')), findsNothing);
+      await tester.enterText(_in('answer-text'), 'Ma mère est sortie de l’hôpital.');
+      await _tap(tester, find.byKey(const ValueKey('answer-confirm')));
+      await _settle(tester);
+      expect(repo.testimonyWrites, ['create']);
+      expect(repo.answeredIds, isEmpty);
+      await tester.pump(const Duration(seconds: 4));
+      await _done(tester);
+    });
+
+    testWidgets('témoigner sans sujet possible : explication et « Demander la prière »', (tester) async {
+      await _pump(tester, location: '/home-block', prayer: FakePrayerRepository(churchList: _churches));
+      await _tap(tester, find.byKey(const ValueKey('home-prayer-testify')));
+      await _settle(tester);
+      expect(find.byKey(const ValueKey('testify-empty')), findsOneWidget);
+      await _tap(tester, find.byKey(const ValueKey('testify-ask')));
+      await _settle(tester);
+      expect(find.byKey(const ValueKey('prayer-text')), findsOneWidget);
       await _done(tester);
     });
 

@@ -388,8 +388,11 @@ class PrayerDraft {
 
 /// Réponse à l'envoi d'une demande.
 class PrayerSubmitResult {
-  const PrayerSubmitResult({required this.id, this.wallPostId, this.distress = false, this.helpLines = const [], this.toIntercessors = false});
+  const PrayerSubmitResult({required this.id, this.wallPostId, this.wallPublished = false, this.distress = false, this.helpLines = const [], this.toIntercessors = false});
   final String id;
+
+  /// Publication du mur déjà visible (publication automatique) ; sinon en attente de validation.
+  final bool wallPublished;
   final bool toIntercessors;
   final String? wallPostId;
 
@@ -402,6 +405,7 @@ class PrayerSubmitResult {
     return PrayerSubmitResult(
       id: (j['id'] as String?) ?? '',
       wallPostId: wall is Map ? wall['id'] as String? : null,
+      wallPublished: wall is Map && wall['status'] == 'APPROVED',
       distress: j['distress'] == true,
       toIntercessors: j['toIntercessors'] == true,
       helpLines: [

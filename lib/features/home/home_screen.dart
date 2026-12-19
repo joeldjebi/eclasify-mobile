@@ -26,6 +26,7 @@ import '../common/see_all.dart';
 import '../common/teaching_tiles.dart';
 import '../explore/theme_icons.dart';
 import '../../core/lives/lives_state.dart';
+import '../../core/prayer/prayer_state.dart';
 import '../live/live_widgets.dart';
 import '../profile/avatar.dart';
 import '../push/push_reminder_card.dart';
@@ -171,6 +172,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     ref.invalidate(featuredTestimoniesProvider);
     ref.invalidate(prayerHighlightsProvider);
     ref.invalidate(discoverChurchesProvider);
+    // Suivi de la demande en cours (bloc Prière)
+    if (ref.read(meProvider) != null) ref.read(myPrayersProvider.notifier).refresh().ignore();
     // Directs en cours et à venir rechargés eux aussi
     final lives = ref.read(livesRepositoryProvider).current().then(
           (items) { if (mounted) ref.read(livesProvider.notifier).replaceAll(items); },

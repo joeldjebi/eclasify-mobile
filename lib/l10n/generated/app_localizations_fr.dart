@@ -3779,6 +3779,150 @@ class AppLocalizationsFr extends AppLocalizations {
   String get prayerHomeWallLink => 'Prier pour les autres sur le mur de prière';
 
   @override
+  String get prayerHomeAnsweredEmpty =>
+      'Les premiers témoignages des fidèles apparaîtront ici.';
+
+  @override
+  String get prayerFollowKicker => 'Votre demande de prière';
+
+  @override
+  String get prayerFollowReceived => 'Votre demande est bien reçue';
+
+  @override
+  String get prayerFollowReceivedInter =>
+      'Des intercesseurs vont la porter dans la prière.';
+
+  @override
+  String get prayerFollowReceivedChurch => 'Votre église va prier pour vous.';
+
+  @override
+  String get prayerFollowChurch => 'Votre église a prié pour vous';
+
+  @override
+  String prayerFollowInter(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count intercesseurs ont prié pour vous',
+      one: '1 intercesseur a prié pour vous',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String prayerFollowChurchAndInter(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Votre église et $count intercesseurs ont prié pour vous',
+      one: 'Votre église et 1 intercesseur ont prié pour vous',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String prayerFollowCommitted(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count intercesseurs se sont engagés à prier pour vous',
+      one: '1 intercesseur s’est engagé à prier pour vous',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String prayerFollowSent(String ago, String to) {
+    return 'envoyée $ago $to';
+  }
+
+  @override
+  String prayerFollowLast(String ago) {
+    return 'Dernière prière $ago';
+  }
+
+  @override
+  String get prayerFollowSee => 'Voir le journal';
+
+  @override
+  String get prayerFollowNew => 'Nouvelle demande';
+
+  @override
+  String prayerFollowNeed(String need) {
+    return '« $need »';
+  }
+
+  @override
+  String get prayerFollowToChurch => 'à votre église';
+
+  @override
+  String get prayerFollowToInter => 'aux intercesseurs';
+
+  @override
+  String get prayerFollowToBoth => 'à votre église et aux intercesseurs';
+
+  @override
+  String get prayerTestifyHomeAction =>
+      'Votre prière a été exaucée ? Témoignez';
+
+  @override
+  String prayerFollowMore(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '+ $count autres demandes en cours',
+      one: '+ 1 autre demande en cours',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get prayerTestifyAction => 'Témoigner';
+
+  @override
+  String get prayerTestifyPickTitle =>
+      'De quelle prière voulez-vous témoigner ?';
+
+  @override
+  String get prayerTestifyPickLead =>
+      'Choisissez la demande que Dieu a exaucée. Vous seul voyez cette liste.';
+
+  @override
+  String get prayerTestifyEmptyTitle => 'Aucune demande pour l’instant';
+
+  @override
+  String get prayerTestifyEmptyText =>
+      'On témoigne d’une prière exaucée. Confiez d’abord votre intention : votre église et des intercesseurs prieront pour vous.';
+
+  @override
+  String get prayerTestifySeeAll => 'Voir toutes mes demandes';
+
+  @override
+  String get prayerTestifyLoadFailed => 'Vos demandes n’ont pas pu s’afficher.';
+
+  @override
+  String get prayerTestifyMarksAnswered =>
+      'Votre demande sera aussi marquée comme exaucée.';
+
+  @override
+  String get prayerTestifySubmit => 'Envoyer mon témoignage';
+
+  @override
+  String get prayerTestifyThanks => 'Merci pour votre témoignage !';
+
+  @override
+  String get prayerTestifyLoginReason => 'témoigner d’une prière exaucée';
+
+  @override
+  String get prayerTestifyProfile => 'Témoigner d’une prière exaucée';
+
+  @override
+  String get prayerTestifyAnsweredTag => 'Exaucée';
+
+  @override
+  String get prayerTestifyOpenTag => 'En cours';
+
+  @override
   String get prayerProfileMine => 'Mes demandes de prière';
 
   @override
@@ -5022,7 +5166,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get testimonyConsent =>
-      'J’accepte que mon témoignage soit publié sur la page des intercesseurs qui ont prié (après validation par Eclesify).';
+      'J’accepte que mon témoignage soit publié dans l’app Eclesify (accueil et page des intercesseurs qui ont prié). Je peux le retirer à tout moment.';
 
   @override
   String get testimonyConfirmAnswer => 'Confirmer l’exaucement';
@@ -5535,7 +5679,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get prayerShareOnWallInterHint =>
-      'Seul ce résumé est publié, après validation par l’équipe Eclesify. Le texte complet reste réservé aux intercesseurs.';
+      'Seul ce résumé est publié. Sans lien ni numéro de téléphone, il apparaît tout de suite ; sinon, après vérification par Eclesify. Le texte complet reste réservé aux intercesseurs.';
 
   @override
   String get prayerEntrustedToIntercessors => 'Confiée aux intercesseurs';
@@ -5560,7 +5704,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get prayerShareOnWallInterShort =>
-      'Version courte et publique, validée par Eclesify avant d’apparaître.';
+      'Version courte et publique, sans lien ni numéro de téléphone.';
 
   @override
   String get prayerAnonymousHintInter =>
@@ -5572,7 +5716,11 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get prayerSentWallPendingInter =>
-      'Votre version publique apparaîtra sur le mur après validation par l’équipe Eclesify.';
+      'Votre version publique apparaîtra sur le mur après vérification par l’équipe Eclesify.';
+
+  @override
+  String get prayerSentWallPublished =>
+      'Votre version publique est déjà sur le mur de prière.';
 
   @override
   String get subtitlesTitle => 'Sous-titres';

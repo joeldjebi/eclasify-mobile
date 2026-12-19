@@ -16,13 +16,16 @@ enum TestimonySheetMode { answer, create, edit }
 
 /// Feuille d'exaucement (« Marquer comme exaucée » avec témoignage facultatif) ou d'écriture /
 /// modification du témoignage. Renvoie true si quelque chose a été enregistré.
-Future<bool> showTestimonySheet(BuildContext context, {required PrayerRequest request, required TestimonySheetMode mode}) async =>
-    await showAppSheet<bool>(context, _TestimonySheet(request: request, mode: mode)) ?? false;
+/// [testify] : parcours « Témoigner » (accueil, Profil) : le témoignage est obligatoire, et une
+/// demande encore ouverte est marquée exaucée en même temps.
+Future<bool> showTestimonySheet(BuildContext context, {required PrayerRequest request, required TestimonySheetMode mode, bool testify = false}) async =>
+    await showAppSheet<bool>(context, _TestimonySheet(request: request, mode: mode, testify: testify)) ?? false;
 
 class _TestimonySheet extends ConsumerStatefulWidget {
-  const _TestimonySheet({required this.request, required this.mode});
+  const _TestimonySheet({required this.request, required this.mode, this.testify = false});
   final PrayerRequest request;
   final TestimonySheetMode mode;
+  final bool testify;
 
   @override
   ConsumerState<_TestimonySheet> createState() => _TestimonySheetState();
@@ -48,7 +51,7 @@ class _TestimonySheetState extends ConsumerState<_TestimonySheet> {
     final text = _text.text.trim();
     final answer = widget.mode == TestimonySheetMode.answer;
     // Exaucement : le témoignage est facultatif ; sinon il doit être complet
-    final skip = answer && text.isEmpty;
+    final skip = answer && !widget.testify && text.isEmpty;
     if (!skip && text.length < testimonyMin) {
       setState(() => _error = l10n.testimonyErrText(testimonyMin));
       return;
@@ -91,9 +94,19 @@ class _TestimonySheetState extends ConsumerState<_TestimonySheet> {
         constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * 0.82),
         child: SingleChildScrollView(
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            Text(answer ? l10n.prayerMarkAnswered : (widget.mode == TestimonySheetMode.edit ? l10n.testimonyEditTitle : l10n.testimonyWrite), style: AppText.title2),
+            Text(
+                widget.testify
+                    ? l10n.testimonyWrite
+                    : (answer ? l10n.prayerMarkAnswered : (widget.mode == TestimonySheetMode.edit ? l10n.testimonyEditTitle : l10n.testimonyWrite)),
+                style: AppText.title2),
             const SizedBox(height: 6),
-            Text(answer ? l10n.testimonyLeadAnswer : l10n.testimonyLead, style: AppText.subheadline.tint(c.secondaryLabel).copyWith(height: 1.45)),
+            Text(answer && !widget.testify ? l10n.testimonyLeadAnswer : l10n.testimonyLead,
+                style: AppText.subheadline.tint(c.secondaryLabel).copyWith(height: 1.45)),
+            if (answer && widget.testify) ...[
+              const SizedBox(height: 6),
+              Text(l10n.prayerTestifyMarksAnswered,
+                  key: const ValueKey('testify-marks-answered'), style: AppText.footnote.tint(c.secondaryLabel).copyWith(height: 1.4)),
+            ],
             const SizedBox(height: 14),
             PrayerTextField(key: const ValueKey('answer-text'), controller: _text, placeholder: l10n.testimonyPlaceholder, maxLength: testimonyMax, minLines: 4),
             Text(l10n.testimonyThanks, style: AppText.subheadlineEmphasized),
@@ -134,7 +147,7 @@ class _TestimonySheetState extends ConsumerState<_TestimonySheet> {
               ),
             PrimaryButton(
               key: const ValueKey('answer-confirm'),
-              label: answer ? l10n.testimonyConfirmAnswer : l10n.testimonySave,
+              label: widget.testify ? l10n.prayerTestifySubmit : (answer ? l10n.testimonyConfirmAnswer : l10n.testimonySave),
               icon: answer ? CupertinoIcons.checkmark_seal_fill : null,
               loading: _sending,
               onPressed: _submit,

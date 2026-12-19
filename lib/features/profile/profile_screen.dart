@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../home/prayer_section.dart' show prayerHighlightsProvider;
+import '../prayer/testify_flow.dart';
 import '../../core/auth/auth_controller.dart';
 import '../../core/i18n/i18n.dart';
 import '../../core/push/push_service.dart';
@@ -109,6 +111,16 @@ class ProfileScreen extends ConsumerWidget {
                 iconColor: AppColors.violet,
                 title: l10n.prayerProfileMine,
                 onTap: () => context.push('/prayers'),
+              ),
+            if (me != null)
+              InsetRow(
+                key: const Key('profile.testify'),
+                icon: CupertinoIcons.checkmark_seal_fill,
+                iconColor: AppColors.green,
+                title: l10n.prayerTestifyProfile,
+                onTap: () async {
+                  if (await startTestimony(context, ref)) ref.invalidate(prayerHighlightsProvider);
+                },
               ),
             if (me != null)
               InsetRow(

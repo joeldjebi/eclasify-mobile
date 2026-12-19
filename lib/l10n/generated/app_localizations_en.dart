@@ -3738,6 +3738,150 @@ class AppLocalizationsEn extends AppLocalizations {
   String get prayerHomeWallLink => 'Pray for others on the prayer wall';
 
   @override
+  String get prayerHomeAnsweredEmpty =>
+      'The first testimonies from believers will appear here.';
+
+  @override
+  String get prayerFollowKicker => 'Your prayer request';
+
+  @override
+  String get prayerFollowReceived => 'Your request has been received';
+
+  @override
+  String get prayerFollowReceivedInter =>
+      'Intercessors will carry it in prayer.';
+
+  @override
+  String get prayerFollowReceivedChurch => 'Your church will pray for you.';
+
+  @override
+  String get prayerFollowChurch => 'Your church prayed for you';
+
+  @override
+  String prayerFollowInter(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count intercessors prayed for you',
+      one: '1 intercessor prayed for you',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String prayerFollowChurchAndInter(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Your church and $count intercessors prayed for you',
+      one: 'Your church and 1 intercessor prayed for you',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String prayerFollowCommitted(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count intercessors committed to pray for you',
+      one: '1 intercessor committed to pray for you',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String prayerFollowSent(String ago, String to) {
+    return 'sent $ago $to';
+  }
+
+  @override
+  String prayerFollowLast(String ago) {
+    return 'Last prayer $ago';
+  }
+
+  @override
+  String get prayerFollowSee => 'See the log';
+
+  @override
+  String get prayerFollowNew => 'New request';
+
+  @override
+  String prayerFollowNeed(String need) {
+    return '“$need”';
+  }
+
+  @override
+  String get prayerFollowToChurch => 'to your church';
+
+  @override
+  String get prayerFollowToInter => 'to intercessors';
+
+  @override
+  String get prayerFollowToBoth => 'to your church and intercessors';
+
+  @override
+  String get prayerTestifyHomeAction =>
+      'Has your prayer been answered? Testify';
+
+  @override
+  String prayerFollowMore(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '+ $count other ongoing requests',
+      one: '+ 1 other ongoing request',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get prayerTestifyAction => 'Testify';
+
+  @override
+  String get prayerTestifyPickTitle =>
+      'Which prayer would you like to testify about?';
+
+  @override
+  String get prayerTestifyPickLead =>
+      'Choose the request God answered. Only you can see this list.';
+
+  @override
+  String get prayerTestifyEmptyTitle => 'No requests yet';
+
+  @override
+  String get prayerTestifyEmptyText =>
+      'A testimony tells of an answered prayer. Share your intention first: your church and intercessors will pray for you.';
+
+  @override
+  String get prayerTestifySeeAll => 'See all my requests';
+
+  @override
+  String get prayerTestifyLoadFailed => 'Your requests couldn’t be loaded.';
+
+  @override
+  String get prayerTestifyMarksAnswered =>
+      'Your request will also be marked as answered.';
+
+  @override
+  String get prayerTestifySubmit => 'Send my testimony';
+
+  @override
+  String get prayerTestifyThanks => 'Thank you for your testimony!';
+
+  @override
+  String get prayerTestifyLoginReason => 'testify about an answered prayer';
+
+  @override
+  String get prayerTestifyProfile => 'Testify about an answered prayer';
+
+  @override
+  String get prayerTestifyAnsweredTag => 'Answered';
+
+  @override
+  String get prayerTestifyOpenTag => 'Ongoing';
+
+  @override
   String get prayerProfileMine => 'My prayer requests';
 
   @override
@@ -4973,7 +5117,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get testimonyConsent =>
-      'I agree that my testimony be published on the page of the intercessors who prayed (after Eclesify’s review).';
+      'I agree that my testimony be published in the Eclesify app (home and page of the intercessors who prayed). I can remove it at any time.';
 
   @override
   String get testimonyConfirmAnswer => 'Confirm the answered prayer';
@@ -5481,7 +5625,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get prayerShareOnWallInterHint =>
-      'Only this summary is published, after review by the Eclesify team. The full text stays reserved for intercessors.';
+      'Only this summary is published. Without links or phone numbers, it appears right away; otherwise, after a check by Eclesify. The full text stays reserved for intercessors.';
 
   @override
   String get prayerEntrustedToIntercessors => 'Entrusted to intercessors';
@@ -5505,7 +5649,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get prayerShareOnWallInterShort =>
-      'Short public version, reviewed by Eclesify before it appears.';
+      'Short public version, without links or phone numbers.';
 
   @override
   String get prayerAnonymousHintInter =>
@@ -5517,7 +5661,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get prayerSentWallPendingInter =>
-      'Your public version will appear on the wall after review by the Eclesify team.';
+      'Your public version will appear on the wall after a check by the Eclesify team.';
+
+  @override
+  String get prayerSentWallPublished =>
+      'Your public version is already on the prayer wall.';
 
   @override
   String get subtitlesTitle => 'Subtitles';

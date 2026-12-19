@@ -252,8 +252,11 @@ class _SentView extends StatelessWidget {
             textAlign: TextAlign.center, style: AppText.body.copyWith(height: 1.45)),
         if (result.wallPostId != null) ...[
           const SizedBox(height: 10),
-          Text(sent.church == null ? l10n.prayerSentWallPendingInter : l10n.prayerSentWallPending,
-              key: const ValueKey('sent-wall-pending'),
+          Text(
+              result.wallPublished
+                  ? l10n.prayerSentWallPublished
+                  : (sent.church == null ? l10n.prayerSentWallPendingInter : l10n.prayerSentWallPending),
+              key: ValueKey(result.wallPublished ? 'sent-wall-published' : 'sent-wall-pending'),
               textAlign: TextAlign.center,
               style: AppText.subheadline.tint(c.secondaryLabel).copyWith(height: 1.45)),
         ],

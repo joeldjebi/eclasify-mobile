@@ -6080,6 +6080,204 @@ abstract class AppLocalizations {
   /// **'Prier pour les autres sur le mur de prière'**
   String get prayerHomeWallLink;
 
+  /// No description provided for @prayerHomeAnsweredEmpty.
+  ///
+  /// In fr, this message translates to:
+  /// **'Les premiers témoignages des fidèles apparaîtront ici.'**
+  String get prayerHomeAnsweredEmpty;
+
+  /// No description provided for @prayerFollowKicker.
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre demande de prière'**
+  String get prayerFollowKicker;
+
+  /// No description provided for @prayerFollowReceived.
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre demande est bien reçue'**
+  String get prayerFollowReceived;
+
+  /// No description provided for @prayerFollowReceivedInter.
+  ///
+  /// In fr, this message translates to:
+  /// **'Des intercesseurs vont la porter dans la prière.'**
+  String get prayerFollowReceivedInter;
+
+  /// No description provided for @prayerFollowReceivedChurch.
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre église va prier pour vous.'**
+  String get prayerFollowReceivedChurch;
+
+  /// No description provided for @prayerFollowChurch.
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre église a prié pour vous'**
+  String get prayerFollowChurch;
+
+  /// No description provided for @prayerFollowInter.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =1{1 intercesseur a prié pour vous} other{{count} intercesseurs ont prié pour vous}}'**
+  String prayerFollowInter(int count);
+
+  /// No description provided for @prayerFollowChurchAndInter.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =1{Votre église et 1 intercesseur ont prié pour vous} other{Votre église et {count} intercesseurs ont prié pour vous}}'**
+  String prayerFollowChurchAndInter(int count);
+
+  /// No description provided for @prayerFollowCommitted.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =1{1 intercesseur s’est engagé à prier pour vous} other{{count} intercesseurs se sont engagés à prier pour vous}}'**
+  String prayerFollowCommitted(int count);
+
+  /// No description provided for @prayerFollowSent.
+  ///
+  /// In fr, this message translates to:
+  /// **'envoyée {ago} {to}'**
+  String prayerFollowSent(String ago, String to);
+
+  /// No description provided for @prayerFollowLast.
+  ///
+  /// In fr, this message translates to:
+  /// **'Dernière prière {ago}'**
+  String prayerFollowLast(String ago);
+
+  /// No description provided for @prayerFollowSee.
+  ///
+  /// In fr, this message translates to:
+  /// **'Voir le journal'**
+  String get prayerFollowSee;
+
+  /// No description provided for @prayerFollowNew.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nouvelle demande'**
+  String get prayerFollowNew;
+
+  /// No description provided for @prayerFollowNeed.
+  ///
+  /// In fr, this message translates to:
+  /// **'« {need} »'**
+  String prayerFollowNeed(String need);
+
+  /// No description provided for @prayerFollowToChurch.
+  ///
+  /// In fr, this message translates to:
+  /// **'à votre église'**
+  String get prayerFollowToChurch;
+
+  /// No description provided for @prayerFollowToInter.
+  ///
+  /// In fr, this message translates to:
+  /// **'aux intercesseurs'**
+  String get prayerFollowToInter;
+
+  /// No description provided for @prayerFollowToBoth.
+  ///
+  /// In fr, this message translates to:
+  /// **'à votre église et aux intercesseurs'**
+  String get prayerFollowToBoth;
+
+  /// No description provided for @prayerTestifyHomeAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre prière a été exaucée ? Témoignez'**
+  String get prayerTestifyHomeAction;
+
+  /// No description provided for @prayerFollowMore.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =1{+ 1 autre demande en cours} other{+ {count} autres demandes en cours}}'**
+  String prayerFollowMore(int count);
+
+  /// No description provided for @prayerTestifyAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Témoigner'**
+  String get prayerTestifyAction;
+
+  /// No description provided for @prayerTestifyPickTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'De quelle prière voulez-vous témoigner ?'**
+  String get prayerTestifyPickTitle;
+
+  /// No description provided for @prayerTestifyPickLead.
+  ///
+  /// In fr, this message translates to:
+  /// **'Choisissez la demande que Dieu a exaucée. Vous seul voyez cette liste.'**
+  String get prayerTestifyPickLead;
+
+  /// No description provided for @prayerTestifyEmptyTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucune demande pour l’instant'**
+  String get prayerTestifyEmptyTitle;
+
+  /// No description provided for @prayerTestifyEmptyText.
+  ///
+  /// In fr, this message translates to:
+  /// **'On témoigne d’une prière exaucée. Confiez d’abord votre intention : votre église et des intercesseurs prieront pour vous.'**
+  String get prayerTestifyEmptyText;
+
+  /// No description provided for @prayerTestifySeeAll.
+  ///
+  /// In fr, this message translates to:
+  /// **'Voir toutes mes demandes'**
+  String get prayerTestifySeeAll;
+
+  /// No description provided for @prayerTestifyLoadFailed.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vos demandes n’ont pas pu s’afficher.'**
+  String get prayerTestifyLoadFailed;
+
+  /// No description provided for @prayerTestifyMarksAnswered.
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre demande sera aussi marquée comme exaucée.'**
+  String get prayerTestifyMarksAnswered;
+
+  /// No description provided for @prayerTestifySubmit.
+  ///
+  /// In fr, this message translates to:
+  /// **'Envoyer mon témoignage'**
+  String get prayerTestifySubmit;
+
+  /// No description provided for @prayerTestifyThanks.
+  ///
+  /// In fr, this message translates to:
+  /// **'Merci pour votre témoignage !'**
+  String get prayerTestifyThanks;
+
+  /// No description provided for @prayerTestifyLoginReason.
+  ///
+  /// In fr, this message translates to:
+  /// **'témoigner d’une prière exaucée'**
+  String get prayerTestifyLoginReason;
+
+  /// No description provided for @prayerTestifyProfile.
+  ///
+  /// In fr, this message translates to:
+  /// **'Témoigner d’une prière exaucée'**
+  String get prayerTestifyProfile;
+
+  /// No description provided for @prayerTestifyAnsweredTag.
+  ///
+  /// In fr, this message translates to:
+  /// **'Exaucée'**
+  String get prayerTestifyAnsweredTag;
+
+  /// No description provided for @prayerTestifyOpenTag.
+  ///
+  /// In fr, this message translates to:
+  /// **'En cours'**
+  String get prayerTestifyOpenTag;
+
   /// No description provided for @prayerProfileMine.
   ///
   /// In fr, this message translates to:
@@ -8146,7 +8344,7 @@ abstract class AppLocalizations {
   /// No description provided for @testimonyConsent.
   ///
   /// In fr, this message translates to:
-  /// **'J’accepte que mon témoignage soit publié sur la page des intercesseurs qui ont prié (après validation par Eclesify).'**
+  /// **'J’accepte que mon témoignage soit publié dans l’app Eclesify (accueil et page des intercesseurs qui ont prié). Je peux le retirer à tout moment.'**
   String get testimonyConsent;
 
   /// No description provided for @testimonyConfirmAnswer.
@@ -9022,7 +9220,7 @@ abstract class AppLocalizations {
   /// No description provided for @prayerShareOnWallInterHint.
   ///
   /// In fr, this message translates to:
-  /// **'Seul ce résumé est publié, après validation par l’équipe Eclesify. Le texte complet reste réservé aux intercesseurs.'**
+  /// **'Seul ce résumé est publié. Sans lien ni numéro de téléphone, il apparaît tout de suite ; sinon, après vérification par Eclesify. Le texte complet reste réservé aux intercesseurs.'**
   String get prayerShareOnWallInterHint;
 
   /// No description provided for @prayerEntrustedToIntercessors.
@@ -9052,7 +9250,7 @@ abstract class AppLocalizations {
   /// No description provided for @prayerShareOnWallInterShort.
   ///
   /// In fr, this message translates to:
-  /// **'Version courte et publique, validée par Eclesify avant d’apparaître.'**
+  /// **'Version courte et publique, sans lien ni numéro de téléphone.'**
   String get prayerShareOnWallInterShort;
 
   /// No description provided for @prayerAnonymousHintInter.
@@ -9070,8 +9268,14 @@ abstract class AppLocalizations {
   /// No description provided for @prayerSentWallPendingInter.
   ///
   /// In fr, this message translates to:
-  /// **'Votre version publique apparaîtra sur le mur après validation par l’équipe Eclesify.'**
+  /// **'Votre version publique apparaîtra sur le mur après vérification par l’équipe Eclesify.'**
   String get prayerSentWallPendingInter;
+
+  /// No description provided for @prayerSentWallPublished.
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre version publique est déjà sur le mur de prière.'**
+  String get prayerSentWallPublished;
 
   /// No description provided for @subtitlesTitle.
   ///
