@@ -515,6 +515,56 @@ class PublicTestimony {
       );
 }
 
+/// Bloc « Prière » de l'accueil : intercesseurs validés (nombre et quelques visages) et derniers
+/// témoignages d'exaucement publics, tous intercesseurs confondus.
+class PrayerHighlights {
+  const PrayerHighlights({this.intercessorsTotal = 0, this.faces = const [], this.testimonies = const []});
+  final int intercessorsTotal;
+  final List<IntercessorFace> faces;
+  final List<HighlightTestimony> testimonies;
+
+  factory PrayerHighlights.fromJson(Map<String, dynamic> j) {
+    final inter = j['intercessors'] is Map ? Map<String, dynamic>.from(j['intercessors'] as Map) : const <String, dynamic>{};
+    List<Map<String, dynamic>> items(Object? raw) =>
+        [for (final e in (raw as List?) ?? const []) if (e is Map) Map<String, dynamic>.from(e)];
+    return PrayerHighlights(
+      intercessorsTotal: _int(inter['total']),
+      faces: items(inter['items']).map(IntercessorFace.fromJson).toList(),
+      testimonies: items(j['testimonies']).map(HighlightTestimony.fromJson).where((t) => t.text.isNotEmpty).toList(),
+    );
+  }
+}
+
+class IntercessorFace {
+  const IntercessorFace({required this.id, required this.displayName, this.photoUrl});
+  final String id;
+  final String displayName;
+  final String? photoUrl;
+
+  factory IntercessorFace.fromJson(Map<String, dynamic> j) => IntercessorFace(
+        id: (j['id'] as String?) ?? '',
+        displayName: (j['displayName'] as String?) ?? '',
+        photoUrl: j['photoUrl'] as String?,
+      );
+}
+
+class HighlightTestimony {
+  const HighlightTestimony({required this.id, required this.text, this.displayName = '', this.createdAt, this.intercessorsCount = 0});
+  final String id;
+  final String text;
+  final String displayName;
+  final DateTime? createdAt;
+  final int intercessorsCount;
+
+  factory HighlightTestimony.fromJson(Map<String, dynamic> j) => HighlightTestimony(
+        id: (j['id'] as String?) ?? '',
+        text: (j['text'] as String?) ?? '',
+        displayName: (j['displayName'] as String?) ?? '',
+        createdAt: _date(j['createdAt']),
+        intercessorsCount: _int(j['intercessorsCount']),
+      );
+}
+
 /// Un intercesseur validé, tel que montré publiquement (annuaire et page publique).
 class PublicIntercessor {
   const PublicIntercessor({

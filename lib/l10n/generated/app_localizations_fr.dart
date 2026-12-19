@@ -3730,10 +3730,53 @@ class AppLocalizationsFr extends AppLocalizations {
       'Vos prières partagées sur le mur apparaîtront ici.';
 
   @override
-  String get prayerHomeEntry => 'Besoin qu’on prie pour vous ?';
+  String get prayerHomeEntryAction => 'Demander la prière';
 
   @override
-  String get prayerHomeEntryAction => 'Demander la prière';
+  String get prayerHomeKicker => 'Prière';
+
+  @override
+  String get prayerHomeTitle => 'Vous n’êtes pas seul.';
+
+  @override
+  String get prayerHomeLead =>
+      'Confiez votre intention : votre église et des intercesseurs prient pour vous.';
+
+  @override
+  String prayerHomeIntercessors(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count intercesseurs prient pour les fidèles',
+      one: '1 intercesseur prie pour les fidèles',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get prayerHomeAnswered => 'Prières exaucées';
+
+  @override
+  String get prayerHomeAnsweredBadge => 'Prière exaucée';
+
+  @override
+  String prayerHomeCarriedBy(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'portée par $count intercesseurs',
+      one: 'portée par 1 intercesseur',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String prayerHomeTestimonySemantics(String name, String text) {
+    return 'Prière exaucée. Témoignage de $name : $text';
+  }
+
+  @override
+  String get prayerHomeWallLink => 'Prier pour les autres sur le mur de prière';
 
   @override
   String get prayerProfileMine => 'Mes demandes de prière';

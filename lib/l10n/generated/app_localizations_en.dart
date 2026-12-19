@@ -3689,10 +3689,53 @@ class AppLocalizationsEn extends AppLocalizations {
       'Prayers you share on the wall will appear here.';
 
   @override
-  String get prayerHomeEntry => 'Would you like someone to pray for you?';
+  String get prayerHomeEntryAction => 'Request prayer';
 
   @override
-  String get prayerHomeEntryAction => 'Request prayer';
+  String get prayerHomeKicker => 'Prayer';
+
+  @override
+  String get prayerHomeTitle => 'You are not alone.';
+
+  @override
+  String get prayerHomeLead =>
+      'Share your intention: your church and intercessors will pray for you.';
+
+  @override
+  String prayerHomeIntercessors(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count intercessors pray for believers',
+      one: '1 intercessor prays for believers',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get prayerHomeAnswered => 'Answered prayers';
+
+  @override
+  String get prayerHomeAnsweredBadge => 'Answered prayer';
+
+  @override
+  String prayerHomeCarriedBy(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'carried by $count intercessors',
+      one: 'carried by 1 intercessor',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String prayerHomeTestimonySemantics(String name, String text) {
+    return 'Answered prayer. Testimony from $name: $text';
+  }
+
+  @override
+  String get prayerHomeWallLink => 'Pray for others on the prayer wall';
 
   @override
   String get prayerProfileMine => 'My prayer requests';

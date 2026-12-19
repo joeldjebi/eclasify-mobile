@@ -140,9 +140,9 @@ void main() {
   testWidgets('10 éléments ou moins : aucune carte « Voir tout », titres toujours cliquables', (tester) async {
     await _pumpHome(tester, count: 10);
     expect(await _seeAllCards(tester), 0);
-    await tester.drag(find.byType(Scrollable).first, const Offset(0, 5000));
-    await tester.pumpAndSettle();
-    expect(find.byKey(const ValueKey('section-link-Tendances')), findsOneWidget);
+    final trends = find.byKey(const ValueKey('section-link-Tendances'));
+    await _scrollTo(tester, trends);
+    expect(trends, findsOneWidget);
   });
 
   testWidgets('une rangée montre au plus 10 cartes de prédication', (tester) async {

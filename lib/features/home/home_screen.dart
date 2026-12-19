@@ -30,6 +30,7 @@ import '../live/live_widgets.dart';
 import '../profile/avatar.dart';
 import '../push/push_reminder_card.dart';
 import 'needs_section.dart';
+import 'prayer_section.dart';
 import 'verse_of_the_day.dart';
 import '../impact/impact_widgets.dart';
 import '../common/page_skeletons.dart';
@@ -168,6 +169,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     ref.invalidate(needsProvider);
     ref.invalidate(needTeachingsProvider);
     ref.invalidate(featuredTestimoniesProvider);
+    ref.invalidate(prayerHighlightsProvider);
     ref.invalidate(discoverChurchesProvider);
     // Directs en cours et à venir rechargés eux aussi
     final lives = ref.read(livesRepositoryProvider).current().then(
@@ -443,6 +445,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 ),
         ),
       const SliverToBoxAdapter(child: ResumeShelf()),
+      // Prière : demande de prière et témoignages de prières exaucées
+      const SliverToBoxAdapter(child: HomePrayerSection()),
       // Pour ce que vous vivez : un onglet par besoin, ses messages dessous (« Voir tout » au-delà de 10)
       const HomeNeedsSection(key: ValueKey('home-needs-section')),
       // Ce message a touché des vies : témoignages publiés (rien tant qu'il n'y en a pas)

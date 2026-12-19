@@ -211,8 +211,8 @@ void main() {
       final v = verses.firstWhere((v) => v.shortRef == 'Ph 4.13');
       expect(verseShareText(v),
           '«\u00A0Je puis tout par celui qui me fortifie.\u00A0» — Philippiens 4.13 (LSG)\n'
-          'Écoutez les prédications de vos églises sur Eclesify — bientôt sur l’App Store et Google Play. '
-          'En attendant : https://eclesify.com');
+          'Écoutez les prédications de vos églises sur Eclesify — téléchargez l’app : '
+          'App Store : https://apps.apple.com/app/eclesify/id6848227623');
     });
 
     testWidgets('toucher la carte ouvre la feuille : texte complet, Partager, Copier', (tester) async {

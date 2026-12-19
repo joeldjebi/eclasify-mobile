@@ -1108,8 +1108,40 @@
   },
   "prayerMineEmptyPosts": "No posts yet",
   "prayerMineEmptyPostsText": "Prayers you share on the wall will appear here.",
-  "prayerHomeEntry": "Would you like someone to pray for you?",
   "prayerHomeEntryAction": "Request prayer",
+  "prayerHomeKicker": "Prayer",
+  "prayerHomeTitle": "You are not alone.",
+  "prayerHomeLead": "Share your intention: your church and intercessors will pray for you.",
+  "prayerHomeIntercessors": "{count, plural, =1{1 intercessor prays for believers} other{{count} intercessors pray for believers}}",
+  "@prayerHomeIntercessors": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "prayerHomeAnswered": "Answered prayers",
+  "prayerHomeAnsweredBadge": "Answered prayer",
+  "prayerHomeCarriedBy": "{count, plural, =1{carried by 1 intercessor} other{carried by {count} intercessors}}",
+  "@prayerHomeCarriedBy": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "prayerHomeTestimonySemantics": "Answered prayer. Testimony from {name}: {text}",
+  "@prayerHomeTestimonySemantics": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "text": {
+        "type": "String"
+      }
+    }
+  },
+  "prayerHomeWallLink": "Pray for others on the prayer wall",
   "prayerProfileMine": "My prayer requests",
   "prayerProfileWall": "Prayer wall",
   "prayerExploreHeader": "Prayer",

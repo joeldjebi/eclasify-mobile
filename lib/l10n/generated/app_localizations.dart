@@ -6020,17 +6020,65 @@ abstract class AppLocalizations {
   /// **'Vos prières partagées sur le mur apparaîtront ici.'**
   String get prayerMineEmptyPostsText;
 
-  /// No description provided for @prayerHomeEntry.
-  ///
-  /// In fr, this message translates to:
-  /// **'Besoin qu’on prie pour vous ?'**
-  String get prayerHomeEntry;
-
   /// No description provided for @prayerHomeEntryAction.
   ///
   /// In fr, this message translates to:
   /// **'Demander la prière'**
   String get prayerHomeEntryAction;
+
+  /// No description provided for @prayerHomeKicker.
+  ///
+  /// In fr, this message translates to:
+  /// **'Prière'**
+  String get prayerHomeKicker;
+
+  /// No description provided for @prayerHomeTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous n’êtes pas seul.'**
+  String get prayerHomeTitle;
+
+  /// No description provided for @prayerHomeLead.
+  ///
+  /// In fr, this message translates to:
+  /// **'Confiez votre intention : votre église et des intercesseurs prient pour vous.'**
+  String get prayerHomeLead;
+
+  /// No description provided for @prayerHomeIntercessors.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =1{1 intercesseur prie pour les fidèles} other{{count} intercesseurs prient pour les fidèles}}'**
+  String prayerHomeIntercessors(int count);
+
+  /// No description provided for @prayerHomeAnswered.
+  ///
+  /// In fr, this message translates to:
+  /// **'Prières exaucées'**
+  String get prayerHomeAnswered;
+
+  /// No description provided for @prayerHomeAnsweredBadge.
+  ///
+  /// In fr, this message translates to:
+  /// **'Prière exaucée'**
+  String get prayerHomeAnsweredBadge;
+
+  /// No description provided for @prayerHomeCarriedBy.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =1{portée par 1 intercesseur} other{portée par {count} intercesseurs}}'**
+  String prayerHomeCarriedBy(int count);
+
+  /// No description provided for @prayerHomeTestimonySemantics.
+  ///
+  /// In fr, this message translates to:
+  /// **'Prière exaucée. Témoignage de {name} : {text}'**
+  String prayerHomeTestimonySemantics(String name, String text);
+
+  /// No description provided for @prayerHomeWallLink.
+  ///
+  /// In fr, this message translates to:
+  /// **'Prier pour les autres sur le mur de prière'**
+  String get prayerHomeWallLink;
 
   /// No description provided for @prayerProfileMine.
   ///

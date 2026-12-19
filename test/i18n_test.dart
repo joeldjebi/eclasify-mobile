@@ -460,7 +460,10 @@ void main() {
     testWidgets('accueil en anglais (capture)', (tester) async {
       await _pump(tester, const HomeScreen(), language: 'en');
       await tester.pump(const Duration(milliseconds: 300));
-      expect(find.text('For what you’re going through'), findsOneWidget);
+      // Bloc « Prière » sous « Reprendre l’écoute », puis « Pour ce que vous vivez » (sous l’écran)
+      expect(find.text('You are not alone.'), findsOneWidget);
+      expect(find.text('Request prayer'), findsOneWidget);
+      expect(find.text('For what you’re going through', skipOffstage: false), findsOneWidget);
       expect(find.text(fr.needsTitle), findsNothing);
       final verse = verseOfTheDay().inLanguage('en');
       expect(find.textContaining(verse.shortRef, findRichText: true), findsOneWidget, reason: 'verset du jour en anglais');

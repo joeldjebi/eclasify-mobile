@@ -20,6 +20,7 @@ class FakeIntercessionRepository extends IntercessionRepository {
     this.createdOffering,
     this.offeringStatuses = const ['SUCCEEDED'],
     this.kycError,
+    this.highlightsData = const PrayerHighlights(),
   })  : commitmentList = [...commitments],
         super(ApiClient(TokenStore()));
 
@@ -37,12 +38,16 @@ class FakeIntercessionRepository extends IntercessionRepository {
   final IntercessorOffering? createdOffering;
   final List<String> offeringStatuses;
   Object? kycError;
+  PrayerHighlights highlightsData;
   final offeringQuotes = <String>[];
   final createdRequests = <(String, OfferingRequest)>[];
   final kycSubmissions = <Map<String, String?>>[];
   final withdrawalRequests = <(int, String, String)>[];
   final cancelledWithdrawals = <String>[];
   int _statusCalls = 0;
+
+  @override
+  Future<PrayerHighlights> highlights() async => highlightsData;
 
   @override
   Future<OfferingQuote> offeringQuote(String requestId, {required String intercessorId, required int amount, String? channel}) async {

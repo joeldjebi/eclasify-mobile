@@ -2357,8 +2357,40 @@
   },
   "prayerMineEmptyPosts": "Aucune publication",
   "prayerMineEmptyPostsText": "Vos prières partagées sur le mur apparaîtront ici.",
-  "prayerHomeEntry": "Besoin qu’on prie pour vous ?",
   "prayerHomeEntryAction": "Demander la prière",
+  "prayerHomeKicker": "Prière",
+  "prayerHomeTitle": "Vous n’êtes pas seul.",
+  "prayerHomeLead": "Confiez votre intention : votre église et des intercesseurs prient pour vous.",
+  "prayerHomeIntercessors": "{count, plural, =1{1 intercesseur prie pour les fidèles} other{{count} intercesseurs prient pour les fidèles}}",
+  "@prayerHomeIntercessors": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "prayerHomeAnswered": "Prières exaucées",
+  "prayerHomeAnsweredBadge": "Prière exaucée",
+  "prayerHomeCarriedBy": "{count, plural, =1{portée par 1 intercesseur} other{portée par {count} intercesseurs}}",
+  "@prayerHomeCarriedBy": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "prayerHomeTestimonySemantics": "Prière exaucée. Témoignage de {name} : {text}",
+  "@prayerHomeTestimonySemantics": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "text": {
+        "type": "String"
+      }
+    }
+  },
+  "prayerHomeWallLink": "Prier pour les autres sur le mur de prière",
   "prayerProfileMine": "Mes demandes de prière",
   "prayerProfileWall": "Mur de prière",
   "prayerExploreHeader": "Prière",

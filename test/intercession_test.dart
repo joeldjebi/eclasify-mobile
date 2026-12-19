@@ -21,6 +21,7 @@ import 'package:eclesify/core/api/catalog.dart';
 import 'package:eclesify/core/api/pay_channels.dart';
 import 'package:eclesify/core/prayer/offering_models.dart';
 import 'package:eclesify/features/prayer/public_intercessor_screen.dart';
+import 'package:eclesify/features/home/prayer_section.dart';
 import 'package:eclesify/ui/theme.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
@@ -141,6 +142,18 @@ Future<void> _pump(
     GoRoute(path: '/intercession/wallet', builder: (_, _) => const IntercessorWalletScreen()),
     GoRoute(path: '/intercession/kyc', builder: (_, _) => const KycScreen()),
     GoRoute(path: '/prayer-wall', builder: (_, _) => const PrayerWallScreen()),
+    // Bloc « Prière » de l'accueil, seul ; /home-block-large : texte à 1,6× en mode sombre
+    GoRoute(path: '/home-block', builder: (_, _) => Scaffold(body: ListView(children: const [HomePrayerSection()]))),
+    GoRoute(
+      path: '/home-block-large',
+      builder: (context, _) => MediaQuery(
+        data: MediaQuery.of(context).copyWith(textScaler: const TextScaler.linear(1.6)),
+        child: Theme(
+          data: buildTheme(Brightness.dark),
+          child: Scaffold(body: ListView(children: const [HomePrayerSection()])),
+        ),
+      ),
+    ),
     GoRoute(path: '/intercessors', builder: (_, _) => const IntercessorDirectoryScreen(), routes: [
       GoRoute(path: ':id', builder: (_, s) => PublicIntercessorScreen(id: s.pathParameters['id']!)),
     ]),
@@ -935,6 +948,65 @@ void main() {
       expect(find.byKey(const ValueKey('commit-testimony-c3')), findsOneWidget);
       expect(find.text('Elle est guérie, gloire à Dieu.'), findsOneWidget);
       expect(find.text('Merci pour vos prières !'), findsOneWidget);
+      await _done(tester);
+    });
+  });
+
+  group('accueil : bloc Prière', () {
+    final highlights = PrayerHighlights(
+      intercessorsTotal: 12,
+      faces: const [
+        IntercessorFace(id: 'i1', displayName: 'Grâce Bamba'),
+        IntercessorFace(id: 'i2', displayName: 'Samuel Kouadio'),
+        IntercessorFace(id: 'i3', displayName: 'Joseph Traoré'),
+      ],
+      testimonies: [
+        HighlightTestimony(id: 't1', text: 'Après six mois sans travail, j’ai signé mon contrat lundi. Merci à ceux qui ont prié avec moi.', displayName: 'Un fidèle', intercessorsCount: 3, createdAt: DateTime(2026, 12, 18)),
+        const HighlightTestimony(id: 't2', text: 'Ma mère est sortie de l’hôpital. Dieu est fidèle.', displayName: 'Marie', intercessorsCount: 1),
+      ],
+    );
+
+    testWidgets('intercesseurs, témoignages d’exaucement, bouton vers le formulaire', (tester) async {
+      await _pump(tester, location: '/home-block', inter: FakeIntercessionRepository(highlightsData: highlights));
+      expect(find.text('Vous n’êtes pas seul.'), findsOneWidget);
+      expect(find.text('12 intercesseurs prient pour les fidèles'), findsOneWidget);
+      expect(find.text('Prières exaucées'), findsOneWidget);
+      expect(find.byKey(const ValueKey('home-prayer-testimony-t1')), findsOneWidget);
+      expect(find.text('Un fidèle · portée par 3 intercesseurs'), findsOneWidget);
+      expect(find.text('Marie · portée par 1 intercesseur', skipOffstage: false), findsOneWidget);
+      expect(find.bySemanticsLabel(RegExp('^Prière exaucée. Témoignage de Un fidèle')), findsOneWidget);
+      await _tap(tester, find.byKey(const ValueKey('home-prayer-ask')));
+      await _settle(tester);
+      expect(find.byKey(const ValueKey('prayer-text')), findsOneWidget, reason: 'le bouton ouvre le formulaire de demande');
+      await _done(tester);
+    });
+
+    testWidgets('liens : annuaire des intercesseurs et mur de prière', (tester) async {
+      await _pump(tester, location: '/home-block', inter: FakeIntercessionRepository(highlightsData: highlights));
+      await _tap(tester, find.byKey(const ValueKey('home-prayer-intercessors')));
+      await _settle(tester);
+      expect(find.byType(IntercessorDirectoryScreen), findsOneWidget);
+      await _done(tester);
+      await _pump(tester, location: '/home-block', inter: FakeIntercessionRepository(highlightsData: highlights));
+      await _tap(tester, find.byKey(const ValueKey('home-prayer-wall')));
+      await _settle(tester);
+      expect(find.byType(PrayerWallScreen), findsOneWidget);
+      await _done(tester);
+    });
+
+    testWidgets('sans intercesseur ni témoignage : texte et bouton seulement, jamais vide', (tester) async {
+      await _pump(tester, location: '/home-block');
+      expect(find.text('Vous n’êtes pas seul.'), findsOneWidget);
+      expect(find.byKey(const ValueKey('home-prayer-ask')), findsOneWidget);
+      expect(find.byKey(const ValueKey('home-prayer-intercessors')), findsNothing);
+      expect(find.text('Prières exaucées'), findsNothing);
+      expect(find.byKey(const ValueKey('home-prayer-wall')), findsOneWidget);
+      await _done(tester);
+    });
+
+    testWidgets('texte à 1,6× en mode sombre : rien ne déborde', (tester) async {
+      await _pump(tester, location: '/home-block-large', inter: FakeIntercessionRepository(highlightsData: highlights));
+      expect(find.byKey(const ValueKey('home-prayer-testimony-t1')), findsOneWidget);
       await _done(tester);
     });
   });
