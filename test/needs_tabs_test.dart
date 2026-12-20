@@ -58,6 +58,7 @@ Future<GoRouter> _pumpHome(
   List<Need> needs = _needs,
   Map<String, Completer<Paginated<Teaching>>>? pending,
   List<Override> extra = const [],
+  List<Need> Function(List<Need>)? needsOrder,
 }) async {
   await initializeDateFormatting('fr_FR');
   tester.view.physicalSize = const Size(390, 844) * 3;
@@ -79,7 +80,7 @@ Future<GoRouter> _pumpHome(
   ]);
   final container = ProviderContainer(overrides: [
     prefsProvider.overrideWithValue(prefs),
-    ...impactOverrides(impact: FakeImpactRepository(needsItems: needs)),
+    ...impactOverrides(impact: FakeImpactRepository(needsItems: needs), needsOrder: needsOrder),
     needTeachingsProvider.overrideWith((ref, slug) {
       final p = pending?[slug];
       return p != null ? p.future : Future.value(_page(slug, _totals[slug] ?? 0));
@@ -115,6 +116,23 @@ void main() {
     expect(first.selected, isTrue);
     expect(find.text('Message esperance-1'), findsWidgets);
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('ordre des thèmes : celui du mélange, le premier onglet choisi', (tester) async {
+    await _pumpHome(tester, needsOrder: (needs) => needs.reversed.toList());
+    final tabs = tester.widgetList<NeedTab>(find.byType(NeedTab)).toList();
+    expect([for (final t in tabs) t.need.tabLabel], ['Famille', 'Anxiété', 'Deuil']);
+    expect(tabs.first.selected, isTrue);
+  });
+
+  test('ordre des thèmes par défaut : mêmes thèmes, ordre aléatoire', () {
+    final container = ProviderContainer();
+    addTearDown(container.dispose);
+    final shuffle = container.read(needsOrderProvider);
+    final input = [for (var i = 0; i < 12; i++) Need(slug: 'n$i', label: 'N$i', shortLabel: 'N$i', icon: 'cloud', themeSlug: 't$i')];
+    final orders = {for (var k = 0; k < 8; k++) shuffle(input).map((n) => n.slug).join(',')};
+    expect(orders.length, greaterThan(1));
+    expect(shuffle(input).map((n) => n.slug).toSet(), input.map((n) => n.slug).toSet());
   });
 
   testWidgets('plus de 10 messages : 10 cartes puis « Voir tout » vers la page du thème', (tester) async {

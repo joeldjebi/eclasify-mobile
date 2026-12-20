@@ -166,8 +166,11 @@ List<Override> impactOverrides({
   FakeImpactRepository? impact,
   List<OrgSummary> churches = const [],
   List<Teaching> recent = const [],
+  List<Need> Function(List<Need>)? needsOrder,
 }) => [
   impactRepositoryProvider.overrideWithValue(impact ?? FakeImpactRepository()),
+  // Ordre des thèmes tel que reçu : tests reproductibles (l'app les mélange)
+  needsOrderProvider.overrideWithValue(needsOrder ?? (needs) => needs),
   discoverChurchesProvider.overrideWith((ref) async => churches),
   recentTeachingsProvider.overrideWith((ref) async => recent),
 ];

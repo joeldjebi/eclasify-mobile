@@ -831,11 +831,16 @@ final featuredTestimoniesProvider = FutureProvider<List<TestimonyPublic>>((ref) 
   }
 });
 
+/// Ordre des thèmes de « Pour ce que vous vivez » : aléatoire (surchargé par les tests).
+final needsOrderProvider = Provider<List<Need> Function(List<Need>)>((ref) => (needs) => [...needs]..shuffle());
+
 /// « Pour ce que vous vivez » (accueil) ; vide si indisponible : la section se cache.
 final needsProvider = FutureProvider<List<Need>>((ref) async {
   ref.watch(appLanguageProvider); // données traduites par l'API : rechargées au changement de langue
   try {
-    return await ref.read(impactRepositoryProvider).needs();
+    // « Pour ce que vous vivez » : thèmes dans un ordre aléatoire, tiré une fois par chargement
+    // (lancement, changement de langue) puis stable : les onglets ne bougent pas sous le doigt
+    return ref.read(needsOrderProvider)(await ref.read(impactRepositoryProvider).needs());
   } catch (e) {
     debugPrint('Besoins indisponibles : $e');
     return const [];
