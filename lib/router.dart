@@ -16,6 +16,7 @@ import 'features/explore/explore_screen.dart';
 import 'features/explore/search_screen.dart';
 import 'features/explore/theme_screen.dart';
 import 'core/prayer/offering_models.dart';
+import 'features/prayer/answered_testimonies_screen.dart';
 import 'features/prayer/intercessor_screen.dart';
 import 'features/prayer/offering_screens.dart';
 import 'features/prayer/prayer_log_screen.dart';
@@ -280,6 +281,8 @@ final routerProvider = Provider<GoRouter>((ref) {
         ],
       ),
       GoRoute(path: '/prayer-wall', parentNavigatorKey: _rootKey, builder: (_, _) => const PrayerWallScreen()),
+      // « Voir tout » des prières exaucées de l'accueil
+      GoRoute(path: '/prayer-testimonies', parentNavigatorKey: _rootKey, builder: (_, _) => const AnsweredTestimoniesScreen()),
       // Offrandes : attente / résultat (retour de la page de paiement : eclesify://app/offering-return/<id>) et « Mes offrandes »
       GoRoute(
         path: '/offering-pending/:id',

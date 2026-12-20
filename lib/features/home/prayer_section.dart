@@ -98,13 +98,31 @@ class HomePrayerSection extends ConsumerWidget {
             ),
             // Prières exaucées : titre, témoignages, puis « Votre prière a été exaucée ? Témoignez »
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 18),
-              child: Semantics(
-                header: true,
-                child: Text(l10n.prayerHomeAnswered, style: AppText.headline.copyWith(fontWeight: FontWeight.w700)),
+              padding: const EdgeInsets.only(left: 18, right: 8),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: [
+                  Expanded(
+                    child: Semantics(
+                      header: true,
+                      child: Text(l10n.prayerHomeAnswered, style: AppText.headline.copyWith(fontWeight: FontWeight.w700)),
+                    ),
+                  ),
+                  if (h.testimonies.isNotEmpty)
+                    CupertinoButton(
+                      key: const ValueKey('home-prayer-see-all'),
+                      padding: const EdgeInsets.symmetric(horizontal: 10),
+                      minimumSize: const Size(44, 44),
+                      onPressed: () => context.push('/prayer-testimonies'),
+                      child: Text(
+                        l10n.seeAllButton,
+                        style: AppText.subheadline.copyWith(fontWeight: FontWeight.w600, color: c.accentText),
+                      ),
+                    ),
+                ],
               ),
             ),
-            const SizedBox(height: 6),
+            const SizedBox(height: 2),
             if (h.testimonies.isEmpty)
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 18),
@@ -128,7 +146,7 @@ class HomePrayerSection extends ConsumerWidget {
                         if (i > 0) const SizedBox(width: 12),
                         SizedBox(
                           width: cardWidth,
-                          child: _AnsweredCard(testimony: t),
+                          child: AnsweredTestimonyCard(testimony: t, fill: true),
                         ),
                       ],
                     ],
@@ -460,10 +478,20 @@ class _Faces extends StatelessWidget {
   }
 }
 
-/// Témoignage d'exaucement public : badge, texte (4 lignes au plus), auteur et intercesseurs.
-class _AnsweredCard extends StatelessWidget {
-  const _AnsweredCard({required this.testimony});
+/// Témoignage d'exaucement public : badge, texte entre guillemets (4 lignes au plus sur l'accueil),
+/// auteur, ville et intercesseurs. Utilisé dans la rangée de l'accueil et dans « Voir tout ».
+class AnsweredTestimonyCard extends StatelessWidget {
+  const AnsweredTestimonyCard({super.key, required this.testimony, this.fill = false, this.maxLines = 4, this.surface});
   final HighlightTestimony testimony;
+
+  /// Fond de la carte : blanc sur le bloc bleu de l'accueil (défaut), gris clair sur une page.
+  final Color? surface;
+
+  /// Rangée de l'accueil (cartes de même hauteur) : l'auteur est poussé en bas de la carte.
+  final bool fill;
+
+  /// Lignes de texte au plus (null : tout le texte, dans « Voir tout »).
+  final int? maxLines;
 
   @override
   Widget build(BuildContext context) {
@@ -473,6 +501,7 @@ class _AnsweredCard extends StatelessWidget {
     final dark = c.isDark;
     final meta = [
       t.displayName,
+      ?t.city,
       if (t.intercessorsCount > 0) l10n.prayerHomeCarriedBy(t.intercessorsCount),
     ].where((s) => s.isNotEmpty).join(' · ');
     final media = t.format.isMedia;
@@ -484,7 +513,7 @@ class _AnsweredCard extends StatelessWidget {
       child: Container(
         key: ValueKey('home-prayer-testimony-${t.id}'),
         padding: const EdgeInsets.all(14),
-        decoration: ShapeDecoration(color: c.background, shape: AppRadius.shape(AppRadius.lg)),
+        decoration: ShapeDecoration(color: surface ?? c.background, shape: AppRadius.shape(AppRadius.lg)),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -511,8 +540,13 @@ class _AnsweredCard extends StatelessWidget {
             if (media)
               PrayerTestimonyMediaView(testimony: t, compact: true)
             else
-              Text(t.text, maxLines: 4, overflow: TextOverflow.ellipsis, style: AppText.subheadline.copyWith(height: 1.45)),
-            const Spacer(),
+              Text(
+                l10n.prayerHomeQuote(t.text.trim()),
+                maxLines: maxLines,
+                overflow: maxLines == null ? null : TextOverflow.ellipsis,
+                style: AppText.subheadline.copyWith(height: 1.45),
+              ),
+            if (fill) const Spacer(),
             if (meta.isNotEmpty) ...[
               const SizedBox(height: 10),
               Text(meta, maxLines: 2, overflow: TextOverflow.ellipsis, style: AppText.footnote.tint(c.secondaryLabel)),

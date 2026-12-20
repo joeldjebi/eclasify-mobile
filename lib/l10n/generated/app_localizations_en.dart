@@ -3742,6 +3742,25 @@ class AppLocalizationsEn extends AppLocalizations {
       'The first testimonies from believers will appear here.';
 
   @override
+  String prayerHomeQuote(String text) {
+    return '“$text”';
+  }
+
+  @override
+  String get answeredTestimoniesLead =>
+      'Testimonies from believers whose prayers were answered.';
+
+  @override
+  String get testimonyCityLabel => 'Your city (optional)';
+
+  @override
+  String get testimonyCityHint => 'e.g. Abidjan';
+
+  @override
+  String get testimonyCityHelp =>
+      'Shown under your testimony if it is published.';
+
+  @override
   String get prayerFollowKicker => 'Your prayer request';
 
   @override

@@ -72,6 +72,12 @@ class IntercessionRepository {
   Future<PrayerHighlights> highlights() async =>
       PrayerHighlights.fromJson(await api.get<Map<String, dynamic>>('/intercessors/highlights'));
 
+  /// « Voir tout » des prières exaucées de l'accueil (public), du plus récent au plus ancien.
+  Future<({List<HighlightTestimony> items, int total})> answeredTestimonies({int page = 1, int limit = 20}) async {
+    final data = await api.get<Map<String, dynamic>>('/prayer-testimonies', query: {'page': page, 'limit': limit});
+    return (items: _items(data['items']).map(HighlightTestimony.fromJson).toList(), total: (data['total'] as num?)?.toInt() ?? 0);
+  }
+
   Future<CursorPage<PublicTestimony>> publicTestimonies(String id, {String? cursor, int limit = 10}) async {
     final data = await api.get<Map<String, dynamic>>('/intercessors/$id/testimonies', query: {'cursor': cursor, 'limit': limit});
     return CursorPage(_items(data['items']).map(PublicTestimony.fromJson).toList(), data['nextCursor'] as String?);

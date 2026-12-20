@@ -19,6 +19,9 @@ const testimonyMin = 10;
 const testimonyMax = 1000;
 const thanksNoteMax = 280;
 
+/// Ville facultative affichée sous le témoignage publié.
+const testimonyCityMax = 60;
+
 /// Témoignage d'exaucement en note vocale ou en vidéo : format et fichier (URL temporaire).
 mixin PrayerTestimonyMedia {
   String get id;
@@ -339,12 +342,13 @@ class IntercessionSubject {
 /// Témoignage d'exaucement, vu par l'intercesseur.
 class SubjectTestimony with PrayerTestimonyMedia {
   const SubjectTestimony(
-      {required this.text, this.anonymous = false, this.displayName = '', this.thanksNote, this.format = TestimonyFormat.text, this.media});
+      {required this.text, this.anonymous = false, this.displayName = '', this.thanksNote, this.city, this.format = TestimonyFormat.text, this.media});
   @override
   final String text;
   final bool anonymous;
   final String displayName;
   final String? thanksNote;
+  final String? city;
   @override
   final TestimonyFormat format;
   @override
@@ -359,9 +363,16 @@ class SubjectTestimony with PrayerTestimonyMedia {
         anonymous: j['anonymous'] == true,
         displayName: (j['displayName'] as String?) ?? '',
         thanksNote: j['thanksNote'] as String?,
+        city: _city(j['city']),
         format: TestimonyFormat.parse(j['format']),
         media: TestimonyMedia.parse(j['media']),
       );
+}
+
+/// Ville facultative du témoignage : null si absente ou vide.
+String? _city(Object? v) {
+  final s = v is String ? v.trim() : '';
+  return s.isEmpty ? null : s;
 }
 
 /// Mon engagement de prière pour un sujet.
@@ -470,6 +481,7 @@ class PrayerTestimony with PrayerTestimonyMedia {
     this.media,
     this.anonymous = false,
     this.thanksNote,
+    this.city,
     this.publicConsent = false,
     this.status,
     this.rejectionReason,
@@ -485,6 +497,7 @@ class PrayerTestimony with PrayerTestimonyMedia {
   final TestimonyMedia? media;
   final bool anonymous;
   final String? thanksNote;
+  final String? city;
   final bool publicConsent;
 
   /// Null sans consentement de publication (témoignage privé).
@@ -502,6 +515,7 @@ class PrayerTestimony with PrayerTestimonyMedia {
         media: TestimonyMedia.parse(j['media']),
         anonymous: j['anonymous'] == true,
         thanksNote: j['thanksNote'] as String?,
+        city: _city(j['city']),
         publicConsent: j['publicConsent'] == true,
         status: TestimonyStatus.parse(j['status']),
         rejectionReason: j['rejectionReason'] as String?,
@@ -514,6 +528,7 @@ class TestimonyDraft {
     required this.text,
     this.anonymous = false,
     this.thanksNote,
+    this.city,
     this.publicConsent = false,
     this.format = TestimonyFormat.text,
     this.mediaId,
@@ -522,6 +537,9 @@ class TestimonyDraft {
   final String text;
   final bool anonymous;
   final String? thanksNote;
+
+  /// Ville facultative, affichée sous le témoignage publié (« Marie · Abidjan »).
+  final String? city;
   final bool publicConsent;
 
   /// Écrit, note vocale ou vidéo. Voix / vidéo : jamais anonyme ; [mediaId] (fichier envoyé par
@@ -532,12 +550,14 @@ class TestimonyDraft {
 
   Map<String, dynamic> toJson({bool patch = false}) {
     final t = (thanksNote ?? '').trim();
+    final town = (city ?? '').trim();
     final media = format.isMedia;
     return {
       if (!media) 'text': text.trim(),
       'anonymous': media ? false : anonymous,
       'publicConsent': publicConsent,
       if (patch) 'thanksNote': t.isEmpty ? null : t else if (t.isNotEmpty) 'thanksNote': t,
+      if (patch) 'city': town.isEmpty ? null : town else if (town.isNotEmpty) 'city': town,
       'format': format.api,
       if (media && mediaId != null) ...{'mediaId': mediaId, 'consentMedia': consentMedia},
     };
@@ -559,12 +579,14 @@ class PublicStats {
 }
 
 class PublicTestimony with PrayerTestimonyMedia {
-  const PublicTestimony({required this.id, required this.text, this.displayName = '', this.createdAt, this.format = TestimonyFormat.text, this.media});
+  const PublicTestimony(
+      {required this.id, required this.text, this.displayName = '', this.city, this.createdAt, this.format = TestimonyFormat.text, this.media});
   @override
   final String id;
   @override
   final String text;
   final String displayName;
+  final String? city;
   final DateTime? createdAt;
   @override
   final TestimonyFormat format;
@@ -579,6 +601,7 @@ class PublicTestimony with PrayerTestimonyMedia {
         format: TestimonyFormat.parse(j['format']),
         media: TestimonyMedia.parse(j['media']),
         displayName: (j['displayName'] as String?) ?? '',
+        city: _city(j['city']),
         createdAt: _date(j['createdAt']),
       );
 }
@@ -618,12 +641,20 @@ class IntercessorFace {
 
 class HighlightTestimony with PrayerTestimonyMedia {
   const HighlightTestimony(
-      {required this.id, required this.text, this.displayName = '', this.createdAt, this.intercessorsCount = 0, this.format = TestimonyFormat.text, this.media});
+      {required this.id,
+      required this.text,
+      this.displayName = '',
+      this.city,
+      this.createdAt,
+      this.intercessorsCount = 0,
+      this.format = TestimonyFormat.text,
+      this.media});
   @override
   final String id;
   @override
   final String text;
   final String displayName;
+  final String? city;
   final DateTime? createdAt;
   final int intercessorsCount;
   @override
@@ -639,6 +670,7 @@ class HighlightTestimony with PrayerTestimonyMedia {
         format: TestimonyFormat.parse(j['format']),
         media: TestimonyMedia.parse(j['media']),
         displayName: (j['displayName'] as String?) ?? '',
+        city: _city(j['city']),
         createdAt: _date(j['createdAt']),
         intercessorsCount: _int(j['intercessorsCount']),
       );

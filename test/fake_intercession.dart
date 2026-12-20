@@ -49,6 +49,16 @@ class FakeIntercessionRepository extends IntercessionRepository {
   @override
   Future<PrayerHighlights> highlights() async => highlightsData;
 
+  /// Pages demandées à « Voir tout » ; [allTestimonies] remplace les témoignages de l'accueil.
+  final answeredPages = <int>[];
+  List<HighlightTestimony>? allTestimonies;
+  @override
+  Future<({List<HighlightTestimony> items, int total})> answeredTestimonies({int page = 1, int limit = 20}) async {
+    answeredPages.add(page);
+    final all = allTestimonies ?? highlightsData.testimonies;
+    return (items: all.skip((page - 1) * limit).take(limit).toList(), total: all.length);
+  }
+
   @override
   Future<OfferingQuote> offeringQuote(String requestId, {required String intercessorId, required int amount, String? channel}) async {
     offeringQuotes.add('$intercessorId|$amount|$channel');

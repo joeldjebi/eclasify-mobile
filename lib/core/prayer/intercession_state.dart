@@ -256,6 +256,59 @@ class DirectoryNotifier extends Notifier<PagedState<PublicIntercessor>> {
 
 final directoryProvider = NotifierProvider<DirectoryNotifier, PagedState<PublicIntercessor>>(DirectoryNotifier.new);
 
+/// « Voir tout » des prières exaucées de l'accueil : témoignages publiés, paginés (le « curseur »
+/// est le numéro de la page suivante).
+class AnsweredTestimoniesNotifier extends Notifier<PagedState<HighlightTestimony>> {
+  int _generation = 0;
+
+  @override
+  PagedState<HighlightTestimony> build() {
+    ref.watch(appLanguageProvider);
+    final gen = ++_generation;
+    Future.microtask(() => _loadFirst(gen));
+    return const PagedState();
+  }
+
+  IntercessionRepository get _repo => ref.read(intercessionRepositoryProvider);
+
+  String? _next(int page, int count, int total) => count < total ? '${page + 1}' : null;
+
+  Future<void> _loadFirst(int gen) async {
+    try {
+      final r = await _repo.answeredTestimonies();
+      if (!ref.mounted || gen != _generation) return;
+      state = PagedState(items: r.items, cursor: r.items.isEmpty ? null : _next(1, r.items.length, r.total), loading: false);
+    } catch (e) {
+      if (!ref.mounted || gen != _generation) return;
+      state = state.items.isEmpty ? PagedState(loading: false, error: e) : state.copyWith(loading: false, error: null);
+    }
+  }
+
+  Future<void> refresh() {
+    if (state.items.isEmpty) state = const PagedState();
+    return _loadFirst(_generation);
+  }
+
+  Future<void> loadMore() async {
+    if (!state.hasMore || state.loadingMore || state.loading) return;
+    final gen = _generation;
+    final page = int.tryParse(state.cursor ?? '') ?? 2;
+    state = state.copyWith(loadingMore: true);
+    try {
+      final r = await _repo.answeredTestimonies(page: page);
+      if (!ref.mounted || gen != _generation) return;
+      final known = state.items.map((i) => i.id).toSet();
+      final items = [...state.items, ...r.items.where((i) => !known.contains(i.id))];
+      state = state.copyWith(items: items, cursor: r.items.isEmpty ? null : _next(page, items.length, r.total), loadingMore: false);
+    } catch (_) {
+      if (ref.mounted && gen == _generation) state = state.copyWith(loadingMore: false);
+    }
+  }
+}
+
+final answeredTestimoniesProvider =
+    NotifierProvider.autoDispose<AnsweredTestimoniesNotifier, PagedState<HighlightTestimony>>(AnsweredTestimoniesNotifier.new);
+
 /// Page publique d'un intercesseur (sans connexion).
 final publicIntercessorProvider = FutureProvider.autoDispose.family<PublicIntercessorDetail, String>((ref, id) {
   ref.watch(appLanguageProvider);

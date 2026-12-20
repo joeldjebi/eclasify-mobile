@@ -6086,6 +6086,36 @@ abstract class AppLocalizations {
   /// **'Les premiers témoignages des fidèles apparaîtront ici.'**
   String get prayerHomeAnsweredEmpty;
 
+  /// No description provided for @prayerHomeQuote.
+  ///
+  /// In fr, this message translates to:
+  /// **'« {text} »'**
+  String prayerHomeQuote(String text);
+
+  /// No description provided for @answeredTestimoniesLead.
+  ///
+  /// In fr, this message translates to:
+  /// **'Les témoignages des fidèles dont la prière a été exaucée.'**
+  String get answeredTestimoniesLead;
+
+  /// No description provided for @testimonyCityLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre ville (facultatif)'**
+  String get testimonyCityLabel;
+
+  /// No description provided for @testimonyCityHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ex. : Abidjan'**
+  String get testimonyCityHint;
+
+  /// No description provided for @testimonyCityHelp.
+  ///
+  /// In fr, this message translates to:
+  /// **'Affichée sous votre témoignage s’il est publié.'**
+  String get testimonyCityHelp;
+
   /// No description provided for @prayerFollowKicker.
   ///
   /// In fr, this message translates to:

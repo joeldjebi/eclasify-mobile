@@ -9,6 +9,7 @@ import 'package:eclesify/core/prayer/intercession_repository.dart';
 import 'package:eclesify/core/prayer/prayer_models.dart';
 import 'package:eclesify/core/prayer/prayer_repository.dart';
 import 'package:eclesify/core/storage/local_store.dart';
+import 'package:eclesify/features/prayer/answered_testimonies_screen.dart';
 import 'package:eclesify/features/prayer/intercessor_screen.dart';
 import 'package:eclesify/features/prayer/my_prayers_screen.dart';
 import 'package:eclesify/features/prayer/offering_screens.dart';
@@ -149,6 +150,7 @@ Future<void> _pump(
     GoRoute(path: '/intercession/wallet', builder: (_, _) => const IntercessorWalletScreen()),
     GoRoute(path: '/intercession/kyc', builder: (_, _) => const KycScreen()),
     GoRoute(path: '/prayer-wall', builder: (_, _) => const PrayerWallScreen()),
+    GoRoute(path: '/prayer-testimonies', builder: (_, _) => const AnsweredTestimoniesScreen()),
     // Bloc « Prière » de l'accueil, seul ; /home-block-large : texte à 1,6× en mode sombre
     GoRoute(path: '/home-block', builder: (_, _) => Scaffold(body: ListView(children: const [HomePrayerSection()]))),
     GoRoute(
@@ -874,6 +876,7 @@ void main() {
       await _settle(tester);
       await tester.enterText(_in('answer-text'), 'Trop court');
       await tester.enterText(_in('answer-thanks'), 'Merci à tous !');
+      await tester.enterText(find.byKey(const ValueKey('answer-city')), '  Abidjan ');
       await tester.pump(const Duration(milliseconds: 300));
       await _tap(tester, find.byKey(const ValueKey('answer-anonymous')));
       await _tap(tester, find.byKey(const ValueKey('answer-consent')));
@@ -882,7 +885,7 @@ void main() {
       await _tap(tester, find.byKey(const ValueKey('answer-confirm')));
       await _settle(tester);
       final d = repo.answeredTestimonies.single!;
-      expect(d.toJson(), {'text': 'Mon frère a trouvé un emploi.', 'anonymous': true, 'publicConsent': true, 'thanksNote': 'Merci à tous !', 'format': 'TEXT'});
+      expect(d.toJson(), {'text': 'Mon frère a trouvé un emploi.', 'anonymous': true, 'publicConsent': true, 'thanksNote': 'Merci à tous !', 'city': 'Abidjan', 'format': 'TEXT'});
       // Détail : témoignage et statut de publication
       expect(find.byKey(const ValueKey('prayer-detail-testimony')), findsOneWidget);
       expect(find.text('En attente de validation'), findsOneWidget);
@@ -1042,7 +1045,7 @@ void main() {
       ],
       testimonies: [
         HighlightTestimony(id: 't1', text: 'Après six mois sans travail, j’ai signé mon contrat lundi. Merci à ceux qui ont prié avec moi.', displayName: 'Un fidèle', intercessorsCount: 3, createdAt: DateTime(2026, 12, 18)),
-        const HighlightTestimony(id: 't2', text: 'Ma mère est sortie de l’hôpital. Dieu est fidèle.', displayName: 'Marie', intercessorsCount: 1),
+        const HighlightTestimony(id: 't2', text: 'Ma mère est sortie de l’hôpital. Dieu est fidèle.', displayName: 'Marie', city: 'Bouaké', intercessorsCount: 1),
       ],
     );
 
@@ -1053,11 +1056,39 @@ void main() {
       expect(find.text('Prières exaucées'), findsOneWidget);
       expect(find.byKey(const ValueKey('home-prayer-testimony-t1')), findsOneWidget);
       expect(find.text('Un fidèle · portée par 3 intercesseurs'), findsOneWidget);
-      expect(find.text('Marie · portée par 1 intercesseur', skipOffstage: false), findsOneWidget);
+      expect(find.text('Marie · Bouaké · portée par 1 intercesseur', skipOffstage: false), findsOneWidget);
+      // Texte entre guillemets, comme dans la maquette
+      expect(find.text('« Ma mère est sortie de l’hôpital. Dieu est fidèle. »', skipOffstage: false), findsOneWidget);
       expect(find.bySemanticsLabel(RegExp('^Prière exaucée. Témoignage de Un fidèle')), findsOneWidget);
       await _tap(tester, find.byKey(const ValueKey('home-prayer-ask')));
       await _settle(tester);
       expect(find.byKey(const ValueKey('prayer-text')), findsOneWidget, reason: 'le bouton ouvre le formulaire de demande');
+      await _done(tester);
+    });
+
+    testWidgets('« Voir tout » : tous les témoignages publiés, texte complet, page suivante en défilant', (tester) async {
+      final inter = FakeIntercessionRepository(highlightsData: highlights)
+        ..allTestimonies = [
+          for (var i = 0; i < 25; i++)
+            HighlightTestimony(id: 'a$i', text: 'Témoignage numéro $i : Dieu a répondu à notre prière.', displayName: 'Fidèle $i', city: i.isEven ? 'Abidjan' : null),
+        ];
+      await _pump(tester, location: '/home-block', inter: inter);
+      await _tap(tester, find.byKey(const ValueKey('home-prayer-see-all')));
+      await _settle(tester);
+      expect(find.byType(AnsweredTestimoniesScreen), findsOneWidget);
+      expect(find.text('« Témoignage numéro 0 : Dieu a répondu à notre prière. »'), findsOneWidget);
+      expect(find.text('Fidèle 0 · Abidjan'), findsOneWidget);
+      expect(find.text('Fidèle 1'), findsOneWidget);
+      expect(inter.answeredPages, [1]);
+      await tester.scrollUntilVisible(find.byKey(const ValueKey('home-prayer-testimony-a24')), 400, scrollable: find.byType(Scrollable).last);
+      await _settle(tester);
+      expect(inter.answeredPages, [1, 2]);
+      await _done(tester);
+    });
+
+    testWidgets('sans témoignage publié : pas de « Voir tout »', (tester) async {
+      await _pump(tester, location: '/home-block');
+      expect(find.byKey(const ValueKey('home-prayer-see-all')), findsNothing);
       await _done(tester);
     });
 

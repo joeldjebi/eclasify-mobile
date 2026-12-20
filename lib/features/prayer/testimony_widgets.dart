@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/cupertino.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/api/impact.dart' show TestimonyFormat, UploadedMedia, impactRepositoryProvider;
@@ -42,6 +43,7 @@ class _TestimonySheet extends ConsumerStatefulWidget {
 class _TestimonySheetState extends ConsumerState<_TestimonySheet> {
   late final _text = TextEditingController(text: _existing?.format.isMedia == true ? '' : (_existing?.text ?? ''));
   late final _thanks = TextEditingController(text: widget.request.testimony?.thanksNote ?? '');
+  late final _city = TextEditingController(text: widget.request.testimony?.city ?? '');
   late bool _anonymous = widget.request.testimony?.anonymous ?? widget.request.anonymous;
   late bool _consent = widget.request.testimony?.publicConsent ?? false;
   bool _sending = false;
@@ -67,6 +69,7 @@ class _TestimonySheetState extends ConsumerState<_TestimonySheet> {
   void dispose() {
     _text.dispose();
     _thanks.dispose();
+    _city.dispose();
     unawaited(deleteRecording(_recorded?.path));
     super.dispose();
   }
@@ -136,6 +139,7 @@ class _TestimonySheetState extends ConsumerState<_TestimonySheet> {
           text: media ? '' : text,
           anonymous: media ? false : _anonymous,
           thanksNote: _thanks.text,
+          city: _city.text,
           publicConsent: _consent,
           format: _format,
           mediaId: media ? up?.id : null,
@@ -260,6 +264,24 @@ class _TestimonySheetState extends ConsumerState<_TestimonySheet> {
                 Text(l10n.testimonyThanks, style: AppText.subheadlineEmphasized),
                 const SizedBox(height: 8),
                 PrayerTextField(key: const ValueKey('answer-thanks'), controller: _thanks, placeholder: l10n.testimonyThanksHint, maxLength: thanksNoteMax, minLines: 2),
+                Text(l10n.testimonyCityLabel, style: AppText.subheadlineEmphasized),
+                const SizedBox(height: 8),
+                CupertinoTextField(
+                  key: const ValueKey('answer-city'),
+                  controller: _city,
+                  placeholder: l10n.testimonyCityHint,
+                  textCapitalization: TextCapitalization.words,
+                  textInputAction: TextInputAction.done,
+                  autofillHints: const [AutofillHints.addressCity],
+                  inputFormatters: [LengthLimitingTextInputFormatter(testimonyCityMax)],
+                  padding: const EdgeInsets.all(12),
+                  style: AppText.body.tint(c.label),
+                  placeholderStyle: AppText.body.tint(c.tertiaryLabel),
+                  decoration: BoxDecoration(color: c.secondaryBackground, borderRadius: BorderRadius.circular(AppRadius.md), border: Border.all(color: c.separator)),
+                ),
+                const SizedBox(height: 6),
+                Text(l10n.testimonyCityHelp, style: AppText.footnote.tint(c.secondaryLabel).copyWith(height: 1.4)),
+                const SizedBox(height: 14),
                 if (!media)
                   InsetGroup(margin: EdgeInsets.zero, children: [
                     InsetRow(

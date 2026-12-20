@@ -139,7 +139,7 @@ class _PublicIntercessorScreenState extends ConsumerState<PublicIntercessorScree
                   ],
                   if (t.text.isNotEmpty) Text(t.text, style: AppText.subheadline.copyWith(height: 1.45)),
                   const SizedBox(height: 6),
-                  Text([t.displayName, if (t.createdAt != null) prayerDate(context, t.createdAt!)].where((e) => e.isNotEmpty).join(' · '), style: AppText.caption1.tint(c.secondaryLabel)),
+                  Text([t.displayName, ?t.city, if (t.createdAt != null) prayerDate(context, t.createdAt!)].where((e) => e.isNotEmpty).join(' · '), style: AppText.caption1.tint(c.secondaryLabel)),
                 ]),
               ),
             ),
