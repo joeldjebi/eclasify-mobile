@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:ui' as ui;
 
+import 'package:eclesify/core/api/reference.dart';
 import 'package:eclesify/core/api/api_client.dart';
 import 'package:eclesify/core/api/catalog.dart';
 import 'package:eclesify/core/api/comments.dart';
@@ -49,6 +50,7 @@ import 'package:eclesify/features/rankings/rankings_screen.dart';
 import 'package:eclesify/core/api/payments.dart';
 import 'package:eclesify/features/seed/seed_models.dart';
 import 'package:eclesify/features/seed/seed_result_screen.dart';
+import 'fake_reference.dart';
 import 'fake_payments.dart';
 import 'package:eclesify/core/api/pay_channels.dart';
 import 'package:eclesify/features/seed/seed_pending_screen.dart';
@@ -315,6 +317,7 @@ Future<ProviderContainer> _pump(WidgetTester tester, Widget Function() home, Bri
   final list = cfg.empty ? <Teaching>[] : _teachings;
   final container = ProviderContainer(overrides: [
     prefsProvider.overrideWithValue(prefs),
+    referenceRepositoryProvider.overrideWithValue(FakeReferenceRepository()),
     paymentGatewayProvider.overrideWithValue(FakePaymentGateway(psp: cfg.psp, pspNoUrl: cfg.psp)),
     countriesProvider.overrideWith((ref) async => [
       Country(iso2: 'CI', name: 'Côte d’Ivoire', phoneCode: '+225', phoneLength: 10, currencySymbol: 'FCFA', suggestedAmounts: const [1000, 2000, 10000, 20000], minAmount: 100, maxAmount: 1000000, paymentMethods: const []),

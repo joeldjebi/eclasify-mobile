@@ -1,3 +1,4 @@
+import '../common/select_fields.dart';
 import 'dart:io';
 
 import 'package:flutter/cupertino.dart';
@@ -115,7 +116,7 @@ class _ServantKycScreenState extends ConsumerState<ServantKycScreen> {
               ServantFieldLabel(l10n.kycFullName),
               servantField(context, _name, l10n.kycFullNameHint, key: const ValueKey('servant-kyc-name'), maxLength: 120),
               ServantFieldLabel(l10n.kycIdType),
-              servantField(context, _type, l10n.kycIdTypeHint, key: const ValueKey('servant-kyc-type'), maxLength: 40),
+              IdTypeField(fieldKey: const ValueKey('servant-kyc-type'), controller: _type),
               ServantFieldLabel(l10n.kycIdNumber),
               servantField(context, _number, l10n.kycIdNumberHint, key: const ValueKey('servant-kyc-number'), maxLength: 40),
               ServantFieldLabel(l10n.kycSelfie),

@@ -3,6 +3,7 @@ import 'dart:ui' as ui;
 
 import 'package:eclesify/core/api/api_client.dart';
 import 'package:eclesify/core/api/models.dart';
+import 'package:eclesify/core/api/reference.dart';
 import 'package:eclesify/core/auth/auth_controller.dart';
 import 'package:eclesify/core/i18n/i18n.dart';
 import 'package:eclesify/core/prayer/intercession_models.dart';
@@ -38,6 +39,7 @@ import 'package:eclesify/core/testimony/recording.dart';
 import 'fake_impact.dart';
 import 'fake_intercession.dart';
 import 'fake_prayer.dart';
+import 'fake_reference.dart';
 
 // Intercesseurs : l'API est simulée, aucun appel réseau.
 
@@ -112,6 +114,8 @@ Future<void> _pump(
   List<String> picks = const [],
   String? selfie,
   FakeImpactRepository? impact,
+  FakeReferenceRepository? reference,
+  Me? me,
 }) async {
   tester.view.physicalSize = const Size(393, 852) * 3;
   tester.view.devicePixelRatio = 3;
@@ -124,7 +128,8 @@ Future<void> _pump(
   final queue = [...picks];
   final container = ProviderContainer(overrides: [
     prefsProvider.overrideWithValue(prefs),
-    meProvider.overrideWithValue(_awa),
+    meProvider.overrideWithValue(me ?? _awa),
+    referenceRepositoryProvider.overrideWithValue(reference ?? FakeReferenceRepository()),
     prayerRepositoryProvider.overrideWithValue(prayer ?? FakePrayerRepository(churchList: _churches)),
     intercessionRepositoryProvider.overrideWithValue(inter ?? FakeIntercessionRepository()),
     countriesProvider.overrideWith((ref) async => [
@@ -756,6 +761,43 @@ void main() {
       await tester.tap(find.widgetWithText(CupertinoDialogAction, 'Annuler le retrait'));
       await _settle(tester);
       expect(inter.cancelledWithdrawals, ['w1']);
+      await tester.pump(const Duration(seconds: 4));
+      await _done(tester);
+    });
+
+    testWidgets('identité intercesseur : type de pièce choisi dans la liste, code envoyé', (tester) async {
+      final inter = FakeIntercessionRepository();
+      await _pump(tester, location: '/intercession/kyc', inter: inter, selfie: '/tmp/selfie-test.jpg');
+      await _tap(tester, find.byKey(const ValueKey('kyc-type')));
+      await _settle(tester);
+      expect(find.text('Permis de conduire'), findsOneWidget);
+      await tester.tap(find.byKey(const ValueKey('idtype-option-DRIVING_LICENSE')));
+      await _settle(tester);
+      await tester.enterText(find.byKey(const ValueKey('kyc-name')), 'Awa Konan');
+      await tester.enterText(find.byKey(const ValueKey('kyc-number')), 'CI0012345');
+      await tester.pump(const Duration(milliseconds: 300));
+      await _tap(tester, find.byKey(const ValueKey('kyc-take')));
+      await _tap(tester, find.byKey(const ValueKey('kyc-submit')));
+      await _settle(tester);
+      expect(inter.kycSubmissions.single['idType'], 'DRIVING_LICENSE');
+      await tester.pump(const Duration(seconds: 4));
+      await _done(tester);
+    });
+
+    testWidgets('exaucement : ville du témoignage choisie dans la liste', (tester) async {
+      final repo = FakePrayerRepository(churchList: _churches, mine: [PrayerRequest(id: 'r5', church: _churches.first, text: 'Un emploi pour mon frère.', createdAt: _now.subtract(const Duration(days: 2)))]);
+      await _pump(tester, location: '/prayers/r5', prayer: repo, me: Me(id: 'u-1', firstName: 'Awa', countryIso2: 'CI'));
+      await _tap(tester, find.byKey(const ValueKey('mark-answered')));
+      await _settle(tester);
+      await tester.enterText(_in('answer-text'), 'Mon frère a trouvé un emploi.');
+      await tester.pump(const Duration(milliseconds: 300));
+      await _tap(tester, find.byKey(const ValueKey('answer-city')));
+      await _settle(tester);
+      await tester.tap(find.byKey(const ValueKey('city-option-Yamoussoukro')));
+      await _settle(tester);
+      await _tap(tester, find.byKey(const ValueKey('answer-confirm')));
+      await _settle(tester);
+      expect(repo.answeredTestimonies.single!.toJson()['city'], 'Yamoussoukro');
       await tester.pump(const Duration(seconds: 4));
       await _done(tester);
     });

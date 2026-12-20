@@ -3246,5 +3246,15 @@
   "servantReport": "Signaler",
   "servantReportedAlready": "Vous avez déjà signalé cette page.",
   "servantNetworks": "Ses réseaux",
-  "servantPageUnavailable": "Cette page n’est pas disponible."
+  "servantPageUnavailable": "Cette page n’est pas disponible.",
+  "cityChoose": "Choisir votre ville",
+  "cityChooseTitle": "Choisir votre ville",
+  "citySearch": "Rechercher une ville",
+  "cityNone": "Aucune",
+  "cityNoResult": "Aucune ville trouvée. Utilisez « Autre ville… ».",
+  "cityOther": "Autre ville…",
+  "cityOtherHint": "Nom de votre ville",
+  "cityOtherUse": "Utiliser cette ville",
+  "idTypeChoose": "Choisir le type de pièce",
+  "idTypeTitle": "Type de pièce"
 }

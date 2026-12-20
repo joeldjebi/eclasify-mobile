@@ -6119,4 +6119,34 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get servantPageUnavailable => 'This page is not available.';
+
+  @override
+  String get cityChoose => 'Choose your city';
+
+  @override
+  String get cityChooseTitle => 'Choose your city';
+
+  @override
+  String get citySearch => 'Search for a city';
+
+  @override
+  String get cityNone => 'None';
+
+  @override
+  String get cityNoResult => 'No city found. Use “Other city…”.';
+
+  @override
+  String get cityOther => 'Other city…';
+
+  @override
+  String get cityOtherHint => 'Your city’s name';
+
+  @override
+  String get cityOtherUse => 'Use this city';
+
+  @override
+  String get idTypeChoose => 'Choose the ID type';
+
+  @override
+  String get idTypeTitle => 'ID type';
 }

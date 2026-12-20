@@ -6176,4 +6176,34 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get servantPageUnavailable => 'Cette page n’est pas disponible.';
+
+  @override
+  String get cityChoose => 'Choisir votre ville';
+
+  @override
+  String get cityChooseTitle => 'Choisir votre ville';
+
+  @override
+  String get citySearch => 'Rechercher une ville';
+
+  @override
+  String get cityNone => 'Aucune';
+
+  @override
+  String get cityNoResult => 'Aucune ville trouvée. Utilisez « Autre ville… ».';
+
+  @override
+  String get cityOther => 'Autre ville…';
+
+  @override
+  String get cityOtherHint => 'Nom de votre ville';
+
+  @override
+  String get cityOtherUse => 'Utiliser cette ville';
+
+  @override
+  String get idTypeChoose => 'Choisir le type de pièce';
+
+  @override
+  String get idTypeTitle => 'Type de pièce';
 }

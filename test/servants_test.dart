@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:eclesify/core/api/models.dart';
+import 'package:eclesify/core/api/reference.dart';
 import 'package:eclesify/core/auth/auth_controller.dart';
 import 'package:eclesify/core/config.dart';
 import 'package:eclesify/core/i18n/i18n.dart';
@@ -28,6 +29,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'fake_reference.dart';
 import 'fake_servants.dart';
 
 // Serviteurs de Dieu : l'API est simulée, aucun appel réseau.
@@ -57,6 +59,7 @@ Future<_Env> _pump(
   bool guest = false,
   String? selfie,
   Widget? home,
+  FakeReferenceRepository? reference,
 }) async {
   tester.view.physicalSize = const Size(393, 852) * 3;
   tester.view.devicePixelRatio = 3;
@@ -71,6 +74,7 @@ Future<_Env> _pump(
     prefsProvider.overrideWithValue(prefs),
     meProvider.overrideWithValue(guest ? null : (me ?? _awa)),
     servantRepositoryProvider.overrideWithValue(repo),
+    referenceRepositoryProvider.overrideWithValue(reference ?? FakeReferenceRepository()),
     servantLinkOpenerProvider.overrideWithValue((u) async {
       opened.add(u);
       return true;
@@ -405,6 +409,115 @@ void main() {
       expect(env.location, '/servant-status');
       expect(find.text('Votre demande est en cours de vérification'), findsOneWidget);
       await _done(tester);
+    });
+
+    group('listes déroulantes (ville, type de pièce)', () {
+      final ci = Me(id: 'u-1', firstName: 'Awa', phone: '+2250700000000', countryIso2: 'CI');
+
+      testWidgets('ville : choisir dans la liste, rechercher, effacer', (tester) async {
+        final ref = FakeReferenceRepository();
+        final repo = FakeServantRepository(me: profile());
+        await _pump(tester, repo, location: '/servant-edit', me: ci, reference: ref);
+        expect(ref.cityCalls, ['CI']);
+        // Valeur actuelle (Abidjan) affichée dans la boîte, pas de champ texte
+        expect(find.descendant(of: _key('servant-city'), matching: find.text('Abidjan')), findsOneWidget);
+        expect(find.byType(CupertinoTextField).evaluate().where((e) => (e.widget.key as ValueKey?)?.value == 'servant-city'), isEmpty);
+        await _tap(tester, _key('servant-city'));
+        expect(_key('city-search'), findsOneWidget);
+        expect(find.text('Korhogo'), findsOneWidget);
+        // Recherche
+        await tester.enterText(find.descendant(of: _key('city-search'), matching: find.byType(EditableText)), 'bou');
+        await tester.pump(const Duration(milliseconds: 300));
+        expect(find.text('Bouaké'), findsOneWidget);
+        expect(find.text('Korhogo'), findsNothing);
+        await tester.tap(_key('city-option-Bouaké'));
+        await _settle(tester);
+        await _tap(tester, _key('servant-save'));
+        expect(repo.updated.single.city, 'Bouaké');
+        await _done(tester);
+      });
+
+      testWidgets('ville : « Aucune » efface la valeur', (tester) async {
+        final repo = FakeServantRepository(me: profile());
+        await _pump(tester, repo, location: '/servant-edit', me: ci);
+        await _tap(tester, _key('servant-city'));
+        await tester.tap(_key('city-none'));
+        await _settle(tester);
+        await _tap(tester, _key('servant-save'));
+        expect(repo.updated.single.city, '');
+        expect(repo.updated.single.toPatchJson()['city'], isNull);
+        await _done(tester);
+      });
+
+      testWidgets('ville : « Autre ville… » saisie libre', (tester) async {
+        final repo = FakeServantRepository(me: profile());
+        await _pump(tester, repo, location: '/servant-edit', me: ci);
+        await _tap(tester, _key('servant-city'));
+        await tester.tap(_key('city-other'));
+        await tester.pump(const Duration(milliseconds: 300));
+        // Le bouton reste inactif tant que le nom est vide
+        await tester.enterText(_key('city-other-input'), 'Daloa');
+        await tester.pump(const Duration(milliseconds: 300));
+        await tester.tap(_key('city-other-ok'));
+        await _settle(tester);
+        expect(find.descendant(of: _key('servant-city'), matching: find.text('Daloa')), findsOneWidget);
+        await _tap(tester, _key('servant-save'));
+        expect(repo.updated.single.city, 'Daloa');
+        await _done(tester);
+      });
+
+      testWidgets('ville existante hors liste : affichée comme « Autre ville » avec son nom', (tester) async {
+        final json = profileJson()..['city'] = 'Petit-Bourg';
+        final repo = FakeServantRepository(me: ServantProfile.fromJson(json));
+        await _pump(tester, repo, location: '/servant-edit', me: ci);
+        expect(find.descendant(of: _key('servant-city'), matching: find.text('Petit-Bourg')), findsOneWidget);
+        await _tap(tester, _key('servant-city'));
+        final other = _key('city-other');
+        expect(find.descendant(of: other, matching: find.text('Autre ville…')), findsOneWidget);
+        expect(find.descendant(of: other, matching: find.text('Petit-Bourg')), findsOneWidget);
+        expect(find.descendant(of: other, matching: find.byIcon(CupertinoIcons.checkmark_alt)), findsOneWidget);
+        await _done(tester);
+      });
+
+      testWidgets('ville : liste indisponible, repli sur le champ texte', (tester) async {
+        final repo = FakeServantRepository(me: profile());
+        await _pump(tester, repo, location: '/servant-edit', me: ci, reference: FakeReferenceRepository(citiesFail: true));
+        await tester.enterText(_field('servant-city'), 'Bouaké');
+        await _tap(tester, _key('servant-save'));
+        expect(repo.updated.single.city, 'Bouaké');
+        await _done(tester);
+      });
+
+      testWidgets('type de pièce : choix dans la liste, le code est envoyé', (tester) async {
+        final ref = FakeReferenceRepository();
+        final repo = FakeServantRepository();
+        await _pump(tester, repo, location: '/servant-kyc', selfie: '/tmp/selfie.jpg', reference: ref);
+        expect(find.text('Choisir le type de pièce'), findsOneWidget);
+        await _tap(tester, _key('servant-kyc-type'));
+        expect(find.text('Carte nationale d’identité'), findsOneWidget);
+        expect(find.text('Attestation d’identité'), findsOneWidget);
+        await tester.tap(_key('idtype-option-PASSPORT'));
+        await _settle(tester);
+        expect(find.descendant(of: _key('servant-kyc-type'), matching: find.text('Passeport')), findsOneWidget);
+        await tester.enterText(_field('servant-kyc-name'), 'Jean Kouassi');
+        await tester.enterText(_field('servant-kyc-number'), 'CI0012345');
+        await _tap(tester, _key('servant-kyc-take'));
+        await _tap(tester, _key('servant-kyc-submit'));
+        expect(repo.kycSubmissions.single['idType'], 'PASSPORT');
+        await _done(tester);
+      });
+
+      testWidgets('type de pièce : liste indisponible, repli sur le champ texte', (tester) async {
+        final repo = FakeServantRepository();
+        await _pump(tester, repo, location: '/servant-kyc', selfie: '/tmp/selfie.jpg', reference: FakeReferenceRepository(typesFail: true));
+        await tester.enterText(_field('servant-kyc-type'), 'Passeport');
+        await tester.enterText(_field('servant-kyc-name'), 'Jean Kouassi');
+        await tester.enterText(_field('servant-kyc-number'), 'CI0012345');
+        await _tap(tester, _key('servant-kyc-take'));
+        await _tap(tester, _key('servant-kyc-submit'));
+        expect(repo.kycSubmissions.single['idType'], 'Passeport');
+        await _done(tester);
+      });
     });
 
     testWidgets('identité déjà vérifiée comme intercesseur : étape sautée, on le dit', (tester) async {

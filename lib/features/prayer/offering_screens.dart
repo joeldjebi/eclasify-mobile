@@ -1,3 +1,4 @@
+import '../common/select_fields.dart';
 import 'dart:async';
 import 'dart:io';
 
@@ -907,7 +908,7 @@ class _KycScreenState extends ConsumerState<KycScreen> {
               _Label(l10n.kycFullName),
               _field(context, _name, l10n.kycFullNameHint, key: const ValueKey('kyc-name'), maxLength: 120),
               _Label(l10n.kycIdType),
-              _field(context, _type, l10n.kycIdTypeHint, key: const ValueKey('kyc-type'), maxLength: 40),
+              IdTypeField(fieldKey: const ValueKey('kyc-type'), controller: _type),
               _Label(l10n.kycIdNumber),
               _field(context, _number, l10n.kycIdNumberHint, key: const ValueKey('kyc-number'), maxLength: 60),
               _Label(l10n.kycSelfie),

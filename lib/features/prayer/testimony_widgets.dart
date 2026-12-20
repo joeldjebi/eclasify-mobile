@@ -1,8 +1,8 @@
+import '../common/select_fields.dart';
 import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/cupertino.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/api/impact.dart' show TestimonyFormat, UploadedMedia, impactRepositoryProvider;
@@ -266,19 +266,7 @@ class _TestimonySheetState extends ConsumerState<_TestimonySheet> {
                 PrayerTextField(key: const ValueKey('answer-thanks'), controller: _thanks, placeholder: l10n.testimonyThanksHint, maxLength: thanksNoteMax, minLines: 2),
                 Text(l10n.testimonyCityLabel, style: AppText.subheadlineEmphasized),
                 const SizedBox(height: 8),
-                CupertinoTextField(
-                  key: const ValueKey('answer-city'),
-                  controller: _city,
-                  placeholder: l10n.testimonyCityHint,
-                  textCapitalization: TextCapitalization.words,
-                  textInputAction: TextInputAction.done,
-                  autofillHints: const [AutofillHints.addressCity],
-                  inputFormatters: [LengthLimitingTextInputFormatter(testimonyCityMax)],
-                  padding: const EdgeInsets.all(12),
-                  style: AppText.body.tint(c.label),
-                  placeholderStyle: AppText.body.tint(c.tertiaryLabel),
-                  decoration: BoxDecoration(color: c.secondaryBackground, borderRadius: BorderRadius.circular(AppRadius.md), border: Border.all(color: c.separator)),
-                ),
+                CityField(fieldKey: const ValueKey('answer-city'), controller: _city),
                 const SizedBox(height: 6),
                 Text(l10n.testimonyCityHelp, style: AppText.footnote.tint(c.secondaryLabel).copyWith(height: 1.4)),
                 const SizedBox(height: 14),

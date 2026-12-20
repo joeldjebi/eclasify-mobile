@@ -1,3 +1,4 @@
+import '../common/select_fields.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -70,7 +71,7 @@ class ServantFormFields extends StatelessWidget {
       ServantFieldLabel(l10n.servantFieldBio),
       PrayerTextField(key: const ValueKey('servant-bio'), controller: form.bio, placeholder: l10n.servantFieldBioHint, maxLength: servantBioMax, minLines: 5),
       ServantFieldLabel(l10n.servantFieldCity),
-      servantField(context, form.city, l10n.servantFieldCityHint, key: const ValueKey('servant-city'), maxLength: servantCityMax),
+      CityField(fieldKey: const ValueKey('servant-city'), controller: form.city),
       ServantFieldLabel(l10n.avatarSelfieLabel),
       const SelfieField(),
       ServantFieldLabel(l10n.servantFieldLinks),

@@ -10050,6 +10050,66 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Cette page n’est pas disponible.'**
   String get servantPageUnavailable;
+
+  /// No description provided for @cityChoose.
+  ///
+  /// In fr, this message translates to:
+  /// **'Choisir votre ville'**
+  String get cityChoose;
+
+  /// No description provided for @cityChooseTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Choisir votre ville'**
+  String get cityChooseTitle;
+
+  /// No description provided for @citySearch.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rechercher une ville'**
+  String get citySearch;
+
+  /// No description provided for @cityNone.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucune'**
+  String get cityNone;
+
+  /// No description provided for @cityNoResult.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucune ville trouvée. Utilisez « Autre ville… ».'**
+  String get cityNoResult;
+
+  /// No description provided for @cityOther.
+  ///
+  /// In fr, this message translates to:
+  /// **'Autre ville…'**
+  String get cityOther;
+
+  /// No description provided for @cityOtherHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nom de votre ville'**
+  String get cityOtherHint;
+
+  /// No description provided for @cityOtherUse.
+  ///
+  /// In fr, this message translates to:
+  /// **'Utiliser cette ville'**
+  String get cityOtherUse;
+
+  /// No description provided for @idTypeChoose.
+  ///
+  /// In fr, this message translates to:
+  /// **'Choisir le type de pièce'**
+  String get idTypeChoose;
+
+  /// No description provided for @idTypeTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Type de pièce'**
+  String get idTypeTitle;
 }
 
 class _AppLocalizationsDelegate
