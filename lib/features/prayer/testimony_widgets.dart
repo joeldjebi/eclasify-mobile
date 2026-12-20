@@ -45,7 +45,8 @@ class _TestimonySheetState extends ConsumerState<_TestimonySheet> {
   late final _thanks = TextEditingController(text: widget.request.testimony?.thanksNote ?? '');
   late final _city = TextEditingController(text: widget.request.testimony?.city ?? '');
   late bool _anonymous = widget.request.testimony?.anonymous ?? widget.request.anonymous;
-  late bool _consent = widget.request.testimony?.publicConsent ?? false;
+  // Coché par défaut : le fidèle peut décocher avant d’envoyer
+  late bool _consent = widget.request.testimony?.publicConsent ?? true;
   bool _sending = false;
   String? _error;
 

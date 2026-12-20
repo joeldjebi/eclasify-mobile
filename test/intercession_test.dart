@@ -855,7 +855,6 @@ void main() {
       expect(find.byKey(const ValueKey('answer-error')), findsOneWidget);
       expect(impact.uploads, isEmpty);
       await _tap(tester, find.byKey(const ValueKey('answer-media-consent')));
-      await _tap(tester, find.byKey(const ValueKey('answer-consent')));
       await _tap(tester, find.byKey(const ValueKey('answer-confirm')));
       await _settle(tester);
       expect(impact.uploads.single.format, TestimonyFormat.voice);
@@ -879,7 +878,6 @@ void main() {
       await tester.enterText(find.byKey(const ValueKey('answer-city')), '  Abidjan ');
       await tester.pump(const Duration(milliseconds: 300));
       await _tap(tester, find.byKey(const ValueKey('answer-anonymous')));
-      await _tap(tester, find.byKey(const ValueKey('answer-consent')));
       await tester.enterText(_in('answer-text'), 'Mon frère a trouvé un emploi.');
       await tester.pump(const Duration(milliseconds: 300));
       await _tap(tester, find.byKey(const ValueKey('answer-confirm')));
@@ -914,6 +912,8 @@ void main() {
       await _settle(tester);
       await tester.enterText(_in('answer-text'), 'Dieu a été fidèle envers nous.');
       await tester.pump(const Duration(milliseconds: 300));
+      // Publication cochée par défaut : le fidèle la décoche pour le garder privé
+      await _tap(tester, find.byKey(const ValueKey('answer-consent')));
       await _tap(tester, find.byKey(const ValueKey('answer-confirm')));
       await _settle(tester);
       expect(repo.testimonyWrites, ['create']);
@@ -1179,7 +1179,6 @@ void main() {
       expect(find.byKey(const ValueKey('answer-error')), findsOneWidget);
       await tester.enterText(_in('answer-text'), 'Mon frère a trouvé un emploi.');
       await _settle(tester);
-      await _tap(tester, find.byKey(const ValueKey('answer-consent')));
       await _tap(tester, find.byKey(const ValueKey('answer-confirm')));
       await _settle(tester);
       expect(repo.answeredIds, ['o1']);
