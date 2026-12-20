@@ -599,14 +599,38 @@ abstract class AppLocalizations {
   /// No description provided for @avatarTakePhoto.
   ///
   /// In fr, this message translates to:
-  /// **'Prendre une photo'**
+  /// **'Prendre un selfie'**
   String get avatarTakePhoto;
 
-  /// No description provided for @avatarChooseFromGallery.
+  /// No description provided for @avatarSheetMessage.
   ///
   /// In fr, this message translates to:
-  /// **'Choisir dans la galerie'**
-  String get avatarChooseFromGallery;
+  /// **'Votre photo est un selfie : elle s’affiche aussi sur vos profils d’intercesseur et de serviteur.'**
+  String get avatarSheetMessage;
+
+  /// No description provided for @avatarSelfieLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre photo'**
+  String get avatarSelfieLabel;
+
+  /// No description provided for @avatarSelfieTake.
+  ///
+  /// In fr, this message translates to:
+  /// **'Prendre mon selfie'**
+  String get avatarSelfieTake;
+
+  /// No description provided for @avatarSelfieChange.
+  ///
+  /// In fr, this message translates to:
+  /// **'Changer mon selfie'**
+  String get avatarSelfieChange;
+
+  /// No description provided for @avatarSelfieNote.
+  ///
+  /// In fr, this message translates to:
+  /// **'C’est la même photo partout : votre selfie. Facultatif.'**
+  String get avatarSelfieNote;
 
   /// No description provided for @avatarRemovePhoto.
   ///
@@ -631,12 +655,6 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'L’appareil photo ne s’ouvre pas pour l’instant. Réessayez dans un instant.'**
   String get avatarCameraUnavailable;
-
-  /// No description provided for @avatarGalleryUnavailable.
-  ///
-  /// In fr, this message translates to:
-  /// **'La galerie ne s’ouvre pas pour l’instant. Réessayez dans un instant.'**
-  String get avatarGalleryUnavailable;
 
   /// No description provided for @avatarUpdated.
   ///
@@ -6050,6 +6068,12 @@ abstract class AppLocalizations {
   /// **'{count, plural, =1{1 intercesseur prie pour les fidèles} other{{count} intercesseurs prient pour les fidèles}}'**
   String prayerHomeIntercessors(int count);
 
+  /// No description provided for @prayerHomeTabPrayer.
+  ///
+  /// In fr, this message translates to:
+  /// **'Prière'**
+  String get prayerHomeTabPrayer;
+
   /// No description provided for @prayerHomeAnswered.
   ///
   /// In fr, this message translates to:
@@ -7711,12 +7735,6 @@ abstract class AppLocalizations {
   /// **'Quelques mots sur vous et votre vie de prière'**
   String get interFieldBioHint;
 
-  /// No description provided for @interFieldPhoto.
-  ///
-  /// In fr, this message translates to:
-  /// **'Lien de votre photo (facultatif)'**
-  String get interFieldPhoto;
-
   /// No description provided for @interFieldChurch.
   ///
   /// In fr, this message translates to:
@@ -7770,12 +7788,6 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Le nom affiché doit comporter entre 2 et 80 caractères.'**
   String get interErrName;
-
-  /// No description provided for @interErrPhoto.
-  ///
-  /// In fr, this message translates to:
-  /// **'Le lien de la photo doit commencer par https://.'**
-  String get interErrPhoto;
 
   /// No description provided for @interErrConflict.
   ///
@@ -9625,12 +9637,6 @@ abstract class AppLocalizations {
   /// **'Ex : Abidjan'**
   String get servantFieldCityHint;
 
-  /// No description provided for @servantFieldPhoto.
-  ///
-  /// In fr, this message translates to:
-  /// **'Photo (lien https, facultatif)'**
-  String get servantFieldPhoto;
-
   /// No description provided for @servantFieldLinks.
   ///
   /// In fr, this message translates to:
@@ -9660,12 +9666,6 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Présentez votre ministère en quelques mots.'**
   String get servantErrBio;
-
-  /// No description provided for @servantErrPhoto.
-  ///
-  /// In fr, this message translates to:
-  /// **'Le lien de la photo doit commencer par https://'**
-  String get servantErrPhoto;
 
   /// No description provided for @servantErrLink.
   ///

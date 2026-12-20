@@ -13,6 +13,7 @@ import '../../ui/spinner.dart';
 import '../../ui/tokens.dart';
 import '../../ui/widgets.dart';
 import '../common/sheets.dart';
+import '../profile/avatar.dart' show SelfieField;
 import 'intercession_widgets.dart';
 import 'prayer_widgets.dart';
 import 'testimony_widgets.dart' show PrayerTestimonyMediaView;
@@ -50,11 +51,6 @@ Future<String?> _pickTime(BuildContext context, String initial) async {
   );
   if (ok != true) return null;
   return '${value.hour.toString().padLeft(2, '0')}:${value.minute.toString().padLeft(2, '0')}';
-}
-
-bool _isHttps(String url) {
-  final u = Uri.tryParse(url.trim());
-  return u != null && u.scheme == 'https' && u.host.isNotEmpty;
 }
 
 /// Espace intercesseur : candidature, état de la validation, puis (si validé) « Sujets à porter »
@@ -209,7 +205,7 @@ Widget _field(BuildContext context, TextEditingController ctrl, String placehold
   );
 }
 
-/// Candidature (profil nul) ou modification (nom et église figés, seuls la présentation et la photo changent).
+/// Candidature (profil nul) ou modification (nom et église figés, seule la présentation change ; la photo est le selfie du compte).
 class _ProfileForm extends ConsumerStatefulWidget {
   const _ProfileForm({required this.profile, required this.onDone, this.onCancel});
   final Intercessor? profile;
@@ -223,7 +219,6 @@ class _ProfileForm extends ConsumerStatefulWidget {
 class _ProfileFormState extends ConsumerState<_ProfileForm> {
   late final _name = TextEditingController(text: widget.profile?.displayName ?? '');
   late final _bio = TextEditingController(text: widget.profile?.bio ?? '');
-  late final _photo = TextEditingController(text: widget.profile?.photoUrl ?? '');
   String? _churchId;
   bool _sending = false;
   String? _error;
@@ -234,19 +229,15 @@ class _ProfileFormState extends ConsumerState<_ProfileForm> {
   void dispose() {
     _name.dispose();
     _bio.dispose();
-    _photo.dispose();
     super.dispose();
   }
 
   Future<void> _submit() async {
     final l10n = context.l10n;
     final name = _name.text.trim();
-    final photo = _photo.text.trim();
     String? problem;
     if (!_edit && (name.length < intercessorNameMin || name.length > intercessorNameMax)) {
       problem = l10n.interErrName;
-    } else if (photo.isNotEmpty && !_isHttps(photo)) {
-      problem = l10n.interErrPhoto;
     }
     if (problem != null) {
       setState(() => _error = problem);
@@ -259,9 +250,9 @@ class _ProfileFormState extends ConsumerState<_ProfileForm> {
     final notifier = ref.read(intercessorProfileProvider.notifier);
     try {
       if (_edit) {
-        await notifier.saveProfile(bio: _bio.text, photoUrl: photo);
+        await notifier.saveProfile(bio: _bio.text);
       } else {
-        await notifier.apply(IntercessorDraft(displayName: name, bio: _bio.text, photoUrl: photo, organizationId: _churchId));
+        await notifier.apply(IntercessorDraft(displayName: name, bio: _bio.text, organizationId: _churchId));
       }
       if (!mounted) return;
       showBanner(context, _edit ? l10n.interSaved : l10n.interApplied, kind: BannerKind.success);
@@ -289,8 +280,8 @@ class _ProfileFormState extends ConsumerState<_ProfileForm> {
         _field(context, _name, l10n.interFieldNameHint, key: const ValueKey('inter-name'), maxLength: intercessorNameMax, enabled: !_edit),
         _FieldLabel(l10n.interFieldBio),
         PrayerTextField(key: const ValueKey('inter-bio'), controller: _bio, placeholder: l10n.interFieldBioHint, maxLength: intercessorBioMax, minLines: 4),
-        _FieldLabel(l10n.interFieldPhoto),
-        _field(context, _photo, 'https://…', key: const ValueKey('inter-photo'), type: TextInputType.url),
+        _FieldLabel(l10n.avatarSelfieLabel),
+        const SelfieField(),
         if (!_edit && churches.isNotEmpty) ...[
           _FieldLabel(l10n.interFieldChurch),
           InsetGroup(margin: EdgeInsets.zero, children: [

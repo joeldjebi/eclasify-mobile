@@ -13,6 +13,8 @@ import '../../ui/net_image.dart';
 import '../../ui/tokens.dart';
 import '../../ui/widgets.dart';
 import '../../core/i18n/i18n.dart';
+import '../../core/prayer/intercession_state.dart';
+import '../../core/servants/servant_state.dart';
 
 /// Poids maximal accepté par le serveur pour une photo de profil.
 const avatarMaxBytes = 5 * 1024 * 1024;
@@ -80,8 +82,9 @@ String? avatarContentType(String path) {
   };
 }
 
-/// Feuille d'actions « Prendre une photo / Choisir dans la galerie / Supprimer la photo »,
-/// puis envoi ou suppression de la photo de profil.
+/// Feuille d'actions « Prendre un selfie / Supprimer la photo » (pas de galerie : une personne n'a
+/// qu'un selfie, affiché aussi sur ses profils d'intercesseur et de serviteur), puis envoi ou
+/// suppression de la photo de profil.
 Future<void> showAvatarActions(BuildContext context, WidgetRef ref) async {
   final me = ref.read(meProvider);
   if (me == null || ref.read(avatarUploadProvider) != null) return;
@@ -89,14 +92,11 @@ Future<void> showAvatarActions(BuildContext context, WidgetRef ref) async {
     context: context,
     builder: (sheet) => CupertinoActionSheet(
       title: Text(context.l10n.avatarTitle),
+      message: Text(context.l10n.avatarSheetMessage),
       actions: [
         CupertinoActionSheetAction(
           onPressed: () => Navigator.pop(sheet, 'camera'),
           child: Text(context.l10n.avatarTakePhoto),
-        ),
-        CupertinoActionSheetAction(
-          onPressed: () => Navigator.pop(sheet, 'gallery'),
-          child: Text(context.l10n.avatarChooseFromGallery),
         ),
         if (me.avatarUrl != null)
           CupertinoActionSheetAction(
@@ -113,30 +113,75 @@ Future<void> showAvatarActions(BuildContext context, WidgetRef ref) async {
   try {
     if (choice == 'remove') {
       await ref.read(authProvider.notifier).removeAvatar();
+      _refreshProfiles(ref);
       if (context.mounted) showToast(context, context.l10n.avatarRemoved);
       return;
     }
     final String? path;
     try {
-      path = await ref.read(pickImageProvider)(choice == 'camera' ? ImageSource.camera : ImageSource.gallery);
+      path = await ref.read(pickImageProvider)(ImageSource.camera);
     } on PlatformException catch (e) {
       if (context.mounted) {
         showToast(
           context,
-          e.code.contains('access_denied')
-              ? context.l10n.avatarPermissionDenied
-              : choice == 'camera'
-                  ? context.l10n.avatarCameraUnavailable
-                  : context.l10n.avatarGalleryUnavailable,
+          e.code.contains('access_denied') ? context.l10n.avatarPermissionDenied : context.l10n.avatarCameraUnavailable,
         );
       }
       return;
     }
     if (path == null) return;
     await ref.read(avatarUploadProvider.notifier).upload(path);
+    _refreshProfiles(ref);
     if (context.mounted) showToast(context, context.l10n.avatarUpdated);
   } on ApiException catch (e) {
     if (context.mounted) showToast(context, e.message);
+  }
+}
+
+/// Les profils d'intercesseur et de serviteur affichent le selfie du compte : les recharger après
+/// un envoi ou une suppression (sans effet tant qu'ils n'ont pas été lus).
+void _refreshProfiles(WidgetRef ref) {
+  ref.invalidate(intercessorProfileProvider);
+  ref.invalidate(servantProfileProvider);
+}
+
+/// Bloc « Votre photo » des formulaires intercesseur et serviteur : le selfie du compte (aperçu
+/// d'envoi compris) et un bouton « Prendre mon selfie » / « Changer mon selfie ». Facultatif.
+class SelfieField extends ConsumerWidget {
+  const SelfieField({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final c = context.colors;
+    final l10n = context.l10n;
+    final has = ref.watch(meProvider.select((m) => m?.avatarUrl != null)) || ref.watch(avatarUploadProvider) != null;
+    return Row(
+      key: const ValueKey('selfie-field'),
+      crossAxisAlignment: CrossAxisAlignment.center,
+      children: [
+        const MyAvatar(size: 64),
+        const SizedBox(width: 14),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              CupertinoButton(
+                key: const ValueKey('selfie-button'),
+                padding: EdgeInsets.zero,
+                minimumSize: const Size(44, 36),
+                alignment: AlignmentDirectional.centerStart,
+                onPressed: () => showAvatarActions(context, ref),
+                child: Text(
+                  has ? l10n.avatarSelfieChange : l10n.avatarSelfieTake,
+                  style: AppText.subheadline.copyWith(fontWeight: FontWeight.w600, color: c.accentText),
+                ),
+              ),
+              Text(l10n.avatarSelfieNote, style: AppText.footnote.tint(c.secondaryLabel)),
+            ],
+          ),
+        ),
+      ],
+    );
   }
 }
 

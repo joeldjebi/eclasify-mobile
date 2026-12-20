@@ -202,16 +202,14 @@ class Intercessor {
 
 /// Candidature à envoyer (POST /me/intercessor).
 class IntercessorDraft {
-  const IntercessorDraft({required this.displayName, this.bio = '', this.photoUrl, this.organizationId});
+  const IntercessorDraft({required this.displayName, this.bio = '', this.organizationId});
   final String displayName;
   final String bio;
-  final String? photoUrl;
   final String? organizationId;
 
   Map<String, dynamic> toJson() => {
         'displayName': displayName.trim(),
         'bio': bio.trim(),
-        if ((photoUrl ?? '').trim().isNotEmpty) 'photoUrl': photoUrl!.trim(),
         'organizationId': ?organizationId,
       };
 }

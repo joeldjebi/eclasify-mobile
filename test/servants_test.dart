@@ -166,8 +166,8 @@ void main() {
     });
 
     test('demande : corps avec déclaration, liens vides retirés', () {
-      final json = const ServantDraft(typeId: 't', displayName: ' Jean ', bio: ' Hello ', photoUrl: '', city: ' ', links: {'facebook': 'https://f.com/x', 'tiktok': ' '}).toApplyJson();
-      expect(json, {'typeId': 't', 'displayName': 'Jean', 'bio': 'Hello', 'photoUrl': null, 'city': null, 'links': {'facebook': 'https://f.com/x'}, 'noChurch': true});
+      final json = const ServantDraft(typeId: 't', displayName: ' Jean ', bio: ' Hello ', city: ' ', links: {'facebook': 'https://f.com/x', 'tiktok': ' '}).toApplyJson();
+      expect(json, {'typeId': 't', 'displayName': 'Jean', 'bio': 'Hello', 'city': null, 'links': {'facebook': 'https://f.com/x'}, 'noChurch': true});
     });
 
     test('icônes des types : clés connues et repli', () {
@@ -365,6 +365,10 @@ void main() {
       expect(find.text('Pasteur'), findsOneWidget);
       expect(find.text('Prophète'), findsOneWidget);
       await _tap(tester, _key('servant-type-prophete'));
+      // Plus d'adresse de photo : le selfie du compte, facultatif
+      expect(_key('servant-photo'), findsNothing);
+      expect(_key('selfie-button'), findsOneWidget);
+      expect(find.text('Prendre mon selfie'), findsOneWidget);
       // Page publique : validation avant la déclaration
       await _tap(tester, _key('servant-continue'));
       expect(find.text('Indiquez votre nom public (2 caractères au moins).'), findsOneWidget);

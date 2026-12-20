@@ -26,8 +26,8 @@ class IntercessorProfileNotifier extends AsyncNotifier<Intercessor?> {
     return p;
   }
 
-  Future<Intercessor> saveProfile({required String bio, String? photoUrl}) async {
-    final p = await ref.read(intercessionRepositoryProvider).update(bio: bio, photoUrl: photoUrl);
+  Future<Intercessor> saveProfile({required String bio}) async {
+    final p = await ref.read(intercessionRepositoryProvider).update(bio: bio);
     if (ref.mounted) state = AsyncData(p);
     return p;
   }

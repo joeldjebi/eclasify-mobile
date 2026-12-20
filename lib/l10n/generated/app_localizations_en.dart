@@ -299,10 +299,24 @@ class AppLocalizationsEn extends AppLocalizations {
   String get avatarTitle => 'Profile photo';
 
   @override
-  String get avatarTakePhoto => 'Take a photo';
+  String get avatarTakePhoto => 'Take a selfie';
 
   @override
-  String get avatarChooseFromGallery => 'Choose from library';
+  String get avatarSheetMessage =>
+      'Your photo is a selfie: it also appears on your intercessor and servant profiles.';
+
+  @override
+  String get avatarSelfieLabel => 'Your photo';
+
+  @override
+  String get avatarSelfieTake => 'Take my selfie';
+
+  @override
+  String get avatarSelfieChange => 'Change my selfie';
+
+  @override
+  String get avatarSelfieNote =>
+      'It’s the same photo everywhere: your selfie. Optional.';
 
   @override
   String get avatarRemovePhoto => 'Remove photo';
@@ -317,10 +331,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get avatarCameraUnavailable =>
       'The camera won’t open right now. Please try again in a moment.';
-
-  @override
-  String get avatarGalleryUnavailable =>
-      'Your photo library won’t open right now. Please try again in a moment.';
 
   @override
   String get avatarUpdated => 'Profile photo updated.';
@@ -3713,6 +3723,9 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get prayerHomeTabPrayer => 'Prayer';
+
+  @override
   String get prayerHomeAnswered => 'Answered prayers';
 
   @override
@@ -4720,9 +4733,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get interFieldBioHint => 'A few words about you and your prayer life';
 
   @override
-  String get interFieldPhoto => 'Link to your photo (optional)';
-
-  @override
   String get interFieldChurch => 'Your church (optional)';
 
   @override
@@ -4749,9 +4759,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get interErrName =>
       'The display name must be between 2 and 80 characters.';
-
-  @override
-  String get interErrPhoto => 'The photo link must start with https://.';
 
   @override
   String get interErrConflict => 'This action is no longer possible right now.';
@@ -5875,9 +5882,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get servantFieldCityHint => 'e.g. Abidjan';
 
   @override
-  String get servantFieldPhoto => 'Photo (https link, optional)';
-
-  @override
   String get servantFieldLinks => 'Your networks (optional)';
 
   @override
@@ -5892,9 +5896,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get servantErrBio => 'Tell people about your ministry in a few words.';
-
-  @override
-  String get servantErrPhoto => 'The photo link must start with https://';
 
   @override
   String servantErrLink(String network) {

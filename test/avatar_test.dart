@@ -137,8 +137,10 @@ void main() {
     await pump(tester, const Scaffold(body: Center(child: MyAvatar(size: 96, editable: true))), me: withoutPhoto);
     await tester.tap(find.byType(MyAvatar));
     await tester.pumpAndSettle();
-    expect(find.text('Prendre une photo'), findsOneWidget);
-    expect(find.text('Choisir dans la galerie'), findsOneWidget);
+    expect(find.text('Prendre un selfie'), findsOneWidget);
+    expect(find.textContaining('profils d’intercesseur et de serviteur'), findsOneWidget);
+    expect(find.text('Choisir dans la galerie'), findsNothing, reason: 'selfie uniquement, pas de galerie');
+    expect(find.text('Prendre une photo'), findsNothing);
     expect(find.text('Supprimer la photo'), findsNothing);
     await tester.tap(find.text('Annuler'));
     await tester.pumpAndSettle();
@@ -152,7 +154,7 @@ void main() {
     await tester.pumpWidget(const SizedBox.shrink());
   });
 
-  testWidgets('choisir dans la galerie : aperçu et progression, puis photo envoyée', (tester) async {
+  testWidgets('prendre un selfie : aperçu et progression, puis photo envoyée', (tester) async {
     final dir = Directory.systemTemp.createTempSync('avatar-test-');
     addTearDown(() => dir.deleteSync(recursive: true));
     final file = File('${dir.path}/photo.jpg')..writeAsBytesSync([0xff, 0xd8, 0xff, 0xe0]);
@@ -170,13 +172,13 @@ void main() {
     auth.gate = Completer<void>();
     await tester.tap(find.byType(MyAvatar));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Choisir dans la galerie'));
+    await tester.tap(find.text('Prendre un selfie'));
     // La taille du fichier est lue sur le disque : vraies entrées-sorties
     await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 100)));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 400));
 
-    expect(asked, ImageSource.gallery);
+    expect(asked, ImageSource.camera);
     expect(container.read(avatarUploadProvider)?.localPath, file.path);
     expect(find.byType(CircularProgressIndicator), findsOneWidget);
     // Pas de seconde feuille d'actions pendant un envoi
@@ -191,6 +193,24 @@ void main() {
     expect(container.read(avatarUploadProvider), isNull);
     expect(find.byType(CircularProgressIndicator), findsNothing);
     expect(find.text('Photo de profil mise à jour.'), findsOneWidget);
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
+
+  testWidgets('bloc selfie des formulaires : « Prendre » sans photo, « Changer » avec, ouvre la feuille caméra', (tester) async {
+    await pump(tester, const Scaffold(body: SelfieField()), me: withoutPhoto);
+    expect(find.text('Prendre mon selfie'), findsOneWidget);
+    expect(find.text('Changer mon selfie'), findsNothing);
+    await tester.tap(find.byKey(const ValueKey('selfie-button')));
+    await tester.pumpAndSettle();
+    expect(find.text('Prendre un selfie'), findsOneWidget);
+    expect(find.text('Choisir dans la galerie'), findsNothing);
+    await tester.tap(find.text('Annuler'));
+    await tester.pumpAndSettle();
+    await tester.pumpWidget(const SizedBox.shrink());
+
+    await pump(tester, const Scaffold(body: SelfieField()), me: withPhoto);
+    expect(find.text('Changer mon selfie'), findsOneWidget);
+    expect(find.text('Prendre mon selfie'), findsNothing);
     await tester.pumpWidget(const SizedBox.shrink());
   });
 

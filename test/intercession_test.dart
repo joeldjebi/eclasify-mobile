@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:ui' as ui;
 
 import 'package:eclesify/core/api/api_client.dart';
 import 'package:eclesify/core/api/models.dart';
@@ -183,6 +184,13 @@ Future<void> _pump(
   await tester.pump();
   unawaited(router.push(location));
   await _settle(tester);
+}
+
+/// Bascule le bloc « Prière » de l'accueil sur l'onglet « Prières exaucées ».
+Future<void> _answeredTab(WidgetTester tester) async {
+  await tester.tap(find.byKey(const ValueKey('home-prayer-tab-answered')));
+  await tester.pump(const Duration(milliseconds: 400));
+  await tester.pump(const Duration(milliseconds: 400));
 }
 
 Future<void> _done(WidgetTester tester) async {
@@ -1054,6 +1062,10 @@ void main() {
       expect(find.text('Vous n’êtes pas seul.'), findsOneWidget);
       expect(find.text('12 intercesseurs prient pour les fidèles'), findsOneWidget);
       expect(find.text('Prières exaucées'), findsOneWidget);
+      expect(find.byKey(const ValueKey('home-prayer-tab-prayer')), findsOneWidget);
+      expect(find.byKey(const ValueKey('home-prayer-testimony-t1')), findsNothing, reason: 'onglet « Prière » par défaut');
+      await _answeredTab(tester);
+      expect(find.text('Vous n’êtes pas seul.'), findsNothing);
       expect(find.byKey(const ValueKey('home-prayer-testimony-t1')), findsOneWidget);
       // Auteur sur sa ligne (avec avatar), ville et intercesseurs dessous
       expect(find.descendant(of: find.byKey(const ValueKey('home-prayer-testimony-t1')), matching: find.text('Un fidèle')), findsOneWidget);
@@ -1062,6 +1074,9 @@ void main() {
       // Texte entre guillemets, comme dans la maquette
       expect(find.text('« Ma mère est sortie de l’hôpital. Dieu est fidèle. »', skipOffstage: false), findsOneWidget);
       expect(find.bySemanticsLabel(RegExp('^Prière exaucée. Témoignage de Un fidèle')), findsOneWidget);
+      await tester.tap(find.byKey(const ValueKey('home-prayer-tab-prayer')));
+      await tester.pump(const Duration(milliseconds: 400));
+      await tester.pump(const Duration(milliseconds: 400));
       await _tap(tester, find.byKey(const ValueKey('home-prayer-ask')));
       await _settle(tester);
       expect(find.byKey(const ValueKey('prayer-text')), findsOneWidget, reason: 'le bouton ouvre le formulaire de demande');
@@ -1075,6 +1090,7 @@ void main() {
             HighlightTestimony(id: 'a$i', text: 'Témoignage numéro $i : Dieu a répondu à notre prière.', displayName: 'Fidèle $i', city: i.isEven ? 'Abidjan' : null),
         ];
       await _pump(tester, location: '/home-block', inter: inter);
+      await _answeredTab(tester);
       await _tap(tester, find.byKey(const ValueKey('home-prayer-see-all')));
       await _settle(tester);
       expect(find.byType(AnsweredTestimoniesScreen), findsOneWidget);
@@ -1131,8 +1147,8 @@ void main() {
       expect(find.textContaining(RegExp(r'^envoyée .+ aux intercesseurs$')), findsOneWidget);
       expect(find.textContaining('Priez pour ma famille'), findsNothing, reason: 'le texte de la demande n’apparaît jamais à l’accueil');
       expect(find.byKey(const ValueKey('home-prayer-follow-more')), findsNothing);
-      // Les témoignages restent visibles sous le suivi
-      expect(find.byKey(const ValueKey('home-prayer-testimony-t1')), findsOneWidget);
+      // Les témoignages restent accessibles dans l'onglet « Prières exaucées »
+      expect(find.byKey(const ValueKey('home-prayer-tab-answered')), findsOneWidget);
       await _tap(tester, find.byKey(const ValueKey('home-prayer-follow-open')));
       await _settle(tester);
       expect(find.byType(PrayerLogScreen), findsOneWidget, reason: '« Voir le journal » ouvre l’historique des prières');
@@ -1167,6 +1183,7 @@ void main() {
         ),
       ]);
       await _pump(tester, location: '/home-block', prayer: repo);
+      await _answeredTab(tester);
       await _tap(tester, find.byKey(const ValueKey('home-prayer-testify')));
       await _settle(tester);
       expect(find.byKey(const ValueKey('testify-subject-o1')), findsOneWidget);
@@ -1193,6 +1210,7 @@ void main() {
     testWidgets('témoigner : demande déjà exaucée → témoignage créé', (tester) async {
       final repo = FakePrayerRepository(mine: [PrayerRequest(id: 'a1', church: _churches.first, text: 'Guérison.', status: PrayerStatus.answered)]);
       await _pump(tester, location: '/home-block', prayer: repo);
+      await _answeredTab(tester);
       await _tap(tester, find.byKey(const ValueKey('home-prayer-testify')));
       await _settle(tester);
       await _tap(tester, find.byKey(const ValueKey('testify-subject-a1')));
@@ -1213,6 +1231,7 @@ void main() {
       await _settle(tester);
       expect(find.byKey(const ValueKey('home-prayer-ask')), findsOneWidget);
       expect(find.byKey(const ValueKey('home-prayer-testify')), findsNothing);
+      expect(find.byKey(const ValueKey('home-prayer-tab-answered')), findsNothing, reason: 'rien à montrer : pas d’onglets');
       await _done(tester);
       // Seulement une demande close : rien dont témoigner
       await _pump(
@@ -1222,42 +1241,84 @@ void main() {
       );
       await _settle(tester);
       expect(find.byKey(const ValueKey('home-prayer-testify')), findsNothing);
+      expect(find.byKey(const ValueKey('home-prayer-tab-answered')), findsNothing);
       await _done(tester);
-      // Une demande exaucée sans témoignage : la rangée « Prières exaucées » propose de témoigner
+      // Une demande exaucée sans témoignage : l'onglet « Prières exaucées » propose de témoigner
       await _pump(
         tester,
         location: '/home-block',
         prayer: FakePrayerRepository(churchList: _churches, mine: [PrayerRequest(id: 'a1', church: _churches.first, text: 'Merci.', status: PrayerStatus.answered)]),
       );
       await _settle(tester);
+      expect(find.byKey(const ValueKey('home-prayer-testify')), findsNothing, reason: 'onglet « Prière » par défaut');
+      await _answeredTab(tester);
+      expect(find.byKey(const ValueKey('home-prayer-testify')), findsOneWidget);
+      await _done(tester);
+    });
+
+    testWidgets('onglets : discrets, bascule Prière ↔ Prières exaucées, état sélectionné annoncé', (tester) async {
+      final handle = tester.ensureSemantics();
+      await _pump(tester, location: '/home-block', inter: FakeIntercessionRepository(highlightsData: highlights));
+      expect(find.byKey(const ValueKey('home-prayer-tab-prayer')), findsOneWidget);
+      expect(find.byKey(const ValueKey('home-prayer-tab-answered')), findsOneWidget);
+      expect(find.text('Prière'), findsOneWidget);
+      expect(tester.getSemantics(find.byKey(const ValueKey('home-prayer-tab-prayer'))).flagsCollection.isSelected, ui.Tristate.isTrue);
+      expect(tester.getSemantics(find.byKey(const ValueKey('home-prayer-tab-answered'))).flagsCollection.isSelected, ui.Tristate.isFalse);
+      expect(find.byKey(const ValueKey('home-prayer-ask')), findsOneWidget);
+      await _answeredTab(tester);
+      expect(find.byKey(const ValueKey('home-prayer-ask')), findsNothing);
+      expect(find.byKey(const ValueKey('home-prayer-testimonies')), findsOneWidget);
+      expect(find.byKey(const ValueKey('home-prayer-see-all')), findsOneWidget);
+      expect(tester.getSemantics(find.byKey(const ValueKey('home-prayer-tab-answered'))).flagsCollection.isSelected, ui.Tristate.isTrue);
+      await tester.tap(find.byKey(const ValueKey('home-prayer-tab-prayer')));
+      await tester.pump(const Duration(milliseconds: 400));
+      await tester.pump(const Duration(milliseconds: 400));
+      expect(find.byKey(const ValueKey('home-prayer-ask')), findsOneWidget);
+      expect(find.byKey(const ValueKey('home-prayer-testimonies')), findsNothing);
+      handle.dispose();
+      await _done(tester);
+    });
+
+    testWidgets('« Témoignez » seulement si le fidèle a une demande dont témoigner (avec témoignages publics)', (tester) async {
+      // Témoignages publics, aucune demande : onglets, mais pas de carte « Témoignez »
+      await _pump(tester, location: '/home-block', inter: FakeIntercessionRepository(highlightsData: highlights));
+      await _answeredTab(tester);
+      expect(find.byKey(const ValueKey('home-prayer-testimony-t1')), findsOneWidget);
+      expect(find.byKey(const ValueKey('home-prayer-testify')), findsNothing);
+      await _done(tester);
+      // Avec une demande ouverte : la carte « Témoignez » suit les témoignages
+      await _pump(tester, location: '/home-block', prayer: FakePrayerRepository(mine: [_request()]), inter: FakeIntercessionRepository(highlightsData: highlights));
+      await _answeredTab(tester);
+      expect(find.byKey(const ValueKey('home-prayer-testimony-t1')), findsOneWidget);
+      await tester.ensureVisible(find.byKey(const ValueKey('home-prayer-testify')));
       expect(find.byKey(const ValueKey('home-prayer-testify')), findsOneWidget);
       await _done(tester);
     });
 
     testWidgets('texte à 1,6× en mode sombre : rien ne déborde', (tester) async {
       await _pump(tester, location: '/home-block-large', inter: FakeIntercessionRepository(highlightsData: highlights));
+      expect(find.byKey(const ValueKey('home-prayer-tab-answered')), findsOneWidget);
+      expect(tester.takeException(), isNull);
+      await _answeredTab(tester);
       expect(find.byKey(const ValueKey('home-prayer-testimony-t1')), findsOneWidget);
       await _done(tester);
     });
   });
 
   group('espace intercesseur', () {
-    testWidgets('candidature : nom, présentation, photo https ; puis « en attente »', (tester) async {
+    testWidgets('candidature : nom, présentation, selfie facultatif (plus d’adresse de photo) ; puis « en attente »', (tester) async {
       final inter = FakeIntercessionRepository();
       await _pump(tester, location: '/intercession', inter: inter);
       expect(find.text('Devenir intercesseur'), findsOneWidget);
+      expect(find.byKey(const ValueKey('inter-photo')), findsNothing);
+      expect(find.byKey(const ValueKey('selfie-button')), findsOneWidget);
+      expect(find.text('Prendre mon selfie'), findsOneWidget);
       await tester.enterText(find.byKey(const ValueKey('inter-name')), 'Sœur Marie');
       await tester.enterText(_in('inter-bio'), 'Je prie depuis vingt ans.');
-      await tester.enterText(find.byKey(const ValueKey('inter-photo')), 'http://exemple.org/p.jpg');
-      await tester.pump(const Duration(milliseconds: 300));
-      await _tap(tester, find.byKey(const ValueKey('inter-submit')));
-      expect(find.text('Le lien de la photo doit commencer par https://.'), findsOneWidget);
-      expect(inter.applied, isEmpty);
-      await tester.enterText(find.byKey(const ValueKey('inter-photo')), 'https://exemple.org/p.jpg');
       await tester.pump(const Duration(milliseconds: 300));
       await _tap(tester, find.byKey(const ValueKey('inter-submit')));
       await _settle(tester);
-      expect(inter.applied.single.toJson(), {'displayName': 'Sœur Marie', 'bio': 'Je prie depuis vingt ans.', 'photoUrl': 'https://exemple.org/p.jpg'});
+      expect(inter.applied.single.toJson(), {'displayName': 'Sœur Marie', 'bio': 'Je prie depuis vingt ans.'});
       expect(find.text('Candidature en cours d’examen'), findsOneWidget);
       await _done(tester);
     });

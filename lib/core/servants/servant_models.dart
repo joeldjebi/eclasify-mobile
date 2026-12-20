@@ -183,11 +183,10 @@ class ServantProfile {
 
 /// Demande de profil (`POST /me/servant`) ou modification (`PATCH`).
 class ServantDraft {
-  const ServantDraft({required this.typeId, required this.displayName, required this.bio, this.photoUrl, this.city, this.links = const {}});
+  const ServantDraft({required this.typeId, required this.displayName, required this.bio, this.city, this.links = const {}});
   final String typeId;
   final String displayName;
   final String bio;
-  final String? photoUrl;
   final String? city;
   final Map<String, String> links;
 
@@ -195,7 +194,6 @@ class ServantDraft {
         'typeId': typeId,
         'displayName': displayName.trim(),
         'bio': bio.trim(),
-        'photoUrl': (photoUrl ?? '').trim().isEmpty ? null : photoUrl!.trim(),
         'city': (city ?? '').trim().isEmpty ? null : city!.trim(),
         'links': {for (final e in links.entries) if (e.value.trim().isNotEmpty) e.key: e.value.trim()},
       };

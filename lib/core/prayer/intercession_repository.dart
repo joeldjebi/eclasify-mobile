@@ -27,8 +27,8 @@ class IntercessionRepository {
       Intercessor.fromJson(await api.post<Map<String, dynamic>>('/me/intercessor', draft.toJson()));
 
   /// Modifie la présentation (une candidature refusée corrigée repasse « en attente »).
-  Future<Intercessor> update({required String bio, String? photoUrl}) async => Intercessor.fromJson(
-      await api.patch<Map<String, dynamic>>('/me/intercessor', {'bio': bio.trim(), 'photoUrl': (photoUrl ?? '').trim().isEmpty ? null : photoUrl!.trim()}));
+  Future<Intercessor> update({required String bio}) async => Intercessor.fromJson(
+      await api.patch<Map<String, dynamic>>('/me/intercessor', {'bio': bio.trim()}));
 
   Future<CursorPage<IntercessionSubject>> subjects({String? need, String? cursor, int limit = 20}) async {
     final data = await api.get<Map<String, dynamic>>('/intercession/requests', query: {'need': need, 'cursor': cursor, 'limit': limit});

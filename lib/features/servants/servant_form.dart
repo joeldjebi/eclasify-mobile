@@ -5,31 +5,29 @@ import '../../core/i18n/i18n.dart';
 import '../../core/servants/servant_models.dart';
 import '../../core/servants/servant_state.dart';
 import '../../ui/tokens.dart';
+import '../profile/avatar.dart' show SelfieField;
 import '../../ui/widgets.dart';
 import '../prayer/prayer_widgets.dart';
 import 'servant_widgets.dart';
 
-/// Champs du profil de serviteur (demande et modification) : nom public, présentation, ville, photo,
-/// réseaux. Les contrôleurs sont gardés ici pour que l'écran lise et valide les valeurs.
+/// Champs du profil de serviteur (demande et modification) : nom public, présentation, ville, réseaux (la photo
+/// est le selfie du compte, hors formulaire). Les contrôleurs sont gardés ici pour que l'écran lise et valide les valeurs.
 class ServantFormController {
   ServantFormController([ServantProfile? p])
       : name = TextEditingController(text: p?.displayName ?? ''),
         bio = TextEditingController(text: p?.bio ?? ''),
         city = TextEditingController(text: p?.city ?? ''),
-        photo = TextEditingController(text: p?.photoUrl ?? ''),
         links = {for (final k in servantLinkKeys) k: TextEditingController(text: p?.links[k] ?? '')};
 
   final TextEditingController name;
   final TextEditingController bio;
   final TextEditingController city;
-  final TextEditingController photo;
   final Map<String, TextEditingController> links;
 
   void dispose() {
     name.dispose();
     bio.dispose();
     city.dispose();
-    photo.dispose();
     for (final c in links.values) {
       c.dispose();
     }
@@ -41,8 +39,6 @@ class ServantFormController {
     final n = name.text.trim();
     if (n.length < servantNameMin || n.length > servantNameMax) return l10n.servantErrName;
     if (bio.text.trim().isEmpty) return l10n.servantErrBio;
-    final ph = photo.text.trim();
-    if (ph.isNotEmpty && !isHttpsUrl(ph)) return l10n.servantErrPhoto;
     for (final e in links.entries) {
       final v = e.value.text.trim();
       if (v.isNotEmpty && !isHttpsUrl(v)) return l10n.servantErrLink(servantLinkLabel(context, e.key));
@@ -54,13 +50,12 @@ class ServantFormController {
         typeId: typeId,
         displayName: name.text,
         bio: bio.text,
-        photoUrl: photo.text,
         city: city.text,
         links: {for (final e in links.entries) e.key: e.value.text},
       );
 }
 
-/// Les champs eux-mêmes, dans l'ordre : nom, présentation, ville, photo, réseaux.
+/// Les champs eux-mêmes, dans l'ordre : nom, présentation, ville, selfie, réseaux.
 class ServantFormFields extends StatelessWidget {
   const ServantFormFields({super.key, required this.form, this.onNameChanged});
   final ServantFormController form;
@@ -76,8 +71,8 @@ class ServantFormFields extends StatelessWidget {
       PrayerTextField(key: const ValueKey('servant-bio'), controller: form.bio, placeholder: l10n.servantFieldBioHint, maxLength: servantBioMax, minLines: 5),
       ServantFieldLabel(l10n.servantFieldCity),
       servantField(context, form.city, l10n.servantFieldCityHint, key: const ValueKey('servant-city'), maxLength: servantCityMax),
-      ServantFieldLabel(l10n.servantFieldPhoto),
-      servantField(context, form.photo, 'https://…', key: const ValueKey('servant-photo'), type: TextInputType.url),
+      ServantFieldLabel(l10n.avatarSelfieLabel),
+      const SelfieField(),
       ServantFieldLabel(l10n.servantFieldLinks),
       for (final k in servantLinkKeys) ...[
         Padding(

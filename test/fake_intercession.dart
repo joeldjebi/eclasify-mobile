@@ -124,7 +124,7 @@ class FakeIntercessionRepository extends IntercessionRepository {
   @override
   Future<Intercessor> apply(IntercessorDraft draft) async {
     applied.add(draft);
-    return me = Intercessor(id: 'ic-me', displayName: draft.displayName, bio: draft.bio, photoUrl: draft.photoUrl, status: IntercessorStatus.pending);
+    return me = Intercessor(id: 'ic-me', displayName: draft.displayName, bio: draft.bio, status: IntercessorStatus.pending);
   }
 
   @override
