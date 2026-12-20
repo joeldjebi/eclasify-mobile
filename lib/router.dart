@@ -34,6 +34,7 @@ import 'features/servants/servant_edit_screen.dart';
 import 'features/servants/servant_identity_screen.dart';
 import 'features/servants/servant_page_screen.dart';
 import 'features/servants/servant_publish_screen.dart';
+import 'features/servants/servant_series_screen.dart';
 import 'features/servants/servant_space_screen.dart';
 import 'features/servants/servant_status_screen.dart';
 import 'features/home/home_screen.dart';
@@ -357,6 +358,11 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(path: '/servant-edit', parentNavigatorKey: _rootKey, builder: (_, _) => const ServantEditScreen()),
       // Publier un message (ou modifier un message : ?edit=<id>) depuis « Mon espace »
       GoRoute(path: '/servant-publish', parentNavigatorKey: _rootKey, builder: (_, s) => ServantPublishScreen(editId: s.uri.queryParameters['edit'])),
+      // Série ou podcast en plusieurs épisodes ; ?series=<id> pour compléter une série existante
+      GoRoute(
+          path: '/servant-series',
+          parentNavigatorKey: _rootKey,
+          builder: (_, s) => ServantSeriesScreen(seriesId: s.uri.queryParameters['series'], type: s.uri.queryParameters['type'] ?? 'SERIES')),
       GoRoute(path: '/servant-kyc', parentNavigatorKey: _rootKey, builder: (_, s) => ServantKycScreen(fromApply: s.uri.queryParameters['apply'] == '1')),
       GoRoute(path: '/login', parentNavigatorKey: _rootKey, pageBuilder: (_, s) => _sheetPage(s, const LoginScreen())),
       GoRoute(

@@ -185,12 +185,41 @@ class _SpaceBodyState extends ConsumerState<_SpaceBody> {
     return r;
   }
 
+  /// Nouvelle série ou nouveau podcast : le parcours en plusieurs épisodes.
   Future<void> _newSeries(String type) async {
+    await context.push('/servant-series?type=$type');
+    if (mounted) refreshServantSpace(ref);
+  }
+
+  /// Compléter une série (ou reprendre ses brouillons) : on arrive directement aux épisodes.
+  Future<void> _addEpisodes(ServantSeries sr) async {
+    await context.push('/servant-series?series=${sr.id}');
+    if (mounted) refreshServantSpace(ref);
+  }
+
+  /// « Publier » : un message seul, ou une série / un podcast en plusieurs épisodes.
+  Future<void> _choosePublish() async {
     final l10n = context.l10n;
-    final podcast = type == 'PODCAST';
-    final title = await _promptTitle(podcast ? l10n.servantNewPodcast : l10n.servantNewSeries, l10n.servantCreate);
-    if (title == null || !mounted) return;
-    await _run(() => ref.read(servantRepositoryProvider).createSeries(type: type, title: title), done: l10n.servantSeriesCreated);
+    final choice = await showCupertinoModalPopup<String>(
+      context: context,
+      useRootNavigator: true,
+      builder: (sheet) => CupertinoActionSheet(
+        title: Text(l10n.sbatchChooseTitle),
+        actions: [
+          CupertinoActionSheetAction(key: const ValueKey('publish-choose-message'), onPressed: () => Navigator.pop(sheet, 'message'), child: Text(l10n.sbatchChooseMessage)),
+          CupertinoActionSheetAction(key: const ValueKey('publish-choose-series'), onPressed: () => Navigator.pop(sheet, 'SERIES'), child: Text(l10n.sbatchChooseSeries)),
+          CupertinoActionSheetAction(key: const ValueKey('publish-choose-podcast'), onPressed: () => Navigator.pop(sheet, 'PODCAST'), child: Text(l10n.sbatchChoosePodcast)),
+        ],
+        cancelButton: CupertinoActionSheetAction(onPressed: () => Navigator.pop(sheet), child: Text(l10n.commonCancel)),
+      ),
+    );
+    if (choice == null || !mounted) return;
+    if (choice == 'message') {
+      await context.push('/servant-publish');
+      if (mounted) refreshServantSpace(ref);
+    } else {
+      await _newSeries(choice);
+    }
   }
 
   Future<void> _seriesActions(ServantSeries sr) async {
@@ -202,6 +231,8 @@ class _SpaceBodyState extends ConsumerState<_SpaceBody> {
         title: Text(sr.title, maxLines: 2, overflow: TextOverflow.ellipsis),
         message: sr.isEmpty ? null : Text(l10n.servantSeriesNotEmpty),
         actions: [
+          CupertinoActionSheetAction(
+              key: const ValueKey('act-add-episodes'), onPressed: () => Navigator.pop(sheet, 'add'), child: Text(sr.draftCount > 0 ? l10n.sbatchResume : l10n.sbatchAddTitle)),
           CupertinoActionSheetAction(key: const ValueKey('act-rename'), onPressed: () => Navigator.pop(sheet, 'rename'), child: Text(l10n.servantActionRename)),
           if (sr.isEmpty) CupertinoActionSheetAction(key: const ValueKey('act-delete-series'), isDestructiveAction: true, onPressed: () => Navigator.pop(sheet, 'delete'), child: Text(l10n.servantActionDelete)),
         ],
@@ -210,7 +241,9 @@ class _SpaceBodyState extends ConsumerState<_SpaceBody> {
     );
     if (action == null || !mounted) return;
     final repo = ref.read(servantRepositoryProvider);
-    if (action == 'rename') {
+    if (action == 'add') {
+      await _addEpisodes(sr);
+    } else if (action == 'rename') {
       final title = await _promptTitle(l10n.servantActionRename, l10n.commonSave, initial: sr.title);
       if (title == null || !mounted) return;
       await _run(() => repo.updateSeries(sr.id, title: title), done: l10n.servantSeriesRenamed);
@@ -296,14 +329,16 @@ class _SpaceBodyState extends ConsumerState<_SpaceBody> {
           const SizedBox(height: 16),
           PrimaryButton(
             key: const ValueKey('servant-publish'),
-            label: l10n.servantPublishMessage,
+            label: l10n.sbatchPublishCta,
             icon: CupertinoIcons.add_circled_solid,
             height: 58,
-            onPressed: () async {
-              await context.push('/servant-publish');
-              if (mounted) refreshServantSpace(ref);
-            },
+            onPressed: _choosePublish,
           ),
+          // Séries en cours : épisodes restés en brouillon, à reprendre en un geste
+          for (final sr in (seriesAll.value ?? const <ServantSeries>[]).where((s) => s.draftCount > 0).take(2)) ...[
+            const SizedBox(height: 10),
+            _ResumeCard(key: ValueKey('servant-resume-${sr.id}'), series: sr, onTap: () => _addEpisodes(sr)),
+          ],
         ],
         const SizedBox(height: 18),
         Segmented<String>(
@@ -353,7 +388,7 @@ class _SpaceBodyState extends ConsumerState<_SpaceBody> {
                   key: ValueKey('servant-series-${sr.id}'),
                   leading: Cover(seed: sr.id, imageUrl: sr.coverUrl, size: 40, radius: 6, label: null),
                   title: sr.title,
-                  subtitle: l10n.servantEpisodeCount(sr.teachingCount),
+                  subtitle: [l10n.servantEpisodeCount(sr.teachingCount), if (sr.draftCount > 0) l10n.sbatchDrafts(sr.draftCount)].join(' · '),
                   onTap: canWrite ? () => _seriesActions(sr) : null,
                 ),
             ]),
@@ -449,6 +484,33 @@ class _TeachingRow extends StatelessWidget {
 }
 
 /// Petit bouton de l'en-tête (page publique, modifier le profil).
+/// « « La foi » : 3 épisodes en brouillon — Reprendre ».
+class _ResumeCard extends StatelessWidget {
+  const _ResumeCard({super.key, required this.series, required this.onTap});
+  final ServantSeries series;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    final l10n = context.l10n;
+    return Pressable(
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
+        decoration: ShapeDecoration(color: c.accentSoft, shape: AppRadius.shape(AppRadius.md)),
+        child: Row(children: [
+          Icon(series.isPodcast ? CupertinoIcons.dot_radiowaves_left_right : CupertinoIcons.square_stack, size: 20, color: c.accentText),
+          const SizedBox(width: 10),
+          Expanded(child: Text(l10n.sbatchInProgress(series.draftCount, series.title), maxLines: 2, overflow: TextOverflow.ellipsis, style: AppText.subheadline)),
+          const SizedBox(width: 8),
+          Text(l10n.sbatchResume, style: AppText.subheadlineEmphasized.tint(c.accentText)),
+        ]),
+      ),
+    );
+  }
+}
+
 class _HeaderAction extends StatelessWidget {
   const _HeaderAction({super.key, required this.icon, required this.label, required this.onTap});
   final IconData icon;

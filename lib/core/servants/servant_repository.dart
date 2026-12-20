@@ -106,8 +106,8 @@ class ServantRepository {
   }
 
   /// Mes messages (tous les statuts) ; [status] `DRAFT|PUBLISHED|ARCHIVED`.
-  Future<({List<ServantTeaching> items, int total})> teachings({String? status, int page = 1, int limit = 50}) async {
-    final data = await api.get<Map<String, dynamic>>('/me/servant/teachings', query: {'status': status, 'page': page, 'limit': limit});
+  Future<({List<ServantTeaching> items, int total})> teachings({String? status, String? seriesId, int page = 1, int limit = 50}) async {
+    final data = await api.get<Map<String, dynamic>>('/me/servant/teachings', query: {'status': status, 'seriesId': seriesId, 'page': page, 'limit': limit});
     return (items: _items(data['items']).map(ServantTeaching.fromJson).toList(), total: (data['total'] as num?)?.toInt() ?? 0);
   }
 
@@ -143,11 +143,34 @@ class ServantRepository {
     return _items(list).map(ServantSeries.fromJson).toList();
   }
 
-  Future<ServantSeries> createSeries({required String type, required String title, String? description, String? language}) async => ServantSeries.fromJson(
-      await api.post<Map<String, dynamic>>('/me/servant/series', {'type': type, 'title': title.trim(), if ((description ?? '').trim().isNotEmpty) 'description': description!.trim(), 'language': ?language}));
+  Future<ServantSeries> createSeries({required String type, required String title, String? description, String? language, String? coverId}) async =>
+      ServantSeries.fromJson(await api.post<Map<String, dynamic>>('/me/servant/series', {
+        'type': type,
+        'title': title.trim(),
+        if ((description ?? '').trim().isNotEmpty) 'description': description!.trim(),
+        'language': ?language,
+        'coverId': ?coverId,
+      }));
 
-  Future<ServantSeries> updateSeries(String id, {String? title, String? description}) async =>
-      ServantSeries.fromJson(await api.patch<Map<String, dynamic>>('/me/servant/series/$id', {'title': ?title?.trim(), 'description': ?description?.trim()}));
+  Future<ServantSeries> updateSeries(String id, {String? title, String? description, String? language, String? coverId}) async => ServantSeries.fromJson(await api.patch<Map<String, dynamic>>(
+      '/me/servant/series/$id', {'title': ?title?.trim(), 'description': ?description?.trim(), 'language': ?language, 'coverId': ?coverId}));
+
+  /// Tous les épisodes de ma série (brouillons, en ligne, archivés), dans l'ordre.
+  Future<List<ServantTeaching>> seriesEpisodes(String seriesId) async {
+    final r = await teachings(seriesId: seriesId, limit: 100);
+    final list = [...r.items]..sort((a, b) => (a.episodeNumber ?? 1 << 30).compareTo(b.episodeNumber ?? 1 << 30));
+    return list;
+  }
+
+  /// Nouvel ordre : TOUS les épisodes de la série, du 1er au dernier.
+  Future<void> reorderEpisodes(String seriesId, List<String> teachingIds) =>
+      api.patch<dynamic>('/me/servant/series/$seriesId/episodes', {'teachingIds': teachingIds});
+
+  /// Publie d'un coup les brouillons de la série (ceux de [teachingIds], sinon tous) ; renvoie le nombre publié.
+  Future<int> publishSeries(String seriesId, {List<String>? teachingIds}) async {
+    final r = await api.post<Map<String, dynamic>>('/me/servant/series/$seriesId/publish', {'teachingIds': ?teachingIds});
+    return (r['published'] as num?)?.toInt() ?? 0;
+  }
 
   /// Supprime une série ou un podcast vide (sinon 400).
   Future<void> deleteSeries(String id) => api.delete<dynamic>('/me/servant/series/$id');

@@ -270,6 +270,9 @@ class ServantSeries {
   bool get isPodcast => type == 'PODCAST';
   bool get isEmpty => teachingCount == 0;
 
+  /// Épisodes en brouillon (ni en ligne ni archivés) : une série « en cours », à reprendre.
+  int get draftCount => (teachingCount - publishedCount).clamp(0, teachingCount);
+
   factory ServantSeries.fromJson(Map<String, dynamic> j) => ServantSeries(
         id: (j['id'] ?? '') as String,
         title: (j['title'] ?? '') as String,

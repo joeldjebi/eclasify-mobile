@@ -49,6 +49,9 @@ abstract class ServantMediaPicker {
   /// Ouvre le sélecteur du téléphone ; null si la personne annule.
   Future<PickedMedia?> pick(ServantMediaKind kind);
 
+  /// Plusieurs audios ou vidéos d'un coup (épisodes d'une série) ; liste vide si la personne annule.
+  Future<List<PickedMedia>> pickMany(ServantMediaKind kind);
+
   /// Durée en secondes (arrondie au-dessus) ; null si le fichier est illisible.
   Future<int?> durationSec(String path);
 }
@@ -70,6 +73,21 @@ class RealServantMediaPicker implements ServantMediaPicker {
     if (path == null) return null;
     final size = await File(path).length();
     return PickedMedia(path: path, name: path.split('/').last, sizeBytes: size, contentType: servantContentType(path, kind));
+  }
+
+  @override
+  Future<List<PickedMedia>> pickMany(ServantMediaKind kind) async {
+    final List<String> paths;
+    if (kind == ServantMediaKind.video) {
+      paths = [for (final x in await ImagePicker().pickMultiVideo()) x.path];
+    } else {
+      final r = await FilePicker.pickFiles(type: FileType.custom, allowedExtensions: const ['mp3', 'm4a', 'aac', 'wav', 'ogg', 'flac', 'mp4']);
+      paths = [for (final f in r) ?f.path];
+    }
+    return [
+      for (final path in paths)
+        PickedMedia(path: path, name: path.split('/').last, sizeBytes: await File(path).length(), contentType: servantContentType(path, kind)),
+    ];
   }
 
   @override

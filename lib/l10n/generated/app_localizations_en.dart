@@ -6519,4 +6519,261 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get servantDraftOnlyYou =>
       'A draft is only visible to you. You can publish it later from My space.';
+
+  @override
+  String get sbatchNewSeriesTitle => 'New series';
+
+  @override
+  String get sbatchNewPodcastTitle => 'New podcast';
+
+  @override
+  String get sbatchAddTitle => 'Add episodes';
+
+  @override
+  String sbatchStepOf(int n, String label) {
+    return 'Step $n of 3 · $label';
+  }
+
+  @override
+  String get sbatchStepSeries => 'The series';
+
+  @override
+  String get sbatchStepPodcast => 'The podcast';
+
+  @override
+  String get sbatchStepEpisodes => 'The episodes';
+
+  @override
+  String get sbatchStepReview => 'Review and publish';
+
+  @override
+  String get sbatchSeriesIntro =>
+      'This information applies to every episode: you only enter it once.';
+
+  @override
+  String get sbatchKind => 'Type';
+
+  @override
+  String get sbatchFieldTitle => 'Name';
+
+  @override
+  String get sbatchTitleHintSeries => 'E.g. Faith that works';
+
+  @override
+  String get sbatchTitleHintPodcast => 'E.g. A word for today';
+
+  @override
+  String get sbatchFieldDescription => 'Description';
+
+  @override
+  String get sbatchDescriptionHint => 'In a few words, what is it about?';
+
+  @override
+  String get sbatchCoverNone => 'No image: a cover is created automatically.';
+
+  @override
+  String get sbatchNextEpisodes => 'Next: the episodes';
+
+  @override
+  String get sbatchNextReview => 'Next: review';
+
+  @override
+  String get sbatchBack => 'Back';
+
+  @override
+  String get sbatchEpisodesIntro =>
+      'Add all your files at once. While they upload, give each episode its title and a short description.';
+
+  @override
+  String get sbatchAddAudios => 'Add audio files';
+
+  @override
+  String get sbatchAddVideos => 'Add videos';
+
+  @override
+  String get sbatchAddMore => 'Add more episodes';
+
+  @override
+  String sbatchOnline(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count episodes already online: new ones come after them.',
+      one: '1 episode already online: new ones come after it.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String sbatchEpisodeN(int n) {
+    return 'Episode $n';
+  }
+
+  @override
+  String get sbatchEpisodeTitleHint => 'Episode title';
+
+  @override
+  String get sbatchEpisodeDescHint => 'Description (recommended)';
+
+  @override
+  String get sbatchToComplete => 'To complete';
+
+  @override
+  String get sbatchWaiting => 'Waiting to upload…';
+
+  @override
+  String get sbatchSaved => 'Uploaded and saved as a draft.';
+
+  @override
+  String get sbatchSavedProcessing => 'Uploaded and saved; converting.';
+
+  @override
+  String get sbatchRemove => 'Remove';
+
+  @override
+  String get sbatchRemoveTitle => 'Remove this episode?';
+
+  @override
+  String sbatchRemoveBody(String title) {
+    return '“$title” will be removed from the series.';
+  }
+
+  @override
+  String get sbatchRetry => 'Retry';
+
+  @override
+  String get sbatchDragHint => 'Hold ≡ and drag to change the order.';
+
+  @override
+  String get sbatchErrNoEpisode => 'Add at least one audio or video file.';
+
+  @override
+  String sbatchErrUploading(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count files are still uploading: please wait, the button will turn on by itself.',
+      one:
+          '1 file is still uploading: please wait, the button will turn on by itself.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String sbatchErrNoTitle(int n) {
+    return 'Episode $n: add a title.';
+  }
+
+  @override
+  String sbatchErrFailed(int n) {
+    return 'Episode $n: the file could not be uploaded or read. Retry or remove it.';
+  }
+
+  @override
+  String get sbatchReviewIntro =>
+      'One last look: the episodes will be published in this order. Tap an episode to edit it.';
+
+  @override
+  String sbatchSummary(int count, String duration) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count new episodes · $duration',
+      one: '1 new episode · $duration',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get sbatchNoTitle => 'Untitled';
+
+  @override
+  String get sbatchNoDescription => 'no description';
+
+  @override
+  String sbatchPublishAll(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Publish $count episodes',
+      one: 'Publish the episode',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get sbatchKeepDraft => 'Keep as draft';
+
+  @override
+  String sbatchPublished(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count episodes published.',
+      one: 'Episode published.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get sbatchPublishedProcessing =>
+      'Published: episodes still converting will appear as soon as they are ready.';
+
+  @override
+  String get sbatchDraftKept =>
+      'Draft saved. Pick it up anytime from My space.';
+
+  @override
+  String get sbatchLeaveTitle => 'Files are still uploading';
+
+  @override
+  String get sbatchLeaveBody =>
+      'If you leave now, these uploads stop. Episodes already uploaded stay saved as drafts.';
+
+  @override
+  String get sbatchLeaveConfirm => 'Leave anyway';
+
+  @override
+  String get sbatchLeaveStay => 'Stay';
+
+  @override
+  String get sbatchChooseTitle => 'What do you want to publish?';
+
+  @override
+  String get sbatchChooseMessage => 'A single message';
+
+  @override
+  String get sbatchChooseSeries => 'A series (several episodes)';
+
+  @override
+  String get sbatchChoosePodcast => 'A podcast (several episodes)';
+
+  @override
+  String get sbatchPublishCta => 'Publish';
+
+  @override
+  String sbatchInProgress(int count, String title) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '“$title”: $count draft episodes',
+      one: '“$title”: 1 draft episode',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get sbatchResume => 'Resume';
+
+  @override
+  String sbatchDrafts(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count drafts',
+      one: '1 draft',
+    );
+    return '$_temp0';
+  }
 }

@@ -10764,6 +10764,372 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Un brouillon n’est visible que de vous. Vous pourrez le publier plus tard depuis Mon espace.'**
   String get servantDraftOnlyYou;
+
+  /// No description provided for @sbatchNewSeriesTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nouvelle série'**
+  String get sbatchNewSeriesTitle;
+
+  /// No description provided for @sbatchNewPodcastTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nouveau podcast'**
+  String get sbatchNewPodcastTitle;
+
+  /// No description provided for @sbatchAddTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajouter des épisodes'**
+  String get sbatchAddTitle;
+
+  /// No description provided for @sbatchStepOf.
+  ///
+  /// In fr, this message translates to:
+  /// **'Étape {n} sur 3 · {label}'**
+  String sbatchStepOf(int n, String label);
+
+  /// No description provided for @sbatchStepSeries.
+  ///
+  /// In fr, this message translates to:
+  /// **'La série'**
+  String get sbatchStepSeries;
+
+  /// No description provided for @sbatchStepPodcast.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le podcast'**
+  String get sbatchStepPodcast;
+
+  /// No description provided for @sbatchStepEpisodes.
+  ///
+  /// In fr, this message translates to:
+  /// **'Les épisodes'**
+  String get sbatchStepEpisodes;
+
+  /// No description provided for @sbatchStepReview.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vérifier et publier'**
+  String get sbatchStepReview;
+
+  /// No description provided for @sbatchSeriesIntro.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ces informations valent pour tous les épisodes : vous ne les saisissez qu’une fois.'**
+  String get sbatchSeriesIntro;
+
+  /// No description provided for @sbatchKind.
+  ///
+  /// In fr, this message translates to:
+  /// **'Type'**
+  String get sbatchKind;
+
+  /// No description provided for @sbatchFieldTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nom'**
+  String get sbatchFieldTitle;
+
+  /// No description provided for @sbatchTitleHintSeries.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ex. : La foi qui agit'**
+  String get sbatchTitleHintSeries;
+
+  /// No description provided for @sbatchTitleHintPodcast.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ex. : Une parole pour aujourd’hui'**
+  String get sbatchTitleHintPodcast;
+
+  /// No description provided for @sbatchFieldDescription.
+  ///
+  /// In fr, this message translates to:
+  /// **'Description'**
+  String get sbatchFieldDescription;
+
+  /// No description provided for @sbatchDescriptionHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'En quelques mots, de quoi parle-t-elle ?'**
+  String get sbatchDescriptionHint;
+
+  /// No description provided for @sbatchCoverNone.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucune image : une pochette est créée automatiquement.'**
+  String get sbatchCoverNone;
+
+  /// No description provided for @sbatchNextEpisodes.
+  ///
+  /// In fr, this message translates to:
+  /// **'Suivant : les épisodes'**
+  String get sbatchNextEpisodes;
+
+  /// No description provided for @sbatchNextReview.
+  ///
+  /// In fr, this message translates to:
+  /// **'Suivant : vérifier'**
+  String get sbatchNextReview;
+
+  /// No description provided for @sbatchBack.
+  ///
+  /// In fr, this message translates to:
+  /// **'Retour'**
+  String get sbatchBack;
+
+  /// No description provided for @sbatchEpisodesIntro.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajoutez tous vos fichiers d’un coup. Pendant l’envoi, donnez à chaque épisode son titre et une courte description.'**
+  String get sbatchEpisodesIntro;
+
+  /// No description provided for @sbatchAddAudios.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajouter des audios'**
+  String get sbatchAddAudios;
+
+  /// No description provided for @sbatchAddVideos.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajouter des vidéos'**
+  String get sbatchAddVideos;
+
+  /// No description provided for @sbatchAddMore.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajouter d’autres épisodes'**
+  String get sbatchAddMore;
+
+  /// No description provided for @sbatchOnline.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =1{1 épisode déjà en ligne : les nouveaux viennent à la suite.} other{{count} épisodes déjà en ligne : les nouveaux viennent à la suite.}}'**
+  String sbatchOnline(int count);
+
+  /// No description provided for @sbatchEpisodeN.
+  ///
+  /// In fr, this message translates to:
+  /// **'Épisode {n}'**
+  String sbatchEpisodeN(int n);
+
+  /// No description provided for @sbatchEpisodeTitleHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Titre de l’épisode'**
+  String get sbatchEpisodeTitleHint;
+
+  /// No description provided for @sbatchEpisodeDescHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Description (conseillée)'**
+  String get sbatchEpisodeDescHint;
+
+  /// No description provided for @sbatchToComplete.
+  ///
+  /// In fr, this message translates to:
+  /// **'À compléter'**
+  String get sbatchToComplete;
+
+  /// No description provided for @sbatchWaiting.
+  ///
+  /// In fr, this message translates to:
+  /// **'En attente d’envoi…'**
+  String get sbatchWaiting;
+
+  /// No description provided for @sbatchSaved.
+  ///
+  /// In fr, this message translates to:
+  /// **'Envoyé et enregistré en brouillon.'**
+  String get sbatchSaved;
+
+  /// No description provided for @sbatchSavedProcessing.
+  ///
+  /// In fr, this message translates to:
+  /// **'Envoyé et enregistré ; conversion en cours.'**
+  String get sbatchSavedProcessing;
+
+  /// No description provided for @sbatchRemove.
+  ///
+  /// In fr, this message translates to:
+  /// **'Retirer'**
+  String get sbatchRemove;
+
+  /// No description provided for @sbatchRemoveTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Retirer cet épisode ?'**
+  String get sbatchRemoveTitle;
+
+  /// No description provided for @sbatchRemoveBody.
+  ///
+  /// In fr, this message translates to:
+  /// **'« {title} » sera retiré de la série.'**
+  String sbatchRemoveBody(String title);
+
+  /// No description provided for @sbatchRetry.
+  ///
+  /// In fr, this message translates to:
+  /// **'Réessayer'**
+  String get sbatchRetry;
+
+  /// No description provided for @sbatchDragHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Maintenez ≡ et glissez pour changer l’ordre.'**
+  String get sbatchDragHint;
+
+  /// No description provided for @sbatchErrNoEpisode.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajoutez au moins un fichier audio ou vidéo.'**
+  String get sbatchErrNoEpisode;
+
+  /// No description provided for @sbatchErrUploading.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =1{1 fichier est encore en cours d’envoi : patientez, le bouton s’activera tout seul.} other{{count} fichiers sont encore en cours d’envoi : patientez, le bouton s’activera tout seul.}}'**
+  String sbatchErrUploading(int count);
+
+  /// No description provided for @sbatchErrNoTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Épisode {n} : ajoutez un titre.'**
+  String sbatchErrNoTitle(int n);
+
+  /// No description provided for @sbatchErrFailed.
+  ///
+  /// In fr, this message translates to:
+  /// **'Épisode {n} : le fichier n’a pas pu être envoyé ou lu. Réessayez ou retirez-le.'**
+  String sbatchErrFailed(int n);
+
+  /// No description provided for @sbatchReviewIntro.
+  ///
+  /// In fr, this message translates to:
+  /// **'Dernier coup d’œil : les épisodes seront publiés dans cet ordre. Touchez un épisode pour le modifier.'**
+  String get sbatchReviewIntro;
+
+  /// No description provided for @sbatchSummary.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =1{1 nouvel épisode · {duration}} other{{count} nouveaux épisodes · {duration}}}'**
+  String sbatchSummary(int count, String duration);
+
+  /// No description provided for @sbatchNoTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Sans titre'**
+  String get sbatchNoTitle;
+
+  /// No description provided for @sbatchNoDescription.
+  ///
+  /// In fr, this message translates to:
+  /// **'sans description'**
+  String get sbatchNoDescription;
+
+  /// No description provided for @sbatchPublishAll.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =1{Publier l’épisode} other{Publier les {count} épisodes}}'**
+  String sbatchPublishAll(int count);
+
+  /// No description provided for @sbatchKeepDraft.
+  ///
+  /// In fr, this message translates to:
+  /// **'Garder en brouillon'**
+  String get sbatchKeepDraft;
+
+  /// No description provided for @sbatchPublished.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =1{Épisode publié.} other{{count} épisodes publiés.}}'**
+  String sbatchPublished(int count);
+
+  /// No description provided for @sbatchPublishedProcessing.
+  ///
+  /// In fr, this message translates to:
+  /// **'Publié : les épisodes encore en conversion apparaîtront dès qu’ils seront prêts.'**
+  String get sbatchPublishedProcessing;
+
+  /// No description provided for @sbatchDraftKept.
+  ///
+  /// In fr, this message translates to:
+  /// **'Brouillon enregistré. Reprenez-le quand vous voulez depuis Mon espace.'**
+  String get sbatchDraftKept;
+
+  /// No description provided for @sbatchLeaveTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Des fichiers sont encore en cours d’envoi'**
+  String get sbatchLeaveTitle;
+
+  /// No description provided for @sbatchLeaveBody.
+  ///
+  /// In fr, this message translates to:
+  /// **'Si vous quittez maintenant, ces envois s’arrêtent. Les épisodes déjà envoyés restent enregistrés en brouillon.'**
+  String get sbatchLeaveBody;
+
+  /// No description provided for @sbatchLeaveConfirm.
+  ///
+  /// In fr, this message translates to:
+  /// **'Quitter quand même'**
+  String get sbatchLeaveConfirm;
+
+  /// No description provided for @sbatchLeaveStay.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rester'**
+  String get sbatchLeaveStay;
+
+  /// No description provided for @sbatchChooseTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Que voulez-vous publier ?'**
+  String get sbatchChooseTitle;
+
+  /// No description provided for @sbatchChooseMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Un message seul'**
+  String get sbatchChooseMessage;
+
+  /// No description provided for @sbatchChooseSeries.
+  ///
+  /// In fr, this message translates to:
+  /// **'Une série (plusieurs épisodes)'**
+  String get sbatchChooseSeries;
+
+  /// No description provided for @sbatchChoosePodcast.
+  ///
+  /// In fr, this message translates to:
+  /// **'Un podcast (plusieurs épisodes)'**
+  String get sbatchChoosePodcast;
+
+  /// No description provided for @sbatchPublishCta.
+  ///
+  /// In fr, this message translates to:
+  /// **'Publier'**
+  String get sbatchPublishCta;
+
+  /// No description provided for @sbatchInProgress.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =1{« {title} » : 1 épisode en brouillon} other{« {title} » : {count} épisodes en brouillon}}'**
+  String sbatchInProgress(int count, String title);
+
+  /// No description provided for @sbatchResume.
+  ///
+  /// In fr, this message translates to:
+  /// **'Reprendre'**
+  String get sbatchResume;
+
+  /// No description provided for @sbatchDrafts.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =1{1 brouillon} other{{count} brouillons}}'**
+  String sbatchDrafts(int count);
 }
 
 class _AppLocalizationsDelegate

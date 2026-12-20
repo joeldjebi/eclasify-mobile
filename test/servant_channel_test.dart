@@ -19,6 +19,7 @@ import 'package:eclesify/features/common/teaching_actions.dart';
 import 'package:eclesify/features/common/teaching_tiles.dart';
 import 'package:eclesify/features/servants/servant_page_screen.dart';
 import 'package:eclesify/features/servants/servant_publish_screen.dart';
+import 'package:eclesify/features/servants/servant_series_screen.dart';
 import 'package:eclesify/features/servants/servant_space_screen.dart';
 import 'package:eclesify/features/servants/servant_widgets.dart';
 import 'package:eclesify/ui/banner.dart' show rootNavigatorKey;
@@ -100,6 +101,10 @@ Future<_Env> _pump(
     ),
     GoRoute(path: '/servants/:slug', parentNavigatorKey: rootNavigatorKey, builder: (_, s) => ServantPageScreen(slug: s.pathParameters['slug']!)),
     GoRoute(path: '/servant-publish', parentNavigatorKey: rootNavigatorKey, builder: (_, s) => ServantPublishScreen(editId: s.uri.queryParameters['edit'])),
+    GoRoute(
+        path: '/servant-series',
+        parentNavigatorKey: rootNavigatorKey,
+        builder: (_, s) => ServantSeriesScreen(seriesId: s.uri.queryParameters['series'], type: s.uri.queryParameters['type'] ?? 'SERIES')),
     GoRoute(path: '/servant-edit', parentNavigatorKey: rootNavigatorKey, builder: (_, _) => const Scaffold(body: Text('EDIT PROFIL'))),
     GoRoute(path: '/login', parentNavigatorKey: rootNavigatorKey, builder: (_, _) => const Scaffold(body: Text('CONNEXION'))),
   ]);
@@ -373,7 +378,7 @@ void main() {
         expect(find.descendant(of: _key('servant-stat-$k'), matching: find.text(v)), findsOneWidget, reason: k);
       }
       expect(_key('servant-publish'), findsOneWidget);
-      expect(find.text('Publier un message'), findsOneWidget);
+      expect(find.text('Publier'), findsOneWidget);
       expect(_key('servant-readonly'), findsNothing);
       expect(find.text('Messages'), findsWidgets);
       expect(find.text('Séries'), findsWidgets);
@@ -391,11 +396,35 @@ void main() {
       await _done(tester);
     });
 
-    testWidgets('Publier un message ouvre le parcours', (tester) async {
+    testWidgets('Publier : choix entre un message seul et une série ou un podcast', (tester) async {
       final env = await _pump(tester, FakeServantRepository(me: profile(), channelData: channel()));
       expect(find.text('Aucun message pour le moment'), findsOneWidget);
       await _tap(tester, _key('servant-publish'));
+      expect(find.text('Que voulez-vous publier ?'), findsOneWidget);
+      await _tap(tester, _key('publish-choose-message'));
       expect(env.location, '/servant-publish');
+      env.router.pop();
+      await _settle(tester);
+      await _tap(tester, _key('servant-publish'));
+      await _tap(tester, _key('publish-choose-podcast'));
+      expect(env.location, '/servant-series');
+      expect(find.text('Nouveau podcast'), findsOneWidget);
+      await _done(tester);
+    });
+
+    testWidgets('série en cours : carte « Reprendre » et brouillons dans la liste', (tester) async {
+      final repo = FakeServantRepository(me: profile(), channelData: channel(), mySeriesList: [
+        const ServantSeries(id: 'sr-1', title: 'La foi', type: 'SERIES', teachingCount: 5, publishedCount: 2),
+        const ServantSeries(id: 'sr-2', title: 'Finie', type: 'SERIES', teachingCount: 2, publishedCount: 2),
+      ]);
+      final env = await _pump(tester, repo);
+      expect(_key('servant-resume-sr-1'), findsOneWidget);
+      expect(_key('servant-resume-sr-2'), findsNothing);
+      expect(find.text('« La foi » : 3 épisodes en brouillon'), findsOneWidget);
+      await _tap(tester, find.descendant(of: _key('servant-space-tabs'), matching: find.text('Séries')));
+      expect(find.text('5 messages · 3 brouillons'), findsOneWidget);
+      await _tap(tester, _key('servant-resume-sr-1'));
+      expect(env.location, '/servant-series');
       await _done(tester);
     });
 
@@ -472,9 +501,9 @@ void main() {
 
     testWidgets('séries et podcasts : créer, renommer, supprimer seulement si vide', (tester) async {
       final repo = FakeServantRepository(me: profile(), channelData: channel(), mySeriesList: [
-        const ServantSeries(id: 'sr-1', title: 'La foi', type: 'SERIES', teachingCount: 3),
+        const ServantSeries(id: 'sr-1', title: 'La foi', type: 'SERIES', teachingCount: 3, publishedCount: 3),
         const ServantSeries(id: 'sr-2', title: 'Série vide', type: 'SERIES', teachingCount: 0),
-        const ServantSeries(id: 'sr-3', title: 'Matin', type: 'PODCAST', teachingCount: 1),
+        const ServantSeries(id: 'sr-3', title: 'Matin', type: 'PODCAST', teachingCount: 1, publishedCount: 1),
       ]);
       await _pump(tester, repo);
       await _tap(tester, find.descendant(of: _key('servant-space-tabs'), matching: find.text('Séries')));
@@ -497,18 +526,20 @@ void main() {
       expect(repo.deletedSeries, ['sr-2']);
       await tester.pump(const Duration(seconds: 5));
 
+      // Nouvelle série / nouveau podcast : le parcours en plusieurs épisodes
       await _tap(tester, _key('servant-new-series'));
-      await tester.enterText(_key('servant-series-title'), 'Nouvelle série');
-      await _tap(tester, _key('servant-series-ok'));
-      expect(repo.createdSeries, [('SERIES', 'Nouvelle série')]);
-      await tester.pump(const Duration(seconds: 5));
+      expect(find.text('Nouvelle série'), findsWidgets);
+      expect(_key('sbatch-title'), findsOneWidget);
+      GoRouter.of(tester.element(_key('sbatch-title'))).pop();
+      await _settle(tester);
 
       await _tap(tester, find.descendant(of: _key('servant-space-tabs'), matching: find.text('Podcasts')));
       expect(find.text('Matin'), findsOneWidget);
-      await _tap(tester, _key('servant-new-podcast'));
-      await tester.enterText(_key('servant-series-title'), 'Mon podcast');
-      await _tap(tester, _key('servant-series-ok'));
-      expect(repo.createdSeries.last, ('PODCAST', 'Mon podcast'));
+      await _tap(tester, find.text('Matin'));
+      expect(find.text('Ajouter des épisodes'), findsOneWidget);
+      await _tap(tester, _key('act-add-episodes'));
+      expect(_key('sbatch-step'), findsOneWidget);
+      expect(repo.createdSeries, isEmpty, reason: 'rien n’est créé tant que la série n’est pas remplie');
       await _done(tester);
     });
 
@@ -789,6 +820,147 @@ void main() {
       expect(patch['seriesId'], 'sr-1');
       expect(patch['clearSeries'], isFalse);
       await tester.pump(const Duration(seconds: 5));
+      await _done(tester);
+    });
+  });
+
+  group('Série ou podcast', () {
+    /// Fait défiler l'étape des épisodes jusqu'à [f] (les cartes hors de l'écran ne sont pas construites).
+    Future<void> reveal(WidgetTester tester, Finder f) async {
+      final list = find.descendant(of: find.byKey(const PageStorageKey<Object>('sbatch-episodes')), matching: find.byType(Scrollable)).first;
+      final state = tester.state<ScrollableState>(list);
+      state.position.jumpTo(0);
+      await tester.pump();
+      await tester.scrollUntilVisible(f, 250, scrollable: list);
+      await tester.pump(const Duration(milliseconds: 300));
+    }
+
+    ServantChannel channel() => const ServantChannel(canPublish: true, limits: ServantLimits(videoMaxSec: 1800));
+    final theme = ThemeInfo(id: 'th-1', name: 'Foi', slug: 'foi');
+
+    testWidgets('parcours complet : la série une fois, plusieurs fichiers, un titre et une description chacun, tout publier', (tester) async {
+      final repo = FakeServantRepository(me: profile(), channelData: channel(), themeList: [theme]);
+      final picker = FakeMediaPicker(many: {
+        ServantMediaKind.audio: [_picked('02-le-pardon.mp3', duration: 1500), _picked('01_la-foi.mp3', duration: 1200), _picked('03.mp3', duration: 900)],
+      });
+      final env = await _pump(tester, repo, location: '/servant-series?type=SERIES', picker: picker);
+      expect(find.text('Étape 1 sur 3 · La série'), findsOneWidget);
+
+      // Étape 1 : nom obligatoire
+      await _tap(tester, _key('sbatch-next'));
+      expect(find.text('Donnez un titre d’au moins 2 caractères.'), findsOneWidget);
+      expect(repo.createdSeries, isEmpty);
+      await tester.enterText(_key('sbatch-title'), 'La foi qui agit');
+      await tester.enterText(_key('sbatch-description'), 'Une série en trois parties');
+      await _tap(tester, _key('sbatch-theme-foi'));
+      await _tap(tester, _key('sbatch-next'));
+      expect(repo.createdSeriesInputs.single, {'type': 'SERIES', 'title': 'La foi qui agit', 'description': 'Une série en trois parties', 'language': 'fr', 'coverId': null});
+      expect(find.text('Étape 2 sur 3 · Les épisodes'), findsOneWidget);
+
+      // Étape 2 : plusieurs fichiers d'un coup, rangés par numéro, titres tirés des noms
+      await _tap(tester, _key('sbatch-add-audio'));
+      await _settle(tester);
+      expect(picker.picks, [ServantMediaKind.audio]);
+      expect(find.text('Épisode 1'), findsOneWidget);
+      String textOf(String k) => (tester.widget<CupertinoTextField>(_key(k))).controller!.text;
+      expect(textOf('sbatch-ep-title-0'), 'La foi');
+      expect(textOf('sbatch-ep-title-1'), 'Le pardon');
+      await reveal(tester, _key('sbatch-ep-title-2'));
+      expect(find.text('Épisode 3'), findsOneWidget);
+      expect(textOf('sbatch-ep-title-2'), '');
+      expect(_key('sbatch-todo-2'), findsOneWidget, reason: 'sans titre : à compléter');
+      // Chaque fichier arrivé devient un brouillon de la série, avec les réglages de la série
+      expect(repo.created, hasLength(3));
+      expect(repo.created.every((c) => c.seriesId == 'sr-new' && !c.publish && c.themeIds.contains('th-1')), isTrue);
+      expect(repo.created.map((c) => c.title).toSet(), {'La foi', 'Le pardon', 'Épisode 3'});
+      expect(find.text('Envoyé et enregistré en brouillon.'), findsWidgets);
+
+      // Description saisie : enregistrée peu après
+      await reveal(tester, _key('sbatch-ep-desc-0'));
+      await tester.enterText(_key('sbatch-ep-desc-0'), 'Croire et agir');
+      await tester.pump(const Duration(milliseconds: 1500));
+      await _settle(tester);
+      expect(repo.patches.any((p) => p['description'] == 'Croire et agir' && p['title'] == null), isTrue);
+
+      // Étape 3 : un titre manque, publication bloquée avec la raison
+      await _tap(tester, _key('sbatch-next'));
+      expect(find.text('Étape 3 sur 3 · Vérifier et publier'), findsOneWidget);
+      expect(find.text('Épisode 3 : ajoutez un titre.'), findsOneWidget);
+      expect(tester.widget<PrimaryButton>(_key('sbatch-publish')).onPressed, isNull);
+      await _tap(tester, _key('sbatch-review-2'));
+      await reveal(tester, _key('sbatch-ep-title-2'));
+      await tester.enterText(_key('sbatch-ep-title-2'), 'Persévérer');
+      await _tap(tester, _key('sbatch-next'));
+      expect(find.text('Publier les 3 épisodes'), findsOneWidget);
+      expect(find.textContaining('3 nouveaux épisodes · '), findsOneWidget);
+      await _tap(tester, _key('sbatch-publish'));
+      expect(repo.patches.any((p) => p['title'] == 'Persévérer'), isTrue, reason: 'titre enregistré avant de publier');
+      final order = repo.reorders.single;
+      expect(order.$1, 'sr-new');
+      expect(order.$2.toSet(), {'new', 'new-2', 'new-3'});
+      expect(repo.seriesPublishes.single.$2, order.$2, reason: 'les épisodes de ce parcours, dans l’ordre choisi');
+      expect(find.text('3 épisodes publiés.'), findsOneWidget);
+      expect(env.location, '/space');
+      await _done(tester);
+    });
+
+    testWidgets('un fichier trop long est refusé seul ; on le retire et on publie les autres', (tester) async {
+      final repo = FakeServantRepository(me: profile(), channelData: channel());
+      final picker = FakeMediaPicker(many: {
+        ServantMediaKind.video: [_picked('a-bon.mp4', duration: 600, type: 'video/mp4'), _picked('b-long.mp4', duration: 2400, type: 'video/mp4')],
+      });
+      await _pump(tester, repo, location: '/servant-series?type=PODCAST', picker: picker);
+      await tester.enterText(_key('sbatch-title'), 'Matin');
+      await _tap(tester, _key('sbatch-next'));
+      expect(repo.createdSeries.single, ('PODCAST', 'Matin'));
+      await _tap(tester, _key('sbatch-add-video'));
+      await _settle(tester);
+      expect(repo.created, hasLength(1), reason: 'rien ne part pour le fichier refusé');
+      expect(find.textContaining('30 min'), findsWidgets);
+      await _tap(tester, _key('sbatch-next'));
+      expect(find.text('Épisode 2 : le fichier n’a pas pu être envoyé ou lu. Réessayez ou retirez-le.'), findsOneWidget);
+      await _tap(tester, _key('sbatch-review-1'));
+      await reveal(tester, _key('sbatch-remove-1'));
+      await _tap(tester, _key('sbatch-remove-1'));
+      expect(find.text('Retirer cet épisode ?'), findsOneWidget);
+      await _tap(tester, _key('sbatch-remove-confirm'));
+      expect(repo.deleted, isEmpty, reason: 'pas de brouillon côté serveur pour un fichier refusé');
+      await _tap(tester, _key('sbatch-next'));
+      expect(find.text('Publier l’épisode'), findsOneWidget);
+      await _tap(tester, _key('sbatch-publish'));
+      expect(repo.seriesPublishes.single.$1, 'sr-new');
+      expect(repo.seriesPublishes.single.$2, ['new']);
+      await _done(tester);
+    });
+
+    testWidgets('reprendre une série : épisodes en ligne gardés, brouillons repris, nouveaux à la suite', (tester) async {
+      final ref = {'id': 'sr-1', 'title': 'La foi', 'type': 'SERIES'};
+      final repo = FakeServantRepository(me: profile(), channelData: channel(), mySeriesList: [
+        const ServantSeries(id: 'sr-1', title: 'La foi', type: 'SERIES', teachingCount: 2, publishedCount: 1),
+      ]);
+      repo.episodesBySeries['sr-1'] = [
+        teachingOf('p1', title: 'Déjà en ligne', status: 'PUBLISHED', visibility: 'VISIBLE', series: ref),
+        teachingOf('d1', title: 'Le pardon', series: ref),
+      ];
+      final picker = FakeMediaPicker(many: {ServantMediaKind.audio: [_picked('la-grace.mp3', duration: 300)]});
+      await _pump(tester, repo, location: '/servant-series?series=sr-1', picker: picker);
+      expect(find.text('Ajouter des épisodes'), findsWidgets);
+      expect(find.text('Étape 2 sur 3 · Les épisodes'), findsOneWidget);
+      expect(find.text('1 épisode déjà en ligne : les nouveaux viennent à la suite.'), findsOneWidget);
+      expect(find.text('Épisode 2'), findsOneWidget);
+      expect(_key('sbatch-back'), findsNothing, reason: 'on arrive directement aux épisodes');
+      await reveal(tester, _key('sbatch-add-audio'));
+      await _tap(tester, _key('sbatch-add-audio'));
+      await _settle(tester);
+      await reveal(tester, find.text('Épisode 3'));
+      expect(find.text('Épisode 3'), findsOneWidget);
+      expect(repo.created.single.seriesId, 'sr-1');
+      await _tap(tester, _key('sbatch-next'));
+      await _tap(tester, _key('sbatch-draft'));
+      expect(repo.reorders.single.$1, 'sr-1');
+      expect(repo.reorders.single.$2, ['p1', 'd1', 'new']);
+      expect(repo.seriesPublishes, isEmpty);
+      expect(find.text('Brouillon enregistré. Reprenez-le quand vous voulez depuis Mon espace.'), findsOneWidget);
       await _done(tester);
     });
   });

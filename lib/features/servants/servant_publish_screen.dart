@@ -102,7 +102,7 @@ class _ServantPublishScreenState extends ConsumerState<ServantPublishScreen> {
     final m = await showCupertinoModalPopup<PickedMedia>(
       context: context,
       useRootNavigator: true,
-      builder: (_) => _RecordSheet(maxSec: limits.audioMaxSec),
+      builder: (_) => ServantRecordSheet(maxSec: limits.audioMaxSec),
     );
     if (m == null || !mounted) return;
     await _accept(ServantMediaKind.audio, m);
@@ -619,15 +619,15 @@ class _ServantPublishScreenState extends ConsumerState<ServantPublishScreen> {
 }
 
 /// Feuille d'enregistrement d'un audio : démarrer, arrêter (arrêt automatique à la limite de durée).
-class _RecordSheet extends ConsumerStatefulWidget {
-  const _RecordSheet({required this.maxSec});
+class ServantRecordSheet extends ConsumerStatefulWidget {
+  const ServantRecordSheet({super.key, required this.maxSec});
   final int maxSec;
 
   @override
-  ConsumerState<_RecordSheet> createState() => _RecordSheetState();
+  ConsumerState<ServantRecordSheet> createState() => _ServantRecordSheetState();
 }
 
-class _RecordSheetState extends ConsumerState<_RecordSheet> {
+class _ServantRecordSheetState extends ConsumerState<ServantRecordSheet> {
   VoiceRecorder? _recorder;
   Timer? _timer;
   int _elapsed = 0;

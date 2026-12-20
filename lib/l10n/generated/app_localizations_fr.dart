@@ -6575,4 +6575,266 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get servantDraftOnlyYou =>
       'Un brouillon n’est visible que de vous. Vous pourrez le publier plus tard depuis Mon espace.';
+
+  @override
+  String get sbatchNewSeriesTitle => 'Nouvelle série';
+
+  @override
+  String get sbatchNewPodcastTitle => 'Nouveau podcast';
+
+  @override
+  String get sbatchAddTitle => 'Ajouter des épisodes';
+
+  @override
+  String sbatchStepOf(int n, String label) {
+    return 'Étape $n sur 3 · $label';
+  }
+
+  @override
+  String get sbatchStepSeries => 'La série';
+
+  @override
+  String get sbatchStepPodcast => 'Le podcast';
+
+  @override
+  String get sbatchStepEpisodes => 'Les épisodes';
+
+  @override
+  String get sbatchStepReview => 'Vérifier et publier';
+
+  @override
+  String get sbatchSeriesIntro =>
+      'Ces informations valent pour tous les épisodes : vous ne les saisissez qu’une fois.';
+
+  @override
+  String get sbatchKind => 'Type';
+
+  @override
+  String get sbatchFieldTitle => 'Nom';
+
+  @override
+  String get sbatchTitleHintSeries => 'Ex. : La foi qui agit';
+
+  @override
+  String get sbatchTitleHintPodcast => 'Ex. : Une parole pour aujourd’hui';
+
+  @override
+  String get sbatchFieldDescription => 'Description';
+
+  @override
+  String get sbatchDescriptionHint =>
+      'En quelques mots, de quoi parle-t-elle ?';
+
+  @override
+  String get sbatchCoverNone =>
+      'Aucune image : une pochette est créée automatiquement.';
+
+  @override
+  String get sbatchNextEpisodes => 'Suivant : les épisodes';
+
+  @override
+  String get sbatchNextReview => 'Suivant : vérifier';
+
+  @override
+  String get sbatchBack => 'Retour';
+
+  @override
+  String get sbatchEpisodesIntro =>
+      'Ajoutez tous vos fichiers d’un coup. Pendant l’envoi, donnez à chaque épisode son titre et une courte description.';
+
+  @override
+  String get sbatchAddAudios => 'Ajouter des audios';
+
+  @override
+  String get sbatchAddVideos => 'Ajouter des vidéos';
+
+  @override
+  String get sbatchAddMore => 'Ajouter d’autres épisodes';
+
+  @override
+  String sbatchOnline(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count épisodes déjà en ligne : les nouveaux viennent à la suite.',
+      one: '1 épisode déjà en ligne : les nouveaux viennent à la suite.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String sbatchEpisodeN(int n) {
+    return 'Épisode $n';
+  }
+
+  @override
+  String get sbatchEpisodeTitleHint => 'Titre de l’épisode';
+
+  @override
+  String get sbatchEpisodeDescHint => 'Description (conseillée)';
+
+  @override
+  String get sbatchToComplete => 'À compléter';
+
+  @override
+  String get sbatchWaiting => 'En attente d’envoi…';
+
+  @override
+  String get sbatchSaved => 'Envoyé et enregistré en brouillon.';
+
+  @override
+  String get sbatchSavedProcessing =>
+      'Envoyé et enregistré ; conversion en cours.';
+
+  @override
+  String get sbatchRemove => 'Retirer';
+
+  @override
+  String get sbatchRemoveTitle => 'Retirer cet épisode ?';
+
+  @override
+  String sbatchRemoveBody(String title) {
+    return '« $title » sera retiré de la série.';
+  }
+
+  @override
+  String get sbatchRetry => 'Réessayer';
+
+  @override
+  String get sbatchDragHint => 'Maintenez ≡ et glissez pour changer l’ordre.';
+
+  @override
+  String get sbatchErrNoEpisode =>
+      'Ajoutez au moins un fichier audio ou vidéo.';
+
+  @override
+  String sbatchErrUploading(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count fichiers sont encore en cours d’envoi : patientez, le bouton s’activera tout seul.',
+      one:
+          '1 fichier est encore en cours d’envoi : patientez, le bouton s’activera tout seul.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String sbatchErrNoTitle(int n) {
+    return 'Épisode $n : ajoutez un titre.';
+  }
+
+  @override
+  String sbatchErrFailed(int n) {
+    return 'Épisode $n : le fichier n’a pas pu être envoyé ou lu. Réessayez ou retirez-le.';
+  }
+
+  @override
+  String get sbatchReviewIntro =>
+      'Dernier coup d’œil : les épisodes seront publiés dans cet ordre. Touchez un épisode pour le modifier.';
+
+  @override
+  String sbatchSummary(int count, String duration) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count nouveaux épisodes · $duration',
+      one: '1 nouvel épisode · $duration',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get sbatchNoTitle => 'Sans titre';
+
+  @override
+  String get sbatchNoDescription => 'sans description';
+
+  @override
+  String sbatchPublishAll(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Publier les $count épisodes',
+      one: 'Publier l’épisode',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get sbatchKeepDraft => 'Garder en brouillon';
+
+  @override
+  String sbatchPublished(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count épisodes publiés.',
+      one: 'Épisode publié.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get sbatchPublishedProcessing =>
+      'Publié : les épisodes encore en conversion apparaîtront dès qu’ils seront prêts.';
+
+  @override
+  String get sbatchDraftKept =>
+      'Brouillon enregistré. Reprenez-le quand vous voulez depuis Mon espace.';
+
+  @override
+  String get sbatchLeaveTitle => 'Des fichiers sont encore en cours d’envoi';
+
+  @override
+  String get sbatchLeaveBody =>
+      'Si vous quittez maintenant, ces envois s’arrêtent. Les épisodes déjà envoyés restent enregistrés en brouillon.';
+
+  @override
+  String get sbatchLeaveConfirm => 'Quitter quand même';
+
+  @override
+  String get sbatchLeaveStay => 'Rester';
+
+  @override
+  String get sbatchChooseTitle => 'Que voulez-vous publier ?';
+
+  @override
+  String get sbatchChooseMessage => 'Un message seul';
+
+  @override
+  String get sbatchChooseSeries => 'Une série (plusieurs épisodes)';
+
+  @override
+  String get sbatchChoosePodcast => 'Un podcast (plusieurs épisodes)';
+
+  @override
+  String get sbatchPublishCta => 'Publier';
+
+  @override
+  String sbatchInProgress(int count, String title) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '« $title » : $count épisodes en brouillon',
+      one: '« $title » : 1 épisode en brouillon',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get sbatchResume => 'Reprendre';
+
+  @override
+  String sbatchDrafts(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count brouillons',
+      one: '1 brouillon',
+    );
+    return '$_temp0';
+  }
 }

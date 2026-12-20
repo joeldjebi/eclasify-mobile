@@ -105,6 +105,17 @@ class FakeServantRepository extends ServantRepository {
   final archived = <String>[];
   final deleted = <String>[];
   final createdSeries = <(String, String)>[];
+  final createdSeriesInputs = <Map<String, String?>>[];
+  final updatedSeries = <Map<String, String?>>[];
+  final reorders = <(String, List<String>)>[];
+  final seriesPublishes = <(String, List<String>?)>[];
+
+  /// Épisodes renvoyés par `GET /me/servant/teachings?seriesId=…`, par série.
+  final Map<String, List<ServantTeaching>> episodesBySeries = {};
+
+  /// Réponses successives de `uploadMedia` pour les épisodes (sinon [mediaReplies]).
+  final List<ServantMedia> uploadQueue = [];
+  Object? createError;
   final renamedSeries = <(String, String)>[];
   final deletedSeries = <String>[];
 
@@ -189,6 +200,7 @@ class FakeServantRepository extends ServantRepository {
     uploads.add((kind, path));
     onProgress?.call(0.5);
     onProgress?.call(1);
+    if (kind != ServantMediaKind.image && uploadQueue.isNotEmpty) return uploadQueue.removeAt(0);
     final first = mediaReplies.first;
     return ServantMedia(id: kind == ServantMediaKind.image ? 'img-1' : first.id, kind: kind, status: first.status, durationSec: first.durationSec, error: first.error);
   }
@@ -204,13 +216,19 @@ class FakeServantRepository extends ServantRepository {
   Future<List<ThemeInfo>> themes() async => themeList;
 
   @override
-  Future<({List<ServantTeaching> items, int total})> teachings({String? status, int page = 1, int limit = 50}) async =>
-      (items: [...myTeachingList], total: myTeachingList.length);
+  Future<({List<ServantTeaching> items, int total})> teachings({String? status, String? seriesId, int page = 1, int limit = 50}) async {
+    final list = seriesId == null ? myTeachingList : (episodesBySeries[seriesId] ?? const <ServantTeaching>[]);
+    return (items: [...list], total: list.length);
+  }
 
   @override
   Future<ServantTeaching> createTeaching(ServantTeachingInput input) async {
+    if (createError != null) throw createError!;
     created.add(input);
-    return ServantTeaching(id: 'new', title: input.title);
+    final t = ServantTeaching(id: created.length == 1 ? 'new' : 'new-${created.length}', title: input.title);
+    final sid = input.seriesId;
+    if (sid != null) episodesBySeries[sid] = [...?episodesBySeries[sid], t];
+    return t;
   }
 
   @override
@@ -239,15 +257,26 @@ class FakeServantRepository extends ServantRepository {
   Future<List<ServantSeries>> mySeries({String? type}) async => [for (final s in mySeriesData) if (type == null || s.type == type) s];
 
   @override
-  Future<ServantSeries> createSeries({required String type, required String title, String? description, String? language}) async {
+  Future<ServantSeries> createSeries({required String type, required String title, String? description, String? language, String? coverId}) async {
     createdSeries.add((type, title));
-    return ServantSeries(id: 'sr-new', title: title, type: type);
+    createdSeriesInputs.add({'type': type, 'title': title, 'description': description, 'language': language, 'coverId': coverId});
+    return ServantSeries(id: 'sr-new', title: title, type: type, description: description ?? '', language: language);
   }
 
   @override
-  Future<ServantSeries> updateSeries(String id, {String? title, String? description}) async {
+  Future<ServantSeries> updateSeries(String id, {String? title, String? description, String? language, String? coverId}) async {
     renamedSeries.add((id, title ?? ''));
-    return ServantSeries(id: id, title: title ?? '');
+    updatedSeries.add({'id': id, 'title': title, 'description': description, 'language': language, 'coverId': coverId});
+    return ServantSeries(id: id, title: title ?? '', description: description ?? '', language: language);
+  }
+
+  @override
+  Future<void> reorderEpisodes(String seriesId, List<String> teachingIds) async => reorders.add((seriesId, teachingIds));
+
+  @override
+  Future<int> publishSeries(String seriesId, {List<String>? teachingIds}) async {
+    seriesPublishes.add((seriesId, teachingIds));
+    return teachingIds?.length ?? 0;
   }
 
   @override
@@ -282,8 +311,11 @@ ServantTeaching teachingOf(String id, {String title = 'Le chemin de la foi', Str
 
 /// Sélecteur de fichier factice : fichiers préparés, durées mesurées simulées.
 class FakeMediaPicker implements ServantMediaPicker {
-  FakeMediaPicker({this.files = const {}, this.durations = const {}});
+  FakeMediaPicker({this.files = const {}, this.durations = const {}, this.many = const {}});
   final Map<ServantMediaKind, PickedMedia> files;
+
+  /// Fichiers rendus par le choix multiple (épisodes d'une série).
+  final Map<ServantMediaKind, List<PickedMedia>> many;
   final Map<String, int?> durations;
   final picks = <ServantMediaKind>[];
 
@@ -291,6 +323,12 @@ class FakeMediaPicker implements ServantMediaPicker {
   Future<PickedMedia?> pick(ServantMediaKind kind) async {
     picks.add(kind);
     return files[kind];
+  }
+
+  @override
+  Future<List<PickedMedia>> pickMany(ServantMediaKind kind) async {
+    picks.add(kind);
+    return many[kind] ?? const [];
   }
 
   @override
