@@ -8332,8 +8332,14 @@ abstract class AppLocalizations {
   /// No description provided for @testimonyLeadAnswer.
   ///
   /// In fr, this message translates to:
-  /// **'Gloire à Dieu ! Si vous le souhaitez, racontez ce que Dieu a fait : c’est facultatif.'**
+  /// **'Gloire à Dieu ! Racontez ce que Dieu a fait : votre témoignage encouragera d’autres fidèles. Vous pouvez aussi marquer la prière exaucée sans témoignage.'**
   String get testimonyLeadAnswer;
+
+  /// No description provided for @testimonySkipAnswer.
+  ///
+  /// In fr, this message translates to:
+  /// **'Marquer exaucée sans témoignage'**
+  String get testimonySkipAnswer;
 
   /// No description provided for @testimonyLead.
   ///

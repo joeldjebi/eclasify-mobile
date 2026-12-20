@@ -5160,7 +5160,10 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get testimonyLeadAnswer =>
-      'Gloire à Dieu ! Si vous le souhaitez, racontez ce que Dieu a fait : c’est facultatif.';
+      'Gloire à Dieu ! Racontez ce que Dieu a fait : votre témoignage encouragera d’autres fidèles. Vous pouvez aussi marquer la prière exaucée sans témoignage.';
+
+  @override
+  String get testimonySkipAnswer => 'Marquer exaucée sans témoignage';
 
   @override
   String get testimonyLead => 'Racontez ce que Dieu a fait pour vous.';

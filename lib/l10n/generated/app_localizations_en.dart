@@ -5111,7 +5111,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get testimonyLeadAnswer =>
-      'Glory to God! If you wish, tell what God did: this is optional.';
+      'Glory to God! Tell what God did: your testimony will encourage other believers. You can also mark the prayer as answered without a testimony.';
+
+  @override
+  String get testimonySkipAnswer => 'Mark as answered without a testimony';
 
   @override
   String get testimonyLead => 'Tell what God did for you.';

@@ -96,13 +96,12 @@ class _TestimonySheetState extends ConsumerState<_TestimonySheet> {
         _error = null;
       });
 
-  Future<void> _submit() async {
+  /// [skip] : « Marquer exaucée sans témoignage », choisi explicitement (jamais déduit d'un
+  /// champ vide : un témoignage saisi n'est ainsi jamais perdu sans que le fidèle le sache).
+  Future<void> _submit({bool skip = false}) async {
     final l10n = context.l10n;
     final text = _text.text.trim();
-    final answer = widget.mode == TestimonySheetMode.answer;
     final media = _format.isMedia;
-    // Exaucement : le témoignage est facultatif ; sinon il doit être complet
-    final skip = answer && !widget.testify && (media ? _recorded == null : text.isEmpty);
     String? problem;
     if (!skip) {
       if (media && !_keepMedia) {
@@ -325,11 +324,20 @@ class _TestimonySheetState extends ConsumerState<_TestimonySheet> {
             ),
           PrimaryButton(
             key: const ValueKey('answer-confirm'),
-            label: widget.testify ? l10n.prayerTestifySubmit : (answer ? l10n.testimonyConfirmAnswer : l10n.testimonySave),
+            label: answer ? l10n.prayerTestifySubmit : l10n.testimonySave,
             icon: answer ? CupertinoIcons.checkmark_seal_fill : null,
             loading: _sending,
             onPressed: _submit,
           ),
+          // Exaucement depuis la demande : le témoignage reste facultatif, mais ce choix est explicite
+          if (answer && !widget.testify)
+            CupertinoButton(
+              key: const ValueKey('answer-skip'),
+              padding: const EdgeInsets.symmetric(vertical: 10),
+              minimumSize: const Size(44, 44),
+              onPressed: _sending ? null : () => _submit(skip: true),
+              child: Text(l10n.testimonySkipAnswer, style: AppText.subheadlineEmphasized.tint(c.accentText)),
+            ),
         ]),
       ),
     );

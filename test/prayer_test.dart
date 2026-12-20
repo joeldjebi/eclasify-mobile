@@ -501,8 +501,13 @@ void main() {
       await _shot(tester, '06_detail_demande');
       await tester.tap(find.byKey(const ValueKey('mark-answered')));
       await _settle(tester);
-      // La feuille d'exaucement : témoignage facultatif, on confirme sans
+      // Champ vide : « Envoyer mon témoignage » ne marque rien en silence
       await _tapVisible(tester, find.byKey(const ValueKey('answer-confirm')));
+      await _settle(tester);
+      expect(repo.answeredIds, isEmpty);
+      expect(find.byKey(const ValueKey('answer-error')), findsOneWidget);
+      // Sans témoignage : choix explicite
+      await _tapVisible(tester, find.byKey(const ValueKey('answer-skip')));
       await _settle(tester);
       expect(repo.answeredIds, ['r2']);
       expect(repo.answeredTestimonies, [null]);
