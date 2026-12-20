@@ -18,7 +18,7 @@ import 'intercession_widgets.dart';
 import 'prayer_form_screen.dart';
 import 'prayer_widgets.dart';
 
-/// Mur de prière : les prières partagées (après validation par l'église). Lisible sans compte ;
+/// Mur de prière : les prières partagées (publiées dès l'envoi avec l'accord du fidèle). Lisible sans compte ;
 /// « Je prie » et « Signaler » demandent de se connecter. Titre et filtres fixes, liste paginée.
 class PrayerWallScreen extends ConsumerWidget {
   const PrayerWallScreen({super.key});

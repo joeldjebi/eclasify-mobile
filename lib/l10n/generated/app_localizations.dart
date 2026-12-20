@@ -5477,7 +5477,7 @@ abstract class AppLocalizations {
   /// No description provided for @prayerShareOnWallHint.
   ///
   /// In fr, this message translates to:
-  /// **'Version courte et publique, validée par votre église avant d’apparaître.'**
+  /// **'Version courte et publique, affichée tout de suite sur le mur.'**
   String get prayerShareOnWallHint;
 
   /// No description provided for @prayerWallText.
@@ -5561,7 +5561,7 @@ abstract class AppLocalizations {
   /// No description provided for @prayerSentWallPending.
   ///
   /// In fr, this message translates to:
-  /// **'Votre version publique apparaîtra sur le mur après validation par l’église.'**
+  /// **'Votre version publique apparaîtra sur le mur après vérification par l’église.'**
   String get prayerSentWallPending;
 
   /// No description provided for @prayerSentMine.

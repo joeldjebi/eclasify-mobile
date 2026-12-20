@@ -2186,7 +2186,7 @@
   "prayerCall": "Par appel",
   "prayerWhatsapp": "Par WhatsApp",
   "prayerShareOnWall": "Partager aussi sur le mur de prière",
-  "prayerShareOnWallHint": "Version courte et publique, validée par votre église avant d’apparaître.",
+  "prayerShareOnWallHint": "Version courte et publique, affichée tout de suite sur le mur.",
   "prayerWallText": "Version publique",
   "prayerWallTextHint": "Seul ce texte sera publié. Modifiez-le librement ({max} caractères au plus).",
   "@prayerWallTextHint": {
@@ -2214,7 +2214,7 @@
       }
     }
   },
-  "prayerSentWallPending": "Votre version publique apparaîtra sur le mur après validation par l’église.",
+  "prayerSentWallPending": "Votre version publique apparaîtra sur le mur après vérification par l’église.",
   "prayerSentMine": "Mes demandes de prière",
   "prayerSentDone": "Terminé",
   "prayerDistressTitle": "Vous n’êtes pas seul(e)",

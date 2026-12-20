@@ -3365,7 +3365,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get prayerShareOnWallHint =>
-      'A short public version, approved by your church before it appears.';
+      'A short public version, shown on the wall right away.';
 
   @override
   String get prayerWallText => 'Public version';
@@ -3416,7 +3416,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get prayerSentWallPending =>
-      'Your public version will appear on the wall once the church approves it.';
+      'Your public version will appear on the wall after a check by the church.';
 
   @override
   String get prayerSentMine => 'My prayer requests';

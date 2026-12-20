@@ -937,7 +937,7 @@
   "prayerCall": "By phone call",
   "prayerWhatsapp": "On WhatsApp",
   "prayerShareOnWall": "Also share on the prayer wall",
-  "prayerShareOnWallHint": "A short public version, approved by your church before it appears.",
+  "prayerShareOnWallHint": "A short public version, shown on the wall right away.",
   "prayerWallText": "Public version",
   "prayerWallTextHint": "Only this text will be published. Edit it freely (up to {max} characters).",
   "@prayerWallTextHint": {
@@ -965,7 +965,7 @@
       }
     }
   },
-  "prayerSentWallPending": "Your public version will appear on the wall once the church approves it.",
+  "prayerSentWallPending": "Your public version will appear on the wall after a check by the church.",
   "prayerSentMine": "My prayer requests",
   "prayerSentDone": "Done",
   "prayerDistressTitle": "You are not alone",
