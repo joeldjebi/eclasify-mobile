@@ -10510,7 +10510,7 @@ abstract class AppLocalizations {
   /// No description provided for @servantFieldMessageTitleHint.
   ///
   /// In fr, this message translates to:
-  /// **'Le chemin de la foi'**
+  /// **'Titre de votre message'**
   String get servantFieldMessageTitleHint;
 
   /// No description provided for @servantFieldMessageDescription.
@@ -10740,6 +10740,30 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Votre audio dépasse {minutes} minutes.'**
   String servantErrAudioTooLong(int minutes);
+
+  /// No description provided for @servantViewPageShort.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ma page publique'**
+  String get servantViewPageShort;
+
+  /// No description provided for @servantEditProfileShort.
+  ///
+  /// In fr, this message translates to:
+  /// **'Modifier le profil'**
+  String get servantEditProfileShort;
+
+  /// No description provided for @servantDraftShort.
+  ///
+  /// In fr, this message translates to:
+  /// **'Brouillon'**
+  String get servantDraftShort;
+
+  /// No description provided for @servantDraftOnlyYou.
+  ///
+  /// In fr, this message translates to:
+  /// **'Un brouillon n’est visible que de vous. Vous pourrez le publier plus tard depuis Mon espace.'**
+  String get servantDraftOnlyYou;
 }
 
 class _AppLocalizationsDelegate

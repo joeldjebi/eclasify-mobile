@@ -512,6 +512,14 @@ void main() {
       await _done(tester);
     });
 
+    testWidgets('page publique et profil dans l’en-tête, au-dessus de la liste', (tester) async {
+      await _pump(tester, FakeServantRepository(me: profile(), channelData: channel(), myTeachings: [teachingOf('d', title: 'Brouillon A')]));
+      final page = tester.getRect(_key('servant-view-page'));
+      expect(page.bottom, lessThan(tester.getRect(_key('servant-publish')).top));
+      expect(tester.getRect(_key('servant-edit-profile')).top, page.top);
+      await _done(tester);
+    });
+
     testWidgets('le lien vers la page publique reste là', (tester) async {
       final env = await _pump(tester, FakeServantRepository(me: profile(), channelData: channel()));
       await _tap(tester, _key('servant-view-page'));
@@ -671,23 +679,43 @@ void main() {
       await _done(tester);
     });
 
-    testWidgets('pochette trop lourde : refusée localement', (tester) async {
+    testWidgets('fichier choisi : thèmes en pastilles à leur taille, Publier et Brouillon fixés en bas', (tester) async {
       final repo = repoWith();
-      final picker = FakeMediaPicker(files: {ServantMediaKind.image: _picked('grosse.png', size: 8 * 1024 * 1024, type: 'image/png')});
+      final picker = FakeMediaPicker(files: {ServantMediaKind.audio: _picked('culte.mp3', duration: 600)});
       await _pump(tester, repo, location: '/servant-publish', picker: picker);
-      await _tap(tester, _key('publish-pick-cover'));
-      expect(_key('publish-cover-error'), findsOneWidget);
-      expect(repo.uploads, isEmpty);
+      await _tap(tester, _key('publish-pick-audio'));
+      final foi = tester.getRect(_key('publish-theme-foi'));
+      final priere = tester.getRect(_key('publish-theme-priere'));
+      expect(foi.width, lessThan(200), reason: 'une pastille ne prend pas toute la largeur');
+      expect(priere.top, foi.top, reason: 'les thèmes sont côte à côte');
+      // La barre d'actions reste en bas de l'écran, sans défiler
+      expect(tester.getRect(_key('publish-now')).bottom, greaterThan(700));
+      expect(tester.getRect(_key('publish-draft')).center.dy, closeTo(tester.getRect(_key('publish-now')).center.dy, 0.5));
       await _done(tester);
     });
 
-    testWidgets('sans fichier : Publier est désactivé ; fichier en échec : message de l’API, on peut changer', (tester) async {
+    testWidgets('pochette trop lourde : refusée localement', (tester) async {
+      final repo = repoWith();
+      final picker = FakeMediaPicker(files: {
+        ServantMediaKind.audio: _picked('culte.mp3', duration: 600),
+        ServantMediaKind.image: _picked('grosse.png', size: 8 * 1024 * 1024, type: 'image/png'),
+      });
+      await _pump(tester, repo, location: '/servant-publish', picker: picker);
+      await _tap(tester, _key('publish-pick-audio'));
+      await _tap(tester, _key('publish-pick-cover'));
+      expect(_key('publish-cover-error'), findsOneWidget);
+      expect(repo.uploads.map((u) => u.$1), [ServantMediaKind.audio], reason: 'la pochette ne part pas');
+      await _done(tester);
+    });
+
+    testWidgets('sans fichier : seul le choix du fichier ; fichier en échec : message de l’API, on peut changer', (tester) async {
       final repo = repoWith();
       repo.mediaReplies = [const ServantMedia(id: 'm-1', status: ServantMediaStatus.failed, error: 'Fichier illisible ou corrompu.')];
       final picker = FakeMediaPicker(files: {ServantMediaKind.audio: _picked('casse.mp3', duration: 600)});
       await _pump(tester, repo, location: '/servant-publish', picker: picker);
-      final publish = tester.widget<PrimaryButton>(_key('publish-now'));
-      expect(publish.onPressed, isNull);
+      // Sans fichier, seul le choix du fichier est proposé : ni formulaire ni bouton Publier
+      expect(_key('publish-now'), findsNothing);
+      expect(_key('publish-title'), findsNothing);
       await _tap(tester, _key('publish-pick-audio'));
       expect(find.text('Fichier illisible ou corrompu.'), findsOneWidget);
       expect(tester.widget<PrimaryButton>(_key('publish-now')).onPressed, isNull);

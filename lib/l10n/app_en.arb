@@ -2077,7 +2077,7 @@
   "servantErrPickSeries": "Pick a series or a podcast.",
   "servantStepFile": "Your message",
   "servantFieldMessageTitle": "Title",
-  "servantFieldMessageTitleHint": "The path of faith",
+  "servantFieldMessageTitleHint": "Title of your message",
   "servantFieldMessageDescription": "Description (optional)",
   "servantFieldMessageDescriptionHint": "What is this message about?",
   "servantFieldLanguage": "Message language",
@@ -2121,5 +2121,9 @@
   "servantErrVideoTooLong": "Your video is longer than {minutes} minutes.",
   "@servantErrVideoTooLong": {"placeholders": {"minutes": {"type": "int"}}},
   "servantErrAudioTooLong": "Your audio is longer than {minutes} minutes.",
-  "@servantErrAudioTooLong": {"placeholders": {"minutes": {"type": "int"}}}
+  "@servantErrAudioTooLong": {"placeholders": {"minutes": {"type": "int"}}},
+  "servantViewPageShort": "My public page",
+  "servantEditProfileShort": "Edit profile",
+  "servantDraftShort": "Draft",
+  "servantDraftOnlyYou": "A draft is only visible to you. You can publish it later from My space."
 }

@@ -16,8 +16,8 @@ import '../../ui/widgets.dart';
 import '../prayer/prayer_widgets.dart' show PrayerListSkeleton;
 import 'servant_widgets.dart';
 
-/// Racine du 5ᵉ onglet « Mon espace » : ma carte, mes abonnés, ma page publique, la modification du
-/// profil, ce qui arrive bientôt ; bandeau avec le motif et la demande de réactivation si suspendu.
+/// Racine du 5ᵉ onglet « Mon espace » : ma carte (page publique, modifier le profil), mes chiffres,
+/// Publier, mes messages, séries et podcasts ; bandeau avec le motif et la réactivation si suspendu.
 class ServantSpaceScreen extends ConsumerWidget {
   const ServantSpaceScreen({super.key});
 
@@ -32,7 +32,10 @@ class ServantSpaceScreen extends ConsumerWidget {
     return LargeTitlePage(
       reselectTab: tabIndex,
       title: l10n.servantSpaceTitle,
-      onRefresh: () => ref.read(servantProfileProvider.notifier).reload(),
+      onRefresh: () async {
+        refreshServantSpace(ref);
+        await ref.read(servantProfileProvider.notifier).reload();
+      },
       slivers: [
         if (p == null)
           SliverToBoxAdapter(
@@ -247,18 +250,44 @@ class _SpaceBodyState extends ConsumerState<_SpaceBody> {
           key: const ValueKey('servant-space-card'),
           padding: const EdgeInsets.all(16),
           decoration: ShapeDecoration(color: c.secondaryBackground, shape: AppRadius.shape(AppRadius.lg)),
-          child: Row(children: [
-            Avatar(seed: p.id, name: p.displayName, imageUrl: p.photoUrl, size: 72),
-            const SizedBox(width: 14),
-            Expanded(
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(p.displayName, maxLines: 2, overflow: TextOverflow.ellipsis, style: AppText.title3.copyWith(fontWeight: FontWeight.w700)),
-                const SizedBox(height: 4),
-                Align(alignment: AlignmentDirectional.centerStart, child: ServantTypeBadge(type: p.type)),
-                const SizedBox(height: 4),
-                if (p.verified) const ServantVerifiedLabel(),
-              ]),
-            ),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            Row(children: [
+              Avatar(seed: p.id, name: p.displayName, imageUrl: p.photoUrl, size: 60),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Text(p.displayName, maxLines: 2, overflow: TextOverflow.ellipsis, style: AppText.title3.copyWith(fontWeight: FontWeight.w700)),
+                  const SizedBox(height: 6),
+                  Wrap(spacing: 8, runSpacing: 4, crossAxisAlignment: WrapCrossAlignment.center, children: [
+                    ServantTypeBadge(type: p.type),
+                    if (p.verified) const ServantVerifiedLabel(),
+                  ]),
+                ]),
+              ),
+            ]),
+            const SizedBox(height: 14),
+            // Page publique et profil : en haut, toujours à portée, quelle que soit la longueur de la liste
+            Row(children: [
+              Expanded(
+                child: _HeaderAction(
+                  key: const ValueKey('servant-view-page'),
+                  icon: CupertinoIcons.eye,
+                  label: l10n.servantViewPageShort,
+                  onTap: () => context.push('/servants/${Uri.encodeComponent(p.slug.isEmpty ? p.id : p.slug)}'),
+                ),
+              ),
+              if (!suspended) ...[
+                const SizedBox(width: 10),
+                Expanded(
+                  child: _HeaderAction(
+                    key: const ValueKey('servant-edit-profile'),
+                    icon: CupertinoIcons.pencil,
+                    label: l10n.servantEditProfileShort,
+                    onTap: () => context.push('/servant-edit'),
+                  ),
+                ),
+              ],
+            ]),
           ]),
         ),
         const SizedBox(height: 12),
@@ -288,22 +317,7 @@ class _SpaceBodyState extends ConsumerState<_SpaceBody> {
           _messages(teachings, canWrite)
         else
           _seriesList(seriesAll, _tab == 'podcasts' ? 'PODCAST' : 'SERIES', canWrite),
-        const SizedBox(height: 20),
-        PrimaryButton(
-          key: const ValueKey('servant-view-page'),
-          label: l10n.servantViewPage,
-          icon: CupertinoIcons.eye_fill,
-          onPressed: () => context.push('/servants/${Uri.encodeComponent(p.slug.isEmpty ? p.id : p.slug)}'),
-        ),
-        if (!suspended) ...[
-          const SizedBox(height: 10),
-          SecondaryButton(
-            key: const ValueKey('servant-edit-profile'),
-            label: l10n.servantEditProfile,
-            icon: CupertinoIcons.pencil,
-            onPressed: () => context.push('/servant-edit'),
-          ),
-        ],
+        const SizedBox(height: 12),
       ]),
     );
   }
@@ -384,8 +398,9 @@ class _TeachingRow extends StatelessWidget {
         ? t.adminHiddenReason
         : (t.visibility == ServantVisibility.failed ? t.media?.error : null);
     final color = switch (t.visibility) {
-      ServantVisibility.visible => c.accentText,
-      ServantVisibility.failed || ServantVisibility.hiddenByAdmin => c.danger,
+      ServantVisibility.visible => AppColors.green,
+      ServantVisibility.processing => c.accentText,
+      ServantVisibility.failed || ServantVisibility.hiddenByAdmin || ServantVisibility.suspended => c.danger,
       _ => c.secondaryLabel,
     };
     final meta = [
@@ -406,7 +421,19 @@ class _TeachingRow extends StatelessWidget {
               const SizedBox(height: 2),
               Text(meta, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.caption1.tint(c.tertiaryLabel)),
               const SizedBox(height: 4),
-              Text(servantVisibilityLabel(l10n, t), key: ValueKey('servant-state-${t.id}'), style: AppText.footnoteEmphasized.tint(color)),
+              // État en pastille colorée : en ligne (vert), en traitement (bleu), échec ou masqué (rouge)
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                decoration: ShapeDecoration(color: color.withValues(alpha: 0.12), shape: const StadiumBorder()),
+                child: Row(mainAxisSize: MainAxisSize.min, children: [
+                  if (t.visibility == ServantVisibility.processing)
+                    CupertinoActivityIndicator(radius: 5, color: color)
+                  else
+                    Container(width: 6, height: 6, decoration: BoxDecoration(color: color, shape: BoxShape.circle)),
+                  const SizedBox(width: 5),
+                  Flexible(child: Text(servantVisibilityLabel(l10n, t), key: ValueKey('servant-state-${t.id}'), maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.caption1.copyWith(fontWeight: FontWeight.w600, color: color))),
+                ]),
+              ),
               if (reason != null) ...[
                 const SizedBox(height: 2),
                 Text(l10n.servantReason(reason), key: ValueKey('servant-state-reason-${t.id}'), style: AppText.footnote.tint(c.secondaryLabel).copyWith(height: 1.35)),
@@ -415,6 +442,33 @@ class _TeachingRow extends StatelessWidget {
           ),
           const SizedBox(width: 6),
           Icon(CupertinoIcons.ellipsis, size: 20, color: c.tertiaryLabel),
+        ]),
+      ),
+    );
+  }
+}
+
+/// Petit bouton de l'en-tête (page publique, modifier le profil).
+class _HeaderAction extends StatelessWidget {
+  const _HeaderAction({super.key, required this.icon, required this.label, required this.onTap});
+  final IconData icon;
+  final String label;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    return Pressable(
+      onTap: onTap,
+      child: Container(
+        height: 38,
+        alignment: Alignment.center,
+        padding: const EdgeInsets.symmetric(horizontal: 10),
+        decoration: ShapeDecoration(color: c.tertiaryBackground, shape: AppRadius.shape(AppRadius.sm)),
+        child: Row(mainAxisSize: MainAxisSize.min, children: [
+          Icon(icon, size: 16, color: c.label),
+          const SizedBox(width: 6),
+          Flexible(child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.footnote.copyWith(fontWeight: FontWeight.w600, color: c.label))),
         ]),
       ),
     );

@@ -6429,7 +6429,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get servantFieldMessageTitle => 'Titre';
 
   @override
-  String get servantFieldMessageTitleHint => 'Le chemin de la foi';
+  String get servantFieldMessageTitleHint => 'Titre de votre message';
 
   @override
   String get servantFieldMessageDescription => 'Description (facultatif)';
@@ -6562,4 +6562,17 @@ class AppLocalizationsFr extends AppLocalizations {
   String servantErrAudioTooLong(int minutes) {
     return 'Votre audio dépasse $minutes minutes.';
   }
+
+  @override
+  String get servantViewPageShort => 'Ma page publique';
+
+  @override
+  String get servantEditProfileShort => 'Modifier le profil';
+
+  @override
+  String get servantDraftShort => 'Brouillon';
+
+  @override
+  String get servantDraftOnlyYou =>
+      'Un brouillon n’est visible que de vous. Vous pourrez le publier plus tard depuis Mon espace.';
 }

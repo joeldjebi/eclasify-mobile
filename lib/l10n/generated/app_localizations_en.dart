@@ -6372,7 +6372,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get servantFieldMessageTitle => 'Title';
 
   @override
-  String get servantFieldMessageTitleHint => 'The path of faith';
+  String get servantFieldMessageTitleHint => 'Title of your message';
 
   @override
   String get servantFieldMessageDescription => 'Description (optional)';
@@ -6506,4 +6506,17 @@ class AppLocalizationsEn extends AppLocalizations {
   String servantErrAudioTooLong(int minutes) {
     return 'Your audio is longer than $minutes minutes.';
   }
+
+  @override
+  String get servantViewPageShort => 'My public page';
+
+  @override
+  String get servantEditProfileShort => 'Edit profile';
+
+  @override
+  String get servantDraftShort => 'Draft';
+
+  @override
+  String get servantDraftOnlyYou =>
+      'A draft is only visible to you. You can publish it later from My space.';
 }

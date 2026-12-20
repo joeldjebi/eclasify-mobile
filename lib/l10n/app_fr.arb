@@ -3327,7 +3327,7 @@
   "servantErrPickSeries": "Choisissez une série ou un podcast.",
   "servantStepFile": "Votre message",
   "servantFieldMessageTitle": "Titre",
-  "servantFieldMessageTitleHint": "Le chemin de la foi",
+  "servantFieldMessageTitleHint": "Titre de votre message",
   "servantFieldMessageDescription": "Description (facultatif)",
   "servantFieldMessageDescriptionHint": "De quoi parle ce message ?",
   "servantFieldLanguage": "Langue du message",
@@ -3371,5 +3371,9 @@
   "servantErrVideoTooLong": "Votre vidéo dépasse {minutes} minutes.",
   "@servantErrVideoTooLong": {"placeholders": {"minutes": {"type": "int"}}},
   "servantErrAudioTooLong": "Votre audio dépasse {minutes} minutes.",
-  "@servantErrAudioTooLong": {"placeholders": {"minutes": {"type": "int"}}}
+  "@servantErrAudioTooLong": {"placeholders": {"minutes": {"type": "int"}}},
+  "servantViewPageShort": "Ma page publique",
+  "servantEditProfileShort": "Modifier le profil",
+  "servantDraftShort": "Brouillon",
+  "servantDraftOnlyYou": "Un brouillon n’est visible que de vous. Vous pourrez le publier plus tard depuis Mon espace."
 }

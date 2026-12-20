@@ -379,7 +379,9 @@ class _ServantPublishScreenState extends ConsumerState<ServantPublishScreen> {
     final themes = ref.watch(servantThemesProvider);
     final series = ref.watch(servantMySeriesProvider);
     final fileReady = _isEdit || (_media != null && !_media!.failed);
-    return PinnedScrollBody(storageKey: 'servant-publish', slivers: [
+    // Le formulaire n'apparaît qu'une fois le fichier choisi : une seule chose à faire à la fois
+    final showFields = _isEdit || _file != null;
+    final scroll = PinnedScrollBody(storageKey: 'servant-publish', slivers: [
       SliverToBoxAdapter(
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -388,49 +390,66 @@ class _ServantPublishScreenState extends ConsumerState<ServantPublishScreen> {
               ServantFieldLabel(l10n.servantStepFile),
               _fileSection(ch),
             ],
-            ServantFieldLabel(l10n.servantFieldMessageTitle),
-            servantField(context, _title, l10n.servantFieldMessageTitleHint, key: const ValueKey('publish-title'), maxLength: servantTitleMax),
-            ServantFieldLabel(l10n.servantFieldMessageDescription),
-            servantField(context, _description, l10n.servantFieldMessageDescriptionHint, key: const ValueKey('publish-description'), minLines: 4, maxLength: 5000),
-            ServantFieldLabel(l10n.servantFieldLanguage),
-            Segmented<String>(key: const ValueKey('publish-language'), value: _language, segments: {'fr': l10n.servantLangFr, 'en': l10n.servantLangEn}, onChanged: (v) => setState(() => _language = v)),
-            ServantFieldLabel(l10n.servantFieldThemes(servantThemesMax)),
-            _themesPicker(themes),
-            ServantFieldLabel(l10n.servantFieldCover),
-            _coverSection(),
-            ServantFieldLabel(l10n.servantFieldSeries),
-            _seriesSection(series),
-            const SizedBox(height: 14),
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-              decoration: ShapeDecoration(color: c.secondaryBackground, shape: AppRadius.shape(AppRadius.md)),
-              child: Row(children: [
-                Expanded(child: Text(l10n.servantCommentsOn, style: AppText.body)),
-                CupertinoSwitch(key: const ValueKey('publish-comments'), value: _commentsEnabled, onChanged: (v) => setState(() => _commentsEnabled = v)),
-              ]),
-            ),
-            const SizedBox(height: 18),
-            if (!_isEdit && _stage == PublishStage.processing)
-              Padding(
-                padding: const EdgeInsets.only(bottom: 10),
-                child: Text(l10n.servantProcessingNote, key: const ValueKey('publish-processing-note'), style: AppText.footnote.tint(c.secondaryLabel).copyWith(height: 1.4)),
+            if (showFields) ...[
+              ServantFieldLabel(l10n.servantFieldMessageTitle),
+              servantField(context, _title, l10n.servantFieldMessageTitleHint, key: const ValueKey('publish-title'), maxLength: servantTitleMax),
+              ServantFieldLabel(l10n.servantFieldMessageDescription),
+              servantField(context, _description, l10n.servantFieldMessageDescriptionHint, key: const ValueKey('publish-description'), minLines: 3, maxLength: 5000),
+              ServantFieldLabel(l10n.servantFieldLanguage),
+              Segmented<String>(key: const ValueKey('publish-language'), value: _language, segments: {'fr': l10n.servantLangFr, 'en': l10n.servantLangEn}, onChanged: (v) => setState(() => _language = v)),
+              ServantFieldLabel(l10n.servantFieldThemes(servantThemesMax)),
+              _themesPicker(themes),
+              ServantFieldLabel(l10n.servantFieldCover),
+              _coverSection(),
+              ServantFieldLabel(l10n.servantFieldSeries),
+              _seriesSection(series),
+              const SizedBox(height: 14),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                decoration: ShapeDecoration(color: c.secondaryBackground, shape: AppRadius.shape(AppRadius.md)),
+                child: Row(children: [
+                  Expanded(child: Text(l10n.servantCommentsOn, style: AppText.body)),
+                  CupertinoSwitch(key: const ValueKey('publish-comments'), value: _commentsEnabled, onChanged: (v) => setState(() => _commentsEnabled = v)),
+                ]),
               ),
-            if (_error != null)
-              Padding(
-                padding: const EdgeInsets.only(bottom: 10),
-                child: Semantics(liveRegion: true, child: Text(_error!, key: const ValueKey('publish-error'), style: AppText.footnote.tint(c.danger).copyWith(height: 1.35))),
-              ),
-            if (_isEdit)
-              PrimaryButton(key: const ValueKey('publish-save'), label: l10n.commonSave, loading: _saving, onPressed: () => _submit(publish: false))
-            else ...[
-              PrimaryButton(key: const ValueKey('publish-now'), label: l10n.servantPublishNow, loading: _saving, onPressed: fileReady ? () => _submit(publish: true) : null),
-              const SizedBox(height: 10),
-              SecondaryButton(key: const ValueKey('publish-draft'), label: l10n.servantSaveDraft, onPressed: _saving || !fileReady ? null : () => _submit(publish: false)),
-              const SizedBox(height: 10),
-              Text(l10n.servantPublishExplain, style: AppText.footnote.tint(c.secondaryLabel).copyWith(height: 1.4)),
+              const SizedBox(height: 14),
+              // Une seule explication : la conversion pendant le traitement, sinon ce qu'est un brouillon
+              if (!_isEdit && _stage == PublishStage.processing)
+                Text(l10n.servantProcessingNote, key: const ValueKey('publish-processing-note'), style: AppText.footnote.tint(c.secondaryLabel).copyWith(height: 1.4))
+              else if (!_isEdit)
+                Text(l10n.servantDraftOnlyYou, style: AppText.footnote.tint(c.secondaryLabel).copyWith(height: 1.4)),
             ],
             const SizedBox(height: 24),
           ]),
+        ),
+      ),
+    ]);
+    if (!showFields) return scroll;
+    // Barre d'actions toujours visible : plus besoin de descendre jusqu'en bas pour publier
+    return Column(children: [
+      Expanded(child: scroll),
+      DecoratedBox(
+        decoration: BoxDecoration(color: c.background, border: Border(top: BorderSide(color: c.separator, width: 0.5))),
+        child: SafeArea(
+          top: false,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(16, 10, 16, 10),
+            child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+              if (_error != null)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 8),
+                  child: Semantics(liveRegion: true, child: Text(_error!, key: const ValueKey('publish-error'), style: AppText.footnote.tint(c.danger).copyWith(height: 1.35))),
+                ),
+              if (_isEdit)
+                PrimaryButton(key: const ValueKey('publish-save'), label: l10n.commonSave, loading: _saving, onPressed: () => _submit(publish: false))
+              else
+                Row(children: [
+                  Expanded(flex: 2, child: SecondaryButton(key: const ValueKey('publish-draft'), height: 54, label: l10n.servantDraftShort, onPressed: _saving || !fileReady ? null : () => _submit(publish: false))),
+                  const SizedBox(width: 10),
+                  Expanded(flex: 3, child: PrimaryButton(key: const ValueKey('publish-now'), label: l10n.servantPublishNow, loading: _saving, onPressed: fileReady ? () => _submit(publish: true) : null)),
+                ]),
+            ]),
+          ),
         ),
       ),
     ]);
@@ -508,15 +527,18 @@ class _ServantPublishScreenState extends ConsumerState<ServantPublishScreen> {
       error: (e, _) => ErrorView(error: e, onRetry: () => ref.invalidate(servantThemesProvider)),
       data: (list) => Wrap(key: const ValueKey('publish-themes'), spacing: 8, runSpacing: 8, children: [
         for (final t in list)
-          FilterPill(
-            key: ValueKey('publish-theme-${t.slug}'),
-            label: t.name,
-            selected: _themeIds.contains(t.id),
-            onTap: () => setState(() {
-              _themesTouched = true;
-              if (!_themeIds.remove(t.id) && _themeIds.length < servantThemesMax) _themeIds.add(t.id!);
-            }),
-          ),
+          // Dans un Wrap, FilterPill s'étire sur toute la largeur : la rangée la garde à sa taille
+          Row(mainAxisSize: MainAxisSize.min, children: [
+            FilterPill(
+              key: ValueKey('publish-theme-${t.slug}'),
+              label: t.name,
+              selected: _themeIds.contains(t.id),
+              onTap: () => setState(() {
+                _themesTouched = true;
+                if (!_themeIds.remove(t.id) && _themeIds.length < servantThemesMax) _themeIds.add(t.id!);
+              }),
+            ),
+          ]),
         if (list.isEmpty) Text(context.l10n.servantNoThemes, style: AppText.footnote.tint(c.secondaryLabel)),
       ]),
     );
