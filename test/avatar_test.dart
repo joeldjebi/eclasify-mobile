@@ -16,6 +16,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:eclesify/core/servants/servant_repository.dart';
+
+import 'fake_servants.dart';
 
 /// Session simulée : pas d'appel réseau, les envois de photo sont enregistrés.
 class FakeAuth extends AuthController {
@@ -97,6 +100,7 @@ void main() {
     final container = ProviderContainer(overrides: [
       prefsProvider.overrideWithValue(prefs),
       authProvider.overrideWith(() => auth),
+      servantRepositoryProvider.overrideWithValue(FakeServantRepository()),
       if (pick != null) pickImageProvider.overrideWithValue(pick),
     ]);
     addTearDown(container.dispose);

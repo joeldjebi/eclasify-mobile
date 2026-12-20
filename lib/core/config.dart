@@ -29,6 +29,9 @@ String get apiBaseUrl {
 const sendAcceptTerms = true;
 
 /// Pages web des conditions générales d'utilisation et de la politique de confidentialité.
+/// Espace des ministères (inscription et gestion d'une église) : les responsables et prédicateurs d'église
+/// passent par là, pas par un profil de serviteur.
+final proUrl = Uri.parse('https://pro.eclesify.com');
 final termsUrl = Uri.parse('https://eclesify.com/cgu');
 final privacyUrl = Uri.parse('https://eclesify.com/confidentialite');
 

@@ -286,15 +286,21 @@ class AttendanceDays extends StatelessWidget {
 }
 
 /// Feuille « Signaler » : la raison (3 à 500 caractères), puis envoi.
-Future<void> showReportSheet(BuildContext context, {required String id, required String name}) async {
-  final sent = await showAppSheet<bool>(context, _ReportSheet(id: id, name: name));
+///
+/// Par défaut, le signalement d'un intercesseur ; [send] et [alreadyText] servent aux autres profils
+/// (serviteurs de Dieu).
+Future<void> showReportSheet(BuildContext context,
+    {required String id, required String name, Future<void> Function(WidgetRef ref, String id, String reason)? send, String? alreadyText}) async {
+  final sent = await showAppSheet<bool>(context, _ReportSheet(id: id, name: name, send: send, alreadyText: alreadyText));
   if (sent == true && context.mounted) showBanner(context, context.l10n.interReported, kind: BannerKind.success);
 }
 
 class _ReportSheet extends ConsumerStatefulWidget {
-  const _ReportSheet({required this.id, required this.name});
+  const _ReportSheet({required this.id, required this.name, this.send, this.alreadyText});
   final String id;
   final String name;
+  final Future<void> Function(WidgetRef ref, String id, String reason)? send;
+  final String? alreadyText;
 
   @override
   ConsumerState<_ReportSheet> createState() => _ReportSheetState();
@@ -323,13 +329,18 @@ class _ReportSheetState extends ConsumerState<_ReportSheet> {
       _error = null;
     });
     try {
-      await ref.read(intercessionRepositoryProvider).report(widget.id, text);
+      final custom = widget.send;
+      if (custom != null) {
+        await custom(ref, widget.id, text);
+      } else {
+        await ref.read(intercessionRepositoryProvider).report(widget.id, text);
+      }
       if (mounted) Navigator.of(context).pop(true);
     } catch (e) {
       if (!mounted) return;
       setState(() {
         _sending = false;
-        _error = e is ApiException && e.status == 409 ? l10n.interReportedAlready : friendlyMessage(e);
+        _error = e is ApiException && e.status == 409 ? (widget.alreadyText ?? l10n.interReportedAlready) : friendlyMessage(e);
       });
     }
   }

@@ -5780,4 +5780,342 @@ class AppLocalizationsEn extends AppLocalizations {
   String dubbedBadgeSemantics(String codes) {
     return 'Dubbed version available: $codes';
   }
+
+  @override
+  String get shellTabSpace => 'My space';
+
+  @override
+  String get servantProfileBecome => 'Become a servant of God';
+
+  @override
+  String get servantProfileSpace => 'My servant space';
+
+  @override
+  String get servantProfileStatus => 'My servant application';
+
+  @override
+  String get servantApplyTitle => 'Servant of God';
+
+  @override
+  String get servantApplyLead =>
+      'A page of your own and people who follow you, for those who serve God without a church.';
+
+  @override
+  String get servantChurchTitle => 'Your ministry goes through your church';
+
+  @override
+  String servantChurchBody(String church) {
+    return 'You lead or preach at $church: your ministry goes through that church, on the web. You manage your messages and your people there.';
+  }
+
+  @override
+  String get servantChurchCta => 'Open pro.eclesify.com';
+
+  @override
+  String get servantChurchYesTitle => 'Register your ministry on the web';
+
+  @override
+  String get servantChurchYesBody =>
+      'If you lead a church or preach in one, your ministry is registered on pro.eclesify.com. You manage your church, your messages and your people there.';
+
+  @override
+  String get servantQuestionTitle => 'Do you lead a church, or preach in one?';
+
+  @override
+  String get servantQuestionHint =>
+      'Servants of God are people without a church. If you have one, your ministry is managed on the web.';
+
+  @override
+  String get servantQuestionYes => 'Yes, I have a church';
+
+  @override
+  String get servantQuestionNo => 'No, I don’t have a church';
+
+  @override
+  String servantStepOf(int n, int total) {
+    return 'Step $n of $total';
+  }
+
+  @override
+  String get servantTypeTitle => 'What is your ministry?';
+
+  @override
+  String get servantTypeLead => 'Pick what describes you best.';
+
+  @override
+  String get servantTypesEmpty =>
+      'No ministry is offered yet. Please come back soon.';
+
+  @override
+  String get servantFormTitle => 'Your page';
+
+  @override
+  String get servantFormLead => 'This is what people will see on your page.';
+
+  @override
+  String get servantFieldType => 'Ministry';
+
+  @override
+  String get servantFieldName => 'Public name';
+
+  @override
+  String get servantFieldNameHint => 'e.g. Prophet John K.';
+
+  @override
+  String get servantFieldBio => 'About you';
+
+  @override
+  String get servantFieldBioHint =>
+      'Tell people about your ministry in a few words.';
+
+  @override
+  String get servantFieldCity => 'City (optional)';
+
+  @override
+  String get servantFieldCityHint => 'e.g. Abidjan';
+
+  @override
+  String get servantFieldPhoto => 'Photo (https link, optional)';
+
+  @override
+  String get servantFieldLinks => 'Your networks (optional)';
+
+  @override
+  String get servantLinkWebsite => 'Website';
+
+  @override
+  String get servantErrType => 'Choose your ministry.';
+
+  @override
+  String get servantErrName =>
+      'Enter your public name (at least 2 characters).';
+
+  @override
+  String get servantErrBio => 'Tell people about your ministry in a few words.';
+
+  @override
+  String get servantErrPhoto => 'The photo link must start with https://';
+
+  @override
+  String servantErrLink(String network) {
+    return 'The $network link must start with https://';
+  }
+
+  @override
+  String get servantDeclTitle => 'An honest statement';
+
+  @override
+  String get servantDeclLead =>
+      'Before sending your application, please confirm this.';
+
+  @override
+  String get servantDeclCheck =>
+      'I declare on my honor that I do not lead a church and that I do not preach in one.';
+
+  @override
+  String get servantDeclNote =>
+      'If this statement is false, your page may be suspended.';
+
+  @override
+  String get servantErrDecl => 'Tick the statement to continue.';
+
+  @override
+  String get servantSubmit => 'Send my application';
+
+  @override
+  String get servantApplied => 'Application sent.';
+
+  @override
+  String get servantBack => 'Back';
+
+  @override
+  String get servantKycTitle => 'Your identity';
+
+  @override
+  String get servantKycLead =>
+      'Eclesify checks every servant’s identity before publishing their page. It is done by hand, with care.';
+
+  @override
+  String get servantKycAlreadyVerified =>
+      'Your identity is already verified: nothing more to send.';
+
+  @override
+  String get servantKycFromIntercessor =>
+      'We are reusing the identity already verified on your intercessor profile: nothing more to send.';
+
+  @override
+  String get servantKycLater => 'Later';
+
+  @override
+  String get servantStatusTitle => 'My application';
+
+  @override
+  String get servantPendingTitle => 'Your application is being reviewed';
+
+  @override
+  String get servantPendingText =>
+      'Eclesify is reviewing your application. You will get a notification as soon as it is processed.';
+
+  @override
+  String get servantRejectedTitle => 'Your application was not approved';
+
+  @override
+  String get servantRejectedText =>
+      'Fix it according to the reason below, then send it again.';
+
+  @override
+  String servantReason(String note) {
+    return 'Reason: $note';
+  }
+
+  @override
+  String get servantFix => 'Fix my application';
+
+  @override
+  String get servantIdVerified => 'Identity verified';
+
+  @override
+  String get servantIdFromIntercessor =>
+      'Identity reused from your intercessor profile';
+
+  @override
+  String get servantIdPending => 'Identity being reviewed';
+
+  @override
+  String get servantIdRejected => 'Identity not approved';
+
+  @override
+  String get servantIdMissing => 'Identity to send';
+
+  @override
+  String get servantIdSend => 'Send my identity';
+
+  @override
+  String get servantIdResend => 'Send my identity again';
+
+  @override
+  String get servantOpenSpace => 'Open my space';
+
+  @override
+  String get servantApprovedText =>
+      'Your page is approved and visible to everyone.';
+
+  @override
+  String get servantEditTitle => 'Edit my profile';
+
+  @override
+  String get servantEditWarning =>
+      'Changing your public name or your ministry sends your page back for review: it stays hidden while it is checked. Everything else (about you, photo, city, networks) can be changed without review.';
+
+  @override
+  String get servantEditConfirmTitle => 'Send your page back for review?';
+
+  @override
+  String get servantEditConfirmBody =>
+      'Your page will be hidden until Eclesify approves this change.';
+
+  @override
+  String get servantEditConfirmOk => 'Change anyway';
+
+  @override
+  String get servantSaved => 'Profile saved.';
+
+  @override
+  String get servantSavedPending =>
+      'Change sent. Your page is hidden while it is reviewed.';
+
+  @override
+  String get servantResubmit => 'Send my application again';
+
+  @override
+  String get servantResubmitted => 'Application sent again.';
+
+  @override
+  String get servantSpaceTitle => 'My space';
+
+  @override
+  String get servantVerified => 'Verified';
+
+  @override
+  String servantFollowers(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count followers',
+      one: '1 follower',
+      zero: 'No followers',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get servantViewPage => 'View my public page';
+
+  @override
+  String get servantEditProfile => 'Edit my profile';
+
+  @override
+  String get servantSoonTitle => 'Coming soon';
+
+  @override
+  String get servantSoonBody => 'Your messages, your lives, your statistics.';
+
+  @override
+  String get servantSuspendedTitle => 'Your page is suspended';
+
+  @override
+  String get servantSuspendedHidden => 'People can no longer see it.';
+
+  @override
+  String get servantSuspendedChurch =>
+      'You are now a leader or preacher in a church: your ministry goes through that church. If that is no longer the case, you can ask for reactivation.';
+
+  @override
+  String get servantReactivate => 'Ask for reactivation';
+
+  @override
+  String get servantReactivateBody =>
+      'Eclesify will check your profile again. Your page stays hidden until it is approved.';
+
+  @override
+  String get servantReactivated => 'Reactivation request sent.';
+
+  @override
+  String get servantSectionTitle => 'Servants of God';
+
+  @override
+  String get servantFilterAll => 'All';
+
+  @override
+  String get servantDirectoryLead =>
+      'Pastors, prophets and servants without a church, to follow.';
+
+  @override
+  String get servantDirectorySearch => 'Search for a servant';
+
+  @override
+  String get servantDirectoryEmpty => 'No servants yet.';
+
+  @override
+  String get servantDirectoryNoResult => 'No servant matches.';
+
+  @override
+  String get servantMine => 'This is your page';
+
+  @override
+  String servantFollowReason(String name) {
+    return 'follow $name';
+  }
+
+  @override
+  String get servantReport => 'Report';
+
+  @override
+  String get servantReportedAlready => 'You have already reported this page.';
+
+  @override
+  String get servantNetworks => 'Find them on';
+
+  @override
+  String get servantPageUnavailable => 'This page is not available.';
 }

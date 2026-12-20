@@ -9456,6 +9456,600 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Version doublée disponible : {codes}'**
   String dubbedBadgeSemantics(String codes);
+
+  /// No description provided for @shellTabSpace.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mon espace'**
+  String get shellTabSpace;
+
+  /// No description provided for @servantProfileBecome.
+  ///
+  /// In fr, this message translates to:
+  /// **'Devenir serviteur de Dieu'**
+  String get servantProfileBecome;
+
+  /// No description provided for @servantProfileSpace.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mon espace serviteur'**
+  String get servantProfileSpace;
+
+  /// No description provided for @servantProfileStatus.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ma demande de serviteur'**
+  String get servantProfileStatus;
+
+  /// No description provided for @servantApplyTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Serviteur de Dieu'**
+  String get servantApplyTitle;
+
+  /// No description provided for @servantApplyLead.
+  ///
+  /// In fr, this message translates to:
+  /// **'Une page à vous et des fidèles qui vous suivent, pour celles et ceux qui servent Dieu sans église.'**
+  String get servantApplyLead;
+
+  /// No description provided for @servantChurchTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre ministère passe par votre église'**
+  String get servantChurchTitle;
+
+  /// No description provided for @servantChurchBody.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous dirigez ou prêchez dans l’église {church} : votre ministère passe par cette église, sur le web. Vous y gérez vos messages et vos fidèles.'**
+  String servantChurchBody(String church);
+
+  /// No description provided for @servantChurchCta.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ouvrir pro.eclesify.com'**
+  String get servantChurchCta;
+
+  /// No description provided for @servantChurchYesTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Inscrivez votre ministère sur le web'**
+  String get servantChurchYesTitle;
+
+  /// No description provided for @servantChurchYesBody.
+  ///
+  /// In fr, this message translates to:
+  /// **'Si vous dirigez une église ou y prêchez, votre ministère s’inscrit sur pro.eclesify.com. Vous y gérez votre église, vos messages et vos fidèles.'**
+  String get servantChurchYesBody;
+
+  /// No description provided for @servantQuestionTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Dirigez-vous une église, ou y prêchez-vous ?'**
+  String get servantQuestionTitle;
+
+  /// No description provided for @servantQuestionHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Les serviteurs de Dieu sont des personnes sans église. Si vous en avez une, votre ministère se gère sur le web.'**
+  String get servantQuestionHint;
+
+  /// No description provided for @servantQuestionYes.
+  ///
+  /// In fr, this message translates to:
+  /// **'Oui, j’ai une église'**
+  String get servantQuestionYes;
+
+  /// No description provided for @servantQuestionNo.
+  ///
+  /// In fr, this message translates to:
+  /// **'Non, je n’ai pas d’église'**
+  String get servantQuestionNo;
+
+  /// No description provided for @servantStepOf.
+  ///
+  /// In fr, this message translates to:
+  /// **'Étape {n} sur {total}'**
+  String servantStepOf(int n, int total);
+
+  /// No description provided for @servantTypeTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Quel est votre ministère ?'**
+  String get servantTypeTitle;
+
+  /// No description provided for @servantTypeLead.
+  ///
+  /// In fr, this message translates to:
+  /// **'Choisissez ce qui vous décrit le mieux.'**
+  String get servantTypeLead;
+
+  /// No description provided for @servantTypesEmpty.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun ministère n’est proposé pour le moment. Revenez bientôt.'**
+  String get servantTypesEmpty;
+
+  /// No description provided for @servantFormTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre page'**
+  String get servantFormTitle;
+
+  /// No description provided for @servantFormLead.
+  ///
+  /// In fr, this message translates to:
+  /// **'Voici ce que les fidèles verront sur votre page.'**
+  String get servantFormLead;
+
+  /// No description provided for @servantFieldType.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ministère'**
+  String get servantFieldType;
+
+  /// No description provided for @servantFieldName.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nom public'**
+  String get servantFieldName;
+
+  /// No description provided for @servantFieldNameHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ex : Prophète Jean K.'**
+  String get servantFieldNameHint;
+
+  /// No description provided for @servantFieldBio.
+  ///
+  /// In fr, this message translates to:
+  /// **'Présentation'**
+  String get servantFieldBio;
+
+  /// No description provided for @servantFieldBioHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Parlez de votre ministère en quelques mots.'**
+  String get servantFieldBioHint;
+
+  /// No description provided for @servantFieldCity.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ville (facultatif)'**
+  String get servantFieldCity;
+
+  /// No description provided for @servantFieldCityHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ex : Abidjan'**
+  String get servantFieldCityHint;
+
+  /// No description provided for @servantFieldPhoto.
+  ///
+  /// In fr, this message translates to:
+  /// **'Photo (lien https, facultatif)'**
+  String get servantFieldPhoto;
+
+  /// No description provided for @servantFieldLinks.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vos réseaux (facultatif)'**
+  String get servantFieldLinks;
+
+  /// No description provided for @servantLinkWebsite.
+  ///
+  /// In fr, this message translates to:
+  /// **'Site web'**
+  String get servantLinkWebsite;
+
+  /// No description provided for @servantErrType.
+  ///
+  /// In fr, this message translates to:
+  /// **'Choisissez votre ministère.'**
+  String get servantErrType;
+
+  /// No description provided for @servantErrName.
+  ///
+  /// In fr, this message translates to:
+  /// **'Indiquez votre nom public (2 caractères au moins).'**
+  String get servantErrName;
+
+  /// No description provided for @servantErrBio.
+  ///
+  /// In fr, this message translates to:
+  /// **'Présentez votre ministère en quelques mots.'**
+  String get servantErrBio;
+
+  /// No description provided for @servantErrPhoto.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le lien de la photo doit commencer par https://'**
+  String get servantErrPhoto;
+
+  /// No description provided for @servantErrLink.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le lien {network} doit commencer par https://'**
+  String servantErrLink(String network);
+
+  /// No description provided for @servantDeclTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Une déclaration sincère'**
+  String get servantDeclTitle;
+
+  /// No description provided for @servantDeclLead.
+  ///
+  /// In fr, this message translates to:
+  /// **'Avant d’envoyer votre demande, confirmez ceci.'**
+  String get servantDeclLead;
+
+  /// No description provided for @servantDeclCheck.
+  ///
+  /// In fr, this message translates to:
+  /// **'Je déclare sur l’honneur que je ne dirige aucune église et que je n’y prêche pas.'**
+  String get servantDeclCheck;
+
+  /// No description provided for @servantDeclNote.
+  ///
+  /// In fr, this message translates to:
+  /// **'Si cette déclaration est fausse, votre page pourra être suspendue.'**
+  String get servantDeclNote;
+
+  /// No description provided for @servantErrDecl.
+  ///
+  /// In fr, this message translates to:
+  /// **'Cochez la déclaration pour continuer.'**
+  String get servantErrDecl;
+
+  /// No description provided for @servantSubmit.
+  ///
+  /// In fr, this message translates to:
+  /// **'Envoyer ma demande'**
+  String get servantSubmit;
+
+  /// No description provided for @servantApplied.
+  ///
+  /// In fr, this message translates to:
+  /// **'Demande envoyée.'**
+  String get servantApplied;
+
+  /// No description provided for @servantBack.
+  ///
+  /// In fr, this message translates to:
+  /// **'Retour'**
+  String get servantBack;
+
+  /// No description provided for @servantKycTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre identité'**
+  String get servantKycTitle;
+
+  /// No description provided for @servantKycLead.
+  ///
+  /// In fr, this message translates to:
+  /// **'Eclesify vérifie l’identité de chaque serviteur avant de publier sa page. C’est fait à la main, avec soin.'**
+  String get servantKycLead;
+
+  /// No description provided for @servantKycAlreadyVerified.
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre identité est déjà vérifiée : rien de plus à envoyer.'**
+  String get servantKycAlreadyVerified;
+
+  /// No description provided for @servantKycFromIntercessor.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nous reprenons l’identité déjà vérifiée de votre profil d’intercesseur : rien de plus à envoyer.'**
+  String get servantKycFromIntercessor;
+
+  /// No description provided for @servantKycLater.
+  ///
+  /// In fr, this message translates to:
+  /// **'Plus tard'**
+  String get servantKycLater;
+
+  /// No description provided for @servantStatusTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ma demande'**
+  String get servantStatusTitle;
+
+  /// No description provided for @servantPendingTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre demande est en cours de vérification'**
+  String get servantPendingTitle;
+
+  /// No description provided for @servantPendingText.
+  ///
+  /// In fr, this message translates to:
+  /// **'Eclesify examine votre demande. Vous recevrez une notification dès qu’elle sera traitée.'**
+  String get servantPendingText;
+
+  /// No description provided for @servantRejectedTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre demande n’a pas été validée'**
+  String get servantRejectedTitle;
+
+  /// No description provided for @servantRejectedText.
+  ///
+  /// In fr, this message translates to:
+  /// **'Corrigez-la selon le motif ci-dessous, puis renvoyez-la.'**
+  String get servantRejectedText;
+
+  /// No description provided for @servantReason.
+  ///
+  /// In fr, this message translates to:
+  /// **'Motif : {note}'**
+  String servantReason(String note);
+
+  /// No description provided for @servantFix.
+  ///
+  /// In fr, this message translates to:
+  /// **'Corriger ma demande'**
+  String get servantFix;
+
+  /// No description provided for @servantIdVerified.
+  ///
+  /// In fr, this message translates to:
+  /// **'Identité vérifiée'**
+  String get servantIdVerified;
+
+  /// No description provided for @servantIdFromIntercessor.
+  ///
+  /// In fr, this message translates to:
+  /// **'Identité reprise de votre profil d’intercesseur'**
+  String get servantIdFromIntercessor;
+
+  /// No description provided for @servantIdPending.
+  ///
+  /// In fr, this message translates to:
+  /// **'Identité en cours de vérification'**
+  String get servantIdPending;
+
+  /// No description provided for @servantIdRejected.
+  ///
+  /// In fr, this message translates to:
+  /// **'Identité non validée'**
+  String get servantIdRejected;
+
+  /// No description provided for @servantIdMissing.
+  ///
+  /// In fr, this message translates to:
+  /// **'Identité à envoyer'**
+  String get servantIdMissing;
+
+  /// No description provided for @servantIdSend.
+  ///
+  /// In fr, this message translates to:
+  /// **'Envoyer mon identité'**
+  String get servantIdSend;
+
+  /// No description provided for @servantIdResend.
+  ///
+  /// In fr, this message translates to:
+  /// **'Renvoyer mon identité'**
+  String get servantIdResend;
+
+  /// No description provided for @servantOpenSpace.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ouvrir mon espace'**
+  String get servantOpenSpace;
+
+  /// No description provided for @servantApprovedText.
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre page est validée et visible des fidèles.'**
+  String get servantApprovedText;
+
+  /// No description provided for @servantEditTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Modifier mon profil'**
+  String get servantEditTitle;
+
+  /// No description provided for @servantEditWarning.
+  ///
+  /// In fr, this message translates to:
+  /// **'Changer votre nom public ou votre ministère remet votre page en vérification : elle reste masquée le temps de la vérification. Le reste (présentation, photo, ville, réseaux) se modifie sans vérification.'**
+  String get servantEditWarning;
+
+  /// No description provided for @servantEditConfirmTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Remettre votre page en vérification ?'**
+  String get servantEditConfirmTitle;
+
+  /// No description provided for @servantEditConfirmBody.
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre page sera masquée jusqu’à ce qu’Eclesify valide ce changement.'**
+  String get servantEditConfirmBody;
+
+  /// No description provided for @servantEditConfirmOk.
+  ///
+  /// In fr, this message translates to:
+  /// **'Modifier quand même'**
+  String get servantEditConfirmOk;
+
+  /// No description provided for @servantSaved.
+  ///
+  /// In fr, this message translates to:
+  /// **'Profil enregistré.'**
+  String get servantSaved;
+
+  /// No description provided for @servantSavedPending.
+  ///
+  /// In fr, this message translates to:
+  /// **'Changement envoyé. Votre page est masquée le temps de la vérification.'**
+  String get servantSavedPending;
+
+  /// No description provided for @servantResubmit.
+  ///
+  /// In fr, this message translates to:
+  /// **'Renvoyer ma demande'**
+  String get servantResubmit;
+
+  /// No description provided for @servantResubmitted.
+  ///
+  /// In fr, this message translates to:
+  /// **'Demande renvoyée.'**
+  String get servantResubmitted;
+
+  /// No description provided for @servantSpaceTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mon espace'**
+  String get servantSpaceTitle;
+
+  /// No description provided for @servantVerified.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vérifié'**
+  String get servantVerified;
+
+  /// No description provided for @servantFollowers.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =0{Aucun abonné} =1{1 abonné} other{{count} abonnés}}'**
+  String servantFollowers(int count);
+
+  /// No description provided for @servantViewPage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Voir ma page publique'**
+  String get servantViewPage;
+
+  /// No description provided for @servantEditProfile.
+  ///
+  /// In fr, this message translates to:
+  /// **'Modifier mon profil'**
+  String get servantEditProfile;
+
+  /// No description provided for @servantSoonTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Bientôt'**
+  String get servantSoonTitle;
+
+  /// No description provided for @servantSoonBody.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vos messages, vos lives, vos statistiques.'**
+  String get servantSoonBody;
+
+  /// No description provided for @servantSuspendedTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre page est suspendue'**
+  String get servantSuspendedTitle;
+
+  /// No description provided for @servantSuspendedHidden.
+  ///
+  /// In fr, this message translates to:
+  /// **'Les fidèles ne la voient plus.'**
+  String get servantSuspendedHidden;
+
+  /// No description provided for @servantSuspendedChurch.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous êtes maintenant responsable ou prédicateur d’une église : votre ministère passe par cette église. Si ce n’est plus le cas, vous pouvez demander la réactivation.'**
+  String get servantSuspendedChurch;
+
+  /// No description provided for @servantReactivate.
+  ///
+  /// In fr, this message translates to:
+  /// **'Demander la réactivation'**
+  String get servantReactivate;
+
+  /// No description provided for @servantReactivateBody.
+  ///
+  /// In fr, this message translates to:
+  /// **'Eclesify revérifiera votre profil. Votre page reste masquée jusqu’à la validation.'**
+  String get servantReactivateBody;
+
+  /// No description provided for @servantReactivated.
+  ///
+  /// In fr, this message translates to:
+  /// **'Demande de réactivation envoyée.'**
+  String get servantReactivated;
+
+  /// No description provided for @servantSectionTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Serviteurs de Dieu'**
+  String get servantSectionTitle;
+
+  /// No description provided for @servantFilterAll.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tous'**
+  String get servantFilterAll;
+
+  /// No description provided for @servantDirectoryLead.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pasteurs, prophètes et serviteurs sans église, à suivre.'**
+  String get servantDirectoryLead;
+
+  /// No description provided for @servantDirectorySearch.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rechercher un serviteur'**
+  String get servantDirectorySearch;
+
+  /// No description provided for @servantDirectoryEmpty.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun serviteur pour le moment.'**
+  String get servantDirectoryEmpty;
+
+  /// No description provided for @servantDirectoryNoResult.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun serviteur ne correspond.'**
+  String get servantDirectoryNoResult;
+
+  /// No description provided for @servantMine.
+  ///
+  /// In fr, this message translates to:
+  /// **'C’est votre page'**
+  String get servantMine;
+
+  /// No description provided for @servantFollowReason.
+  ///
+  /// In fr, this message translates to:
+  /// **'suivre {name}'**
+  String servantFollowReason(String name);
+
+  /// No description provided for @servantReport.
+  ///
+  /// In fr, this message translates to:
+  /// **'Signaler'**
+  String get servantReport;
+
+  /// No description provided for @servantReportedAlready.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous avez déjà signalé cette page.'**
+  String get servantReportedAlready;
+
+  /// No description provided for @servantNetworks.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ses réseaux'**
+  String get servantNetworks;
+
+  /// No description provided for @servantPageUnavailable.
+  ///
+  /// In fr, this message translates to:
+  /// **'Cette page n’est pas disponible.'**
+  String get servantPageUnavailable;
 }
 
 class _AppLocalizationsDelegate

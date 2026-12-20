@@ -4,6 +4,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../home/prayer_section.dart' show prayerHighlightsProvider;
+import '../../core/servants/servant_models.dart' show ServantStatus;
+import '../../core/servants/servant_state.dart';
 import '../prayer/testify_flow.dart';
 import '../../core/auth/auth_controller.dart';
 import '../../core/i18n/i18n.dart';
@@ -39,6 +41,7 @@ class ProfileScreen extends ConsumerWidget {
     final firstFollow = follows.firstOrNull;
     final playback = ref.watch(playbackOptionsProvider);
     final notifGranted = ref.watch(pushPermissionProvider);
+    final servantStatus = me == null ? null : ref.watch(servantProfileProvider.select(servantStatusOf));
     final downloadsBytes = ref.watch(downloadsProvider).values.fold<int>(0, (a, d) => a + d.sizeBytes);
 
     Widget toggle(String key) => CupertinoSwitch(
@@ -137,6 +140,19 @@ class ProfileScreen extends ConsumerWidget {
                 iconColor: AppColors.indigo,
                 title: l10n.interSpaceLink,
                 onTap: () => context.push('/intercession'),
+              ),
+            // Serviteur de Dieu : devenir serviteur, suivre ma demande, ou ouvrir mon espace
+            if (me != null)
+              InsetRow(
+                key: const Key('profile.servant'),
+                icon: CupertinoIcons.book_fill,
+                iconColor: AppColors.orangeMoney,
+                title: switch (servantStatus) {
+                  null => l10n.servantProfileBecome,
+                  ServantStatus.verified || ServantStatus.suspended => l10n.servantProfileSpace,
+                  _ => l10n.servantProfileStatus,
+                },
+                onTap: () => context.push('/servant'),
               ),
             InsetRow(
               key: const Key('profile.prayerWall'),

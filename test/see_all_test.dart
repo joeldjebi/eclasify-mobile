@@ -20,8 +20,10 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:eclesify/core/lives/lives_state.dart';
+import 'package:eclesify/core/servants/servant_repository.dart';
 
 import 'fake_lives.dart';
+import 'fake_servants.dart';
 import 'fake_impact.dart';
 
 // Rangées horizontales de l'accueil : 10 éléments au plus ; au-delà, une carte « Voir tout » en
@@ -68,6 +70,8 @@ Future<GoRouter> _pumpHome(WidgetTester tester,
     themesProvider.overrideWith((ref) async => defaultThemes),
     // Tirer pour rafraîchir recharge aussi les directs : pas d'appel réseau dans les tests
     livesRepositoryProvider.overrideWithValue(FakeLivesRepository()),
+    // Aucun serviteur validé : la section « Serviteurs de Dieu » d'Explorer reste masquée
+    servantRepositoryProvider.overrideWithValue(FakeServantRepository(filterTypes: const [])),
     organizationsProvider.overrideWith((ref, q) async => Paginated(items: [_org], total: 1)),
   ]);
   addTearDown(container.dispose);
@@ -133,6 +137,10 @@ void main() {
         await _pumpHome(tester, count: 15, scale: scale, brightness: brightness, screen: const ExploreScreen());
         expect(await _seeAllCards(tester), 4);
         expect(tester.takeException(), isNull);
+        // Démonter Explorer et laisser Riverpod libérer ses providers « autoDispose » (serviteurs)
+        await tester.pumpWidget(const SizedBox.shrink());
+        await tester.pump(const Duration(seconds: 1));
+        await tester.pump(const Duration(seconds: 1));
       });
     }
   }

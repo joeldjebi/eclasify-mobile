@@ -15,6 +15,8 @@ import 'motion.dart';
 import 'widgets.dart';
 import '../core/i18n/i18n.dart';
 import '../features/impact/testify_prompt.dart';
+import '../features/servants/servant_widgets.dart' show ServantTabIcon;
+import '../core/servants/servant_state.dart';
 
 /// Arrête la lecture (audio ou vidéo) en gardant la position de reprise ; si elle jouait,
 /// bannière « Lecture arrêtée · Annuler » qui la rétablit au même endroit.
@@ -56,9 +58,13 @@ class AppShell extends ConsumerWidget {
     (icon: CupertinoIcons.collections, active: CupertinoIcons.collections_solid),
   ];
 
-  /// Libellé de l'onglet [i] (Accueil, Explorer, Tendances, Bibliothèque), dans la langue de l'app.
+  /// 5ᵉ onglet « Mon espace » (serviteur de Dieu). Sa branche existe toujours dans le routeur, à ce
+  /// numéro fixe ; la barre ne le montre que si le profil est validé ou suspendu.
+  static const spaceTab = 4;
+
+  /// Libellé de l'onglet [i] (Accueil, Explorer, Tendances, Bibliothèque, Mon espace), dans la langue de l'app.
   static String tabLabel(AppLocalizations l10n, int i) =>
-      [l10n.shellTabHome, l10n.shellTabExplore, l10n.shellTabTrending, l10n.shellTabLibrary][i];
+      [l10n.shellTabHome, l10n.shellTabExplore, l10n.shellTabTrending, l10n.shellTabLibrary, l10n.shellTabSpace][i];
 
   /// Toucher un onglet : l'ouvrir ; déjà ouvert sur une sous-page : revenir à sa racine ; déjà à
   /// sa racine : remonter la page en haut, en douceur (comme sur iOS).
@@ -87,6 +93,19 @@ class AppShell extends ConsumerWidget {
     final showingVideo = ref.watch(videoProvider.select((v) => v.showingVideo));
     final hasTrack = showingVideo || ref.watch(playerProvider.select((p) => p.teaching != null));
     final bottomInset = MediaQuery.paddingOf(context).bottom;
+    // « Mon espace » : seulement pour un profil de serviteur validé ou suspendu. Quand il disparaît
+    // alors qu'il est ouvert (profil repassé en vérification, déconnexion), retour à l'accueil.
+    final showSpace = ref.watch(servantProfileProvider.select(servantTabVisibleOf));
+    final visible = [for (var i = 0; i < tabs.length; i++) i, if (showSpace) spaceTab];
+    // On attend que le profil soit chargé (sinon l'onglet serait refermé avant d'apparaître) et qu'aucune
+    // page ne soit ouverte par-dessus (goBranch les fermerait) : la barre se reconstruit quand elle redevient visible.
+    final spaceKnown = ref.watch(servantProfileProvider.select((p) => p.hasValue));
+    final onTop = ModalRoute.of(context)?.isCurrent ?? true;
+    if (!showSpace && spaceKnown && onTop && shell.currentIndex == spaceTab) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (context.mounted && shell.currentIndex == spaceTab) shell.goBranch(0);
+      });
+    }
     return Scaffold(
       backgroundColor: c.background,
       body: Stack(children: [
@@ -140,7 +159,7 @@ class AppShell extends ConsumerWidget {
                 height: tabBarHeight - 6,
                 child: Row(
                   children: [
-                    for (var i = 0; i < tabs.length; i++)
+                    for (final i in visible)
                       Expanded(
                         child: Semantics(
                           button: true,
@@ -151,11 +170,14 @@ class AppShell extends ConsumerWidget {
                             behavior: HitTestBehavior.opaque,
                             onTap: () => _onTab(context, ref, i),
                             child: Column(mainAxisSize: MainAxisSize.min, children: [
-                              Icon(
-                                shell.currentIndex == i ? tabs[i].active : tabs[i].icon,
-                                size: 24,
-                                color: shell.currentIndex == i ? c.label : c.secondaryLabel,
-                              ),
+                              if (i == spaceTab)
+                                ServantTabIcon(selected: shell.currentIndex == i)
+                              else
+                                Icon(
+                                  shell.currentIndex == i ? tabs[i].active : tabs[i].icon,
+                                  size: 24,
+                                  color: shell.currentIndex == i ? c.label : c.secondaryLabel,
+                                ),
                               const SizedBox(height: 3),
                               // Libellés d'onglets : taille du texte bornée (barre de hauteur fixe, comme sur iOS)
                               MediaQuery.withClampedTextScaling(

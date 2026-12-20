@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import 'core/api/catalog.dart';
 import 'core/api/engagement.dart';
 import 'core/api/models.dart';
+import 'core/auth/auth_controller.dart';
 import 'core/player/player_controller.dart';
 import 'core/player/video_controller.dart';
 import 'core/storage/local_store.dart';
@@ -26,6 +27,14 @@ import 'features/prayer/prayer_form_screen.dart';
 import 'features/prayer/prayer_wall_screen.dart';
 import 'features/preacher/preacher_screen.dart';
 import 'features/rankings/rankings_screen.dart';
+import 'core/servants/servant_state.dart';
+import 'features/servants/servant_apply_screen.dart';
+import 'features/servants/servant_directory.dart';
+import 'features/servants/servant_edit_screen.dart';
+import 'features/servants/servant_identity_screen.dart';
+import 'features/servants/servant_page_screen.dart';
+import 'features/servants/servant_space_screen.dart';
+import 'features/servants/servant_status_screen.dart';
 import 'features/home/home_screen.dart';
 import 'features/live/live_screen.dart';
 import 'features/library/library_screen.dart';
@@ -55,7 +64,7 @@ import 'ui/shell.dart';
 
 final _rootKey = rootNavigatorKey;
 
-const _tabRoots = ['home', 'explore', 'trends', 'library'];
+const _tabRoots = ['home', 'explore', 'trends', 'library', 'space'];
 
 /// Navigation vers les pages partagées (ministère, série) en restant dans l'onglet courant.
 extension AppNav on BuildContext {
@@ -127,6 +136,11 @@ final routerProvider = Provider<GoRouter>((ref) {
       // Anciennes adresses du profil (onglet supprimé : il s'ouvre depuis l'accueil)
       if (state.uri.path == '/profile') return '/home/profile';
       if (state.uri.path == '/profile/seeds') return '/home/profile/seeds';
+      // « Mon espace » : seulement avec un profil de serviteur validé ou suspendu
+      if (state.uri.path == '/space') {
+        final status = servantStatusOf(ref.read(servantProfileProvider));
+        if (status != null && !status.hasSpace) return '/home';
+      }
       return null;
     },
     routes: [
@@ -159,6 +173,10 @@ final routerProvider = Provider<GoRouter>((ref) {
           ]),
           StatefulShellBranch(routes: [
             GoRoute(path: '/library', builder: (_, _) => const LibraryScreen(), routes: _sharedRoutes()),
+          ]),
+          // 5ᵉ onglet « Mon espace » (serviteur de Dieu) : la barre ne le montre que pour un profil validé ou suspendu
+          StatefulShellBranch(routes: [
+            GoRoute(path: '/space', builder: (_, _) => const ServantSpaceScreen()),
           ]),
         ],
       ),
@@ -309,6 +327,31 @@ final routerProvider = Provider<GoRouter>((ref) {
           GoRoute(path: 'commitments', parentNavigatorKey: _rootKey, builder: (_, _) => const IntercessorScreen(initialTab: IntercessorTab.commitments)),
         ],
       ),
+      // Serviteurs de Dieu : annuaire et pages publiques (eclesify://app/servants/<adresse>)
+      GoRoute(
+        path: '/servants',
+        parentNavigatorKey: _rootKey,
+        builder: (_, s) => ServantDirectoryScreen(initialType: s.uri.queryParameters['type']),
+        routes: [GoRoute(path: ':slug', parentNavigatorKey: _rootKey, builder: (_, s) => ServantPageScreen(slug: s.pathParameters['slug']!))],
+      ),
+      // Notification « serviteur » (eclesify://app/servant) : mon espace s'il est ouvert, sinon le suivi de la demande
+      GoRoute(
+        path: '/servant',
+        redirect: (_, _) async {
+          if (ref.read(meProvider) == null) return '/servant-apply';
+          try {
+            final p = await ref.read(servantProfileProvider.future);
+            if (p == null) return '/servant-apply';
+            return p.status.hasSpace ? '/space' : '/servant-status';
+          } catch (_) {
+            return '/servant-apply';
+          }
+        },
+      ),
+      GoRoute(path: '/servant-apply', parentNavigatorKey: _rootKey, builder: (_, _) => const ServantApplyScreen()),
+      GoRoute(path: '/servant-status', parentNavigatorKey: _rootKey, builder: (_, _) => const ServantStatusScreen()),
+      GoRoute(path: '/servant-edit', parentNavigatorKey: _rootKey, builder: (_, _) => const ServantEditScreen()),
+      GoRoute(path: '/servant-kyc', parentNavigatorKey: _rootKey, builder: (_, s) => ServantKycScreen(fromApply: s.uri.queryParameters['apply'] == '1')),
       GoRoute(path: '/login', parentNavigatorKey: _rootKey, pageBuilder: (_, s) => _sheetPage(s, const LoginScreen())),
       GoRoute(
         path: '/login-help',

@@ -67,6 +67,13 @@ String? pushLocation(String? route) {
       return '/intercession';
     case 'intercession' when seg[1] == 'commitments' && (seg.length == 2 || (seg.length == 3 && _safeId.hasMatch(seg[2]))):
       return '/intercession/commitments';
+    // eclesify://app/servants[/<adresse>] : l'annuaire ou la page d'un serviteur de Dieu
+    // eclesify://app/servant : mon espace (profil validé) ou le suivi de ma demande
+    case 'servants':
+      final i = id();
+      return seg.length == 1 ? '/servants' : (i == null ? null : '/servants/$i');
+    case 'servant' when seg.length == 1:
+      return '/servant';
     case 'prayer' || 'prayer-wall':
       return '/prayer-wall';
     case 'prayers':

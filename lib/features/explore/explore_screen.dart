@@ -19,6 +19,8 @@ import '../live/live_widgets.dart';
 import '../home/home_screen.dart' show preacherShelf, RankingShelf;
 import 'theme_icons.dart';
 import '../common/page_skeletons.dart';
+import '../servants/servant_directory.dart';
+import '../../core/servants/servant_state.dart';
 
 /// Explorer : recherche, thèmes de besoin (icônes + nombre de messages), formats, pasteurs,
 /// classements (plus aimés, plus partagés, en progression) et églises vérifiées.
@@ -44,6 +46,8 @@ class ExploreScreen extends ConsumerWidget {
         ref.read(catalogSeedProvider.notifier).reshuffle();
         ref.invalidate(themesProvider);
         ref.invalidate(preachersProvider);
+        ref.invalidate(servantFilterTypesProvider);
+        ref.invalidate(servantShelfProvider);
         ref.invalidate(rankingProvider);
         await ref.read(organizationsProvider(null).future).catchError((_) => Paginated<OrgSummary>(items: const [], total: 0));
       },
@@ -145,6 +149,8 @@ class ExploreScreen extends ConsumerWidget {
               preacherShelf(context, ref, preachers.value!),
             ]),
           ),
+        // Serviteurs de Dieu : filtres par type et cartes (masqué sans serviteur validé)
+        const SliverToBoxAdapter(child: ServantsExploreSection()),
         // Classements (popularité) : ils ont quitté l'accueil, qui met en avant l'impact des messages
         SliverToBoxAdapter(
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
