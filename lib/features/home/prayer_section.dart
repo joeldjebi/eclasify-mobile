@@ -31,9 +31,12 @@ const _followBg = Color(0xFF2563EB);
 const _followOn = Color(0xFFFFFFFF);
 const _followStrong = Color(0xFF1D4ED8);
 
-/// Bloc « Prière » de l'accueil, sous « Reprendre l'écoute » : la demande de prière et, dessous,
-/// les témoignages de prières exaucées qui lui donnent du poids. Sans données (chargement, hors
-/// connexion, aucun témoignage encore), il garde le texte et le bouton : jamais vide.
+/// Bloc « Prière » de l'accueil, sous « Reprendre l'écoute », en deux temps :
+/// 1. la carte « Prière » : accroche (ou suivi de la demande en cours), intercesseurs, un seul
+///    bouton « Demander la prière » et le lien vers le mur ; jamais vide ;
+/// 2. la rangée « Prières exaucées », comme les autres rangées de l'accueil : témoignages publics,
+///    puis une carte « Témoignez » réservée au fidèle qui a une demande dont témoigner. Rien à
+///    montrer (aucun témoignage, rien dont témoigner) : la rangée n'apparaît pas.
 class HomePrayerSection extends ConsumerWidget {
   const HomePrayerSection({super.key});
 
@@ -44,149 +47,201 @@ class HomePrayerSection extends ConsumerWidget {
     final h = ref.watch(prayerHighlightsProvider).value ?? const PrayerHighlights();
     // Demandes ouvertes du fidèle connecté (la plus récente en tête) : carte de suivi
     final open = ref.watch(myPrayersProvider.select((s) => s.items.where((r) => r.status.isOpen).toList()));
-    final cardWidth = (MediaQuery.sizeOf(context).width - 110).clamp(240.0, 300.0);
+    // « Témoignez » : seulement pour un fidèle connecté qui a une demande dont il peut témoigner
+    // (ouverte, ou exaucée sans témoignage). Invité ou aucune demande : pas d'invitation.
+    final canTestify = ref.watch(myPrayersProvider.select((s) => s.hasMore || s.items.any(canTestifyAbout)));
+    final width = MediaQuery.sizeOf(context).width;
+    final cardWidth = (width - 56).clamp(240.0, 320.0);
 
     Future<void> testify() async {
       if (await startTestimony(context, ref)) ref.invalidate(prayerHighlightsProvider);
     }
 
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
-      child: Container(
-        key: const ValueKey('home-prayer'),
-        padding: const EdgeInsets.symmetric(vertical: 20),
-        decoration: ShapeDecoration(color: c.accentSoft, shape: AppRadius.shape(AppRadius.xl)),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Padding(
-              padding: EdgeInsets.symmetric(horizontal: open.isNotEmpty ? 12 : 18),
-              child: open.isNotEmpty
-                  ? _FollowUp(request: open.first, others: open.length - 1)
-                  : Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        _Kicker(label: l10n.prayerHomeKicker),
-                        const SizedBox(height: 10),
-                        Semantics(
-                          header: true,
-                          child: Text(
-                            l10n.prayerHomeTitle,
-                            style: AppText.title2.copyWith(fontWeight: FontWeight.w800, letterSpacing: -0.3),
-                          ),
-                        ),
-                        const SizedBox(height: 6),
-                        Text(l10n.prayerHomeLead, style: AppText.subheadline.tint(c.secondaryLabel).copyWith(height: 1.45)),
-                        if (h.intercessorsTotal > 0) ...[
-                          const SizedBox(height: 14),
-                          _Intercessors(faces: h.faces, total: h.intercessorsTotal),
-                        ],
-                        const SizedBox(height: 16),
-                        PrimaryButton(
-                          key: const ValueKey('home-prayer-ask'),
-                          label: l10n.prayerHomeEntryAction,
-                          icon: CupertinoIcons.hand_raised_fill,
-                          height: 50,
-                          onPressed: () => openPrayerForm(context),
-                        ),
-                      ],
-                    ),
-            ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(18, 20, 18, 12),
-              child: Container(height: 1, color: c.separator),
-            ),
-            // Prières exaucées : titre, témoignages, puis « Votre prière a été exaucée ? Témoignez »
-            Padding(
-              padding: const EdgeInsets.only(left: 18, right: 8),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.center,
-                children: [
-                  Expanded(
-                    child: Semantics(
-                      header: true,
-                      child: Text(l10n.prayerHomeAnswered, style: AppText.headline.copyWith(fontWeight: FontWeight.w700)),
+    final testimonies = h.testimonies;
+    final showAnswered = testimonies.isNotEmpty || canTestify;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
+          child: Container(
+            key: const ValueKey('home-prayer'),
+            padding: EdgeInsets.fromLTRB(open.isNotEmpty ? 12 : 18, open.isNotEmpty ? 12 : 20, open.isNotEmpty ? 12 : 18, 8),
+            decoration: ShapeDecoration(color: c.accentSoft, shape: AppRadius.shape(AppRadius.xl)),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                if (open.isNotEmpty)
+                  _FollowUp(request: open.first, others: open.length - 1)
+                else ...[
+                  _Kicker(label: l10n.prayerHomeKicker),
+                  const SizedBox(height: 10),
+                  Semantics(
+                    header: true,
+                    child: Text(
+                      l10n.prayerHomeTitle,
+                      style: AppText.title2.copyWith(fontWeight: FontWeight.w800, letterSpacing: -0.3),
                     ),
                   ),
-                  if (h.testimonies.isNotEmpty)
-                    CupertinoButton(
-                      key: const ValueKey('home-prayer-see-all'),
-                      padding: const EdgeInsets.symmetric(horizontal: 10),
-                      minimumSize: const Size(44, 44),
-                      onPressed: () => context.push('/prayer-testimonies'),
-                      child: Text(
-                        l10n.seeAllButton,
-                        style: AppText.subheadline.copyWith(fontWeight: FontWeight.w600, color: c.accentText),
-                      ),
-                    ),
+                  const SizedBox(height: 6),
+                  Text(l10n.prayerHomeLead, style: AppText.subheadline.tint(c.secondaryLabel).copyWith(height: 1.45)),
+                  if (h.intercessorsTotal > 0) ...[
+                    const SizedBox(height: 14),
+                    _Intercessors(faces: h.faces, total: h.intercessorsTotal),
+                  ],
+                  const SizedBox(height: 16),
+                  PrimaryButton(
+                    key: const ValueKey('home-prayer-ask'),
+                    label: l10n.prayerHomeEntryAction,
+                    icon: CupertinoIcons.hand_raised_fill,
+                    height: 50,
+                    onPressed: () => openPrayerForm(context),
+                  ),
                 ],
-              ),
-            ),
-            const SizedBox(height: 2),
-            if (h.testimonies.isEmpty)
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 18),
-                child: Text(
-                  l10n.prayerHomeAnsweredEmpty,
-                  key: const ValueKey('home-prayer-answered-empty'),
-                  style: AppText.subheadline.tint(c.secondaryLabel).copyWith(height: 1.45),
+                const SizedBox(height: 6),
+                Padding(
+                  padding: EdgeInsets.symmetric(horizontal: open.isNotEmpty ? 6 : 0),
+                  child: _WallLink(onTap: () => context.push('/prayer-wall')),
                 ),
-              )
-            else ...[
-              const SizedBox(height: 4),
-              SingleChildScrollView(
-                key: const ValueKey('home-prayer-testimonies'),
-                scrollDirection: Axis.horizontal,
-                padding: const EdgeInsets.symmetric(horizontal: 18),
-                child: IntrinsicHeight(
+              ],
+            ),
+          ),
+        ),
+        if (showAnswered)
+          Padding(
+            key: const ValueKey('home-prayer-answered'),
+            padding: const EdgeInsets.only(bottom: 24),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                // En-tête comme les autres rangées : titre, « Voir tout » s'il y a des témoignages
+                Padding(
+                  padding: const EdgeInsets.only(left: 16, right: 6),
                   child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      for (final (i, t) in h.testimonies.indexed) ...[
-                        if (i > 0) const SizedBox(width: 12),
-                        SizedBox(
-                          width: cardWidth,
-                          child: AnsweredTestimonyCard(testimony: t, fill: true),
+                      Expanded(
+                        child: Semantics(
+                          header: true,
+                          child: Text(
+                            l10n.prayerHomeAnswered,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: AppText.headline.copyWith(fontWeight: FontWeight.w700, color: c.label),
+                          ),
                         ),
-                      ],
+                      ),
+                      if (testimonies.isNotEmpty)
+                        CupertinoButton(
+                          key: const ValueKey('home-prayer-see-all'),
+                          padding: const EdgeInsets.symmetric(horizontal: 10),
+                          minimumSize: const Size(44, 44),
+                          onPressed: () => context.push('/prayer-testimonies'),
+                          child: Text(
+                            l10n.seeAllButton,
+                            style: AppText.subheadline.copyWith(fontWeight: FontWeight.w600, color: c.accentText),
+                          ),
+                        ),
                     ],
                   ),
                 ),
-              ),
-            ],
-            const SizedBox(height: 14),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 18),
-              child: CupertinoButton(
-                key: const ValueKey('home-prayer-testify'),
-                padding: EdgeInsets.zero,
-                minimumSize: const Size(0, 48),
-                onPressed: testify,
-                child: Container(
-                  constraints: const BoxConstraints(minHeight: 48),
-                  width: double.infinity,
-                  alignment: Alignment.center,
-                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-                  decoration: ShapeDecoration(
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(14),
-                      side: BorderSide(color: c.accent, width: 1.5),
+                const SizedBox(height: 4),
+                if (testimonies.isEmpty)
+                  // Pas encore de témoignage publié : l'invitation seule, sur toute la largeur
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                    child: _TestifyCard(onTap: testify, wide: true),
+                  )
+                else
+                  SingleChildScrollView(
+                    key: const ValueKey('home-prayer-testimonies'),
+                    scrollDirection: Axis.horizontal,
+                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                    // Cartes de même hauteur (la plus haute fixe la rangée)
+                    child: IntrinsicHeight(
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          for (final (i, t) in testimonies.indexed) ...[
+                            if (i > 0) const SizedBox(width: 12),
+                            SizedBox(width: cardWidth, child: AnsweredTestimonyCard(testimony: t, fill: true)),
+                          ],
+                          if (canTestify) ...[
+                            const SizedBox(width: 12),
+                            SizedBox(width: (cardWidth * 0.72).clamp(200.0, 240.0), child: _TestifyCard(onTap: testify)),
+                          ],
+                        ],
+                      ),
                     ),
                   ),
-                  child: Text(
-                    l10n.prayerTestifyHomeAction,
-                    textAlign: TextAlign.center,
-                    style: AppText.subheadline.copyWith(fontWeight: FontWeight.w700, color: c.accentText),
-                  ),
+              ],
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+/// Invitation à témoigner, en fin de rangée « Prières exaucées » (ou seule, sur toute la largeur,
+/// tant qu'aucun témoignage n'est publié) : même cadre que les cartes témoignage, ton d'accent.
+class _TestifyCard extends StatelessWidget {
+  const _TestifyCard({required this.onTap, this.wide = false});
+  final VoidCallback onTap;
+  final bool wide;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    final l10n = context.l10n;
+    final icon = Container(
+      width: 36,
+      height: 36,
+      decoration: BoxDecoration(color: c.accentSoft, shape: BoxShape.circle),
+      child: Icon(CupertinoIcons.checkmark_seal_fill, size: 19, color: c.accentText),
+    );
+    final texts = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text(l10n.prayerHomeTestifyTitle, style: AppText.subheadlineEmphasized.copyWith(fontWeight: FontWeight.w700, height: 1.3)),
+        const SizedBox(height: 4),
+        Text(l10n.prayerHomeTestifyText, style: AppText.footnote.tint(c.secondaryLabel).copyWith(height: 1.4)),
+      ],
+    );
+    final action = Text(
+      l10n.prayerHomeTestifyAction,
+      style: AppText.subheadlineEmphasized.copyWith(fontWeight: FontWeight.w600, color: c.accentText),
+    );
+    return Semantics(
+      button: true,
+      label: '${l10n.prayerHomeTestifyTitle}. ${l10n.prayerHomeTestifyText}',
+      excludeSemantics: true,
+      child: Pressable(
+        scale: 0.98,
+        onTap: () {
+          Haptics.selection();
+          onTap();
+        },
+        child: Container(
+          key: const ValueKey('home-prayer-testify'),
+          padding: const EdgeInsets.all(14),
+          decoration: ShapeDecoration(
+            color: c.secondaryBackground,
+            shape: AppRadius.shape(AppRadius.lg, side: BorderSide(color: c.separator, width: 0.5)),
+          ),
+          child: wide
+              ? Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    icon,
+                    const SizedBox(width: 12),
+                    Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [texts, const SizedBox(height: 8), action])),
+                  ],
+                )
+              : Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [icon, const SizedBox(height: 10), texts, const Spacer(), const SizedBox(height: 10), action],
                 ),
-              ),
-            ),
-            const SizedBox(height: 4),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 18),
-              child: _WallLink(onTap: () => context.push('/prayer-wall')),
-            ),
-          ],
         ),
       ),
     );
@@ -478,13 +533,14 @@ class _Faces extends StatelessWidget {
   }
 }
 
-/// Témoignage d'exaucement public : badge, texte entre guillemets (4 lignes au plus sur l'accueil),
-/// auteur, ville et intercesseurs. Utilisé dans la rangée de l'accueil et dans « Voir tout ».
+/// Témoignage d'exaucement public, au style des témoignages de l'accueil : badge « Prière
+/// exaucée », texte entre guillemets (5 lignes au plus sur l'accueil), puis l'auteur (avatar,
+/// nom) avec la ville et le nombre d'intercesseurs. Rangée de l'accueil et « Voir tout ».
 class AnsweredTestimonyCard extends StatelessWidget {
-  const AnsweredTestimonyCard({super.key, required this.testimony, this.fill = false, this.maxLines = 4, this.surface});
+  const AnsweredTestimonyCard({super.key, required this.testimony, this.fill = false, this.maxLines = 5, this.surface});
   final HighlightTestimony testimony;
 
-  /// Fond de la carte : blanc sur le bloc bleu de l'accueil (défaut), gris clair sur une page.
+  /// Fond de la carte (par défaut celui des cartes de l'accueil).
   final Color? surface;
 
   /// Rangée de l'accueil (cartes de même hauteur) : l'auteur est poussé en bas de la carte.
@@ -500,11 +556,11 @@ class AnsweredTestimonyCard extends StatelessWidget {
     final t = testimony;
     final dark = c.isDark;
     final meta = [
-      t.displayName,
       ?t.city,
       if (t.intercessorsCount > 0) l10n.prayerHomeCarriedBy(t.intercessorsCount),
     ].where((s) => s.isNotEmpty).join(' · ');
     final media = t.format.isMedia;
+    final fg = dark ? _answeredFgDark : _answeredFgLight;
     return Semantics(
       container: true,
       // Voix ou vidéo : le lecteur garde sa propre description (lecture, durée)
@@ -513,7 +569,10 @@ class AnsweredTestimonyCard extends StatelessWidget {
       child: Container(
         key: ValueKey('home-prayer-testimony-${t.id}'),
         padding: const EdgeInsets.all(14),
-        decoration: ShapeDecoration(color: surface ?? c.background, shape: AppRadius.shape(AppRadius.lg)),
+        decoration: ShapeDecoration(
+          color: surface ?? c.secondaryBackground,
+          shape: AppRadius.shape(AppRadius.lg, side: BorderSide(color: c.separator, width: 0.5)),
+        ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -523,14 +582,14 @@ class AnsweredTestimonyCard extends StatelessWidget {
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Icon(CupertinoIcons.checkmark_alt, size: 13, color: dark ? _answeredFgDark : _answeredFgLight),
+                  Icon(CupertinoIcons.checkmark_alt, size: 13, color: fg),
                   const SizedBox(width: 4),
                   Flexible(
                     child: Text(
                       l10n.prayerHomeAnsweredBadge,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
-                      style: AppText.caption1.copyWith(fontWeight: FontWeight.w700, color: dark ? _answeredFgDark : _answeredFgLight),
+                      style: AppText.caption1.copyWith(fontWeight: FontWeight.w700, color: fg),
                     ),
                   ),
                 ],
@@ -544,13 +603,27 @@ class AnsweredTestimonyCard extends StatelessWidget {
                 l10n.prayerHomeQuote(t.text.trim()),
                 maxLines: maxLines,
                 overflow: maxLines == null ? null : TextOverflow.ellipsis,
-                style: AppText.subheadline.copyWith(height: 1.45),
+                style: AppText.callout.copyWith(fontWeight: FontWeight.w600, height: 1.35, letterSpacing: -0.2),
               ),
             if (fill) const Spacer(),
-            if (meta.isNotEmpty) ...[
-              const SizedBox(height: 10),
-              Text(meta, maxLines: 2, overflow: TextOverflow.ellipsis, style: AppText.footnote.tint(c.secondaryLabel)),
-            ],
+            const SizedBox(height: 12),
+            Row(
+              children: [
+                Avatar(seed: t.id, name: t.displayName, size: 30),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(t.displayName, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.footnoteEmphasized.tint(c.label)),
+                      if (meta.isNotEmpty)
+                        Text(meta, maxLines: 2, overflow: TextOverflow.ellipsis, style: AppText.footnote.tint(c.secondaryLabel)),
+                    ],
+                  ),
+                ),
+              ],
+            ),
           ],
         ),
       ),
@@ -558,7 +631,7 @@ class AnsweredTestimonyCard extends StatelessWidget {
   }
 }
 
-/// Lien vers le mur de prière, en bas du bloc.
+/// Lien vers le mur de prière, en bas de la carte « Prière ».
 class _WallLink extends StatelessWidget {
   const _WallLink({required this.onTap});
   final VoidCallback onTap;

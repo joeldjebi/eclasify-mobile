@@ -1055,8 +1055,10 @@ void main() {
       expect(find.text('12 intercesseurs prient pour les fidèles'), findsOneWidget);
       expect(find.text('Prières exaucées'), findsOneWidget);
       expect(find.byKey(const ValueKey('home-prayer-testimony-t1')), findsOneWidget);
-      expect(find.text('Un fidèle · portée par 3 intercesseurs'), findsOneWidget);
-      expect(find.text('Marie · Bouaké · portée par 1 intercesseur', skipOffstage: false), findsOneWidget);
+      // Auteur sur sa ligne (avec avatar), ville et intercesseurs dessous
+      expect(find.descendant(of: find.byKey(const ValueKey('home-prayer-testimony-t1')), matching: find.text('Un fidèle')), findsOneWidget);
+      expect(find.text('portée par 3 intercesseurs'), findsOneWidget);
+      expect(find.text('Bouaké · portée par 1 intercesseur', skipOffstage: false), findsOneWidget);
       // Texte entre guillemets, comme dans la maquette
       expect(find.text('« Ma mère est sortie de l’hôpital. Dieu est fidèle. »', skipOffstage: false), findsOneWidget);
       expect(find.bySemanticsLabel(RegExp('^Prière exaucée. Témoignage de Un fidèle')), findsOneWidget);
@@ -1077,7 +1079,8 @@ void main() {
       await _settle(tester);
       expect(find.byType(AnsweredTestimoniesScreen), findsOneWidget);
       expect(find.text('« Témoignage numéro 0 : Dieu a répondu à notre prière. »'), findsOneWidget);
-      expect(find.text('Fidèle 0 · Abidjan'), findsOneWidget);
+      expect(find.text('Fidèle 0'), findsOneWidget);
+      expect(find.descendant(of: find.byKey(const ValueKey('home-prayer-testimony-a0')), matching: find.text('Abidjan')), findsOneWidget);
       expect(find.text('Fidèle 1'), findsOneWidget);
       expect(inter.answeredPages, [1]);
       await tester.scrollUntilVisible(find.byKey(const ValueKey('home-prayer-testimony-a24')), 400, scrollable: find.byType(Scrollable).last);
@@ -1105,14 +1108,14 @@ void main() {
       await _done(tester);
     });
 
-    testWidgets('sans intercesseur ni témoignage : texte, bouton et invitation à témoigner, jamais vide', (tester) async {
+    testWidgets('sans intercesseur ni témoignage : texte et bouton, jamais vide ; sans demande, pas de « Témoignez »', (tester) async {
       await _pump(tester, location: '/home-block');
       expect(find.text('Vous n’êtes pas seul.'), findsOneWidget);
       expect(find.byKey(const ValueKey('home-prayer-ask')), findsOneWidget);
       expect(find.byKey(const ValueKey('home-prayer-intercessors')), findsNothing);
-      expect(find.text('Prières exaucées'), findsOneWidget);
-      expect(find.byKey(const ValueKey('home-prayer-answered-empty')), findsOneWidget);
-      expect(find.byKey(const ValueKey('home-prayer-testify')), findsOneWidget);
+      // Ni témoignage ni demande dont témoigner : pas de rangée « Prières exaucées »
+      expect(find.byKey(const ValueKey('home-prayer-answered')), findsNothing);
+      expect(find.byKey(const ValueKey('home-prayer-testify')), findsNothing);
       expect(find.byKey(const ValueKey('home-prayer-wall')), findsOneWidget);
       await _done(tester);
     });
@@ -1204,14 +1207,30 @@ void main() {
       await _done(tester);
     });
 
-    testWidgets('témoigner sans sujet possible : explication et « Demander la prière »', (tester) async {
+    testWidgets('« Témoignez » caché sans demande, ou si aucune ne peut recevoir de témoignage', (tester) async {
+      // Aucune demande soumise
       await _pump(tester, location: '/home-block', prayer: FakePrayerRepository(churchList: _churches));
-      await _tap(tester, find.byKey(const ValueKey('home-prayer-testify')));
       await _settle(tester);
-      expect(find.byKey(const ValueKey('testify-empty')), findsOneWidget);
-      await _tap(tester, find.byKey(const ValueKey('testify-ask')));
+      expect(find.byKey(const ValueKey('home-prayer-ask')), findsOneWidget);
+      expect(find.byKey(const ValueKey('home-prayer-testify')), findsNothing);
+      await _done(tester);
+      // Seulement une demande close : rien dont témoigner
+      await _pump(
+        tester,
+        location: '/home-block',
+        prayer: FakePrayerRepository(churchList: _churches, mine: [PrayerRequest(id: 'c1', church: _churches.first, text: 'Merci.', status: PrayerStatus.closed)]),
+      );
       await _settle(tester);
-      expect(find.byKey(const ValueKey('prayer-text')), findsOneWidget);
+      expect(find.byKey(const ValueKey('home-prayer-testify')), findsNothing);
+      await _done(tester);
+      // Une demande exaucée sans témoignage : la rangée « Prières exaucées » propose de témoigner
+      await _pump(
+        tester,
+        location: '/home-block',
+        prayer: FakePrayerRepository(churchList: _churches, mine: [PrayerRequest(id: 'a1', church: _churches.first, text: 'Merci.', status: PrayerStatus.answered)]),
+      );
+      await _settle(tester);
+      expect(find.byKey(const ValueKey('home-prayer-testify')), findsOneWidget);
       await _done(tester);
     });
 

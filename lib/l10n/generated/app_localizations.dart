@@ -6086,6 +6086,24 @@ abstract class AppLocalizations {
   /// **'Les premiers témoignages des fidèles apparaîtront ici.'**
   String get prayerHomeAnsweredEmpty;
 
+  /// No description provided for @prayerHomeTestifyTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre prière a été exaucée ?'**
+  String get prayerHomeTestifyTitle;
+
+  /// No description provided for @prayerHomeTestifyText.
+  ///
+  /// In fr, this message translates to:
+  /// **'Racontez ce que Dieu a fait : votre témoignage encouragera d’autres fidèles.'**
+  String get prayerHomeTestifyText;
+
+  /// No description provided for @prayerHomeTestifyAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Témoigner'**
+  String get prayerHomeTestifyAction;
+
   /// No description provided for @prayerHomeQuote.
   ///
   /// In fr, this message translates to:

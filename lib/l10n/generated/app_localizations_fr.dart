@@ -3783,6 +3783,16 @@ class AppLocalizationsFr extends AppLocalizations {
       'Les premiers témoignages des fidèles apparaîtront ici.';
 
   @override
+  String get prayerHomeTestifyTitle => 'Votre prière a été exaucée ?';
+
+  @override
+  String get prayerHomeTestifyText =>
+      'Racontez ce que Dieu a fait : votre témoignage encouragera d’autres fidèles.';
+
+  @override
+  String get prayerHomeTestifyAction => 'Témoigner';
+
+  @override
   String prayerHomeQuote(String text) {
     return '« $text »';
   }
