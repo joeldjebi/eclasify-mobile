@@ -66,6 +66,7 @@ class CatalogRepository {
       {String? organizationId,
       String? seriesId,
       String? preacherId,
+      String? servantId,
       String? theme,
       String? search,
       String? seed,
@@ -77,6 +78,7 @@ class CatalogRepository {
       'organizationId': organizationId,
       'seriesId': seriesId,
       'preacherId': preacherId,
+      'servantId': servantId,
       'theme': theme,
       'search': search,
       'seed': seed,
@@ -88,6 +90,9 @@ class CatalogRepository {
       total: data['total'] as int,
     );
   }
+
+  /// Signale un message (motif de 3 à 500 caractères) : 409 s'il est déjà signalé par cette personne.
+  Future<void> reportTeaching(String id, String reason) => api.post<dynamic>('/catalog/teachings/$id/report', {'reason': reason.trim()});
 
   /// Détail avec lien d'écoute (streamUrl).
   Future<Teaching> teaching(String id) async =>

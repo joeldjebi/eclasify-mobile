@@ -16,6 +16,7 @@ import '../../ui/tokens.dart';
 import '../../ui/widgets.dart';
 import '../../core/api/impact.dart';
 import '../common/teaching_actions.dart';
+import '../servants/servant_widgets.dart' show reportServantTeaching;
 import 'audio_language_ui.dart';
 import '../../core/player/audio_language.dart';
 import '../impact/impact_widgets.dart';
@@ -868,13 +869,26 @@ Future<void> showPlayerOptions(
               value: downloaded ? context.l10n.playbackOffline : null,
               onPressed: () => then(() => downloaded ? _removeDownload(context, ref, t) : downloadTeaching(context, ref, t)),
             ),
-          OptionAction(
-            icon: CupertinoIcons.building_2_fill,
-            label: context.l10n.playbackViewMinistry,
-            // Colonne de valeur étroite : le sigle s'il existe
-            value: (t.org.acronym ?? '').isNotEmpty ? t.org.acronym : t.org.name,
-            onPressed: () => then(onOpenOrg),
-          ),
+          if (t.servant != null) ...[
+            OptionAction(
+              icon: CupertinoIcons.person_crop_circle,
+              label: context.l10n.playbackViewServant,
+              value: t.servant!.displayName,
+              onPressed: () => then(onOpenOrg),
+            ),
+            OptionAction(
+              icon: CupertinoIcons.flag,
+              label: context.l10n.servantReportTeaching,
+              onPressed: () => then(() => reportServantTeaching(context, ref, t)),
+            ),
+          ] else
+            OptionAction(
+              icon: CupertinoIcons.building_2_fill,
+              label: context.l10n.playbackViewMinistry,
+              // Colonne de valeur étroite : le sigle s'il existe
+              value: (t.org.acronym ?? '').isNotEmpty ? t.org.acronym : t.org.name,
+              onPressed: () => then(onOpenOrg),
+            ),
           if (t.series != null)
             OptionAction(
               icon: CupertinoIcons.square_stack,

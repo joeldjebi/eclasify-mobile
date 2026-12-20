@@ -42,6 +42,7 @@ class LibraryScreen extends ConsumerWidget {
     final follows = ref.watch(followsProvider);
     final preachers = ref.watch(followedPreachersProvider);
     final series = ref.watch(followedSeriesProvider);
+    final servants = ref.watch(followedServantsProvider);
     final totalBytes = downloads.values.fold<int>(0, (a, d) => a + d.sizeBytes);
 
     final List<Widget> body = switch (tab) {
@@ -78,9 +79,23 @@ class LibraryScreen extends ConsumerWidget {
                 ),
               ),
             ],
-      'subscriptions' => (follows.isEmpty && preachers.isEmpty && series.isEmpty)
+      'subscriptions' => (follows.isEmpty && preachers.isEmpty && series.isEmpty && servants.isEmpty)
           ? [EmptyState(icon: CupertinoIcons.person_2, title: l10n.libraryNoSubscriptions, message: l10n.libraryNoSubscriptionsMessage)]
           : [
+              if (servants.isNotEmpty)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 20),
+                  child: InsetGroup(key: const ValueKey('library-servants'), header: l10n.libraryServants, dividerIndent: 68, children: [
+                    for (final sv in servants)
+                      InsetRow(
+                        key: ValueKey('library-servant-${sv.id}'),
+                        leading: Avatar(seed: sv.id, name: sv.displayName, imageUrl: sv.photoUrl, size: 40),
+                        title: sv.displayName,
+                        subtitle: sv.typeName,
+                        onTap: () => context.openServant(sv.pageKey),
+                      ),
+                  ]),
+                ),
               if (preachers.isNotEmpty)
                 Padding(
                   padding: const EdgeInsets.only(bottom: 20),

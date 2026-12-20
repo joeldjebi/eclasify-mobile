@@ -18,6 +18,7 @@ import '../../router.dart';
 import '../../ui/haptics.dart';
 import '../../ui/widgets.dart';
 import 'sheets.dart';
+import '../servants/servant_widgets.dart' show reportServantTeaching;
 
 // Actions communes sur une prédication : lire, aimer, partager, télécharger, voir le pasteur ou
 // l'église. Utilisées par les cartes (menu contextuel), les lignes (« … ») et les lecteurs.
@@ -196,6 +197,12 @@ Future<void> downloadTeaching(BuildContext context, WidgetRef ref, Teaching t) a
   }
 }
 
+/// Entrées « auteur » du menu : page du serviteur et signalement pour un message de serviteur,
+/// pasteur et église sinon (une chaîne de serviteur n'est pas une église).
+List<(String, String)> _ownerEntries(BuildContext context, Teaching t) => t.servant != null
+    ? [('servant', context.l10n.teachingViewServant(t.servant!.displayName)), ('report', context.l10n.servantReportTeaching)]
+    : [('preacher', context.l10n.teachingViewPastor), ('org', context.l10n.teachingViewChurch)];
+
 /// Feuille d'actions d'une prédication (bouton « … » d'une ligne, appui long).
 Future<void> showTeachingActions(BuildContext context, WidgetRef ref, Teaching t) async {
   Haptics.medium();
@@ -205,15 +212,14 @@ Future<void> showTeachingActions(BuildContext context, WidgetRef ref, Teaching t
     useRootNavigator: true,
     builder: (sheet) => CupertinoActionSheet(
       title: Text(t.title, maxLines: 2, overflow: TextOverflow.ellipsis),
-      message: Text('${t.preacher.fullName} · ${t.org.shortName}'),
+      message: Text(t.servant != null ? t.servant!.displayName : '${t.preacher.fullName} · ${t.org.shortName}'),
       actions: [
         for (final (key, label) in [
           ('play', context.l10n.teachingPlay),
           ('like', liked ? context.l10n.teachingUnlike : context.l10n.teachingLike),
           ('share', context.l10n.commonShare),
           ('download', context.l10n.teachingDownload),
-          ('preacher', context.l10n.teachingViewPastor),
-          ('org', context.l10n.teachingViewChurch),
+          ..._ownerEntries(context, t),
         ])
           CupertinoActionSheetAction(onPressed: () => Navigator.pop(sheet, key), child: Text(label)),
       ],
@@ -239,6 +245,10 @@ Future<void> runTeachingAction(BuildContext context, WidgetRef ref, Teaching t, 
       await shareTeaching(context, ref, t);
     case 'download':
       await downloadTeaching(context, ref, t);
+    case 'servant':
+      if (t.servant != null) context.openServant(t.servant!.pageKey);
+    case 'report':
+      await reportServantTeaching(context, ref, t);
     case 'preacher':
       if (t.preacher.id.isNotEmpty) context.openPreacher(t.preacher.id);
     case 'org':
@@ -273,8 +283,13 @@ class TeachingContextMenu extends ConsumerWidget {
         item('like', liked ? context.l10n.teachingUnlike : context.l10n.teachingLike, liked ? CupertinoIcons.heart_slash : CupertinoIcons.heart),
         item('share', context.l10n.commonShare, CupertinoIcons.square_arrow_up),
         item('download', context.l10n.teachingDownload, CupertinoIcons.arrow_down_circle),
-        item('preacher', context.l10n.teachingViewPastor, CupertinoIcons.person_crop_circle),
-        item('org', context.l10n.teachingViewChurch, CupertinoIcons.building_2_fill),
+        if (t.servant != null) ...[
+          item('servant', context.l10n.teachingViewServant(t.servant!.displayName), CupertinoIcons.person_crop_circle),
+          item('report', context.l10n.servantReportTeaching, CupertinoIcons.flag),
+        ] else ...[
+          item('preacher', context.l10n.teachingViewPastor, CupertinoIcons.person_crop_circle),
+          item('org', context.l10n.teachingViewChurch, CupertinoIcons.building_2_fill),
+        ],
       ],
       builder: (context, animation) => child,
     );

@@ -2603,7 +2603,7 @@ abstract class AppLocalizations {
   /// No description provided for @seeAllFollowed.
   ///
   /// In fr, this message translates to:
-  /// **'Nouveautés de vos églises'**
+  /// **'Nouveautés de vos abonnements'**
   String get seeAllFollowed;
 
   /// No description provided for @seeAllSeries.
@@ -2639,7 +2639,7 @@ abstract class AppLocalizations {
   /// No description provided for @seeAllEmptyFollowed.
   ///
   /// In fr, this message translates to:
-  /// **'Suivez des églises pour voir leurs nouveaux messages'**
+  /// **'Suivez des églises ou des serviteurs pour voir leurs nouveaux messages'**
   String get seeAllEmptyFollowed;
 
   /// No description provided for @seeAllEmptyShort.
@@ -3197,7 +3197,7 @@ abstract class AppLocalizations {
   /// No description provided for @homeNewsFollowed.
   ///
   /// In fr, this message translates to:
-  /// **'Nouveautés de vos églises'**
+  /// **'Nouveautés de vos abonnements'**
   String get homeNewsFollowed;
 
   /// No description provided for @homeNews.
@@ -9931,18 +9931,6 @@ abstract class AppLocalizations {
   /// **'Modifier mon profil'**
   String get servantEditProfile;
 
-  /// No description provided for @servantSoonTitle.
-  ///
-  /// In fr, this message translates to:
-  /// **'Bientôt'**
-  String get servantSoonTitle;
-
-  /// No description provided for @servantSoonBody.
-  ///
-  /// In fr, this message translates to:
-  /// **'Vos messages, vos lives, vos statistiques.'**
-  String get servantSoonBody;
-
   /// No description provided for @servantSuspendedTitle.
   ///
   /// In fr, this message translates to:
@@ -10110,6 +10098,648 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Type de pièce'**
   String get idTypeTitle;
+
+  /// No description provided for @servantSectionTitleSingle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Serviteur de Dieu'**
+  String get servantSectionTitleSingle;
+
+  /// No description provided for @servantReportTeachingReason.
+  ///
+  /// In fr, this message translates to:
+  /// **'signaler ce message'**
+  String get servantReportTeachingReason;
+
+  /// No description provided for @servantReportTeachingAlready.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous avez déjà signalé ce message.'**
+  String get servantReportTeachingAlready;
+
+  /// No description provided for @teachingViewServant.
+  ///
+  /// In fr, this message translates to:
+  /// **'Voir la page de {name}'**
+  String teachingViewServant(String name);
+
+  /// No description provided for @servantReportTeaching.
+  ///
+  /// In fr, this message translates to:
+  /// **'Signaler ce message'**
+  String get servantReportTeaching;
+
+  /// No description provided for @playbackViewServant.
+  ///
+  /// In fr, this message translates to:
+  /// **'Voir la page du serviteur'**
+  String get playbackViewServant;
+
+  /// No description provided for @libraryServants.
+  ///
+  /// In fr, this message translates to:
+  /// **'Serviteurs de Dieu'**
+  String get libraryServants;
+
+  /// No description provided for @servantSeriesHeader.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ses séries'**
+  String get servantSeriesHeader;
+
+  /// No description provided for @servantPodcastsHeader.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ses podcasts'**
+  String get servantPodcastsHeader;
+
+  /// No description provided for @servantMessagesHeader.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ses messages'**
+  String get servantMessagesHeader;
+
+  /// No description provided for @servantNoMessages.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun message pour le moment.'**
+  String get servantNoMessages;
+
+  /// No description provided for @servantEpisodeCount.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =0{Aucun message} =1{1 message} other{{count} messages}}'**
+  String servantEpisodeCount(int count);
+
+  /// No description provided for @servantStatFollowers.
+  ///
+  /// In fr, this message translates to:
+  /// **'Abonnés'**
+  String get servantStatFollowers;
+
+  /// No description provided for @servantStatListens.
+  ///
+  /// In fr, this message translates to:
+  /// **'Écoutes'**
+  String get servantStatListens;
+
+  /// No description provided for @servantStatMessages.
+  ///
+  /// In fr, this message translates to:
+  /// **'Messages'**
+  String get servantStatMessages;
+
+  /// No description provided for @servantStatSeries.
+  ///
+  /// In fr, this message translates to:
+  /// **'Séries'**
+  String get servantStatSeries;
+
+  /// No description provided for @servantStatPodcasts.
+  ///
+  /// In fr, this message translates to:
+  /// **'Podcasts'**
+  String get servantStatPodcasts;
+
+  /// No description provided for @servantReadOnlyDefault.
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre espace est en lecture seule : vous ne pouvez pas publier pour le moment.'**
+  String get servantReadOnlyDefault;
+
+  /// No description provided for @servantPublishMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Publier un message'**
+  String get servantPublishMessage;
+
+  /// No description provided for @servantTabMessages.
+  ///
+  /// In fr, this message translates to:
+  /// **'Messages'**
+  String get servantTabMessages;
+
+  /// No description provided for @servantTabSeries.
+  ///
+  /// In fr, this message translates to:
+  /// **'Séries'**
+  String get servantTabSeries;
+
+  /// No description provided for @servantTabPodcasts.
+  ///
+  /// In fr, this message translates to:
+  /// **'Podcasts'**
+  String get servantTabPodcasts;
+
+  /// No description provided for @servantNoMessagesTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun message pour le moment'**
+  String get servantNoMessagesTitle;
+
+  /// No description provided for @servantNoMessagesBody.
+  ///
+  /// In fr, this message translates to:
+  /// **'Publiez votre premier enseignement : un audio ou une vidéo.'**
+  String get servantNoMessagesBody;
+
+  /// No description provided for @servantNoSeries.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucune série'**
+  String get servantNoSeries;
+
+  /// No description provided for @servantNoPodcasts.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun podcast'**
+  String get servantNoPodcasts;
+
+  /// No description provided for @servantSeriesHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rangez vos messages dans une série ou un podcast au moment de publier, ou créez-les ici.'**
+  String get servantSeriesHint;
+
+  /// No description provided for @servantNewSeries.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nouvelle série'**
+  String get servantNewSeries;
+
+  /// No description provided for @servantNewPodcast.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nouveau podcast'**
+  String get servantNewPodcast;
+
+  /// No description provided for @servantCreate.
+  ///
+  /// In fr, this message translates to:
+  /// **'Créer'**
+  String get servantCreate;
+
+  /// No description provided for @servantSeriesCreated.
+  ///
+  /// In fr, this message translates to:
+  /// **'Créé.'**
+  String get servantSeriesCreated;
+
+  /// No description provided for @servantSeriesRenamed.
+  ///
+  /// In fr, this message translates to:
+  /// **'Titre modifié.'**
+  String get servantSeriesRenamed;
+
+  /// No description provided for @servantSeriesDeleted.
+  ///
+  /// In fr, this message translates to:
+  /// **'Supprimé.'**
+  String get servantSeriesDeleted;
+
+  /// No description provided for @servantSeriesTitleHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Titre'**
+  String get servantSeriesTitleHint;
+
+  /// No description provided for @servantErrSeriesTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Donnez un titre d’au moins 2 caractères.'**
+  String get servantErrSeriesTitle;
+
+  /// No description provided for @servantActionEdit.
+  ///
+  /// In fr, this message translates to:
+  /// **'Modifier'**
+  String get servantActionEdit;
+
+  /// No description provided for @servantActionPublish.
+  ///
+  /// In fr, this message translates to:
+  /// **'Publier'**
+  String get servantActionPublish;
+
+  /// No description provided for @servantActionRepublish.
+  ///
+  /// In fr, this message translates to:
+  /// **'Publier à nouveau'**
+  String get servantActionRepublish;
+
+  /// No description provided for @servantActionArchive.
+  ///
+  /// In fr, this message translates to:
+  /// **'Retirer de la publication'**
+  String get servantActionArchive;
+
+  /// No description provided for @servantActionDelete.
+  ///
+  /// In fr, this message translates to:
+  /// **'Supprimer'**
+  String get servantActionDelete;
+
+  /// No description provided for @servantActionRename.
+  ///
+  /// In fr, this message translates to:
+  /// **'Renommer'**
+  String get servantActionRename;
+
+  /// No description provided for @servantPublishedDone.
+  ///
+  /// In fr, this message translates to:
+  /// **'Message publié.'**
+  String get servantPublishedDone;
+
+  /// No description provided for @servantArchivedDone.
+  ///
+  /// In fr, this message translates to:
+  /// **'Message retiré de la publication.'**
+  String get servantArchivedDone;
+
+  /// No description provided for @servantDeletedDone.
+  ///
+  /// In fr, this message translates to:
+  /// **'Brouillon supprimé.'**
+  String get servantDeletedDone;
+
+  /// No description provided for @servantDeleteDraftTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Supprimer ce brouillon ?'**
+  String get servantDeleteDraftTitle;
+
+  /// No description provided for @servantDeleteDraftBody.
+  ///
+  /// In fr, this message translates to:
+  /// **'« {title} » sera supprimé définitivement.'**
+  String servantDeleteDraftBody(String title);
+
+  /// No description provided for @servantDeleteSeriesTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Supprimer ?'**
+  String get servantDeleteSeriesTitle;
+
+  /// No description provided for @servantDeleteSeriesBody.
+  ///
+  /// In fr, this message translates to:
+  /// **'« {title} » est vide : il sera supprimé définitivement.'**
+  String servantDeleteSeriesBody(String title);
+
+  /// No description provided for @servantSeriesNotEmpty.
+  ///
+  /// In fr, this message translates to:
+  /// **'Seul un élément vide peut être supprimé.'**
+  String get servantSeriesNotEmpty;
+
+  /// No description provided for @servantStateOnline.
+  ///
+  /// In fr, this message translates to:
+  /// **'En ligne'**
+  String get servantStateOnline;
+
+  /// No description provided for @servantStateProcessing.
+  ///
+  /// In fr, this message translates to:
+  /// **'En traitement'**
+  String get servantStateProcessing;
+
+  /// No description provided for @servantStateFailed.
+  ///
+  /// In fr, this message translates to:
+  /// **'Échec'**
+  String get servantStateFailed;
+
+  /// No description provided for @servantStateDraft.
+  ///
+  /// In fr, this message translates to:
+  /// **'Brouillon'**
+  String get servantStateDraft;
+
+  /// No description provided for @servantStateArchived.
+  ///
+  /// In fr, this message translates to:
+  /// **'Archivé'**
+  String get servantStateArchived;
+
+  /// No description provided for @servantStateHidden.
+  ///
+  /// In fr, this message translates to:
+  /// **'Masqué par Eclesify'**
+  String get servantStateHidden;
+
+  /// No description provided for @servantStateSuspended.
+  ///
+  /// In fr, this message translates to:
+  /// **'Masqué (profil non validé)'**
+  String get servantStateSuspended;
+
+  /// No description provided for @servantKindAudio.
+  ///
+  /// In fr, this message translates to:
+  /// **'Audio'**
+  String get servantKindAudio;
+
+  /// No description provided for @servantKindVideo.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vidéo'**
+  String get servantKindVideo;
+
+  /// No description provided for @servantEditMessageTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Modifier le message'**
+  String get servantEditMessageTitle;
+
+  /// No description provided for @servantMessageSaved.
+  ///
+  /// In fr, this message translates to:
+  /// **'Message enregistré.'**
+  String get servantMessageSaved;
+
+  /// No description provided for @servantPublishedProcessing.
+  ///
+  /// In fr, this message translates to:
+  /// **'Message publié. Il apparaîtra dès la fin de la conversion.'**
+  String get servantPublishedProcessing;
+
+  /// No description provided for @servantDraftSaved.
+  ///
+  /// In fr, this message translates to:
+  /// **'Brouillon enregistré.'**
+  String get servantDraftSaved;
+
+  /// No description provided for @servantErrTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Donnez un titre d’au moins 2 caractères.'**
+  String get servantErrTitle;
+
+  /// No description provided for @servantErrNeedFile.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajoutez d’abord un fichier audio ou vidéo et attendez la fin de l’envoi.'**
+  String get servantErrNeedFile;
+
+  /// No description provided for @servantErrCoverBusy.
+  ///
+  /// In fr, this message translates to:
+  /// **'La pochette est en cours d’envoi.'**
+  String get servantErrCoverBusy;
+
+  /// No description provided for @servantErrPickSeries.
+  ///
+  /// In fr, this message translates to:
+  /// **'Choisissez une série ou un podcast.'**
+  String get servantErrPickSeries;
+
+  /// No description provided for @servantStepFile.
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre message'**
+  String get servantStepFile;
+
+  /// No description provided for @servantFieldMessageTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Titre'**
+  String get servantFieldMessageTitle;
+
+  /// No description provided for @servantFieldMessageTitleHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le chemin de la foi'**
+  String get servantFieldMessageTitleHint;
+
+  /// No description provided for @servantFieldMessageDescription.
+  ///
+  /// In fr, this message translates to:
+  /// **'Description (facultatif)'**
+  String get servantFieldMessageDescription;
+
+  /// No description provided for @servantFieldMessageDescriptionHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'De quoi parle ce message ?'**
+  String get servantFieldMessageDescriptionHint;
+
+  /// No description provided for @servantFieldLanguage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Langue du message'**
+  String get servantFieldLanguage;
+
+  /// No description provided for @servantLangFr.
+  ///
+  /// In fr, this message translates to:
+  /// **'Français'**
+  String get servantLangFr;
+
+  /// No description provided for @servantLangEn.
+  ///
+  /// In fr, this message translates to:
+  /// **'English'**
+  String get servantLangEn;
+
+  /// No description provided for @servantFieldThemes.
+  ///
+  /// In fr, this message translates to:
+  /// **'Thèmes (jusqu’à {max})'**
+  String servantFieldThemes(int max);
+
+  /// No description provided for @servantNoThemes.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun thème disponible.'**
+  String get servantNoThemes;
+
+  /// No description provided for @servantFieldCover.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pochette (facultatif)'**
+  String get servantFieldCover;
+
+  /// No description provided for @servantCoverNone.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucune : une image sera choisie pour vous.'**
+  String get servantCoverNone;
+
+  /// No description provided for @servantCoverKept.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pochette actuelle'**
+  String get servantCoverKept;
+
+  /// No description provided for @servantAddCover.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajouter'**
+  String get servantAddCover;
+
+  /// No description provided for @servantRemove.
+  ///
+  /// In fr, this message translates to:
+  /// **'Retirer'**
+  String get servantRemove;
+
+  /// No description provided for @servantFieldSeries.
+  ///
+  /// In fr, this message translates to:
+  /// **'Série ou podcast'**
+  String get servantFieldSeries;
+
+  /// No description provided for @servantSeriesNone.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucune'**
+  String get servantSeriesNone;
+
+  /// No description provided for @servantSeriesExisting.
+  ///
+  /// In fr, this message translates to:
+  /// **'Existante'**
+  String get servantSeriesExisting;
+
+  /// No description provided for @servantSeriesNew.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nouvelle'**
+  String get servantSeriesNew;
+
+  /// No description provided for @servantSeriesEmptyPick.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous n’avez pas encore de série ni de podcast : choisissez « Nouvelle ».'**
+  String get servantSeriesEmptyPick;
+
+  /// No description provided for @servantNewKindSeries.
+  ///
+  /// In fr, this message translates to:
+  /// **'Série'**
+  String get servantNewKindSeries;
+
+  /// No description provided for @servantNewKindPodcast.
+  ///
+  /// In fr, this message translates to:
+  /// **'Podcast'**
+  String get servantNewKindPodcast;
+
+  /// No description provided for @servantCommentsOn.
+  ///
+  /// In fr, this message translates to:
+  /// **'Autoriser les commentaires'**
+  String get servantCommentsOn;
+
+  /// No description provided for @servantProcessingNote.
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre fichier est en cours de conversion. Si vous publiez maintenant, le message apparaîtra dès la fin de la conversion.'**
+  String get servantProcessingNote;
+
+  /// No description provided for @servantPublishNow.
+  ///
+  /// In fr, this message translates to:
+  /// **'Publier'**
+  String get servantPublishNow;
+
+  /// No description provided for @servantSaveDraft.
+  ///
+  /// In fr, this message translates to:
+  /// **'Enregistrer en brouillon'**
+  String get servantSaveDraft;
+
+  /// No description provided for @servantPublishExplain.
+  ///
+  /// In fr, this message translates to:
+  /// **'Un message publié pendant le traitement apparaîtra dès la fin de la conversion. Un brouillon n’est visible que de vous.'**
+  String get servantPublishExplain;
+
+  /// No description provided for @servantPickAudio.
+  ///
+  /// In fr, this message translates to:
+  /// **'Choisir un fichier audio'**
+  String get servantPickAudio;
+
+  /// No description provided for @servantPickVideo.
+  ///
+  /// In fr, this message translates to:
+  /// **'Choisir une vidéo'**
+  String get servantPickVideo;
+
+  /// No description provided for @servantRecordAudio.
+  ///
+  /// In fr, this message translates to:
+  /// **'Enregistrer un audio'**
+  String get servantRecordAudio;
+
+  /// No description provided for @servantMaxMinutes.
+  ///
+  /// In fr, this message translates to:
+  /// **'{minutes} min maximum'**
+  String servantMaxMinutes(int minutes);
+
+  /// No description provided for @servantFileChecking.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vérification du fichier…'**
+  String get servantFileChecking;
+
+  /// No description provided for @servantFileUploading.
+  ///
+  /// In fr, this message translates to:
+  /// **'Envoi en cours… {percent} %'**
+  String servantFileUploading(int percent);
+
+  /// No description provided for @servantFileProcessing.
+  ///
+  /// In fr, this message translates to:
+  /// **'Conversion en cours : vous pouvez déjà remplir le message.'**
+  String get servantFileProcessing;
+
+  /// No description provided for @servantFileReady.
+  ///
+  /// In fr, this message translates to:
+  /// **'Fichier prêt.'**
+  String get servantFileReady;
+
+  /// No description provided for @servantChangeFile.
+  ///
+  /// In fr, this message translates to:
+  /// **'Changer'**
+  String get servantChangeFile;
+
+  /// No description provided for @servantErrMediaFailed.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le traitement du fichier a échoué. Choisissez-en un autre.'**
+  String get servantErrMediaFailed;
+
+  /// No description provided for @servantErrTooHeavy.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce fichier est trop lourd (maximum {size}).'**
+  String servantErrTooHeavy(String size);
+
+  /// No description provided for @servantErrUnreadable.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce fichier est illisible. Choisissez-en un autre.'**
+  String get servantErrUnreadable;
+
+  /// No description provided for @servantErrVideoTooLong.
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre vidéo dépasse {minutes} minutes.'**
+  String servantErrVideoTooLong(int minutes);
+
+  /// No description provided for @servantErrAudioTooLong.
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre audio dépasse {minutes} minutes.'**
+  String servantErrAudioTooLong(int minutes);
 }
 
 class _AppLocalizationsDelegate

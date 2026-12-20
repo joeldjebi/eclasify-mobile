@@ -4,9 +4,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/api/friendly_errors.dart';
 import '../../core/auth/auth_controller.dart';
 import '../../core/i18n/i18n.dart';
+import '../../core/servants/servant_channel_models.dart';
 import '../../core/servants/servant_models.dart';
 import '../../core/servants/servant_repository.dart';
 import '../../core/servants/servant_state.dart';
+import '../../core/storage/local_store.dart';
+import '../../router.dart';
+import '../common/teaching_tiles.dart' show TeachingRow;
 import '../../ui/page.dart';
 import '../../ui/tokens.dart';
 import '../../ui/widgets.dart';
@@ -40,6 +44,7 @@ class _ServantPageScreenState extends ConsumerState<ServantPageScreen> {
     try {
       final repo = ref.read(servantRepositoryProvider);
       final r = following ? await repo.unfollow(s.id) : await repo.follow(s.id);
+      ref.read(followedServantsProvider.notifier).set(s.toRef(), r.following);
       if (mounted) setState(() => _follow = (following: r.following, followers: r.followers));
     } catch (e) {
       if (mounted) showBanner(context, friendlyMessage(e));
@@ -63,6 +68,7 @@ class _ServantPageScreenState extends ConsumerState<ServantPageScreen> {
         onRefresh: () async {
           setState(() => _follow = null);
           ref.invalidate(servantPageProvider(widget.slug));
+          ref.invalidate(servantPublicTeachingsProvider);
         },
         slivers: [
           SliverToBoxAdapter(
@@ -127,6 +133,16 @@ class _ServantPageScreenState extends ConsumerState<ServantPageScreen> {
               onPressed: () => _toggle(s),
             ),
           ),
+        if (s.series.isNotEmpty) ...[
+          const SizedBox(height: 20),
+          _ShelfGroup(key: const ValueKey('servant-series'), header: l10n.servantSeriesHeader, shelves: s.series),
+        ],
+        if (s.podcasts.isNotEmpty) ...[
+          const SizedBox(height: 20),
+          _ShelfGroup(key: const ValueKey('servant-podcasts'), header: l10n.servantPodcastsHeader, shelves: s.podcasts),
+        ],
+        const SizedBox(height: 20),
+        _MessagesList(servantId: s.id),
         if (s.links.isNotEmpty) ...[
           const SizedBox(height: 20),
           InsetGroup(margin: EdgeInsets.zero, header: l10n.servantNetworks, children: [
@@ -163,5 +179,48 @@ class _ServantPageScreenState extends ConsumerState<ServantPageScreen> {
     final uri = Uri.tryParse(url);
     if (uri == null || uri.scheme != 'https') return;
     ref.read(servantLinkOpenerProvider)(uri);
+  }
+}
+
+/// Séries ou podcasts d'un serviteur : un tap ouvre la série.
+class _ShelfGroup extends StatelessWidget {
+  const _ShelfGroup({super.key, required this.header, required this.shelves});
+  final String header;
+  final List<ServantShelf> shelves;
+
+  @override
+  Widget build(BuildContext context) => InsetGroup(margin: EdgeInsets.zero, header: header, dividerIndent: 68, children: [
+        for (final sh in shelves)
+          InsetRow(
+            key: ValueKey('servant-shelf-${sh.id}'),
+            leading: Cover(seed: sh.id, imageUrl: sh.coverUrl, size: 40, radius: 6, label: null),
+            title: sh.title,
+            subtitle: context.l10n.servantEpisodeCount(sh.episodeCount),
+            onTap: () => context.openSeries(sh.id),
+          ),
+      ]);
+}
+
+/// Messages en ligne du serviteur (`GET /catalog/teachings?servantId=`), les plus récents d'abord.
+class _MessagesList extends ConsumerWidget {
+  const _MessagesList({required this.servantId});
+  final String servantId;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final c = context.colors;
+    final l10n = context.l10n;
+    final async = ref.watch(servantPublicTeachingsProvider(servantId));
+    return Column(key: const ValueKey('servant-messages'), crossAxisAlignment: CrossAxisAlignment.start, children: [
+      Text(l10n.servantMessagesHeader, style: AppText.title3.copyWith(fontWeight: FontWeight.w700)),
+      const SizedBox(height: 6),
+      async.when(
+        data: (items) => items.isEmpty
+            ? Padding(padding: const EdgeInsets.symmetric(vertical: 8), child: Text(l10n.servantNoMessages, style: AppText.subheadline.tint(c.secondaryLabel)))
+            : Column(children: [for (final t in items) TeachingRow(key: ValueKey('servant-message-${t.id}'), teaching: t, padding: const EdgeInsets.symmetric(vertical: 7))]),
+        loading: () => const Padding(padding: EdgeInsets.symmetric(vertical: 16), child: Center(child: CupertinoActivityIndicator())),
+        error: (e, _) => ErrorView(error: e, onRetry: () => ref.invalidate(servantPublicTeachingsProvider(servantId))),
+      ),
+    ]);
   }
 }

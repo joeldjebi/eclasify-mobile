@@ -2,9 +2,11 @@ import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show ProviderListenable;
 
 import '../auth/auth_controller.dart';
 import '../push/push_service.dart';
+import '../servants/servant_repository.dart';
 import '../storage/local_store.dart';
 import '../storage/playback_history.dart';
 import 'catalog.dart';
@@ -123,6 +125,7 @@ final engagementSyncProvider = Provider<void>((ref) {
         ref.read(followsProvider.notifier).addAll(server.organizations);
         ref.read(followedPreachersProvider.notifier).addAll(server.preachers);
       }
+      await _syncFollowedServants(ref.read);
       await ref.read(likesProvider.notifier).pushLocal();
       final liked = await api.myLikes();
       if (liked != null) ref.read(likesProvider.notifier).mergeServer(liked);
@@ -133,6 +136,16 @@ final engagementSyncProvider = Provider<void>((ref) {
     }
   }, fireImmediately: true);
 });
+
+/// Serviteurs suivis : la liste du compte remplace la copie du téléphone (un échec la laisse telle quelle).
+Future<void> _syncFollowedServants(T Function<T>(ProviderListenable<T>) read) async {
+  try {
+    final list = await read(servantRepositoryProvider).following();
+    read(followedServantsProvider.notifier).replaceAll(list);
+  } catch (e) {
+    debugPrint('Synchronisation des serviteurs suivis : $e');
+  }
+}
 
 /// « Tirer pour actualiser » de la Bibliothèque : reprend les abonnements et J'aime du compte
 /// (faits sur un autre appareil). Sans connexion, tout est déjà sur le téléphone.
@@ -145,6 +158,7 @@ Future<void> refreshLibrary(WidgetRef ref) async {
       ref.read(followsProvider.notifier).addAll(server.organizations);
       ref.read(followedPreachersProvider.notifier).addAll(server.preachers);
     }
+    await _syncFollowedServants(ref.read);
     final liked = await api.myLikes();
     if (liked != null) ref.read(likesProvider.notifier).mergeServer(liked);
   } catch (e) {

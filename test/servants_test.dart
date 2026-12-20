@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:eclesify/core/api/catalog.dart';
 import 'package:eclesify/core/api/models.dart';
 import 'package:eclesify/core/api/reference.dart';
 import 'package:eclesify/core/auth/auth_controller.dart';
@@ -74,6 +75,7 @@ Future<_Env> _pump(
     prefsProvider.overrideWithValue(prefs),
     meProvider.overrideWithValue(guest ? null : (me ?? _awa)),
     servantRepositoryProvider.overrideWithValue(repo),
+    catalogProvider.overrideWithValue(FakeCatalogRepository()),
     referenceRepositoryProvider.overrideWithValue(reference ?? FakeReferenceRepository()),
     servantLinkOpenerProvider.overrideWithValue((u) async {
       opened.add(u);
@@ -221,10 +223,12 @@ void main() {
       expect(find.text('Prophète Jean K.'), findsOneWidget);
       expect(find.text('Prophète'), findsOneWidget);
       expect(find.text('Vérifié'), findsWidgets);
-      expect(find.text('12 abonnés'), findsOneWidget);
+      expect(_key('servant-stat-followers'), findsOneWidget);
+      expect(find.text('Abonnés'), findsOneWidget);
       expect(_key('servant-view-page'), findsOneWidget);
       expect(_key('servant-edit-profile'), findsOneWidget);
-      expect(find.textContaining('Bientôt'), findsOneWidget);
+      expect(_key('servant-publish'), findsOneWidget);
+      expect(find.textContaining('Bientôt'), findsNothing);
       expect(_key('servant-suspended'), findsNothing);
       await _done(tester);
     });

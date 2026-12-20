@@ -1,6 +1,9 @@
 // Serviteurs de Dieu : des personnes SANS église (pasteur, prophète…) avec une page publique et des
 // abonnés. Modèles du contrat de l'API (docs/16-serviteurs.md).
 
+import '../api/models.dart' show ServantRef;
+import 'servant_channel_models.dart';
+
 const servantNameMin = 2;
 const servantNameMax = 80;
 const servantBioMax = 1000;
@@ -220,6 +223,9 @@ class PublicServant {
     this.links = const {},
     this.following = false,
     this.isMine = false,
+    this.series = const [],
+    this.podcasts = const [],
+    this.teachingCount = 0,
   });
   final String id;
   final String slug;
@@ -230,10 +236,20 @@ class PublicServant {
   final String countryName;
   final bool verified;
   final int followers;
+
+  /// Ses séries et ses podcasts (au moins un message visible), page publique seulement.
+  final List<ServantShelf> series;
+  final List<ServantShelf> podcasts;
+
+  /// Nombre de messages en ligne (`stats.teachings`).
+  final int teachingCount;
   final String bio;
   final Map<String, String> links;
   final bool following;
   final bool isMine;
+
+  /// Référence légère (nom, photo, type) : ce que le téléphone retient d'un serviteur suivi.
+  ServantRef toRef() => ServantRef(id: id, slug: slug, displayName: displayName, photoUrl: photoUrl, typeName: type.name, verified: verified);
 
   /// « Abidjan, Côte d'Ivoire » (ce qui est connu).
   String get place => [?city, if (countryName.isNotEmpty) countryName].join(', ');
@@ -252,6 +268,9 @@ class PublicServant {
         links: links,
         following: following ?? this.following,
         isMine: isMine,
+        series: series,
+        podcasts: podcasts,
+        teachingCount: teachingCount,
       );
 
   factory PublicServant.fromJson(Map<String, dynamic> j) {
@@ -270,9 +289,18 @@ class PublicServant {
       links: parseServantLinks(j['links']),
       following: j['following'] == true,
       isMine: j['isMine'] == true,
+      series: _shelves(j['series']),
+      podcasts: _shelves(j['podcasts']),
+      teachingCount: j['stats'] is Map ? _int((j['stats'] as Map)['teachings']) : 0,
     );
   }
 }
+
+List<ServantShelf> _shelves(Object? v) => [
+      if (v is List)
+        for (final e in v)
+          if (e is Map) ServantShelf.fromJson(Map<String, dynamic>.from(e)),
+    ];
 
 /// Résultat de follow / unfollow.
 class ServantFollowResult {

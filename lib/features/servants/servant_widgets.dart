@@ -3,13 +3,20 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../../core/api/catalog.dart';
+import '../../core/api/friendly_errors.dart';
+import '../../core/api/models.dart' show ServantRef, Teaching;
 import '../../core/config.dart';
 import '../../core/i18n/i18n.dart';
 import '../../core/servants/servant_models.dart';
+import '../../core/servants/servant_repository.dart';
 import '../../core/servants/servant_state.dart';
+import '../../core/storage/local_store.dart';
 import '../../ui/net_image.dart';
 import '../../ui/tokens.dart';
 import '../../ui/widgets.dart';
+import '../common/sheets.dart';
+import '../prayer/intercession_widgets.dart' show showReportSheet;
 
 /// Icône d'un type de serviteur (clé fournie par l'API), repli générique.
 IconData servantIcon(String key) => switch (key.trim().toLowerCase()) {
@@ -230,4 +237,53 @@ class ServantTabIcon extends ConsumerWidget {
       child: ClipOval(child: NetImage(url: url, width: size - 3, height: size - 3, placeholder: fallback, error: fallback)),
     );
   }
+}
+
+/// Suit ou ne suit plus un serviteur depuis un lecteur ou une carte (connexion requise pour suivre).
+/// L'abonnement est enregistré par l'API ; le téléphone retient le serviteur pour « Abonnements ».
+Future<void> toggleServantFollow(BuildContext context, WidgetRef ref, ServantRef s) async {
+  final notifier = ref.read(followedServantsProvider.notifier);
+  final following = notifier.isFollowing(s.id);
+  if (!following && !await requireLogin(context, ref, reason: context.l10n.servantFollowReason(s.displayName))) return;
+  try {
+    final repo = ref.read(servantRepositoryProvider);
+    if (following) {
+      await repo.unfollow(s.id);
+    } else {
+      await repo.follow(s.id);
+    }
+    notifier.set(s, !following);
+  } catch (e) {
+    if (context.mounted) showBanner(context, friendlyMessage(e));
+  }
+}
+
+/// « Prophète ✓ » : le type du serviteur et le badge vérifié, à la place de « SIGLE ✓ » d'une église.
+class ServantTag extends StatelessWidget {
+  const ServantTag({super.key, required this.servant, this.style, this.badgeSize = 12});
+  final ServantRef servant;
+  final TextStyle? style;
+  final double badgeSize;
+
+  @override
+  Widget build(BuildContext context) => Row(mainAxisSize: MainAxisSize.min, children: [
+        Flexible(
+          child: Text(servant.typeName ?? context.l10n.servantSectionTitleSingle,
+              maxLines: 1, overflow: TextOverflow.ellipsis, style: style ?? AppText.caption1.tint(context.colors.secondaryLabel)),
+        ),
+        if (servant.verified) ...[const SizedBox(width: 3), VerifiedBadge(size: badgeSize)],
+      ]);
+}
+
+/// Signale un message de serviteur (motif de 3 à 500 caractères) ; connexion requise.
+Future<void> reportServantTeaching(BuildContext context, WidgetRef ref, Teaching t) async {
+  if (!await requireLogin(context, ref, reason: context.l10n.servantReportTeachingReason)) return;
+  if (!context.mounted) return;
+  await showReportSheet(
+    context,
+    id: t.id,
+    name: t.title,
+    send: (ref, id, reason) => ref.read(catalogProvider).reportTeaching(id, reason),
+    alreadyText: context.l10n.servantReportTeachingAlready,
+  );
 }

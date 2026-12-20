@@ -151,7 +151,7 @@ class _SeriesHeader extends ConsumerWidget {
                   style: AppText.title3.copyWith(fontWeight: FontWeight.w700)),
               const SizedBox(height: 4),
               Pressable(
-                onTap: () => context.openOrg(s.org.slug),
+                onTap: () => s.servant != null ? context.openServant(s.servant!.pageKey) : context.openOrg(s.org.slug),
                 child: Row(children: [
                   OrgAvatar(seed: s.org.id, name: s.org.name, acronym: s.org.acronym, imageUrl: s.org.logoUrl, size: 18),
                   const SizedBox(width: 5),

@@ -29,6 +29,7 @@ import 'subtitles_ui.dart';
 import 'audio_language_ui.dart';
 import '../../core/player/subtitles.dart';
 import 'playback_sheets.dart';
+import '../servants/servant_widgets.dart' show ServantTag, reportServantTeaching, toggleServantFollow;
 import '../../core/api/engagement_state.dart';
 import '../../core/player/downloads.dart';
 import '../common/teaching_actions.dart';
@@ -192,7 +193,9 @@ class _VideoInfo extends ConsumerWidget {
                           excludeSemantics: true,
                           child: GestureDetector(
                             behavior: HitTestBehavior.opaque,
-                            onTap: t.preacher.id.isEmpty
+                            onTap: t.servant != null
+                                ? () => leavePlayerTo(context, () => context.openServant(t.servant!.pageKey), '/servants/${t.servant!.pageKey}')
+                                : t.preacher.id.isEmpty
                                 ? null
                                 : () => leavePlayerTo(
                                     context,
@@ -213,7 +216,9 @@ class _VideoInfo extends ConsumerWidget {
                                         overflow: TextOverflow.ellipsis,
                                         style: AppText.subheadlineEmphasized.copyWith(fontWeight: FontWeight.w600),
                                       ),
-                                      ChurchTag(org: t.org, style: AppText.caption1.tint(c.secondaryLabel)),
+                                      t.servant != null
+                                          ? ServantTag(servant: t.servant!, style: AppText.caption1.tint(c.secondaryLabel))
+                                          : ChurchTag(org: t.org, style: AppText.caption1.tint(c.secondaryLabel)),
                                     ],
                                   ),
                                 ),
@@ -228,7 +233,14 @@ class _VideoInfo extends ConsumerWidget {
                         child: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            if (t.preacher.id.isNotEmpty) ...[
+                            if (t.servant != null) ...[
+                              const SizedBox(width: 8),
+                              Consumer(builder: (context, ref, _) {
+                                final sv = t.servant!;
+                                final on = ref.watch(followedServantsProvider.select((l) => l.any((x) => x.id == sv.id)));
+                                return FollowButton(key: const ValueKey('video-follow-servant'), compact: true, following: on, onPressed: () => toggleServantFollow(context, ref, sv));
+                              }),
+                            ] else if (t.preacher.id.isNotEmpty) ...[
                               const SizedBox(width: 8),
                               FollowButton(
                                 compact: true,
@@ -239,8 +251,11 @@ class _VideoInfo extends ConsumerWidget {
                                 },
                               ),
                             ],
-                            const SizedBox(width: 8),
-                            SeedPill(iconOnly: narrow, onPressed: () => context.push('/seed/${t.id}')),
+                            // Pas de semences sur la chaîne d'un serviteur
+                            if (t.servant == null) ...[
+                              const SizedBox(width: 8),
+                              SeedPill(iconOnly: narrow, onPressed: () => context.push('/seed/${t.id}')),
+                            ],
                           ],
                         ),
                       ),
@@ -267,6 +282,22 @@ class _VideoInfo extends ConsumerWidget {
           padding: const EdgeInsets.fromLTRB(16, 6, 16, 0),
           child: ImpactPreviewRow(teaching: t),
         ),
+        if (t.servant != null)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 0),
+            child: Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: Consumer(
+                builder: (context, ref, _) => CupertinoButton(
+                  key: const ValueKey('video-report-teaching'),
+                  padding: EdgeInsets.zero,
+                  minimumSize: const Size(44, 36),
+                  onPressed: () => reportServantTeaching(context, ref, t),
+                  child: Text(context.l10n.servantReportTeaching, style: AppText.footnote.tint(c.secondaryLabel)),
+                ),
+              ),
+            ),
+          ),
         // « Le livre de ce message » : discret, seulement s'il y a un produit lié
         ShopLinkedCard(teachingId: t.id, padding: const EdgeInsets.fromLTRB(16, 6, 16, 0)),
         const SizedBox(height: 8),

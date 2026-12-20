@@ -26,6 +26,7 @@ import '../common/see_all.dart';
 import '../common/teaching_tiles.dart';
 import '../explore/theme_icons.dart';
 import '../../core/lives/lives_state.dart';
+import '../../core/servants/servant_state.dart' show servantPublicTeachingsProvider;
 import '../../core/prayer/prayer_state.dart';
 import '../live/live_widgets.dart';
 import '../profile/avatar.dart';
@@ -45,10 +46,14 @@ String greeting([DateTime? now, AppLocalizations? l10n]) {
   return hour < 12 ? t.homeGreetingMorning : t.homeGreetingAfternoon;
 }
 
-/// Enseignements récents des églises suivies, du plus récent au plus ancien.
+/// Enseignements récents des églises et des serviteurs suivis, du plus récent au plus ancien.
 final followedFeedProvider = FutureProvider<List<Teaching>>((ref) async {
   final follows = ref.watch(followsProvider);
-  final lists = await Future.wait(follows.map((o) => ref.watch(orgTeachingsProvider(o.id).future)));
+  final servants = ref.watch(followedServantsProvider);
+  final lists = await Future.wait([
+    ...follows.map((o) => ref.watch(orgTeachingsProvider(o.id).future)),
+    ...servants.map((s) => ref.watch(servantPublicTeachingsProvider(s.id).future)),
+  ]);
   final all = lists.expand((l) => l).toList()
     ..sort((a, b) => (b.publishedAt ?? DateTime(0)).compareTo(a.publishedAt ?? DateTime(0)));
   return all;
@@ -367,13 +372,14 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     final l10n = context.l10n;
     final me = ref.watch(meProvider);
     final follows = ref.watch(followsProvider);
+    final followsAnyone = follows.isNotEmpty || ref.watch(followedServantsProvider).isNotEmpty;
     final trending = ref.watch(rankingProvider(homeRanking(RankingType.trending)));
     final pool = ref.watch(homePoolProvider);
     final testimonies = (ref.watch(featuredTestimoniesProvider).value ?? const <TestimonyPublic>[])
         .where((t) => t.teaching == null || media([t.teaching!]).isNotEmpty)
         .toList();
     // « Nouveautés de vos églises » si connecté et abonné, sinon « Nouveautés »
-    final followed = me != null && follows.isNotEmpty ? ref.watch(followedFeedProvider) : null;
+    final followed = me != null && followsAnyone ? ref.watch(followedFeedProvider) : null;
     final latest = followed == null ? ref.watch(recentTeachingsProvider) : null;
     final churches = ref.watch(discoverChurchesProvider).value ?? const <OrgSummary>[];
     // À la une : sélection de l'équipe Eclesify (Super Admin), sous les directs
@@ -517,7 +523,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           ),
           subtitle: l10n.homeDiscoverChurchesSubtitle,
         ),
-      if (follows.isEmpty)
+      if (!followsAnyone)
         SliverSection(
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16),

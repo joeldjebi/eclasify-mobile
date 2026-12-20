@@ -204,6 +204,40 @@ class OrgDetail {
       );
 }
 
+/// Serviteur de Dieu présenté sur un message, une série ou un partage (champ `servant` de l'API) :
+/// nom, photo, type. Une chaîne de serviteur n'est PAS une église : on ouvre sa page serviteur.
+class ServantRef {
+  const ServantRef({required this.id, required this.slug, required this.displayName, this.photoUrl, this.typeName, this.verified = true});
+  final String id;
+  final String slug;
+  final String displayName;
+
+  /// Photo du compte (lien signé temporaire) ; null = initiales.
+  final String? photoUrl;
+
+  /// « Prophète », « Pasteur »…
+  final String? typeName;
+  final bool verified;
+
+  /// Adresse de la page publique (repli : identifiant).
+  String get pageKey => slug.isEmpty ? id : slug;
+
+  static ServantRef? from(Object? v) {
+    if (v is! Map) return null;
+    final id = v['id'];
+    if (id is! String || id.isEmpty) return null;
+    final type = v['type'];
+    return ServantRef(
+      id: id,
+      slug: (v['slug'] as String?) ?? '',
+      displayName: (v['displayName'] as String?) ?? '',
+      photoUrl: v['photoUrl'] as String?,
+      typeName: type is Map ? type['name'] as String? : null,
+      verified: v['verified'] != false,
+    );
+  }
+}
+
 /// Prédicateur tel qu'il apparaît sur une carte d'enseignement : nom, titre, photo.
 class Person {
   Person({required this.id, this.firstName, this.lastName, this.name, this.title, this.avatarUrl});
@@ -238,7 +272,10 @@ class Person {
 
 /// Thème de besoin (Foi, Prière, Famille…) : nom, clé d'icône, nombre de messages.
 class ThemeInfo {
-  ThemeInfo({required this.slug, required this.name, this.iconKey, this.count});
+  ThemeInfo({this.id, required this.slug, required this.name, this.iconKey, this.count});
+
+  /// Identifiant (attendu par l'API pour ranger un message dans un thème) ; null pour les thèmes par défaut.
+  final String? id;
   final String slug;
   final String name;
 
@@ -249,6 +286,7 @@ class ThemeInfo {
   final int? count;
 
   factory ThemeInfo.fromJson(Map<String, dynamic> j) => ThemeInfo(
+        id: j['id'] as String?,
         slug: j['slug'] as String,
         name: j['name'] as String,
         iconKey: (j['iconKey'] ?? j['icon']) as String?,
@@ -320,6 +358,7 @@ class Teaching {
     this.episodeNumber,
     this.publishedAt,
     required this.preacher,
+    this.servant,
     this.series,
     required this.branchId,
     required this.branchName,
@@ -381,6 +420,9 @@ class Teaching {
   final int? episodeNumber;
   final DateTime? publishedAt;
   final Person preacher;
+
+  /// Serviteur de Dieu qui a publié ce message (chaîne sans église) ; null pour une église.
+  final ServantRef? servant;
   final SeriesSummary? series;
   final String branchId;
   final String branchName;
@@ -467,6 +509,7 @@ class Teaching {
         episodeNumber: episodeNumber,
         publishedAt: publishedAt,
         preacher: preacher,
+        servant: servant,
         series: series,
         branchId: branchId,
         branchName: branchName,
@@ -511,6 +554,7 @@ class Teaching {
       episodeNumber: j['episodeNumber'] as int?,
       publishedAt: j['publishedAt'] == null ? null : DateTime.parse(j['publishedAt'] as String),
       preacher: Person.fromJson(j['preacher'] as Map<String, dynamic>),
+      servant: ServantRef.from(j['servant']),
       series: j['series'] == null ? null : SeriesSummary.fromJson(j['series'] as Map<String, dynamic>),
       branchId: branch['id'] as String,
       branchName: branch['name'] as String,
@@ -583,10 +627,13 @@ class HlsQuality {
 
 class SeriesDetail {
   SeriesDetail(
-      {required this.series, this.description, required this.org, this.coverUrl, this.coverWideUrl, this.coverSource, required this.teachings});
+      {required this.series, this.description, required this.org, this.servant, this.coverUrl, this.coverWideUrl, this.coverSource, required this.teachings});
   final SeriesSummary series;
   final String? description;
   final OrgSummary org;
+
+  /// Serviteur de Dieu propriétaire de la série (null pour une église).
+  final ServantRef? servant;
 
   /// Pochette de la série : la sienne, sinon l'image du premier épisode vidéo, sinon le logo.
   final String? coverUrl;
@@ -600,6 +647,7 @@ class SeriesDetail {
       series: SeriesSummary.fromJson(j),
       description: j['description'] as String?,
       org: OrgSummary.fromJson(branch['organization'] as Map<String, dynamic>),
+      servant: ServantRef.from(j['servant']),
       coverUrl: j['coverUrl'] as String?,
       coverWideUrl: j['coverWideUrl'] as String?,
       coverSource: CoverSource.parse(j['coverSource']),

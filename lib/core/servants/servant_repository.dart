@@ -1,6 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../api/api_client.dart';
+import '../api/models.dart' show ServantRef, ThemeInfo;
+import 'servant_channel_models.dart';
 import 'servant_models.dart';
 
 /// Accès à l'API des serviteurs de Dieu (voir docs/16-serviteurs.md).
@@ -63,6 +65,19 @@ class ServantRepository {
   Future<PublicServant> publicPage(String slugOrId) async =>
       PublicServant.fromJson(await api.get<Map<String, dynamic>>('/servants/${Uri.encodeComponent(slugOrId)}'));
 
+  /// Serviteurs validés que je suis (tous appareils confondus), du plus récent au plus ancien.
+  Future<List<ServantRef>> following() async {
+    final out = <ServantRef>[];
+    for (var page = 1; page <= 10; page++) {
+      final data = await api.get<Map<String, dynamic>>('/me/servants/following', query: {'page': page, 'limit': 100});
+      final items = _items(data['items']);
+      out.addAll([for (final e in items) ?ServantRef.from(e)]);
+      final total = (data['total'] as num?)?.toInt() ?? 0;
+      if (items.length < 100 || out.length >= total) break;
+    }
+    return out;
+  }
+
   Future<ServantFollowResult> follow(String id) async => _follow(await api.post<Map<String, dynamic>>('/servants/$id/follow'));
 
   Future<ServantFollowResult> unfollow(String id) async => _follow(await api.delete<Map<String, dynamic>>('/servants/$id/follow'));
@@ -70,6 +85,72 @@ class ServantRepository {
   ServantFollowResult _follow(Map<String, dynamic> j) => ServantFollowResult(following: j['following'] == true, followers: (j['followers'] as num?)?.toInt() ?? 0);
 
   Future<void> report(String id, String reason) => api.post<dynamic>('/servants/$id/report', {'reason': reason.trim()});
+
+  // ── Phase 2 : ma chaîne (publier depuis l'app) ──
+
+  /// État de ma chaîne : puis-je publier, limites d'envoi, statistiques.
+  Future<ServantChannel> channel() async => ServantChannel.fromJson(await api.get<Map<String, dynamic>>('/me/servant/channel'));
+
+  /// Envoie un fichier (audio, vidéo ou pochette) ; [onProgress] de 0 à 1.
+  Future<ServantMedia> uploadMedia(ServantMediaKind kind, String path, {required String contentType, void Function(double progress)? onProgress}) async =>
+      ServantMedia.fromJson(await api.upload<Map<String, dynamic>>('/me/servant/media', path, contentType: contentType, fields: {'kind': kind.api}, onProgress: onProgress));
+
+  /// Suivi du traitement d'un fichier : PROCESSING → READY ou FAILED.
+  Future<ServantMedia> media(String id) async => ServantMedia.fromJson(await api.get<Map<String, dynamic>>('/me/servant/media/$id'));
+
+  /// Thèmes proposés pour ranger un message (avec identifiants).
+  Future<List<ThemeInfo>> themes() async {
+    final data = await api.get<dynamic>('/catalog/themes');
+    final list = data is Map ? data['items'] : data;
+    return [for (final t in _items(list)) if (t['id'] is String) ThemeInfo.fromJson(t)];
+  }
+
+  /// Mes messages (tous les statuts) ; [status] `DRAFT|PUBLISHED|ARCHIVED`.
+  Future<({List<ServantTeaching> items, int total})> teachings({String? status, int page = 1, int limit = 50}) async {
+    final data = await api.get<Map<String, dynamic>>('/me/servant/teachings', query: {'status': status, 'page': page, 'limit': limit});
+    return (items: _items(data['items']).map(ServantTeaching.fromJson).toList(), total: (data['total'] as num?)?.toInt() ?? 0);
+  }
+
+  Future<ServantTeaching> createTeaching(ServantTeachingInput input) async =>
+      ServantTeaching.fromJson(await api.post<Map<String, dynamic>>('/me/servant/teachings', input.toJson()));
+
+  /// Modifie un message ; seuls les champs donnés changent. [coverId] et [seriesId] : [clearCover] / [clearSeries]
+  /// les retirent.
+  Future<ServantTeaching> updateTeaching(String id,
+      {String? title, String? description, String? language, List<String>? themeIds, String? coverId, bool clearCover = false, String? seriesId, bool clearSeries = false, bool? commentsEnabled}) async {
+    final body = <String, dynamic>{
+      'title': ?title?.trim(),
+      'description': ?description?.trim(),
+      'language': ?language,
+      'themeIds': ?themeIds,
+      if (clearCover) 'coverId': null else 'coverId': ?coverId,
+      if (clearSeries) 'seriesId': null else 'seriesId': ?seriesId,
+      'commentsEnabled': ?commentsEnabled,
+    };
+    return ServantTeaching.fromJson(await api.patch<Map<String, dynamic>>('/me/servant/teachings/$id', body));
+  }
+
+  Future<ServantTeaching> publishTeaching(String id) async => ServantTeaching.fromJson(await api.post<Map<String, dynamic>>('/me/servant/teachings/$id/publish'));
+
+  Future<ServantTeaching> archiveTeaching(String id) async => ServantTeaching.fromJson(await api.post<Map<String, dynamic>>('/me/servant/teachings/$id/archive'));
+
+  /// Supprime un brouillon (les autres : 400).
+  Future<void> deleteTeaching(String id) => api.delete<dynamic>('/me/servant/teachings/$id');
+
+  Future<List<ServantSeries>> mySeries({String? type}) async {
+    final data = await api.get<dynamic>('/me/servant/series', query: {'type': type});
+    final list = data is Map ? data['items'] : data;
+    return _items(list).map(ServantSeries.fromJson).toList();
+  }
+
+  Future<ServantSeries> createSeries({required String type, required String title, String? description, String? language}) async => ServantSeries.fromJson(
+      await api.post<Map<String, dynamic>>('/me/servant/series', {'type': type, 'title': title.trim(), if ((description ?? '').trim().isNotEmpty) 'description': description!.trim(), 'language': ?language}));
+
+  Future<ServantSeries> updateSeries(String id, {String? title, String? description}) async =>
+      ServantSeries.fromJson(await api.patch<Map<String, dynamic>>('/me/servant/series/$id', {'title': ?title?.trim(), 'description': ?description?.trim()}));
+
+  /// Supprime une série ou un podcast vide (sinon 400).
+  Future<void> deleteSeries(String id) => api.delete<dynamic>('/me/servant/series/$id');
 }
 
 final servantRepositoryProvider = Provider<ServantRepository>((ref) => ServantRepository(ref.read(apiProvider)));

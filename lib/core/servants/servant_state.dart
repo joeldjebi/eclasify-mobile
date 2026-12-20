@@ -2,9 +2,12 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../api/catalog.dart';
+import '../api/models.dart' show Teaching, ThemeInfo;
 import '../auth/auth_controller.dart';
 import '../i18n/i18n.dart';
 import '../prayer/prayer_state.dart' show PagedState;
+import 'servant_channel_models.dart';
 import 'servant_models.dart';
 import 'servant_repository.dart';
 
@@ -172,3 +175,45 @@ class ServantDirectoryNotifier extends Notifier<PagedState<PublicServant>> {
 
 final servantDirectoryProvider =
     NotifierProvider.autoDispose.family<ServantDirectoryNotifier, PagedState<PublicServant>, String?>(ServantDirectoryNotifier.new);
+
+// ── Phase 2 : ma chaîne ──
+
+/// État de ma chaîne (peut-on publier, limites, statistiques).
+final servantChannelProvider = FutureProvider.autoDispose<ServantChannel>((ref) {
+  ref.watch(appLanguageProvider);
+  ref.watch(meProvider.select((m) => m?.id));
+  return ref.read(servantRepositoryProvider).channel();
+});
+
+/// Tous mes messages (brouillons, en traitement, en ligne, échecs, archivés, masqués).
+final servantMyTeachingsProvider = FutureProvider.autoDispose<List<ServantTeaching>>((ref) async {
+  ref.watch(appLanguageProvider);
+  ref.watch(meProvider.select((m) => m?.id));
+  return (await ref.read(servantRepositoryProvider).teachings(limit: 100)).items;
+});
+
+/// Mes séries et mes podcasts.
+final servantMySeriesProvider = FutureProvider.autoDispose<List<ServantSeries>>((ref) {
+  ref.watch(appLanguageProvider);
+  ref.watch(meProvider.select((m) => m?.id));
+  return ref.read(servantRepositoryProvider).mySeries();
+});
+
+/// Thèmes avec identifiants, pour ranger un message.
+final servantThemesProvider = FutureProvider.autoDispose<List<ThemeInfo>>((ref) {
+  ref.watch(appLanguageProvider);
+  return ref.read(servantRepositoryProvider).themes();
+});
+
+/// Recharge tout « Mon espace » après un changement (publication, archivage, série…).
+void refreshServantSpace(WidgetRef ref) {
+  ref.invalidate(servantChannelProvider);
+  ref.invalidate(servantMyTeachingsProvider);
+  ref.invalidate(servantMySeriesProvider);
+}
+
+/// Messages en ligne d'un serviteur (page publique, fil Abonnements), par identifiant de profil.
+final servantPublicTeachingsProvider = FutureProvider.autoDispose.family<List<Teaching>, String>((ref, servantId) async {
+  ref.watch(appLanguageProvider);
+  return (await ref.read(catalogProvider).teachings(servantId: servantId, limit: 30)).items;
+});

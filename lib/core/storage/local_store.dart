@@ -218,3 +218,46 @@ class FollowedPreachersNotifier extends Notifier<List<Person>> {
 
 final followedPreachersProvider =
     NotifierProvider<FollowedPreachersNotifier, List<Person>>(FollowedPreachersNotifier.new);
+
+/// Serviteurs de Dieu suivis (alimentent « Abonnements » et le fil de l'accueil). Copie locale
+/// pour l'affichage immédiat ; remplacée par la liste du compte (GET /me/servants/following) à la
+/// connexion et quand on actualise la bibliothèque.
+class FollowedServantsNotifier extends Notifier<List<ServantRef>> {
+  static const _key = 'eclesify.followedServants';
+
+  @override
+  List<ServantRef> build() {
+    final raw = ref.read(prefsProvider).getString(_key);
+    if (raw == null) return [];
+    try {
+      return [for (final e in jsonDecode(raw) as List) ?ServantRef.from(e)];
+    } catch (_) {
+      return [];
+    }
+  }
+
+  bool isFollowing(String id) => state.any((s) => s.id == id);
+
+  /// Remplace la liste par celle du compte (suivre un serviteur exige d'être connecté : le serveur fait foi).
+  void replaceAll(List<ServantRef> list) {
+    state = list;
+    _save();
+  }
+
+  /// Retient (ou oublie) un serviteur ; remplace l'entrée existante pour garder nom et photo à jour.
+  void set(ServantRef s, bool follow) {
+    final others = state.where((x) => x.id != s.id).toList();
+    state = follow ? [...others, s] : others;
+    _save();
+  }
+
+  void _save() {
+    ref.read(prefsProvider).setString(
+        _key,
+        jsonEncode([
+          for (final x in state) {'id': x.id, 'slug': x.slug, 'displayName': x.displayName, 'photoUrl': x.photoUrl, 'type': {'name': x.typeName}, 'verified': x.verified},
+        ]));
+  }
+}
+
+final followedServantsProvider = NotifierProvider<FollowedServantsNotifier, List<ServantRef>>(FollowedServantsNotifier.new);

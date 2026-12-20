@@ -9,6 +9,7 @@ import '../../router.dart';
 import '../../ui/tokens.dart';
 import '../../ui/widgets.dart';
 import '../live/live_widgets.dart';
+import '../servants/servant_widgets.dart' show ServantTag;
 import 'history_widgets.dart';
 import 'teaching_actions.dart';
 import '../../core/i18n/i18n.dart';
@@ -80,7 +81,12 @@ class PreacherChurchLine extends StatelessWidget {
       if (avatar > 0) ...[PreacherAvatar(person: teaching.preacher, size: avatar), const SizedBox(width: 6)],
       Flexible(child: Text(teaching.preacher.fullName, maxLines: 1, overflow: TextOverflow.ellipsis, style: s)),
       Text(' · ', style: s),
-      Flexible(child: ChurchTag(org: teaching.org, style: s, badgeSize: (s.fontSize ?? 13) - 1)),
+      // Un serviteur n'a pas d'église : son type (« Prophète ») remplace le sigle
+      Flexible(
+        child: teaching.servant != null
+            ? ServantTag(servant: teaching.servant!, style: s, badgeSize: (s.fontSize ?? 13) - 1)
+            : ChurchTag(org: teaching.org, style: s, badgeSize: (s.fontSize ?? 13) - 1),
+      ),
     ]);
   }
 }

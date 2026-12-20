@@ -33,6 +33,7 @@ import 'features/servants/servant_directory.dart';
 import 'features/servants/servant_edit_screen.dart';
 import 'features/servants/servant_identity_screen.dart';
 import 'features/servants/servant_page_screen.dart';
+import 'features/servants/servant_publish_screen.dart';
 import 'features/servants/servant_space_screen.dart';
 import 'features/servants/servant_status_screen.dart';
 import 'features/home/home_screen.dart';
@@ -87,6 +88,9 @@ extension AppNav on BuildContext {
     }
   }
   void openSeries(String id) => push('$_tabRoot/series/$id');
+
+  /// Page d'un serviteur de Dieu (jamais une page église).
+  void openServant(String slugOrId) => push('/servants/${Uri.encodeComponent(slugOrId)}');
 
   /// Page « Voir tout » d'une section de l'accueil (pasteurs, nouveautés, séries, courts messages).
   void openSeeAll(SeeAllKind kind) => push('$_tabRoot/all/${kind.name}');
@@ -351,6 +355,8 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(path: '/servant-apply', parentNavigatorKey: _rootKey, builder: (_, _) => const ServantApplyScreen()),
       GoRoute(path: '/servant-status', parentNavigatorKey: _rootKey, builder: (_, _) => const ServantStatusScreen()),
       GoRoute(path: '/servant-edit', parentNavigatorKey: _rootKey, builder: (_, _) => const ServantEditScreen()),
+      // Publier un message (ou modifier un message : ?edit=<id>) depuis « Mon espace »
+      GoRoute(path: '/servant-publish', parentNavigatorKey: _rootKey, builder: (_, s) => ServantPublishScreen(editId: s.uri.queryParameters['edit'])),
       GoRoute(path: '/servant-kyc', parentNavigatorKey: _rootKey, builder: (_, s) => ServantKycScreen(fromApply: s.uri.queryParameters['apply'] == '1')),
       GoRoute(path: '/login', parentNavigatorKey: _rootKey, pageBuilder: (_, s) => _sheetPage(s, const LoginScreen())),
       GoRoute(

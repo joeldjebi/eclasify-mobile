@@ -1595,7 +1595,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get seeAllPreachers => 'Pastors to discover';
 
   @override
-  String get seeAllFollowed => 'New from your churches';
+  String get seeAllFollowed => 'New from your subscriptions';
 
   @override
   String get seeAllSeries => 'Series & podcasts';
@@ -1614,7 +1614,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get seeAllEmptyFollowed =>
-      'Follow churches to see their latest messages';
+      'Follow churches or servants to see their latest messages';
 
   @override
   String get seeAllEmptyShort => 'No short messages yet';
@@ -1947,7 +1947,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get homeTestimoniesSubtitle => 'What believers say they’ve received';
 
   @override
-  String get homeNewsFollowed => 'New from your churches';
+  String get homeNewsFollowed => 'New from your subscriptions';
 
   @override
   String get homeNews => 'Latest';
@@ -6056,12 +6056,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get servantEditProfile => 'Edit my profile';
 
   @override
-  String get servantSoonTitle => 'Coming soon';
-
-  @override
-  String get servantSoonBody => 'Your messages, your lives, your statistics.';
-
-  @override
   String get servantSuspendedTitle => 'Your page is suspended';
 
   @override
@@ -6149,4 +6143,367 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get idTypeTitle => 'ID type';
+
+  @override
+  String get servantSectionTitleSingle => 'Servant of God';
+
+  @override
+  String get servantReportTeachingReason => 'report this message';
+
+  @override
+  String get servantReportTeachingAlready =>
+      'You have already reported this message.';
+
+  @override
+  String teachingViewServant(String name) {
+    return 'View $name’s page';
+  }
+
+  @override
+  String get servantReportTeaching => 'Report this message';
+
+  @override
+  String get playbackViewServant => 'View the servant’s page';
+
+  @override
+  String get libraryServants => 'Servants of God';
+
+  @override
+  String get servantSeriesHeader => 'Series';
+
+  @override
+  String get servantPodcastsHeader => 'Podcasts';
+
+  @override
+  String get servantMessagesHeader => 'Messages';
+
+  @override
+  String get servantNoMessages => 'No messages yet.';
+
+  @override
+  String servantEpisodeCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count messages',
+      one: '1 message',
+      zero: 'No messages',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get servantStatFollowers => 'Followers';
+
+  @override
+  String get servantStatListens => 'Listens';
+
+  @override
+  String get servantStatMessages => 'Messages';
+
+  @override
+  String get servantStatSeries => 'Series';
+
+  @override
+  String get servantStatPodcasts => 'Podcasts';
+
+  @override
+  String get servantReadOnlyDefault =>
+      'Your space is read-only: you can’t publish right now.';
+
+  @override
+  String get servantPublishMessage => 'Publish a message';
+
+  @override
+  String get servantTabMessages => 'Messages';
+
+  @override
+  String get servantTabSeries => 'Series';
+
+  @override
+  String get servantTabPodcasts => 'Podcasts';
+
+  @override
+  String get servantNoMessagesTitle => 'No messages yet';
+
+  @override
+  String get servantNoMessagesBody =>
+      'Publish your first teaching: an audio or a video.';
+
+  @override
+  String get servantNoSeries => 'No series';
+
+  @override
+  String get servantNoPodcasts => 'No podcasts';
+
+  @override
+  String get servantSeriesHint =>
+      'File your messages in a series or a podcast when you publish, or create them here.';
+
+  @override
+  String get servantNewSeries => 'New series';
+
+  @override
+  String get servantNewPodcast => 'New podcast';
+
+  @override
+  String get servantCreate => 'Create';
+
+  @override
+  String get servantSeriesCreated => 'Created.';
+
+  @override
+  String get servantSeriesRenamed => 'Title updated.';
+
+  @override
+  String get servantSeriesDeleted => 'Deleted.';
+
+  @override
+  String get servantSeriesTitleHint => 'Title';
+
+  @override
+  String get servantErrSeriesTitle =>
+      'Give it a title of at least 2 characters.';
+
+  @override
+  String get servantActionEdit => 'Edit';
+
+  @override
+  String get servantActionPublish => 'Publish';
+
+  @override
+  String get servantActionRepublish => 'Publish again';
+
+  @override
+  String get servantActionArchive => 'Take offline';
+
+  @override
+  String get servantActionDelete => 'Delete';
+
+  @override
+  String get servantActionRename => 'Rename';
+
+  @override
+  String get servantPublishedDone => 'Message published.';
+
+  @override
+  String get servantArchivedDone => 'Message taken offline.';
+
+  @override
+  String get servantDeletedDone => 'Draft deleted.';
+
+  @override
+  String get servantDeleteDraftTitle => 'Delete this draft?';
+
+  @override
+  String servantDeleteDraftBody(String title) {
+    return '“$title” will be deleted for good.';
+  }
+
+  @override
+  String get servantDeleteSeriesTitle => 'Delete?';
+
+  @override
+  String servantDeleteSeriesBody(String title) {
+    return '“$title” is empty: it will be deleted for good.';
+  }
+
+  @override
+  String get servantSeriesNotEmpty => 'Only an empty one can be deleted.';
+
+  @override
+  String get servantStateOnline => 'Online';
+
+  @override
+  String get servantStateProcessing => 'Processing';
+
+  @override
+  String get servantStateFailed => 'Failed';
+
+  @override
+  String get servantStateDraft => 'Draft';
+
+  @override
+  String get servantStateArchived => 'Archived';
+
+  @override
+  String get servantStateHidden => 'Hidden by Eclesify';
+
+  @override
+  String get servantStateSuspended => 'Hidden (profile not validated)';
+
+  @override
+  String get servantKindAudio => 'Audio';
+
+  @override
+  String get servantKindVideo => 'Video';
+
+  @override
+  String get servantEditMessageTitle => 'Edit message';
+
+  @override
+  String get servantMessageSaved => 'Message saved.';
+
+  @override
+  String get servantPublishedProcessing =>
+      'Message published. It will appear as soon as the conversion is done.';
+
+  @override
+  String get servantDraftSaved => 'Draft saved.';
+
+  @override
+  String get servantErrTitle =>
+      'Give your message a title of at least 2 characters.';
+
+  @override
+  String get servantErrNeedFile =>
+      'First add an audio or video file and wait for the upload to finish.';
+
+  @override
+  String get servantErrCoverBusy => 'The cover is still uploading.';
+
+  @override
+  String get servantErrPickSeries => 'Pick a series or a podcast.';
+
+  @override
+  String get servantStepFile => 'Your message';
+
+  @override
+  String get servantFieldMessageTitle => 'Title';
+
+  @override
+  String get servantFieldMessageTitleHint => 'The path of faith';
+
+  @override
+  String get servantFieldMessageDescription => 'Description (optional)';
+
+  @override
+  String get servantFieldMessageDescriptionHint =>
+      'What is this message about?';
+
+  @override
+  String get servantFieldLanguage => 'Message language';
+
+  @override
+  String get servantLangFr => 'Français';
+
+  @override
+  String get servantLangEn => 'English';
+
+  @override
+  String servantFieldThemes(int max) {
+    return 'Themes (up to $max)';
+  }
+
+  @override
+  String get servantNoThemes => 'No themes available.';
+
+  @override
+  String get servantFieldCover => 'Cover (optional)';
+
+  @override
+  String get servantCoverNone => 'None: an image will be picked for you.';
+
+  @override
+  String get servantCoverKept => 'Current cover';
+
+  @override
+  String get servantAddCover => 'Add';
+
+  @override
+  String get servantRemove => 'Remove';
+
+  @override
+  String get servantFieldSeries => 'Series or podcast';
+
+  @override
+  String get servantSeriesNone => 'None';
+
+  @override
+  String get servantSeriesExisting => 'Existing';
+
+  @override
+  String get servantSeriesNew => 'New';
+
+  @override
+  String get servantSeriesEmptyPick =>
+      'You don’t have a series or podcast yet: choose “New”.';
+
+  @override
+  String get servantNewKindSeries => 'Series';
+
+  @override
+  String get servantNewKindPodcast => 'Podcast';
+
+  @override
+  String get servantCommentsOn => 'Allow comments';
+
+  @override
+  String get servantProcessingNote =>
+      'Your file is still being converted. If you publish now, the message will appear as soon as the conversion is done.';
+
+  @override
+  String get servantPublishNow => 'Publish';
+
+  @override
+  String get servantSaveDraft => 'Save as draft';
+
+  @override
+  String get servantPublishExplain =>
+      'A message published while processing will appear as soon as the conversion is done. A draft is only visible to you.';
+
+  @override
+  String get servantPickAudio => 'Choose an audio file';
+
+  @override
+  String get servantPickVideo => 'Choose a video';
+
+  @override
+  String get servantRecordAudio => 'Record audio';
+
+  @override
+  String servantMaxMinutes(int minutes) {
+    return '$minutes min maximum';
+  }
+
+  @override
+  String get servantFileChecking => 'Checking the file…';
+
+  @override
+  String servantFileUploading(int percent) {
+    return 'Uploading… $percent%';
+  }
+
+  @override
+  String get servantFileProcessing =>
+      'Converting: you can already fill in the message.';
+
+  @override
+  String get servantFileReady => 'File ready.';
+
+  @override
+  String get servantChangeFile => 'Change';
+
+  @override
+  String get servantErrMediaFailed =>
+      'The file could not be processed. Choose another one.';
+
+  @override
+  String servantErrTooHeavy(String size) {
+    return 'This file is too large (maximum $size).';
+  }
+
+  @override
+  String get servantErrUnreadable =>
+      'This file can’t be read. Choose another one.';
+
+  @override
+  String servantErrVideoTooLong(int minutes) {
+    return 'Your video is longer than $minutes minutes.';
+  }
+
+  @override
+  String servantErrAudioTooLong(int minutes) {
+    return 'Your audio is longer than $minutes minutes.';
+  }
 }

@@ -27,6 +27,7 @@ import '../impact/impact_widgets.dart';
 import '../impact/testify_prompt.dart';
 import '../../core/testimony/testimony_prompt.dart';
 import 'playback_sheets.dart';
+import '../servants/servant_widgets.dart' show ServantTag, toggleServantFollow;
 import 'leave_player.dart';
 import '../../core/i18n/i18n.dart';
 import '../../ui/language_badge.dart';
@@ -297,15 +298,18 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
             ),
             const SizedBox(width: 8),
             _DownloadAction(teaching: t),
-            const SizedBox(width: 10),
-            Expanded(
-              child: PrimaryButton(
-                label: context.l10n.playerSow,
-                icon: CupertinoIcons.leaf_arrow_circlepath,
-                height: 48,
-                onPressed: () => context.push('/seed/${t.id}'),
+            // Pas de semences sur la chaîne d'un serviteur
+            if (t.servant == null) ...[
+              const SizedBox(width: 10),
+              Expanded(
+                child: PrimaryButton(
+                  label: context.l10n.playerSow,
+                  icon: CupertinoIcons.leaf_arrow_circlepath,
+                  height: 48,
+                  onPressed: () => context.push('/seed/${t.id}'),
+                ),
               ),
-            ),
+            ],
           ]),
         ]);
 
@@ -348,7 +352,9 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
     );
   }
 
-  void _openOrg(Teaching t) => leavePlayerTo(context, () => context.openOrg(t.org.slug), '/explore/org/${t.org.slug}');
+  void _openOrg(Teaching t) => t.servant != null
+      ? leavePlayerTo(context, () => context.openServant(t.servant!.pageKey), '/servants/${t.servant!.pageKey}')
+      : leavePlayerTo(context, () => context.openOrg(t.org.slug), '/explore/org/${t.org.slug}');
 
   void _showOptions(BuildContext context, Teaching t) => showPlayerOptions(
         context,
@@ -409,7 +415,10 @@ class _PreacherRow extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final c = context.colors;
     final t = teaching;
-    final following = ref.watch(followedPreachersProvider).any((p) => p.id == t.preacher.id);
+    final sv = t.servant;
+    final following = sv != null
+        ? ref.watch(followedServantsProvider.select((l) => l.any((x) => x.id == sv.id)))
+        : ref.watch(followedPreachersProvider).any((p) => p.id == t.preacher.id);
     return Row(children: [
       Expanded(
         child: Semantics(
@@ -418,7 +427,9 @@ class _PreacherRow extends ConsumerWidget {
           excludeSemantics: true,
           child: GestureDetector(
             behavior: HitTestBehavior.opaque,
-            onTap: () => t.preacher.id.isEmpty
+            onTap: () => sv != null
+                ? leavePlayerTo(context, () => context.openServant(sv.pageKey), '/servants/${sv.pageKey}')
+                : t.preacher.id.isEmpty
                 ? leavePlayerTo(context, () => context.openOrg(t.org.slug), '/explore/org/${t.org.slug}')
                 : leavePlayerTo(context, () => context.openPreacher(t.preacher.id), '/explore/preacher/${t.preacher.id}'),
             child: ConstrainedBox(
@@ -430,13 +441,20 @@ class _PreacherRow extends ConsumerWidget {
                   child: Text(t.preacher.fullName, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.subheadlineEmphasized.copyWith(fontWeight: FontWeight.w600)),
                 ),
                 Text(' · ', style: AppText.subheadline.tint(c.secondaryLabel)),
-                Flexible(child: ChurchTag(org: t.org, style: AppText.subheadline.tint(c.secondaryLabel), badgeSize: 13)),
+                Flexible(
+                  child: sv != null
+                      ? ServantTag(servant: sv, style: AppText.subheadline.tint(c.secondaryLabel), badgeSize: 13)
+                      : ChurchTag(org: t.org, style: AppText.subheadline.tint(c.secondaryLabel), badgeSize: 13),
+                ),
               ]),
             ),
           ),
         ),
       ),
-      if (t.preacher.id.isNotEmpty) ...[
+      if (sv != null) ...[
+        const SizedBox(width: 8),
+        FollowButton(key: const ValueKey('player-follow-servant'), compact: true, following: following, onPressed: () => toggleServantFollow(context, ref, sv)),
+      ] else if (t.preacher.id.isNotEmpty) ...[
         const SizedBox(width: 8),
         FollowButton(
           compact: true,
