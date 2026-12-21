@@ -619,7 +619,7 @@ class PrayerHighlights {
     return PrayerHighlights(
       intercessorsTotal: _int(inter['total']),
       faces: items(inter['items']).map(IntercessorFace.fromJson).toList(),
-      testimonies: items(j['testimonies']).map(HighlightTestimony.fromJson).where((t) => t.text.isNotEmpty).toList(),
+      testimonies: items(j['testimonies']).map(HighlightTestimony.fromJson).where((t) => t.text.isNotEmpty || t.hasMedia).toList(),
     );
   }
 }

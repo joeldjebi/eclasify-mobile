@@ -230,6 +230,23 @@ class _FakeVoice implements VoiceRecorder {
 Finder _in(String key) => find.descendant(of: find.byKey(ValueKey(key)), matching: find.byType(CupertinoTextField));
 
 void main() {
+  test('accueil : un témoignage vocal sans texte reste dans les exaucements', () {
+    final h = PrayerHighlights.fromJson({
+      'testimonies': [
+        {
+          'id': 'v',
+          'text': '',
+          'format': 'VOICE',
+          'media': {'id': 'm', 'format': 'VOICE', 'status': 'READY', 'durationSec': 8, 'url': 'https://x/y.m4a'},
+        },
+        {'id': 't', 'text': 'J’ai été exaucé', 'format': 'TEXT'},
+        // Ni texte ni média écoutable : rien à afficher
+        {'id': 'vide', 'text': '', 'format': 'VOICE', 'media': {'id': 'm2', 'format': 'VOICE', 'status': 'READY', 'url': null}},
+      ],
+    });
+    expect(h.testimonies.map((t) => t.id), ['v', 't']);
+  });
+
   group('formulaire', () {
     testWidgets('intercesseurs seuls : consentement obligatoire, église/mur/recontact indisponibles', (tester) async {
       final repo = FakePrayerRepository(churchList: _churches);
