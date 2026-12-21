@@ -24,6 +24,7 @@ import 'package:eclesify/features/servants/servant_shelf_screen.dart';
 import 'package:eclesify/features/servants/servant_space_screen.dart';
 import 'package:eclesify/features/servants/servant_widgets.dart';
 import 'package:eclesify/ui/banner.dart' show rootNavigatorKey;
+import 'package:eclesify/ui/page.dart' show FixedHeaderPage;
 import 'package:eclesify/ui/shell.dart';
 import 'package:eclesify/ui/theme.dart';
 import 'package:eclesify/ui/widgets.dart' show PrimaryButton;
@@ -533,6 +534,27 @@ void main() {
       await _tap(tester, find.text('Matin'));
       expect(env.location, '/servant-shelf/sr-3');
       expect(repo.createdSeries, isEmpty);
+      await _done(tester);
+    });
+
+    testWidgets('beaucoup de messages : la carte, les chiffres et les onglets restent fixes, seule la liste défile', (tester) async {
+      final repo = FakeServantRepository(me: profile(), channelData: channel(), myTeachings: [
+        for (var i = 0; i < 30; i++) teachingOf('m$i', title: 'Message $i', status: 'PUBLISHED', visibility: 'VISIBLE'),
+      ]);
+      await _pump(tester, repo);
+      final card = tester.getRect(_key('servant-space-card'));
+      final tabs = tester.getRect(_key('servant-space-tabs'));
+      final firstRow = tester.getRect(find.text('Message 0'));
+      await tester.drag(find.text('Message 2'), const Offset(0, -500));
+      await _settle(tester);
+      expect(tester.getRect(_key('servant-space-card')), card, reason: 'la carte ne bouge pas');
+      expect(tester.getRect(_key('servant-space-tabs')), tabs, reason: 'les onglets ne bougent pas');
+      expect(find.descendant(of: find.byKey(FixedHeaderPage.headerKey), matching: _key('servant-space-card')), findsOneWidget);
+      final moved = find.text('Message 0').evaluate().isEmpty || tester.getRect(find.text('Message 0')).top < firstRow.top;
+      expect(moved, isTrue, reason: 'la liste a défilé sous l’en-tête');
+      // Changer d'onglet garde l'en-tête en place
+      await _tap(tester, find.descendant(of: _key('servant-space-tabs'), matching: find.text('Séries')));
+      expect(tester.getRect(_key('servant-space-card')), card);
       await _done(tester);
     });
 

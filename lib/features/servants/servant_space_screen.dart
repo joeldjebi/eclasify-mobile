@@ -29,23 +29,21 @@ class ServantSpaceScreen extends ConsumerWidget {
     final l10n = context.l10n;
     final profile = ref.watch(servantProfileProvider);
     final p = profile.value;
-    return LargeTitlePage(
-      reselectTab: tabIndex,
-      title: l10n.servantSpaceTitle,
-      onRefresh: () async {
-        refreshServantSpace(ref);
-        await ref.read(servantProfileProvider.notifier).reload();
-      },
-      slivers: [
-        if (p == null)
+    if (p != null) return _SpaceBody(profile: p);
+    return FixedHeaderPage(
+      largeTitle: l10n.servantSpaceTitle,
+      body: PinnedScrollBody(
+        storageKey: 'space-wait',
+        reselectTab: tabIndex,
+        onRefresh: () => ref.read(servantProfileProvider.notifier).reload(),
+        slivers: [
           SliverToBoxAdapter(
             child: profile.hasError
                 ? ErrorView(error: profile.error!, onRetry: () => ref.invalidate(servantProfileProvider))
                 : const PrayerListSkeleton(count: 1),
-          )
-        else
-          SliverToBoxAdapter(child: _SpaceBody(profile: p)),
-      ],
+          ),
+        ],
+      ),
     );
   }
 }
@@ -139,8 +137,10 @@ class _SpaceBodyState extends ConsumerState<_SpaceBody> {
       if (mounted) _syncPolling(items?.any((t) => t.visibility == ServantVisibility.processing) ?? false);
     });
     final stats = ch?.stats ?? ServantChannelStats(followers: p.followers);
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
+    // En-tête fixe : bandeau éventuel, ma carte et mes chiffres ; puis les onglets, fixes eux aussi.
+    // Seul le contenu de l'onglet défile, quelle que soit la longueur de la liste.
+    final header = Padding(
+      padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         if (suspended) ...[
           _SuspendedBanner(profile: p, asking: _asking, onReactivate: _reactivate),
@@ -151,11 +151,11 @@ class _SpaceBodyState extends ConsumerState<_SpaceBody> {
         ],
         Container(
           key: const ValueKey('servant-space-card'),
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsets.all(14),
           decoration: ShapeDecoration(color: c.secondaryBackground, shape: AppRadius.shape(AppRadius.lg)),
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             Row(children: [
-              Avatar(seed: p.id, name: p.displayName, imageUrl: p.photoUrl, size: 60),
+              Avatar(seed: p.id, name: p.displayName, imageUrl: p.photoUrl, size: 54),
               const SizedBox(width: 14),
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -168,7 +168,7 @@ class _SpaceBodyState extends ConsumerState<_SpaceBody> {
                 ]),
               ),
             ]),
-            const SizedBox(height: 14),
+            const SizedBox(height: 12),
             // Page publique et profil : en haut, toujours à portée, quelle que soit la longueur de la liste
             Row(children: [
               Expanded(
@@ -193,67 +193,92 @@ class _SpaceBodyState extends ConsumerState<_SpaceBody> {
             ]),
           ]),
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: 10),
         _StatsRow(stats: stats),
-        if (canWrite) ...[
-          const SizedBox(height: 16),
-          // Publier en un geste : message seul, série ou podcast (plusieurs épisodes)
-          Column(key: const ValueKey('servant-publish'), crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            Text(l10n.publishSectionTitle, style: AppText.headline),
-            const SizedBox(height: 8),
-            Row(children: [
-              Expanded(
-                child: _PublishTile(
-                  key: const ValueKey('publish-choose-message'),
-                  icon: CupertinoIcons.mic_fill,
-                  label: l10n.publishTileMessage,
-                  sub: l10n.publishTileMessageSub,
-                  primary: true,
-                  onTap: _publishMessage,
-                ),
+      ]),
+    );
+    final top = <Widget>[
+      if (canWrite) ...[
+        // Publier en un geste : message seul, série ou podcast (plusieurs épisodes)
+        Column(key: const ValueKey('servant-publish'), crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          Text(l10n.publishSectionTitle, style: AppText.headline),
+          const SizedBox(height: 8),
+          Row(children: [
+            Expanded(
+              child: _PublishTile(
+                key: const ValueKey('publish-choose-message'),
+                icon: CupertinoIcons.mic_fill,
+                label: l10n.publishTileMessage,
+                sub: l10n.publishTileMessageSub,
+                primary: true,
+                onTap: _publishMessage,
               ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: _PublishTile(
-                  key: const ValueKey('publish-choose-series'),
-                  icon: CupertinoIcons.square_stack_fill,
-                  label: l10n.publishTileSeries,
-                  sub: l10n.publishTileManySub,
-                  onTap: () => _newSeries('SERIES'),
-                ),
+            ),
+            const SizedBox(width: 8),
+            Expanded(
+              child: _PublishTile(
+                key: const ValueKey('publish-choose-series'),
+                icon: CupertinoIcons.square_stack_fill,
+                label: l10n.publishTileSeries,
+                sub: l10n.publishTileManySub,
+                onTap: () => _newSeries('SERIES'),
               ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: _PublishTile(
-                  key: const ValueKey('publish-choose-podcast'),
-                  icon: CupertinoIcons.dot_radiowaves_left_right,
-                  label: l10n.publishTilePodcast,
-                  sub: l10n.publishTileManySub,
-                  onTap: () => _newSeries('PODCAST'),
-                ),
+            ),
+            const SizedBox(width: 8),
+            Expanded(
+              child: _PublishTile(
+                key: const ValueKey('publish-choose-podcast'),
+                icon: CupertinoIcons.dot_radiowaves_left_right,
+                label: l10n.publishTilePodcast,
+                sub: l10n.publishTileManySub,
+                onTap: () => _newSeries('PODCAST'),
               ),
-            ]),
+            ),
           ]),
-          // Séries en cours : épisodes restés en brouillon, à reprendre en un geste
-          for (final sr in (seriesAll.value ?? const <ServantSeries>[]).where((s) => s.draftCount > 0).take(2)) ...[
-            const SizedBox(height: 10),
-            _ResumeCard(key: ValueKey('servant-resume-${sr.id}'), series: sr, onTap: () => _addEpisodes(sr)),
-          ],
+        ]),
+        // Séries en cours : épisodes restés en brouillon, à reprendre en un geste
+        for (final sr in (seriesAll.value ?? const <ServantSeries>[]).where((s) => s.draftCount > 0).take(2)) ...[
+          const SizedBox(height: 10),
+          _ResumeCard(key: ValueKey('servant-resume-${sr.id}'), series: sr, onTap: () => _addEpisodes(sr)),
         ],
         const SizedBox(height: 18),
-        Segmented<String>(
+      ],
+    ];
+    return FixedHeaderPage(
+      largeTitle: l10n.servantSpaceTitle,
+      header: header,
+      tabs: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
+        child: Segmented<String>(
           key: const ValueKey('servant-space-tabs'),
           value: _tab,
           segments: {'messages': l10n.servantTabMessages, 'series': l10n.servantTabSeries, 'podcasts': l10n.servantTabPodcasts},
           onChanged: (v) => setState(() => _tab = v),
         ),
-        const SizedBox(height: 12),
-        if (_tab == 'messages')
-          _messages(teachings, canWrite)
-        else
-          _seriesList(seriesAll, _tab == 'podcasts' ? 'PODCAST' : 'SERIES', canWrite),
-        const SizedBox(height: 12),
-      ]),
+      ),
+      body: PinnedScrollBody(
+        key: ValueKey('space-$_tab'),
+        storageKey: 'space-$_tab',
+        reselectTab: ServantSpaceScreen.tabIndex,
+        onRefresh: () async {
+          refreshServantSpace(ref);
+          await ref.read(servantProfileProvider.notifier).reload();
+        },
+        slivers: [
+          SliverToBoxAdapter(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(16, 6, 16, 12),
+              child: Column(key: const ValueKey('servant-space-content'), crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                ...top,
+                if (_tab == 'messages')
+                  _messages(teachings, canWrite)
+                else
+                  _seriesList(seriesAll, _tab == 'podcasts' ? 'PODCAST' : 'SERIES', canWrite),
+              ]),
+            ),
+          ),
+        ],
+      ),
     );
   }
 

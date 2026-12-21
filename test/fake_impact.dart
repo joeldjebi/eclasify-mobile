@@ -142,8 +142,20 @@ class FakeImpactRepository extends ImpactRepository {
   }
 
   @override
-  Future<List<TestimonyPublic>> featured({int limit = 10}) async =>
-      featuredItems;
+  Future<List<TestimonyPublic>> featured({int limit = 11}) async =>
+      featuredItems.take(limit).toList();
+
+  /// « Voir tout » (GET /testimonies) : pages successives ; curseur = numéro de la page suivante.
+  List<List<TestimonyPublic>> allPages = const [];
+  final allCursors = <String?>[];
+
+  @override
+  Future<TestimonyPage> all({String? cursor, int limit = 20}) async {
+    allCursors.add(cursor);
+    if (allPages.isEmpty) return const TestimonyPage(items: []);
+    final i = cursor == null ? 0 : int.parse(cursor);
+    return TestimonyPage(items: allPages[i], nextCursor: i + 1 < allPages.length ? '${i + 1}' : null);
+  }
 
   @override
   Future<void> report(String testimonyId, {String? reason}) async =>

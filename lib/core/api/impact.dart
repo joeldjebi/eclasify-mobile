@@ -745,7 +745,12 @@ class ImpactRepository {
   Future<TestimonyPage> seriesTestimonies(String seriesId, {String? cursor, int limit = 10}) async => TestimonyPage.fromJson(
       await api.get<Map<String, dynamic>>('/series/$seriesId/testimonies', query: {'cursor': cursor, 'limit': limit}));
 
-  Future<List<TestimonyPublic>> featured({int limit = 10}) async =>
+  /// « Voir tout » de « Ce message a touché des vies » : tous les témoignages publiés, du plus récent au plus ancien.
+  Future<TestimonyPage> all({String? cursor, int limit = 20}) async =>
+      TestimonyPage.fromJson(await api.get<Map<String, dynamic>>('/testimonies', query: {'cursor': cursor, 'limit': limit}));
+
+  /// Vitrine de l'accueil ; 11 demandés : le 11e, s'il existe, fait apparaître « Voir tout ».
+  Future<List<TestimonyPublic>> featured({int limit = 11}) async =>
       TestimonyPage._items((await api.get<Map<String, dynamic>>('/testimonies/featured', query: {'limit': limit}))['items']);
 
   Future<void> report(String testimonyId, {String? reason}) =>

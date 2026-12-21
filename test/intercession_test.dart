@@ -1147,6 +1147,34 @@ void main() {
       await _done(tester);
     });
 
+    testWidgets('rangée : 10 cartes au plus, la 11e est « Voir tout »', (tester) async {
+      final many = PrayerHighlights(
+        intercessorsTotal: 12,
+        faces: highlights.faces,
+        testimonies: [for (var i = 0; i < 11; i++) HighlightTestimony(id: 'm$i', text: 'Prière exaucée numéro $i.', displayName: 'Fidèle $i')],
+      );
+      await _pump(tester, location: '/home-block', inter: FakeIntercessionRepository(highlightsData: many));
+      await _answeredTab(tester);
+      final row = find.byKey(const ValueKey('home-prayer-testimonies'));
+      expect(find.descendant(of: row, matching: find.byType(AnsweredTestimonyCard)), findsNWidgets(10));
+      expect(find.text('« Prière exaucée numéro 10. »'), findsNothing);
+      final seeAll = find.byKey(const ValueKey('home-prayer-testimonies-see-all'));
+      expect(seeAll, findsOneWidget);
+      await tester.ensureVisible(seeAll);
+      await tester.pump(const Duration(milliseconds: 400));
+      await _tap(tester, seeAll);
+      await _settle(tester);
+      expect(find.byType(AnsweredTestimoniesScreen), findsOneWidget);
+      await _done(tester);
+    });
+
+    testWidgets('10 témoignages ou moins : pas de carte « Voir tout » dans la rangée', (tester) async {
+      await _pump(tester, location: '/home-block', inter: FakeIntercessionRepository(highlightsData: highlights));
+      await _answeredTab(tester);
+      expect(find.byKey(const ValueKey('home-prayer-testimonies-see-all')), findsNothing);
+      await _done(tester);
+    });
+
     testWidgets('sans témoignage publié : pas de « Voir tout »', (tester) async {
       await _pump(tester, location: '/home-block');
       expect(find.byKey(const ValueKey('home-prayer-see-all')), findsNothing);

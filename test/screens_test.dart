@@ -28,6 +28,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'fake_impact.dart';
+import 'package:eclesify/features/impact/all_testimonies_screen.dart';
 import 'package:eclesify/features/impact/impact_widgets.dart';
 
 // Écrans de la refonte (Accueil, Classements, Pasteur, Église, Explorer, Bibliothèque, Profil) :
@@ -350,6 +351,43 @@ void main() {
     await tester.tap(find.text('Vidéo'));
     await tester.pump();
     expect(find.text('$_longTitle t-3'), findsNothing);
+    await _done(tester);
+  });
+
+  testWidgets('Accueil : « Ce message a touché des vies », 10 cartes au plus puis « Voir tout »', (tester) async {
+    final many = [for (var i = 0; i < 11; i++) sampleTestimony('tm-$i', teaching: _teachings[i % _teachings.length])];
+    await _pump(tester, const HomeScreen(),
+        scale: 1,
+        size: const Size(375, 6000),
+        impact: impactOverrides(impact: FakeImpactRepository(needsItems: sampleNeeds, featuredItems: many), churches: [_org], recent: _teachings));
+    await tester.pump(const Duration(milliseconds: 100));
+    final row = find.byKey(const ValueKey('home-testimonies'));
+    expect(find.descendant(of: row, matching: find.byType(FeaturedTestimonyCard)), findsNWidgets(10));
+    expect(find.byKey(const ValueKey('home-testimonies-see-all')), findsOneWidget);
+    await _done(tester);
+  });
+
+  testWidgets('« Voir tout » des témoignages : tous, page suivante en défilant', (tester) async {
+    final fake = FakeImpactRepository()
+      ..allPages = [
+        [for (var i = 0; i < 20; i++) sampleTestimony('p1-$i', teaching: _teachings[i % _teachings.length])],
+        [for (var i = 0; i < 3; i++) sampleTestimony('p2-$i', teaching: _teachings[i % _teachings.length])],
+      ];
+    await _pump(tester, const AllTestimoniesScreen(), scale: 1, impact: impactOverrides(impact: fake));
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.text('Ce message a touché des vies'), findsOneWidget);
+    expect(find.byKey(const ValueKey('all-testimony-p1-0')), findsOneWidget);
+    expect(fake.allCursors, [null]);
+    await tester.scrollUntilVisible(find.byKey(const ValueKey('all-testimony-p2-2')), 500, scrollable: find.byType(Scrollable).last);
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(fake.allCursors, [null, '1']);
+    await _done(tester);
+  });
+
+  testWidgets('« Voir tout » des témoignages : liste vide, phrase claire', (tester) async {
+    await _pump(tester, const AllTestimoniesScreen(), scale: 1, impact: impactOverrides(impact: FakeImpactRepository()));
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.text('Aucun témoignage publié pour le moment.'), findsOneWidget);
     await _done(tester);
   });
 

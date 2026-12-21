@@ -6883,4 +6883,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get publishTileManySub => 'Several episodes';
+
+  @override
+  String get allTestimoniesEmpty => 'No testimonies published yet.';
 }

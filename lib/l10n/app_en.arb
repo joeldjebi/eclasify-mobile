@@ -2226,5 +2226,6 @@
   "publishTileMessageSub": "A single file",
   "publishTileSeries": "Series",
   "publishTilePodcast": "Podcast",
-  "publishTileManySub": "Several episodes"
+  "publishTileManySub": "Several episodes",
+  "allTestimoniesEmpty": "No testimonies published yet."
 }

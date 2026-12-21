@@ -3476,5 +3476,6 @@
   "publishTileMessageSub": "Un seul fichier",
   "publishTileSeries": "Série",
   "publishTilePodcast": "Podcast",
-  "publishTileManySub": "Plusieurs épisodes"
+  "publishTileManySub": "Plusieurs épisodes",
+  "allTestimoniesEmpty": "Aucun témoignage publié pour le moment."
 }

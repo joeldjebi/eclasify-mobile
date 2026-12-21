@@ -11274,6 +11274,12 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Plusieurs épisodes'**
   String get publishTileManySub;
+
+  /// No description provided for @allTestimoniesEmpty.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun témoignage publié pour le moment.'**
+  String get allTestimoniesEmpty;
 }
 
 class _AppLocalizationsDelegate

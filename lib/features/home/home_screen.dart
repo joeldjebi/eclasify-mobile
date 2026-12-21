@@ -473,6 +473,11 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                   if (i > 0) const SizedBox(width: 12),
                   FeaturedTestimonyCard(testimony: t, width: (MediaQuery.sizeOf(context).width - 56).clamp(240.0, 320.0)),
                 ],
+                // 10 cartes au plus ; s'il y en a davantage, la 11e est « Voir tout »
+                if (testimonies.length > kShelfMax) ...[
+                  const SizedBox(width: 12),
+                  SeeAllCard(key: const ValueKey('home-testimonies-see-all'), width: 120, onTap: () => context.push('/testimonies')),
+                ],
               ]),
             ),
           ),

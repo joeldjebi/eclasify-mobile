@@ -10,6 +10,7 @@ import '../../core/prayer/prayer_state.dart';
 import '../../ui/haptics.dart';
 import '../../ui/tokens.dart';
 import '../../ui/widgets.dart';
+import '../common/see_all.dart' show SeeAllCard, kShelfMax;
 import '../prayer/prayer_form_screen.dart' show openPrayerForm;
 import '../prayer/testify_flow.dart';
 import '../prayer/testimony_widgets.dart' show PrayerTestimonyMediaView;
@@ -155,9 +156,14 @@ class _HomePrayerSectionState extends ConsumerState<HomePrayerSection> {
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    for (final (i, t) in testimonies.indexed) ...[
+                    for (final (i, t) in testimonies.take(kShelfMax).indexed) ...[
                       if (i > 0) const SizedBox(width: 12),
                       SizedBox(width: cardWidth, child: AnsweredTestimonyCard(testimony: t, fill: true)),
+                    ],
+                    // 10 cartes au plus ; s'il y en a davantage, la 11e est « Voir tout »
+                    if (testimonies.length > kShelfMax) ...[
+                      const SizedBox(width: 12),
+                      SeeAllCard(key: const ValueKey('home-prayer-testimonies-see-all'), width: 120, onTap: () => context.push('/prayer-testimonies')),
                     ],
                     if (canTestify) ...[
                       const SizedBox(width: 12),
