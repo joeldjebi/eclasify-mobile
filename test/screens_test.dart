@@ -12,6 +12,7 @@ import 'package:eclesify/features/common/history_widgets.dart';
 import 'package:eclesify/features/common/teaching_tiles.dart';
 import 'package:eclesify/features/explore/explore_screen.dart';
 import 'package:eclesify/features/home/home_screen.dart';
+import 'package:eclesify/ui/page.dart' show SliverSection;
 import 'package:eclesify/features/library/library_screen.dart';
 import 'package:eclesify/features/org/org_screen.dart';
 import 'package:eclesify/features/preacher/preacher_screen.dart';
@@ -297,6 +298,17 @@ void main() {
     final thumb = tester.getSize(find.byType(TeachingThumb).first);
     expect(thumb.width / thumb.height, closeTo(16 / 9, 0.02));
     await _done(tester);
+  });
+
+  testWidgets('Accueil : « Nouveautés de vos abonnements » en rangée de cartes, pas en lignes', (tester) async {
+    await _pump(tester, const HomeScreen(),
+        scale: 1, size: const Size(375, 6000), setup: (c) => c.read(followsProvider.notifier).toggle(_org));
+    await tester.pump(const Duration(milliseconds: 100));
+    final section = find.ancestor(of: find.text('Nouveautés de vos abonnements'), matching: find.byType(SliverSection));
+    expect(section, findsOneWidget);
+    expect(find.descendant(of: section, matching: find.byType(TeachingCard)), findsWidgets);
+    expect(find.descendant(of: section, matching: find.byType(TeachingRow)), findsNothing);
+    expect(find.descendant(of: section, matching: find.byType(TeachingCard)).evaluate().length, lessThanOrEqualTo(10));
   });
 
   testWidgets('Accueil : sections dans l’ordre (impact avant popularité), cartes d’étagère, chiffres de classement', (tester) async {

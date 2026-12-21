@@ -55,6 +55,42 @@ List<Teaching> listenedLast(List<Teaching> list, List<HistoryEntry> history) {
   return [...list.where((t) => !done.contains(t.id)), ...list.where((t) => done.contains(t.id))];
 }
 
+/// Nouveautés des abonnements : un message de chaque église ou serviteur suivi avant d'en montrer
+/// un deuxième de qui que ce soit. L'ordre des abonnements est tiré au hasard avec [seed] (stable
+/// pendant la visite) ; ceux qui ont publié depuis 30 jours passent d'abord. Dans un abonnement, du
+/// plus récent au plus ancien. Les messages écoutés jusqu'au bout passent après tous les autres.
+List<Teaching> followedShelf(List<Teaching> feed, {required String seed, required DateTime now, List<HistoryEntry> history = const []}) {
+  final done = {for (final e in history) if (e.completed) e.id};
+  DateTime at(Teaching t) => t.publishedAt ?? DateTime(0);
+  final seen = <String>{};
+  final groups = <String, List<Teaching>>{};
+  final heard = <Teaching>[];
+  for (final t in feed) {
+    if (!seen.add(t.id)) continue; // même message reçu par l'église et par le serviteur
+    if (done.contains(t.id)) {
+      heard.add(t);
+    } else {
+      groups.putIfAbsent(t.servant != null ? 's:${t.servant!.id}' : 'o:${t.org.id}', () => []).add(t);
+    }
+  }
+  for (final g in groups.values) {
+    g.sort((a, b) => at(b).compareTo(at(a)));
+  }
+  final recentSince = now.subtract(const Duration(days: 30));
+  bool recent(String k) => at(groups[k]!.first).isAfter(recentSince);
+  final keys = shuffleBySeed(groups.keys.toList(), seed, (k) => k);
+  final order = [...keys.where(recent), ...keys.where((k) => !recent(k))];
+  final out = <Teaching>[];
+  for (var round = 0; out.length < groups.values.fold<int>(0, (n, g) => n + g.length); round++) {
+    for (final k in order) {
+      final g = groups[k]!;
+      if (round < g.length) out.add(g[round]);
+    }
+  }
+  heard.sort((a, b) => at(b).compareTo(at(a)));
+  return [...out, ...heard];
+}
+
 /// Un message proposé et sa raison.
 typedef ForYouItem = ({Teaching teaching, String reason});
 

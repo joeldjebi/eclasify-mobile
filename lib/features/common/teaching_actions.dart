@@ -1,5 +1,6 @@
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter/cupertino.dart';
+import 'package:flutter/material.dart' show Material, MaterialType, Theme;
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:share_plus/share_plus.dart';
@@ -291,7 +292,16 @@ class TeachingContextMenu extends ConsumerWidget {
           item('org', context.l10n.teachingViewChurch, CupertinoIcons.building_2_fill),
         ],
       ],
-      builder: (context, animation) => child,
+      // L'aperçu soulevé est dessiné au-dessus de la page, hors du Material de l'écran : sans ce
+      // cadre, Flutter applique son style de secours (texte rouge souligné de jaune). FittedBox,
+      // comme l'aperçu par défaut de Flutter : la carte se met à l'échelle au lieu de dépasser.
+      builder: (context, animation) => Material(
+        type: MaterialType.transparency,
+        child: DefaultTextStyle(
+          style: Theme.of(context).textTheme.bodyMedium!,
+          child: FittedBox(fit: BoxFit.cover, child: child),
+        ),
+      ),
     );
   }
 }

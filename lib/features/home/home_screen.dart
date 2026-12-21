@@ -421,8 +421,13 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       final s = t.series;
       if (s != null) series.putIfAbsent(s.id, () => (s, t));
     }
-    // Déjà écoutés jusqu'au bout : après les autres (pas dans le fil des abonnements, chronologique)
-    final news = followed != null ? media(followed.value ?? const []) : listenedLast(media(latest?.value ?? const []), history);
+    // Déjà écoutés jusqu'au bout : après les autres
+    // Abonnements : un message de chacun avant un deuxième de qui que ce soit, ordre tiré au hasard
+    // à chaque visite (« Voir tout » garde l'ordre chronologique)
+    final news = followed != null
+        ? followedShelf(media(followed.value ?? const []),
+            seed: subSeed(ref.watch(catalogSeedProvider), 'abonnements'), now: DateTime.now(), history: history)
+        : listenedLast(media(latest?.value ?? const []), history);
     // Pas deux fois le même message dans deux rangées voisines : les courts messages écartent ceux
     // de « Nouveautés » (s'il en reste assez pour une rangée)
     final newsIds = {for (final t in news.take(kShelfMax)) t.id};
@@ -445,7 +450,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       if (followed != null && news.isNotEmpty)
         section(
                 l10n.homeNewsFollowed,
-                Column(children: [for (final t in news.take(4)) TeachingRow(teaching: t)]),
+                // Rangée de cartes (10 au plus, puis « Voir tout ») : moins haute que des lignes
+                _cards(news, () => openSeeAll(context, ref, const SeeAllList(SeeAllKind.followed))),
                 onAction: () => openSeeAll(context, ref, const SeeAllList(SeeAllKind.followed)),
               ),
       if (!followsAnyone && !dismissed.contains(DismissedHomeCardsNotifier.follow)) const SliverToBoxAdapter(child: FollowCatchUpCard()),

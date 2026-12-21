@@ -12,8 +12,10 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'fake_impact.dart';
 
-Teaching _msg(String id, {String org = 'org-1'}) => Teaching(
+Teaching _msg(String id, {String org = 'org-1', DateTime? at, String? servant}) => Teaching(
       id: id,
+      publishedAt: at,
+      servant: servant == null ? null : ServantRef(id: servant, slug: servant, displayName: 'Serviteur $servant'),
       title: 'Message $id',
       bibleReferences: const [],
       preacher: Person(id: 'p-1', firstName: 'Grâce', lastName: 'Bamba'),
@@ -58,6 +60,53 @@ HistoryEntry _entry(String id, {bool completed = false}) =>
 
 void main() {
   tearDown(() => MyNeedsNotifier.now = DateTime.now);
+
+  group('Nouveautés des abonnements', () {
+    final now = DateTime(2026, 12, 20);
+    DateTime ago(int days) => now.subtract(Duration(days: days));
+    // Fil chronologique reçu : l'église A publie beaucoup, B et le serviteur S un peu
+    final feed = [
+      _msg('a1', org: 'A', at: ago(1)),
+      _msg('a2', org: 'A', at: ago(2)),
+      _msg('a3', org: 'A', at: ago(3)),
+      _msg('s1', org: 'X', servant: 'S', at: ago(4)),
+      _msg('a4', org: 'A', at: ago(5)),
+      _msg('b1', org: 'B', at: ago(6)),
+      _msg('s2', org: 'X', servant: 'S', at: ago(9)),
+      _msg('c1', org: 'C', at: ago(90)),
+    ];
+    String source(String id) => id.substring(0, 1);
+
+    test('un message de chaque abonnement avant un deuxième, le plus récent de chacun', () {
+      final out = followedShelf(feed, seed: 'graine', now: now).map((t) => t.id).toList();
+      expect(out.length, feed.length);
+      // Premier tour : a1, b1, s1 (récents) dans un ordre tiré au hasard, puis c1 (plus de 30 jours)
+      expect(out.take(3).toSet(), {'a1', 'b1', 's1'});
+      expect(out[3], 'c1');
+      // Deuxième tour : a2 et s2 ; puis seule l'église A a encore des messages
+      expect(out.sublist(4, 6).toSet(), {'a2', 's2'});
+      expect(out.sublist(6), ['a3', 'a4']);
+      // Le serviteur est un abonnement à part, même s'il publie dans l'église X
+      expect(out.take(3).map(source).toSet(), {'a', 'b', 's'});
+    });
+
+    test('ordre stable pour une même visite, différent d’une visite à l’autre', () {
+      List<String> run(String seed) => followedShelf(feed, seed: seed, now: now).take(3).map((t) => t.id).toList();
+      expect(run('visite-1'), run('visite-1'));
+      final orders = {for (var i = 0; i < 20; i++) run('visite-$i').join()};
+      expect(orders.length, greaterThan(1));
+    });
+
+    test('messages écoutés jusqu’au bout à la fin ; pas de doublon', () {
+      final out = followedShelf([...feed, feed.first], seed: 'g', now: now, history: [_entry('a1', completed: true), _entry('b1')])
+          .map((t) => t.id)
+          .toList();
+      expect(out.last, 'a1');
+      expect(out.where((id) => id == 'a1').length, 1);
+      // L'église A reste au premier tour avec son message suivant ; b1 commencé seulement reste en place
+      expect(out.take(3).toSet(), {'a2', 'b1', 's1'});
+    });
+  });
 
   test('besoins du fidèle en premier, dans l’ordre de son choix ; les autres ensuite', () {
     final ordered = myNeedsFirst(sampleNeeds, ['famille', 'deuil']);
