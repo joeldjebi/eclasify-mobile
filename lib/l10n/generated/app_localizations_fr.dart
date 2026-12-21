@@ -107,7 +107,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get loginIntro =>
-      'Connectez-vous pour suivre vos églises, télécharger les enseignements et semer.';
+      'Connectez-vous pour suivre vos églises, télécharger les enseignements et faire des dons.';
 
   @override
   String get loginPhoneLabel => 'Numéro de téléphone';
@@ -280,7 +280,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get recoverNewNumberHint =>
-      'Un dernier code SMS confirmera ce numéro. Vous retrouverez ensuite vos églises, téléchargements et semences.';
+      'Un dernier code SMS confirmera ce numéro. Vous retrouverez ensuite vos églises, téléchargements et dons.';
 
   @override
   String recoverResendSmsIn(String time) {
@@ -388,7 +388,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get phoneChangeLead =>
-      'Vos églises suivies, vos téléchargements et vos semences restent sur votre compte.';
+      'Vos églises suivies, vos téléchargements et vos dons restent sur votre compte.';
 
   @override
   String get phoneChangeCurrent => 'Numéro actuel';
@@ -446,7 +446,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get deleteKeptReceipts =>
-      'Les reçus de vos semences, sans votre nom ni votre numéro, pour la comptabilité des églises.';
+      'Les reçus de vos dons, sans votre nom ni votre numéro, pour la comptabilité des églises.';
 
   @override
   String get deleteWhyLeaving => 'Pourquoi partez-vous ? (facultatif)';
@@ -680,7 +680,7 @@ class AppLocalizationsFr extends AppLocalizations {
       'Directs, nouveautés et annonces de vos églises';
 
   @override
-  String get profileMySeeds => 'Mes semences';
+  String get profileMySeeds => 'Mes dons';
 
   @override
   String get profileReceipts => 'Reçus';
@@ -1080,7 +1080,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get orgSeedsFooter =>
-      'Les semences vont au compte vérifié de l’église, jamais à une personne.';
+      'Les dons vont au compte vérifié de l’église, jamais à une personne.';
 
   @override
   String channelFollowers(int count, String formatted) {
@@ -1121,11 +1121,11 @@ class AppLocalizationsFr extends AppLocalizations {
   String get preacherPageTitle => 'Pasteur';
 
   @override
-  String get preacherSow => 'Semer';
+  String get preacherSow => 'Faire un don';
 
   @override
   String preacherSeedsNote(String church) {
-    return 'Les semences vont à $church, jamais au pasteur à titre personnel.';
+    return 'Les dons vont à $church, jamais au pasteur à titre personnel.';
   }
 
   @override
@@ -1624,7 +1624,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get sheetLoginBody =>
-      'Avec un compte, vous recevez les nouveaux messages de vos églises, vous téléchargez pour écouter hors ligne et vous pouvez semer.';
+      'Avec un compte, vous recevez les nouveaux messages de vos églises, vous téléchargez pour écouter hors ligne et vous pouvez faire des dons.';
 
   @override
   String get sheetLoginPhoneOnly =>
@@ -2743,7 +2743,7 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get seedTitle => 'Semence';
+  String get seedTitle => 'Faire un don';
 
   @override
   String get seedReceiptAmount => 'Montant';
@@ -2766,7 +2766,7 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get seedSuccessTitle => 'Merci, votre semence est reçue';
+  String get seedSuccessTitle => 'Merci, votre don est reçu';
 
   @override
   String get seedSuccessBlessing =>
@@ -2779,7 +2779,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get seedResumeListening => 'Reprendre l’écoute';
 
   @override
-  String get seedFailedTitle => 'Votre semence n’est pas encore partie';
+  String get seedFailedTitle => 'Votre don n’est pas encore parti';
 
   @override
   String get seedFailedNoCharge => 'Aucun montant n’a été débité.';
@@ -2789,10 +2789,10 @@ class AppLocalizationsFr extends AppLocalizations {
       'Vérifiez votre solde puis réessayez. Vous pourrez choisir un autre moyen de paiement sur la page FineoPay.';
 
   @override
-  String get seedDuringLive => 'Semer pendant ce direct';
+  String get seedDuringLive => 'Faire un don pendant ce direct';
 
   @override
-  String get seedForMessage => 'Semer pour ce message';
+  String get seedForMessage => 'Faire un don pour ce message';
 
   @override
   String get seedAmount => 'Montant';
@@ -2811,23 +2811,23 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String seedSowAmount(String amount) {
-    return 'Semer $amount';
+    return 'Donner $amount';
   }
 
   @override
-  String get seedLoginReason => 'semer';
+  String get seedLoginReason => 'faire un don';
 
   @override
   String seedSecureFooter(String church) {
-    return 'Paiement sécurisé par FineoPay. Un reçu vous est envoyé.\nVotre semence va à : $church.';
+    return 'Paiement sécurisé par FineoPay. Un reçu vous est envoyé.\nVotre don va à : $church.';
   }
 
   @override
-  String get mySeedsTitle => 'Mes semences';
+  String get mySeedsTitle => 'Mes dons';
 
   @override
   String mySeedsTotalMonth(String month) {
-    return 'Total semé en $month';
+    return 'Total donné en $month';
   }
 
   @override
@@ -2835,9 +2835,9 @@ class AppLocalizationsFr extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count semences',
-      one: '1 semence',
-      zero: '0 semence',
+      other: '$count dons',
+      one: '1 don',
+      zero: '0 don',
     );
     return '$_temp0';
   }
@@ -2856,10 +2856,10 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get mySeedsEmpty =>
-      'Aucune semence ce mois-ci. Vos semences du mois et leurs reçus apparaîtront ici.';
+      'Aucun don ce mois-ci. Vos dons du mois et leurs reçus apparaîtront ici.';
 
   @override
-  String get mySeedsReceived => 'Reçue';
+  String get mySeedsReceived => 'Reçu';
 
   @override
   String get mySeedsFailed => 'Non aboutie';
@@ -2957,7 +2957,10 @@ class AppLocalizationsFr extends AppLocalizations {
   String get playerMoreOptions => 'Plus d’options';
 
   @override
-  String get playerSow => 'Semer';
+  String get playerSow => 'Faire un don';
+
+  @override
+  String get playerSowShort => 'Donner';
 
   @override
   String get playerSowHint => 'Ce message m’a touché : faire un don';
@@ -4253,7 +4256,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get seedStepPayOnPage => 'Payez sur la page FineoPay';
 
   @override
-  String get seedStepReceipt => 'Reçu dans Mes semences';
+  String get seedStepReceipt => 'Reçu dans Mes dons';
 
   @override
   String get seedPayTitle => 'Terminez votre paiement';
@@ -4275,7 +4278,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get seedStillWaitingText =>
-      'FineoPay n’a pas encore confirmé. Si vous avez payé, votre reçu arrivera dans Mes semences.';
+      'FineoPay n’a pas encore confirmé. Si vous avez payé, votre reçu arrivera dans Mes dons.';
 
   @override
   String get seedCheckAgain => 'Vérifier maintenant';
@@ -4356,7 +4359,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get pushReminderEnable => 'Activer';
 
   @override
-  String get seedPrice => 'Semence';
+  String get seedPrice => 'Don';
 
   @override
   String get seedServiceFee => 'Frais de service';

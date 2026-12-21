@@ -304,7 +304,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
               Expanded(
                 child: PrimaryButton(
                   label: context.l10n.playerSow,
-                  icon: CupertinoIcons.leaf_arrow_circlepath,
+                  icon: donateIcon,
                   height: 48,
                   onPressed: () => context.push('/seed/${t.id}'),
                 ),

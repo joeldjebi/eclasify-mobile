@@ -269,7 +269,7 @@ abstract class AppLocalizations {
   /// No description provided for @loginIntro.
   ///
   /// In fr, this message translates to:
-  /// **'Connectez-vous pour suivre vos églises, télécharger les enseignements et semer.'**
+  /// **'Connectez-vous pour suivre vos églises, télécharger les enseignements et faire des dons.'**
   String get loginIntro;
 
   /// No description provided for @loginPhoneLabel.
@@ -563,7 +563,7 @@ abstract class AppLocalizations {
   /// No description provided for @recoverNewNumberHint.
   ///
   /// In fr, this message translates to:
-  /// **'Un dernier code SMS confirmera ce numéro. Vous retrouverez ensuite vos églises, téléchargements et semences.'**
+  /// **'Un dernier code SMS confirmera ce numéro. Vous retrouverez ensuite vos églises, téléchargements et dons.'**
   String get recoverNewNumberHint;
 
   /// No description provided for @recoverResendSmsIn.
@@ -761,7 +761,7 @@ abstract class AppLocalizations {
   /// No description provided for @phoneChangeLead.
   ///
   /// In fr, this message translates to:
-  /// **'Vos églises suivies, vos téléchargements et vos semences restent sur votre compte.'**
+  /// **'Vos églises suivies, vos téléchargements et vos dons restent sur votre compte.'**
   String get phoneChangeLead;
 
   /// No description provided for @phoneChangeCurrent.
@@ -863,7 +863,7 @@ abstract class AppLocalizations {
   /// No description provided for @deleteKeptReceipts.
   ///
   /// In fr, this message translates to:
-  /// **'Les reçus de vos semences, sans votre nom ni votre numéro, pour la comptabilité des églises.'**
+  /// **'Les reçus de vos dons, sans votre nom ni votre numéro, pour la comptabilité des églises.'**
   String get deleteKeptReceipts;
 
   /// No description provided for @deleteWhyLeaving.
@@ -1247,7 +1247,7 @@ abstract class AppLocalizations {
   /// No description provided for @profileMySeeds.
   ///
   /// In fr, this message translates to:
-  /// **'Mes semences'**
+  /// **'Mes dons'**
   String get profileMySeeds;
 
   /// No description provided for @profileReceipts.
@@ -1847,7 +1847,7 @@ abstract class AppLocalizations {
   /// No description provided for @orgSeedsFooter.
   ///
   /// In fr, this message translates to:
-  /// **'Les semences vont au compte vérifié de l’église, jamais à une personne.'**
+  /// **'Les dons vont au compte vérifié de l’église, jamais à une personne.'**
   String get orgSeedsFooter;
 
   /// No description provided for @channelFollowers.
@@ -1877,13 +1877,13 @@ abstract class AppLocalizations {
   /// No description provided for @preacherSow.
   ///
   /// In fr, this message translates to:
-  /// **'Semer'**
+  /// **'Faire un don'**
   String get preacherSow;
 
   /// No description provided for @preacherSeedsNote.
   ///
   /// In fr, this message translates to:
-  /// **'Les semences vont à {church}, jamais au pasteur à titre personnel.'**
+  /// **'Les dons vont à {church}, jamais au pasteur à titre personnel.'**
   String preacherSeedsNote(String church);
 
   /// No description provided for @preacherChurches.
@@ -2663,7 +2663,7 @@ abstract class AppLocalizations {
   /// No description provided for @sheetLoginBody.
   ///
   /// In fr, this message translates to:
-  /// **'Avec un compte, vous recevez les nouveaux messages de vos églises, vous téléchargez pour écouter hors ligne et vous pouvez semer.'**
+  /// **'Avec un compte, vous recevez les nouveaux messages de vos églises, vous téléchargez pour écouter hors ligne et vous pouvez faire des dons.'**
   String get sheetLoginBody;
 
   /// No description provided for @sheetLoginPhoneOnly.
@@ -4409,7 +4409,7 @@ abstract class AppLocalizations {
   /// No description provided for @seedTitle.
   ///
   /// In fr, this message translates to:
-  /// **'Semence'**
+  /// **'Faire un don'**
   String get seedTitle;
 
   /// No description provided for @seedReceiptAmount.
@@ -4451,7 +4451,7 @@ abstract class AppLocalizations {
   /// No description provided for @seedSuccessTitle.
   ///
   /// In fr, this message translates to:
-  /// **'Merci, votre semence est reçue'**
+  /// **'Merci, votre don est reçu'**
   String get seedSuccessTitle;
 
   /// No description provided for @seedSuccessBlessing.
@@ -4475,7 +4475,7 @@ abstract class AppLocalizations {
   /// No description provided for @seedFailedTitle.
   ///
   /// In fr, this message translates to:
-  /// **'Votre semence n’est pas encore partie'**
+  /// **'Votre don n’est pas encore parti'**
   String get seedFailedTitle;
 
   /// No description provided for @seedFailedNoCharge.
@@ -4493,13 +4493,13 @@ abstract class AppLocalizations {
   /// No description provided for @seedDuringLive.
   ///
   /// In fr, this message translates to:
-  /// **'Semer pendant ce direct'**
+  /// **'Faire un don pendant ce direct'**
   String get seedDuringLive;
 
   /// No description provided for @seedForMessage.
   ///
   /// In fr, this message translates to:
-  /// **'Semer pour ce message'**
+  /// **'Faire un don pour ce message'**
   String get seedForMessage;
 
   /// No description provided for @seedAmount.
@@ -4529,37 +4529,37 @@ abstract class AppLocalizations {
   /// No description provided for @seedSowAmount.
   ///
   /// In fr, this message translates to:
-  /// **'Semer {amount}'**
+  /// **'Donner {amount}'**
   String seedSowAmount(String amount);
 
   /// No description provided for @seedLoginReason.
   ///
   /// In fr, this message translates to:
-  /// **'semer'**
+  /// **'faire un don'**
   String get seedLoginReason;
 
   /// No description provided for @seedSecureFooter.
   ///
   /// In fr, this message translates to:
-  /// **'Paiement sécurisé par FineoPay. Un reçu vous est envoyé.\nVotre semence va à : {church}.'**
+  /// **'Paiement sécurisé par FineoPay. Un reçu vous est envoyé.\nVotre don va à : {church}.'**
   String seedSecureFooter(String church);
 
   /// No description provided for @mySeedsTitle.
   ///
   /// In fr, this message translates to:
-  /// **'Mes semences'**
+  /// **'Mes dons'**
   String get mySeedsTitle;
 
   /// No description provided for @mySeedsTotalMonth.
   ///
   /// In fr, this message translates to:
-  /// **'Total semé en {month}'**
+  /// **'Total donné en {month}'**
   String mySeedsTotalMonth(String month);
 
   /// No description provided for @mySeedsCount.
   ///
   /// In fr, this message translates to:
-  /// **'{count, plural, =0{0 semence} =1{1 semence} other{{count} semences}}'**
+  /// **'{count, plural, =0{0 don} =1{1 don} other{{count} dons}}'**
   String mySeedsCount(int count);
 
   /// No description provided for @mySeedsChurches.
@@ -4571,13 +4571,13 @@ abstract class AppLocalizations {
   /// No description provided for @mySeedsEmpty.
   ///
   /// In fr, this message translates to:
-  /// **'Aucune semence ce mois-ci. Vos semences du mois et leurs reçus apparaîtront ici.'**
+  /// **'Aucun don ce mois-ci. Vos dons du mois et leurs reçus apparaîtront ici.'**
   String get mySeedsEmpty;
 
   /// No description provided for @mySeedsReceived.
   ///
   /// In fr, this message translates to:
-  /// **'Reçue'**
+  /// **'Reçu'**
   String get mySeedsReceived;
 
   /// No description provided for @mySeedsFailed.
@@ -4751,8 +4751,14 @@ abstract class AppLocalizations {
   /// No description provided for @playerSow.
   ///
   /// In fr, this message translates to:
-  /// **'Semer'**
+  /// **'Faire un don'**
   String get playerSow;
+
+  /// Bouton compact du lecteur vidéo et du direct, à côté de « Suivre » (place limitée)
+  ///
+  /// In fr, this message translates to:
+  /// **'Donner'**
+  String get playerSowShort;
 
   /// No description provided for @playerSowHint.
   ///
@@ -6833,7 +6839,7 @@ abstract class AppLocalizations {
   /// No description provided for @seedStepReceipt.
   ///
   /// In fr, this message translates to:
-  /// **'Reçu dans Mes semences'**
+  /// **'Reçu dans Mes dons'**
   String get seedStepReceipt;
 
   /// No description provided for @seedPayTitle.
@@ -6869,7 +6875,7 @@ abstract class AppLocalizations {
   /// No description provided for @seedStillWaitingText.
   ///
   /// In fr, this message translates to:
-  /// **'FineoPay n’a pas encore confirmé. Si vous avez payé, votre reçu arrivera dans Mes semences.'**
+  /// **'FineoPay n’a pas encore confirmé. Si vous avez payé, votre reçu arrivera dans Mes dons.'**
   String get seedStillWaitingText;
 
   /// No description provided for @seedCheckAgain.
@@ -7012,7 +7018,7 @@ abstract class AppLocalizations {
   /// No description provided for @seedPrice.
   ///
   /// In fr, this message translates to:
-  /// **'Semence'**
+  /// **'Don'**
   String get seedPrice;
 
   /// No description provided for @seedServiceFee.

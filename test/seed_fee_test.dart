@@ -66,7 +66,7 @@ void main() {
     final gateway = FakePaymentGateway();
     await pumpSeed(tester, gateway);
     // Avant le délai anti-rebond : montant seul, bouton au prix
-    expect(find.text('Semer 10 000 FCFA'), findsOneWidget);
+    expect(find.text('Donner 10 000 FCFA'), findsOneWidget);
     await tester.pump(const Duration(milliseconds: 400));
     await tester.pump();
     expect(gateway.quotes, [10000]);
@@ -74,7 +74,7 @@ void main() {
     expect(find.text('500 FCFA'), findsOneWidget);
     expect(find.text('10 500 FCFA'), findsOneWidget);
     expect(find.textContaining('couvrent le paiement mobile'), findsOneWidget);
-    expect(find.text('Semer 10 500 FCFA'), findsOneWidget);
+    expect(find.text('Donner 10 500 FCFA'), findsOneWidget);
   });
 
   testWidgets('ORGANIZATION : pas de ligne de frais, total = prix, mention de l’église', (tester) async {
@@ -85,7 +85,7 @@ void main() {
     expect(find.byKey(const ValueKey('seed-quote')), findsOneWidget);
     expect(find.text('Frais de service'), findsNothing);
     expect(find.text('Les frais sont pris en charge par l’église.'), findsOneWidget);
-    expect(find.text('Semer 10 000 FCFA'), findsOneWidget);
+    expect(find.text('Donner 10 000 FCFA'), findsOneWidget);
   });
 
   testWidgets('frais payés par le fidèle : pas de ligne de frais, prix, mention de l’opérateur', (tester) async {
@@ -96,7 +96,7 @@ void main() {
     expect(find.byKey(const ValueKey('seed-quote')), findsOneWidget);
     expect(find.text('Frais de service'), findsNothing);
     expect(find.text('Des frais de l’opérateur de paiement peuvent s’ajouter sur la page de paiement.'), findsOneWidget);
-    expect(find.text('Semer 10 000 FCFA'), findsOneWidget);
+    expect(find.text('Donner 10 000 FCFA'), findsOneWidget);
   });
 
   testWidgets('frais payés par le fidèle, en anglais', (tester) async {
@@ -121,7 +121,7 @@ void main() {
     expect(gateway.quotes, [10000]);
     expect(find.byKey(const ValueKey('seed-quote')), findsNothing);
     expect(find.text('Calcul du total…'), findsNothing);
-    expect(find.text('Semer 10 000 FCFA'), findsOneWidget);
+    expect(find.text('Donner 10 000 FCFA'), findsOneWidget);
   });
 
   testWidgets('en anglais : libellés traduits', (tester) async {
@@ -129,7 +129,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 400));
     await tester.pump();
     expect(find.text('Service fee'), findsOneWidget);
-    expect(find.text('Sow 10,500 FCFA'), findsOneWidget);
+    expect(find.text('Give 10,500 FCFA'), findsOneWidget);
   });
 
   testWidgets('reçu avec frais : semence, frais de service, total payé', (tester) async {
@@ -150,7 +150,7 @@ void main() {
       ),
     ));
     await tester.pumpAndSettle();
-    expect(find.text('Semence'), findsOneWidget);
+    expect(find.text('Don'), findsOneWidget);
     expect(find.text('10 000 FCFA'), findsOneWidget);
     expect(find.text('Frais de service'), findsOneWidget);
     expect(find.text('500 FCFA'), findsOneWidget);

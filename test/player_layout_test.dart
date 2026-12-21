@@ -175,13 +175,13 @@ void _onScreen(WidgetTester tester, Finder f, {String? reason}) {
   expect(screen.inflate(0.5).contains(r.topLeft) && screen.inflate(0.5).contains(r.bottomRight), isTrue, reason: '${reason ?? f} hors de l’écran : $r');
 }
 
-/// « Semer » est visible sans défiler : hors de la rangée de pilules qui défile horizontalement,
+/// « Donner » est visible sans défiler : hors de la rangée de pilules qui défile horizontalement,
 /// bleu, avec une zone de touche de 44 pt.
 void _semerPinned(WidgetTester tester) {
   final seed = find.byKey(const ValueKey('seed-button'));
   expect(seed, findsOneWidget);
   expect(find.ancestor(of: seed, matching: find.byType(Scrollable)), findsNothing);
-  expect(find.descendant(of: seed, matching: find.text('Semer')).evaluate().isNotEmpty || tester.getSize(seed).width < 60, isTrue);
+  expect(find.descendant(of: seed, matching: find.text('Donner')).evaluate().isNotEmpty || tester.getSize(seed).width < 60, isTrue);
   expect(tester.getSize(seed).height, greaterThanOrEqualTo(44));
 }
 
@@ -227,7 +227,7 @@ void main() {
               find.text('Boucle'),
               find.text('À suivre'),
               find.text('Plus'),
-              find.text('Semer'),
+              find.text('Faire un don'),
               find.byKey(const ValueKey('comments-button')),
               find.bySemanticsLabel('Fermer la lecture'),
               find.bySemanticsLabel('Réduire le lecteur'),
@@ -276,10 +276,10 @@ void main() {
       });
     }
 
-    testWidgets('commentaires absents du serveur : bouton masqué, « Semer » toujours visible', (tester) async {
+    testWidgets('commentaires absents du serveur : bouton masqué, « Faire un don » toujours visible', (tester) async {
       await _pump(tester, const PlayerScreen(), episodes: episodes, now: playing(episodes[1]), comments: FakeComments(), size: const Size(375, 667));
       expect(find.byKey(const ValueKey('comments-button')), findsNothing);
-      _onScreen(tester, find.text('Semer'));
+      _onScreen(tester, find.text('Faire un don'));
       await _done(tester);
     });
 
@@ -402,7 +402,7 @@ void main() {
       await _done(tester);
     });
 
-    testWidgets('« Semer » épinglé : visible sans défiler la rangée de pilules (paysage compris)', (tester) async {
+    testWidgets('« Donner » épinglé : visible sans défiler la rangée de pilules (paysage compris)', (tester) async {
       for (final size in [const Size(375, 667), const Size(852, 393)]) {
         final c = _readyController();
         await _pump(tester, const VideoScreen(), episodes: episodes, session: VideoSession(teaching: video, controller: c), size: size);
@@ -410,7 +410,7 @@ void main() {
         _semerPinned(tester);
         // Plus de pilule « Semer » dans la rangée qui défile
         final pills = find.byType(SingleChildScrollView);
-        expect(find.descendant(of: pills, matching: find.text('Semer')), findsNothing);
+        expect(find.descendant(of: pills, matching: find.text('Donner')), findsNothing);
         await _done(tester);
       }
     });

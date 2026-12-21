@@ -362,7 +362,7 @@ void main() {
   group('écran du direct', () {
     for (final brightness in Brightness.values) {
       for (final scale in [1.0, AppTextScale.max]) {
-        testWidgets('YouTube : lecteur intégré 16:9, église, Semer et Partager (${brightness.name}, $scale×)', (tester) async {
+        testWidgets('YouTube : lecteur intégré 16:9, église, Donner et Partager (${brightness.name}, $scale×)', (tester) async {
           final embeds = _FakeEmbeds();
           await _pump(
             tester,

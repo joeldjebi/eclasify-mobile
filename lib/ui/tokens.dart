@@ -1,5 +1,5 @@
 import 'package:flutter/cupertino.dart';
-import 'package:flutter/material.dart' show Theme, ThemeExtension;
+import 'package:flutter/material.dart' show Icons, Theme, ThemeExtension;
 
 /// Couleurs sémantiques de l'app, résolues selon le mode clair ou sombre (comme les couleurs
 /// système d'iOS : systemBackground, label, separator…). Aucune couleur ne doit être écrite en
@@ -446,3 +446,6 @@ String initialsOf(String name) {
   final letters = words.take(2).map((w) => w.characters.first.toUpperCase());
   return letters.join();
 }
+
+/// « Faire un don » : une main qui offre un cœur (distincte du cœur « J'aime »).
+const IconData donateIcon = Icons.volunteer_activism_outlined;

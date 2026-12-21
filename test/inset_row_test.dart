@@ -41,7 +41,7 @@ void main() {
       await tester.pumpWidget(app(
         Scaffold(
           body: InsetGroup(children: [
-            InsetRow(icon: CupertinoIcons.leaf_arrow_circlepath, title: 'Mes semences', value: 'Reçus', onTap: () {}),
+            InsetRow(icon: CupertinoIcons.leaf_arrow_circlepath, title: 'Mes dons', value: 'Reçus', onTap: () {}),
             InsetRow(icon: CupertinoIcons.globe, title: 'Langue', value: 'Automatique', onTap: () {}),
             InsetRow(icon: CupertinoIcons.person, title: 'Sans valeur', onTap: () {}),
             InsetRow(title: 'Mon église', value: 'Une église au nom vraiment très très long pour la ligne', onTap: () {}),
@@ -118,7 +118,7 @@ void main() {
     await tester.pump();
     expect(find.text('Ce mois'), findsOneWidget);
     expect(find.text('Mois dernier'), findsNothing);
-    expect(find.textContaining('Total semé en'), findsOneWidget);
+    expect(find.textContaining('Total donné en'), findsOneWidget);
     expect(find.textContaining('${now.year}'), findsWidgets);
   });
 

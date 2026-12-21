@@ -87,7 +87,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 300));
     await tester.pumpAndSettle();
     expect(gateway.statusCalls, 3);
-    expect(find.text('Merci, votre semence est reçue'), findsOneWidget);
+    expect(find.text('Merci, votre don est reçu'), findsOneWidget);
     expect(find.text('REC-202612-ABCD2345'), findsOneWidget);
   });
 
@@ -109,7 +109,7 @@ void main() {
     await tester.pump(const Duration(seconds: 1));
     await tester.pump(const Duration(seconds: 1));
     await tester.pumpAndSettle();
-    expect(find.text('Merci, votre semence est reçue'), findsOneWidget);
+    expect(find.text('Merci, votre don est reçu'), findsOneWidget);
   });
 
   // Retour de Safari : le lien profond eclesify://app/seed-return/<id> remplace toute la pile, l'écran

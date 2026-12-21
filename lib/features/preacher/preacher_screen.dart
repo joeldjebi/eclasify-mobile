@@ -169,7 +169,7 @@ class _Header extends ConsumerWidget {
                 borderRadius: BorderRadius.circular(AppRadius.pill),
                 onPressed: () => context.push('/seed/${latest.id}'),
                 child: Row(mainAxisSize: MainAxisSize.min, children: [
-                  Icon(CupertinoIcons.leaf_arrow_circlepath, size: 17, color: c.onAccent),
+                  Icon(donateIcon, size: 17, color: c.onAccent),
                   const SizedBox(width: 6),
                   Flexible(child: Text(context.l10n.preacherSow, maxLines: 1, style: AppText.subheadline.copyWith(fontWeight: FontWeight.w700, color: c.onAccent))),
                 ]),

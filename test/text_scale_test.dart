@@ -113,7 +113,7 @@ void main() {
           child: Column(children: [
             PrimaryButton(label: 'Suivre 3 églises et continuer vers l’accueil', onPressed: () {}),
             const SizedBox(height: 8),
-            PrimaryButton(label: 'Semer 25 000 FCFA', icon: Icons.favorite, onPressed: () {}),
+            PrimaryButton(label: 'Donner 25 000 FCFA', icon: Icons.favorite, onPressed: () {}),
             const SizedBox(height: 8),
             SecondaryButton(label: 'Je n’ai rien reçu : renvoyer la demande', icon: Icons.refresh, onPressed: () {}),
             const SizedBox(height: 8),

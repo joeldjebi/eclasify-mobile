@@ -559,7 +559,8 @@ class PlayerActionPill extends StatelessWidget {
   }
 }
 
-/// « Semer » compact, bleu d'action (lecteur vidéo, à côté de « Suivre ») : toujours visible.
+/// « Donner » compact, bleu d'action (lecteur vidéo, à côté de « Suivre ») : toujours visible ;
+/// VoiceOver lit « Faire un don ».
 /// [iconOnly] : pastille ronde sans libellé (colonne étroite, en paysage).
 class SeedPill extends StatelessWidget {
   const SeedPill({super.key, required this.onPressed, this.iconOnly = false});
@@ -587,10 +588,10 @@ class SeedPill extends StatelessWidget {
           padding: EdgeInsets.symmetric(horizontal: iconOnly ? 8 : 12),
           decoration: ShapeDecoration(color: c.accent, shape: const StadiumBorder()),
           child: Row(mainAxisSize: MainAxisSize.min, children: [
-            Icon(CupertinoIcons.leaf_arrow_circlepath, size: 16, color: c.onAccent),
+            Icon(donateIcon, size: 16, color: c.onAccent),
             if (!iconOnly) ...[
               const SizedBox(width: 5),
-              Text(context.l10n.playerSow, maxLines: 1, style: AppText.footnote.copyWith(fontWeight: FontWeight.w800, color: c.onAccent)),
+              Text(context.l10n.playerSowShort, maxLines: 1, style: AppText.footnote.copyWith(fontWeight: FontWeight.w800, color: c.onAccent)),
             ],
           ]),
         ),

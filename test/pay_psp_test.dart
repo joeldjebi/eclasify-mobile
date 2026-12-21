@@ -119,7 +119,7 @@ void main() {
       expect(find.byKey(const ValueKey('pay-channels')), findsNothing);
       expect(find.byKey(const ValueKey('pay-choose-hint')), findsNothing);
       expect(g.quoteChannels, [null]);
-      expect(enabled(tester, find.text('Semer 10 500 FCFA')), isTrue);
+      expect(enabled(tester, find.text('Donner 10 500 FCFA')), isTrue);
     });
 
     testWidgets('PSP : sélecteur, bouton désactivé, devis relancé avec le canal', (tester) async {
@@ -130,20 +130,20 @@ void main() {
       expect(find.text('Orange Money'), findsOneWidget);
       expect(find.text('Carte bancaire'), findsWidgets);
       expect(find.text('Choisissez un moyen de paiement'), findsOneWidget);
-      expect(enabled(tester, find.text('Semer 10 500 FCFA')), isFalse);
+      expect(enabled(tester, find.text('Donner 10 500 FCFA')), isFalse);
       await tester.tap(find.byKey(const ValueKey('pay-channel-card')));
       await tester.pump();
       await quoted(tester);
       expect(g.quoteChannels, [null, 'card']);
       expect(find.text('Choisissez un moyen de paiement'), findsNothing);
       // Carte : 8 % de frais
-      expect(find.text('Semer 10 800 FCFA'), findsOneWidget);
-      expect(enabled(tester, find.text('Semer 10 800 FCFA')), isTrue);
+      expect(find.text('Donner 10 800 FCFA'), findsOneWidget);
+      expect(enabled(tester, find.text('Donner 10 800 FCFA')), isTrue);
       await tester.tap(find.byKey(const ValueKey('pay-channel-mtn_ci')));
       await tester.pump();
       await quoted(tester);
       expect(g.quoteChannels, [null, 'card', 'mtn_ci']);
-      expect(find.text('Semer 10 500 FCFA'), findsOneWidget);
+      expect(find.text('Donner 10 500 FCFA'), findsOneWidget);
     });
 
     testWidgets('PSP : présélection du dernier canal utilisé', (tester) async {
@@ -153,7 +153,7 @@ void main() {
       await quoted(tester);
       expect(g.quoteChannels, [null, 'mtn_ci']);
       expect(find.text('Choisissez un moyen de paiement'), findsNothing);
-      expect(enabled(tester, find.text('Semer 10 500 FCFA')), isTrue);
+      expect(enabled(tester, find.text('Donner 10 500 FCFA')), isTrue);
     });
 
     testWidgets('PSP : dernier canal indisponible, pas de présélection', (tester) async {
@@ -172,7 +172,7 @@ void main() {
       await tester.tap(find.byKey(const ValueKey('pay-channel-card')));
       await tester.pump();
       await quoted(tester);
-      await tester.tap(find.text('Semer 10 800 FCFA'));
+      await tester.tap(find.text('Donner 10 800 FCFA'));
       await tester.pump();
       await tester.pump();
       await tester.pump();
@@ -188,7 +188,7 @@ void main() {
       final g = FakePaymentGateway();
       await pumpSeed(tester, g);
       await quoted(tester);
-      await tester.tap(find.text('Semer 10 500 FCFA'));
+      await tester.tap(find.text('Donner 10 500 FCFA'));
       await tester.pump();
       await tester.pump();
       expect(g.created.single.channel, isNull);
@@ -207,7 +207,7 @@ void main() {
       await pumpSeed(tester, g, init: {'pay.last_channel': 'orange_ci'});
       await quoted(tester);
       await quoted(tester);
-      await tester.tap(find.text('Semer 10 500 FCFA'));
+      await tester.tap(find.text('Donner 10 500 FCFA'));
       await tester.pump();
       await tester.pump();
       await tester.pump();
@@ -223,7 +223,7 @@ void main() {
       await tester.pump(const Duration(seconds: 1));
       await tester.pump(const Duration(seconds: 1));
       await tester.pumpAndSettle();
-      expect(find.text('Merci, votre semence est reçue'), findsOneWidget);
+      expect(find.text('Merci, votre don est reçu'), findsOneWidget);
     });
 
     testWidgets('instructions : lien ouvert avec « Ouvrir », texte simple, « Vérifier maintenant » après 3 min', (tester) async {
@@ -257,13 +257,13 @@ void main() {
       await quoted(tester);
       await quoted(tester);
       await tester.enterText(find.byType(CupertinoTextField).last, 'Merci Seigneur');
-      await tester.tap(find.text('Semer 10 800 FCFA'));
+      await tester.tap(find.text('Donner 10 800 FCFA'));
       await tester.pump();
       await tester.pump();
       expect(find.byKey(const ValueKey('pay-error')), findsOneWidget);
       expect(find.text('Ce moyen de paiement n’est pas disponible.'), findsWidgets);
       expect(find.text('Merci Seigneur'), findsOneWidget);
-      expect(enabled(tester, find.text('Semer 10 800 FCFA')), isTrue);
+      expect(enabled(tester, find.text('Donner 10 800 FCFA')), isTrue);
       await tester.pump(const Duration(seconds: 5));
     });
 
@@ -272,7 +272,7 @@ void main() {
       await pumpSeed(tester, g, init: {'pay.last_channel': 'card'});
       await quoted(tester);
       await quoted(tester);
-      await tester.tap(find.text('Semer 10 800 FCFA'));
+      await tester.tap(find.text('Donner 10 800 FCFA'));
       await tester.pump();
       await tester.pump();
       expect(find.text('Paiement indisponible pour le moment.'), findsWidgets);

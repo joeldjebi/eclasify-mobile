@@ -52,7 +52,7 @@
   },
   "loginLater": "Plus tard",
   "loginTagline": "Écoutez la Parole, où que vous soyez.",
-  "loginIntro": "Connectez-vous pour suivre vos églises, télécharger les enseignements et semer.",
+  "loginIntro": "Connectez-vous pour suivre vos églises, télécharger les enseignements et faire des dons.",
   "loginPhoneLabel": "Numéro de téléphone",
   "loginGetCode": "Recevoir un code",
   "loginContinueWithoutAccount": "Continuer sans compte",
@@ -153,7 +153,7 @@
   "recoverResendEmail": "Renvoyer l’e-mail",
   "recoverNothingReceived": "Rien reçu ? Regardez dans les courriers indésirables, ou vérifiez l’adresse saisie.",
   "recoverNewNumberLabel": "Nouveau numéro",
-  "recoverNewNumberHint": "Un dernier code SMS confirmera ce numéro. Vous retrouverez ensuite vos églises, téléchargements et semences.",
+  "recoverNewNumberHint": "Un dernier code SMS confirmera ce numéro. Vous retrouverez ensuite vos églises, téléchargements et dons.",
   "recoverResendSmsIn": "Renvoyer le SMS dans {time}",
   "@recoverResendSmsIn": {
     "placeholders": {
@@ -193,7 +193,7 @@
   "profileNoPhone": "Aucun",
   "editProfileChange": "Changer",
   "deleteAccountTitle": "Supprimer mon compte",
-  "phoneChangeLead": "Vos églises suivies, vos téléchargements et vos semences restent sur votre compte.",
+  "phoneChangeLead": "Vos églises suivies, vos téléchargements et vos dons restent sur votre compte.",
   "phoneChangeCurrent": "Numéro actuel",
   "phoneChangeHint": "Un code va être envoyé par SMS à ce nouveau numéro pour vérifier qu’il vous appartient.",
   "phoneChangeCodeSentTo": "Code envoyé au ",
@@ -210,7 +210,7 @@
   "deleteItemHistory": "Votre historique et vos reprises de lecture",
   "deleteItemComments": "Vos commentaires (remplacés par « Commentaire supprimé »)",
   "deleteWillBeKept": "SERA CONSERVÉ",
-  "deleteKeptReceipts": "Les reçus de vos semences, sans votre nom ni votre numéro, pour la comptabilité des églises.",
+  "deleteKeptReceipts": "Les reçus de vos dons, sans votre nom ni votre numéro, pour la comptabilité des églises.",
   "deleteWhyLeaving": "Pourquoi partez-vous ? (facultatif)",
   "deleteUnderstand": "Je comprends que la suppression est définitive.",
   "deleteConfirmTitle": "Confirmez la suppression",
@@ -323,7 +323,7 @@
   "profileNotificationsFooter": "Rappel 10 min avant les directs prévus. Sur iPhone, l’annonce « en direct » arrive quand Eclesify est ouverte ou vient d’être quittée.",
   "profileLiveAlerts": "Directs et nouveautés",
   "profileLiveAlertsSubtitle": "Directs, nouveautés et annonces de vos églises",
-  "profileMySeeds": "Mes semences",
+  "profileMySeeds": "Mes dons",
   "profileReceipts": "Reçus",
   "profileHelp": "Aide et contact",
   "profileAbout": "À propos",
@@ -579,7 +579,7 @@
       }
     }
   },
-  "orgSeedsFooter": "Les semences vont au compte vérifié de l’église, jamais à une personne.",
+  "orgSeedsFooter": "Les dons vont au compte vérifié de l’église, jamais à une personne.",
   "channelFollowers": "{count, plural, =0{{formatted} abonné} =1{{formatted} abonné} other{{formatted} abonnés}}",
   "@channelFollowers": {
     "placeholders": {
@@ -608,8 +608,8 @@
     }
   },
   "preacherPageTitle": "Pasteur",
-  "preacherSow": "Semer",
-  "preacherSeedsNote": "Les semences vont à {church}, jamais au pasteur à titre personnel.",
+  "preacherSow": "Faire un don",
+  "preacherSeedsNote": "Les dons vont à {church}, jamais au pasteur à titre personnel.",
   "@preacherSeedsNote": {
     "placeholders": {
       "church": {
@@ -1030,7 +1030,7 @@
       }
     }
   },
-  "sheetLoginBody": "Avec un compte, vous recevez les nouveaux messages de vos églises, vous téléchargez pour écouter hors ligne et vous pouvez semer.",
+  "sheetLoginBody": "Avec un compte, vous recevez les nouveaux messages de vos églises, vous téléchargez pour écouter hors ligne et vous pouvez faire des dons.",
   "sheetLoginPhoneOnly": "Juste votre numéro : pas de mot de passe à retenir.",
   "sheetLoginContinue": "Continuer avec mon numéro",
   "sheetLater": "Plus tard",
@@ -1716,7 +1716,7 @@
       }
     }
   },
-  "seedTitle": "Semence",
+  "seedTitle": "Faire un don",
   "seedReceiptAmount": "Montant",
   "seedReceiptRecipient": "Bénéficiaire",
   "seedReceiptFor": "Pour",
@@ -1733,15 +1733,15 @@
       }
     }
   },
-  "seedSuccessTitle": "Merci, votre semence est reçue",
+  "seedSuccessTitle": "Merci, votre don est reçu",
   "seedSuccessBlessing": "Que Dieu vous bénisse. Votre reçu est aussi envoyé par e-mail si votre compte a une adresse.",
   "seedShareReceipt": "Partager le reçu",
   "seedResumeListening": "Reprendre l’écoute",
-  "seedFailedTitle": "Votre semence n’est pas encore partie",
+  "seedFailedTitle": "Votre don n’est pas encore parti",
   "seedFailedNoCharge": "Aucun montant n’a été débité.",
   "seedFailedAdvice": "Vérifiez votre solde puis réessayez. Vous pourrez choisir un autre moyen de paiement sur la page FineoPay.",
-  "seedDuringLive": "Semer pendant ce direct",
-  "seedForMessage": "Semer pour ce message",
+  "seedDuringLive": "Faire un don pendant ce direct",
+  "seedForMessage": "Faire un don pour ce message",
   "seedAmount": "Montant",
   "seedOtherAmount": "Autre montant",
   "seedAmountRange": "Entre {min} et {max}.",
@@ -1756,7 +1756,7 @@
     }
   },
   "seedMessagePlaceholder": "Un mot pour le prédicateur (facultatif)",
-  "seedSowAmount": "Semer {amount}",
+  "seedSowAmount": "Donner {amount}",
   "@seedSowAmount": {
     "placeholders": {
       "amount": {
@@ -1764,8 +1764,8 @@
       }
     }
   },
-  "seedLoginReason": "semer",
-  "seedSecureFooter": "Paiement sécurisé par FineoPay. Un reçu vous est envoyé.\nVotre semence va à : {church}.",
+  "seedLoginReason": "faire un don",
+  "seedSecureFooter": "Paiement sécurisé par FineoPay. Un reçu vous est envoyé.\nVotre don va à : {church}.",
   "@seedSecureFooter": {
     "placeholders": {
       "church": {
@@ -1773,8 +1773,8 @@
       }
     }
   },
-  "mySeedsTitle": "Mes semences",
-  "mySeedsTotalMonth": "Total semé en {month}",
+  "mySeedsTitle": "Mes dons",
+  "mySeedsTotalMonth": "Total donné en {month}",
   "@mySeedsTotalMonth": {
     "placeholders": {
       "month": {
@@ -1782,7 +1782,7 @@
       }
     }
   },
-  "mySeedsCount": "{count, plural, =0{0 semence} =1{1 semence} other{{count} semences}}",
+  "mySeedsCount": "{count, plural, =0{0 don} =1{1 don} other{{count} dons}}",
   "@mySeedsCount": {
     "placeholders": {
       "count": {
@@ -1798,8 +1798,8 @@
       }
     }
   },
-  "mySeedsEmpty": "Aucune semence ce mois-ci. Vos semences du mois et leurs reçus apparaîtront ici.",
-  "mySeedsReceived": "Reçue",
+  "mySeedsEmpty": "Aucun don ce mois-ci. Vos dons du mois et leurs reçus apparaîtront ici.",
+  "mySeedsReceived": "Reçu",
   "mySeedsFailed": "Non aboutie",
   "mySeedsDemo": "Vos reçus sont aussi envoyés par e-mail si votre compte a une adresse e-mail.",
   "playerHeaderNowPlaying": "EN LECTURE",
@@ -1863,7 +1863,9 @@
   "playerQueue": "File d’attente",
   "playerMoreShort": "Plus",
   "playerMoreOptions": "Plus d’options",
-  "playerSow": "Semer",
+  "playerSow": "Faire un don",
+  "playerSowShort": "Donner",
+  "@playerSowShort": {"description": "Bouton compact du lecteur vidéo et du direct, à côté de « Suivre » (place limitée)"},
   "playerSowHint": "Ce message m’a touché : faire un don",
   "playerUnlike": "Je n’aime plus",
   "playerLike": "J’aime",
@@ -2610,7 +2612,7 @@
   "seedPaymentUnavailable": "Le paiement n’est pas disponible pour le moment. Réessayez dans un instant.",
   "seedStepPageOpened": "Page de paiement ouverte",
   "seedStepPayOnPage": "Payez sur la page FineoPay",
-  "seedStepReceipt": "Reçu dans Mes semences",
+  "seedStepReceipt": "Reçu dans Mes dons",
   "seedPayTitle": "Terminez votre paiement",
   "seedPayRequestBefore": "Payez ",
   "seedPayRequestAfter": " à {church} sur la page sécurisée de FineoPay, puis revenez ici.",
@@ -2623,7 +2625,7 @@
   },
   "seedWaitingConfirmation": "En attente de la confirmation du paiement…",
   "seedStillWaitingTitle": "Toujours en attente",
-  "seedStillWaitingText": "FineoPay n’a pas encore confirmé. Si vous avez payé, votre reçu arrivera dans Mes semences.",
+  "seedStillWaitingText": "FineoPay n’a pas encore confirmé. Si vous avez payé, votre reçu arrivera dans Mes dons.",
   "seedCheckAgain": "Vérifier maintenant",
   "seedReopenPayment": "Rouvrir la page de paiement",
   "seedReceiptNumber": "Reçu n°",
@@ -2662,7 +2664,7 @@
   "profileNotificationsOffFooter": "Les notifications sont désactivées sur ce téléphone : touchez la ligne pour les activer et recevoir les directs, nouveaux messages et annonces de vos églises.",
   "pushReminderBody": "Activez les notifications pour ne rien manquer des messages et directs de vos églises.",
   "pushReminderEnable": "Activer",
-  "seedPrice": "Semence",
+  "seedPrice": "Don",
   "seedServiceFee": "Frais de service",
   "seedTotal": "Total",
   "seedTotalPaid": "Total payé",
