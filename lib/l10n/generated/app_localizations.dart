@@ -11490,6 +11490,144 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Serviteur'**
   String get homeDiscoverServant;
+
+  /// No description provided for @companionChannelName.
+  ///
+  /// In fr, this message translates to:
+  /// **'Suggestions'**
+  String get companionChannelName;
+
+  /// No description provided for @companionChannelDescription.
+  ///
+  /// In fr, this message translates to:
+  /// **'Un message à reprendre ou pour ce que vous vivez, une fois de temps en temps'**
+  String get companionChannelDescription;
+
+  /// No description provided for @companionResumeTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Reprenez votre écoute'**
+  String get companionResumeTitle;
+
+  /// No description provided for @companionResumeBody.
+  ///
+  /// In fr, this message translates to:
+  /// **'Il vous reste {duration} de « {title} »'**
+  String companionResumeBody(String duration, String title);
+
+  /// No description provided for @companionResumeBodyShort.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous n\'avez pas fini « {title} »'**
+  String companionResumeBodyShort(String title);
+
+  /// No description provided for @companionNeedsTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Un message pour ce que vous vivez'**
+  String get companionNeedsTitle;
+
+  /// No description provided for @companionNeedsBody.
+  ///
+  /// In fr, this message translates to:
+  /// **'Des messages choisis pour vous, à écouter quand vous le souhaitez.'**
+  String get companionNeedsBody;
+
+  /// No description provided for @profileSuggestions.
+  ///
+  /// In fr, this message translates to:
+  /// **'Suggestions'**
+  String get profileSuggestions;
+
+  /// No description provided for @profileSuggestionsSubtitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Une notification de temps en temps, jamais la nuit'**
+  String get profileSuggestionsSubtitle;
+
+  /// No description provided for @companionSettingsPhone.
+  ///
+  /// In fr, this message translates to:
+  /// **'Sur ce téléphone'**
+  String get companionSettingsPhone;
+
+  /// No description provided for @companionSettingsPhoneFooter.
+  ///
+  /// In fr, this message translates to:
+  /// **'Au plus une suggestion par jour, entre 7 h et 20 h. Ce que vous vivez reste sur ce téléphone.'**
+  String get companionSettingsPhoneFooter;
+
+  /// No description provided for @companionSettingsAccount.
+  ///
+  /// In fr, this message translates to:
+  /// **'Avec votre compte'**
+  String get companionSettingsAccount;
+
+  /// No description provided for @companionSettingsAccountFooter.
+  ///
+  /// In fr, this message translates to:
+  /// **'Envoyées selon les églises et serviteurs que vous suivez et ce que vous écoutez.'**
+  String get companionSettingsAccountFooter;
+
+  /// No description provided for @companionSettingsLoginFooter.
+  ///
+  /// In fr, this message translates to:
+  /// **'Connectez-vous pour recevoir aussi ces suggestions.'**
+  String get companionSettingsLoginFooter;
+
+  /// No description provided for @companionSettingsOffFooter.
+  ///
+  /// In fr, this message translates to:
+  /// **'Activez « Directs et nouveautés » dans le Profil pour recevoir les suggestions.'**
+  String get companionSettingsOffFooter;
+
+  /// No description provided for @companionResume.
+  ///
+  /// In fr, this message translates to:
+  /// **'Reprendre l\'écoute'**
+  String get companionResume;
+
+  /// No description provided for @companionResumeSubtitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Un message commencé et pas fini'**
+  String get companionResumeSubtitle;
+
+  /// No description provided for @companionNeeds.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pour ce que vous vivez'**
+  String get companionNeeds;
+
+  /// No description provided for @companionNeedsSubtitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Des messages sur ce que vous avez choisi'**
+  String get companionNeedsSubtitle;
+
+  /// No description provided for @companionPopular.
+  ///
+  /// In fr, this message translates to:
+  /// **'Populaire chez vous'**
+  String get companionPopular;
+
+  /// No description provided for @companionPopularSubtitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le message le plus écouté de vos églises'**
+  String get companionPopularSubtitle;
+
+  /// No description provided for @companionTestimony.
+  ///
+  /// In fr, this message translates to:
+  /// **'Témoignages'**
+  String get companionTestimony;
+
+  /// No description provided for @companionTestimonySubtitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Quand un message écouté touche des vies'**
+  String get companionTestimonySubtitle;
 }
 
 class _AppLocalizationsDelegate

@@ -79,6 +79,7 @@ class FakeNotifications implements LiveNotificationsBackend {
     required String body,
     required DateTime at,
     required String payload,
+    bool companion = false,
   }) async {
     scheduleCalls.add(id);
     scheduled[id] = at;

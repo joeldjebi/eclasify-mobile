@@ -7006,4 +7006,87 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get homeDiscoverServant => 'Servant';
+
+  @override
+  String get companionChannelName => 'Suggestions';
+
+  @override
+  String get companionChannelDescription =>
+      'A message to resume or for what you are going through, once in a while';
+
+  @override
+  String get companionResumeTitle => 'Pick up where you left off';
+
+  @override
+  String companionResumeBody(String duration, String title) {
+    return '$duration left in “$title”';
+  }
+
+  @override
+  String companionResumeBodyShort(String title) {
+    return 'You haven\'t finished “$title”';
+  }
+
+  @override
+  String get companionNeedsTitle => 'A message for what you are going through';
+
+  @override
+  String get companionNeedsBody =>
+      'Messages chosen for you, to listen to whenever you like.';
+
+  @override
+  String get profileSuggestions => 'Suggestions';
+
+  @override
+  String get profileSuggestionsSubtitle =>
+      'A notification now and then, never at night';
+
+  @override
+  String get companionSettingsPhone => 'On this phone';
+
+  @override
+  String get companionSettingsPhoneFooter =>
+      'At most one suggestion a day, between 7 am and 8 pm. What you are going through stays on this phone.';
+
+  @override
+  String get companionSettingsAccount => 'With your account';
+
+  @override
+  String get companionSettingsAccountFooter =>
+      'Sent based on the churches and servants you follow and what you listen to.';
+
+  @override
+  String get companionSettingsLoginFooter =>
+      'Sign in to get these suggestions too.';
+
+  @override
+  String get companionSettingsOffFooter =>
+      'Turn on “Lives and new messages” in your Profile to get suggestions.';
+
+  @override
+  String get companionResume => 'Resume listening';
+
+  @override
+  String get companionResumeSubtitle =>
+      'A message you started and didn\'t finish';
+
+  @override
+  String get companionNeeds => 'For what you are going through';
+
+  @override
+  String get companionNeedsSubtitle => 'Messages about what you chose';
+
+  @override
+  String get companionPopular => 'Popular with you';
+
+  @override
+  String get companionPopularSubtitle =>
+      'The most listened message at your churches';
+
+  @override
+  String get companionTestimony => 'Testimonies';
+
+  @override
+  String get companionTestimonySubtitle =>
+      'When a message you listened to touches lives';
 }

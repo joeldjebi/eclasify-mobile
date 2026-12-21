@@ -51,9 +51,10 @@ int reminderNotificationId(String liveId) => notificationIdFor('live.reminder:$l
 /// Contenu d'une notification touchée : l'écran du direct à ouvrir (lien de l'app).
 String livePayload(String liveId) => '/live/$liveId';
 
-/// Lien d'app qu'une notification peut ouvrir : un direct ou une demande de prière.
+/// Lien d'app qu'une notification peut ouvrir : un direct, une demande de prière, un push reçu au
+/// premier plan ou une suggestion (companion:…).
 bool isAppLocation(String payload) =>
-    payload.startsWith('/live/') || payload.startsWith('/prayers/') || payload.startsWith('push:');
+    payload.startsWith('/live/') || payload.startsWith('/prayers/') || payload.startsWith('push:') || payload.startsWith('companion:');
 
 /// Accès au système de notifications du téléphone (remplacé par un faux dans les tests).
 abstract class LiveNotificationsBackend {
@@ -69,7 +70,9 @@ abstract class LiveNotificationsBackend {
   /// [prayer] : canal « Prière » plutôt que « Directs » (notification neutre, sans contenu de prière).
   Future<void> show({required int id, required String title, required String body, required String payload, bool prayer = false});
 
-  Future<void> schedule({required int id, required String title, required String body, required DateTime at, required String payload});
+  /// [companion] : canal « Suggestions » (notifications d'accompagnement) plutôt que « Directs ».
+  Future<void> schedule(
+      {required int id, required String title, required String body, required DateTime at, required String payload, bool companion = false});
 
   Future<void> cancel(int id);
 }
@@ -106,6 +109,19 @@ class SystemLiveNotifications implements LiveNotificationsBackend {
           visibility: NotificationVisibility.private,
         ),
         iOS: const DarwinNotificationDetails(presentAlert: true, presentBanner: true, presentList: true, presentSound: true),
+      );
+
+  /// Canal Android des suggestions (Reprendre, Pour ce que vous vivez) : discret, sans son forcé.
+  static NotificationDetails get _companionDetails => NotificationDetails(
+        android: AndroidNotificationDetails(
+          'com.eclesify.companion',
+          AppLanguage.l10n.companionChannelName,
+          channelDescription: AppLanguage.l10n.companionChannelDescription,
+          importance: Importance.defaultImportance,
+          priority: Priority.defaultPriority,
+          visibility: NotificationVisibility.private,
+        ),
+        iOS: const DarwinNotificationDetails(presentAlert: true, presentBanner: true, presentList: true, presentSound: false),
       );
 
   @override
@@ -148,13 +164,14 @@ class SystemLiveNotifications implements LiveNotificationsBackend {
       _plugin.show(id: id, title: title, body: body, notificationDetails: prayer ? _prayerDetails : _details, payload: payload);
 
   @override
-  Future<void> schedule({required int id, required String title, required String body, required DateTime at, required String payload}) =>
+  Future<void> schedule(
+          {required int id, required String title, required String body, required DateTime at, required String payload, bool companion = false}) =>
       _plugin.zonedSchedule(
         id: id,
         title: title,
         body: body,
         scheduledDate: tz.TZDateTime.from(at, tz.local),
-        notificationDetails: _details,
+        notificationDetails: companion ? _companionDetails : _details,
         // Rappel à la minute près : pas besoin de l'autorisation « alarmes exactes » d'Android.
         androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
         payload: payload,

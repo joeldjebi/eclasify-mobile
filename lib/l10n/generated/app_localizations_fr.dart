@@ -7068,4 +7068,87 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get homeDiscoverServant => 'Serviteur';
+
+  @override
+  String get companionChannelName => 'Suggestions';
+
+  @override
+  String get companionChannelDescription =>
+      'Un message à reprendre ou pour ce que vous vivez, une fois de temps en temps';
+
+  @override
+  String get companionResumeTitle => 'Reprenez votre écoute';
+
+  @override
+  String companionResumeBody(String duration, String title) {
+    return 'Il vous reste $duration de « $title »';
+  }
+
+  @override
+  String companionResumeBodyShort(String title) {
+    return 'Vous n\'avez pas fini « $title »';
+  }
+
+  @override
+  String get companionNeedsTitle => 'Un message pour ce que vous vivez';
+
+  @override
+  String get companionNeedsBody =>
+      'Des messages choisis pour vous, à écouter quand vous le souhaitez.';
+
+  @override
+  String get profileSuggestions => 'Suggestions';
+
+  @override
+  String get profileSuggestionsSubtitle =>
+      'Une notification de temps en temps, jamais la nuit';
+
+  @override
+  String get companionSettingsPhone => 'Sur ce téléphone';
+
+  @override
+  String get companionSettingsPhoneFooter =>
+      'Au plus une suggestion par jour, entre 7 h et 20 h. Ce que vous vivez reste sur ce téléphone.';
+
+  @override
+  String get companionSettingsAccount => 'Avec votre compte';
+
+  @override
+  String get companionSettingsAccountFooter =>
+      'Envoyées selon les églises et serviteurs que vous suivez et ce que vous écoutez.';
+
+  @override
+  String get companionSettingsLoginFooter =>
+      'Connectez-vous pour recevoir aussi ces suggestions.';
+
+  @override
+  String get companionSettingsOffFooter =>
+      'Activez « Directs et nouveautés » dans le Profil pour recevoir les suggestions.';
+
+  @override
+  String get companionResume => 'Reprendre l\'écoute';
+
+  @override
+  String get companionResumeSubtitle => 'Un message commencé et pas fini';
+
+  @override
+  String get companionNeeds => 'Pour ce que vous vivez';
+
+  @override
+  String get companionNeedsSubtitle =>
+      'Des messages sur ce que vous avez choisi';
+
+  @override
+  String get companionPopular => 'Populaire chez vous';
+
+  @override
+  String get companionPopularSubtitle =>
+      'Le message le plus écouté de vos églises';
+
+  @override
+  String get companionTestimony => 'Témoignages';
+
+  @override
+  String get companionTestimonySubtitle =>
+      'Quand un message écouté touche des vies';
 }

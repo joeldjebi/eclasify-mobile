@@ -52,6 +52,7 @@ import 'features/profile/edit_profile_screen.dart';
 import 'features/profile/my_seeds_screen.dart';
 import 'features/profile/phone_change_screen.dart';
 import 'features/profile/profile_screen.dart';
+import 'features/profile/suggestions_screen.dart';
 import 'core/api/payments.dart';
 import 'core/api/shop.dart' show ShopOrder;
 import 'features/seed/seed_models.dart';
@@ -163,6 +164,7 @@ final routerProvider = Provider<GoRouter>((ref) {
               // Profil : ouvert depuis l'avatar de l'accueil
               GoRoute(path: 'profile', builder: (_, _) => const ProfileScreen(), routes: [
                 GoRoute(path: 'seeds', builder: (_, _) => const MySeedsScreen()),
+                GoRoute(path: 'suggestions', builder: (_, _) => const SuggestionsScreen()),
                 GoRoute(path: 'orders', builder: (_, _) => const MyOrdersScreen()),
               ]),
               ..._sharedRoutes(),

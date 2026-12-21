@@ -12,6 +12,8 @@ import 'core/lives/live_alerts.dart';
 import 'core/lives/live_models.dart';
 import 'core/lives/live_sync.dart';
 import 'core/player/playback_sync.dart';
+import 'core/push/companion_notifications.dart';
+import 'core/push/companion_rules.dart' show isCompanionPayload;
 import 'core/push/push_service.dart';
 import 'core/prayer/prayer_alerts.dart';
 import 'core/player/progress_tracker.dart';
@@ -105,10 +107,15 @@ class _EclesifyAppState extends ConsumerState<EclesifyApp> with WidgetsBindingOb
   /// quand elle a lancé l'app.
   Future<void> _initLiveNotifications() async {
     final backend = ref.read(liveNotificationsBackendProvider);
-    void open(String location) =>
-        isPushPayload(location) ? ref.read(pushProvider).openPayload(location) : ref.read(routerProvider).push(location);
+    void open(String location) => isPushPayload(location)
+        ? ref.read(pushProvider).openPayload(location)
+        : isCompanionPayload(location)
+            ? ref.read(companionSchedulerProvider).open(location)
+            : ref.read(routerProvider).push(location);
     try {
       await backend.init(open);
+      // Système prêt : suggestions programmées (la première passe a pu arriver avant)
+      ref.read(companionSchedulerProvider).sync();
       final launch = await backend.launchLocation();
       if (launch != null && mounted) WidgetsBinding.instance.addPostFrameCallback((_) => open(launch));
     } catch (_) {
@@ -126,6 +133,8 @@ class _EclesifyAppState extends ConsumerState<EclesifyApp> with WidgetsBindingOb
     ref.watch(liveSyncProvider);
     // Notifications push : jeton enregistré selon le compte et le réglage
     ref.watch(pushSyncProvider);
+    // Suggestions programmées sur le téléphone (Reprendre, Pour ce que vous vivez)
+    ref.watch(companionSyncProvider);
     // Synchronisation de l'historique d'écoute avec le compte (active pendant toute la vie de l'app)
     ref.watch(playbackSyncProvider);
     // Abonnements et J'aime : fusion téléphone ↔ compte à la connexion
