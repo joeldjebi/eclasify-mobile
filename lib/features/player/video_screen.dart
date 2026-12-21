@@ -182,8 +182,10 @@ class _VideoInfo extends ConsumerWidget {
               const SizedBox(height: 10),
               LayoutBuilder(
                 builder: (context, box) {
-                  // Colonne étroite (paysage) : « Semer » garde sa place, en pastille ronde
-                  final narrow = box.maxWidth < 330;
+                  // Pas la place pour « Faire un don » (paysage, petit écran, grand texte) : pastille ronde.
+                  // Avatar + 80 pt de nom au moins + Suivre + Faire un don.
+                  final follows = t.servant != null || t.preacher.id.isNotEmpty;
+                  final narrow = box.maxWidth < 48 + 80 + (follows ? 8 + compactFollowWidth(context) : 0) + 8 + SeedPill.fullWidth(context);
                   return Row(
                     children: [
                       Expanded(
@@ -227,7 +229,7 @@ class _VideoInfo extends ConsumerWidget {
                           ),
                         ),
                       ),
-                      // Suivre et Semer, épinglés à droite : toujours visibles, sans faire défiler les pilules
+                      // Suivre et Faire un don, épinglés à droite : toujours visibles, sans faire défiler les pilules
                       MediaQuery.withClampedTextScaling(
                         maxScaleFactor: 1.2,
                         child: Row(

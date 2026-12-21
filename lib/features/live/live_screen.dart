@@ -384,10 +384,11 @@ class _LiveInfo extends ConsumerWidget {
     return ListView(
       padding: EdgeInsets.fromLTRB(16, 12, 16, MediaQuery.paddingOf(context).bottom + 24),
       children: [
-        // Église + Suivre + Semer (toujours visibles, juste sous le lecteur)
+        // Église + Suivre + Faire un don (toujours visibles, juste sous le lecteur)
         LayoutBuilder(
           builder: (context, box) {
-            final narrow = box.maxWidth < 330 || MediaQuery.textScalerOf(context).scale(10) > 13;
+            // Avatar + 80 pt de nom au moins + Suivre + Faire un don ; sinon pastille ronde
+            final narrow = box.maxWidth < 54 + 80 + 8 + compactFollowWidth(context) + 8 + SeedPill.fullWidth(context);
             return Row(
               children: [
                 Expanded(

@@ -2960,9 +2960,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get playerSow => 'Faire un don';
 
   @override
-  String get playerSowShort => 'Donner';
-
-  @override
   String get playerSowHint => 'Ce message m’a touché : faire un don';
 
   @override

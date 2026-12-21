@@ -559,13 +559,26 @@ class PlayerActionPill extends StatelessWidget {
   }
 }
 
-/// « Donner » compact, bleu d'action (lecteur vidéo, à côté de « Suivre ») : toujours visible ;
-/// VoiceOver lit « Faire un don ».
+/// « Faire un don » compact, bleu d'action (lecteur vidéo, à côté de « Suivre ») : toujours visible.
 /// [iconOnly] : pastille ronde sans libellé (colonne étroite, en paysage).
 class SeedPill extends StatelessWidget {
   const SeedPill({super.key, required this.onPressed, this.iconOnly = false});
   final VoidCallback onPressed;
   final bool iconOnly;
+
+  /// Largeur de la pastille avec « Faire un don » (texte agrandi plafonné à 1,2×, comme la rangée) :
+  /// en dessous, la rangée passe en pastille ronde plutôt que de déborder.
+  static double fullWidth(BuildContext context) {
+    final painter = TextPainter(
+      text: TextSpan(text: context.l10n.playerSow, style: AppText.footnote.copyWith(fontWeight: FontWeight.w800)),
+      maxLines: 1,
+      textDirection: Directionality.of(context),
+      textScaler: MediaQuery.textScalerOf(context).clamp(maxScaleFactor: 1.2),
+    )..layout();
+    final w = painter.width;
+    painter.dispose();
+    return 12 + 16 + 5 + w + 12 + 1;
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -591,7 +604,7 @@ class SeedPill extends StatelessWidget {
             Icon(donateIcon, size: 16, color: c.onAccent),
             if (!iconOnly) ...[
               const SizedBox(width: 5),
-              Text(context.l10n.playerSowShort, maxLines: 1, style: AppText.footnote.copyWith(fontWeight: FontWeight.w800, color: c.onAccent)),
+              Text(context.l10n.playerSow, maxLines: 1, style: AppText.footnote.copyWith(fontWeight: FontWeight.w800, color: c.onAccent)),
             ],
           ]),
         ),

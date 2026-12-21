@@ -595,6 +595,23 @@ class FollowButton extends StatelessWidget {
   }
 }
 
+/// Largeur d'un [FollowButton] compact, pour le plus long de ses deux libellés (texte plafonné à 1,2×).
+double compactFollowWidth(BuildContext context) {
+  final l10n = context.l10n;
+  var w = 0.0;
+  for (final label in ['${l10n.uiFollowing} ✓', l10n.uiFollow]) {
+    final painter = TextPainter(
+      text: TextSpan(text: label, style: AppText.footnote.copyWith(fontWeight: FontWeight.w700)),
+      maxLines: 1,
+      textDirection: Directionality.of(context),
+      textScaler: MediaQuery.textScalerOf(context).clamp(maxScaleFactor: 1.2),
+    )..layout();
+    if (painter.width > w) w = painter.width;
+    painter.dispose();
+  }
+  return 12 + w + 12 + 1;
+}
+
 /// Puce de filtre : noire (blanche en sombre) si sélectionnée, grise sinon, avec retour haptique.
 class FilterPill extends StatelessWidget {
   const FilterPill({super.key, required this.label, required this.selected, required this.onTap, this.icon});

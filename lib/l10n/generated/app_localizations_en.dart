@@ -2932,9 +2932,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get playerSow => 'Donate';
 
   @override
-  String get playerSowShort => 'Give';
-
-  @override
   String get playerSowHint => 'This message touched me: donate';
 
   @override

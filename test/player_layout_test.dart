@@ -175,13 +175,13 @@ void _onScreen(WidgetTester tester, Finder f, {String? reason}) {
   expect(screen.inflate(0.5).contains(r.topLeft) && screen.inflate(0.5).contains(r.bottomRight), isTrue, reason: '${reason ?? f} hors de l’écran : $r');
 }
 
-/// « Donner » est visible sans défiler : hors de la rangée de pilules qui défile horizontalement,
+/// « Faire un don » est visible sans défiler : hors de la rangée de pilules qui défile horizontalement,
 /// bleu, avec une zone de touche de 44 pt.
 void _semerPinned(WidgetTester tester) {
   final seed = find.byKey(const ValueKey('seed-button'));
   expect(seed, findsOneWidget);
   expect(find.ancestor(of: seed, matching: find.byType(Scrollable)), findsNothing);
-  expect(find.descendant(of: seed, matching: find.text('Donner')).evaluate().isNotEmpty || tester.getSize(seed).width < 60, isTrue);
+  expect(find.descendant(of: seed, matching: find.text('Faire un don')).evaluate().isNotEmpty || tester.getSize(seed).width < 60, isTrue);
   expect(tester.getSize(seed).height, greaterThanOrEqualTo(44));
 }
 
@@ -402,7 +402,7 @@ void main() {
       await _done(tester);
     });
 
-    testWidgets('« Donner » épinglé : visible sans défiler la rangée de pilules (paysage compris)', (tester) async {
+    testWidgets('« Faire un don » épinglé : visible sans défiler la rangée de pilules (paysage compris)', (tester) async {
       for (final size in [const Size(375, 667), const Size(852, 393)]) {
         final c = _readyController();
         await _pump(tester, const VideoScreen(), episodes: episodes, session: VideoSession(teaching: video, controller: c), size: size);
@@ -410,7 +410,7 @@ void main() {
         _semerPinned(tester);
         // Plus de pilule « Semer » dans la rangée qui défile
         final pills = find.byType(SingleChildScrollView);
-        expect(find.descendant(of: pills, matching: find.text('Donner')), findsNothing);
+        expect(find.descendant(of: pills, matching: find.text('Faire un don')), findsNothing);
         await _done(tester);
       }
     });

@@ -4754,12 +4754,6 @@ abstract class AppLocalizations {
   /// **'Faire un don'**
   String get playerSow;
 
-  /// Bouton compact du lecteur vidéo et du direct, à côté de « Suivre » (place limitée)
-  ///
-  /// In fr, this message translates to:
-  /// **'Donner'**
-  String get playerSowShort;
-
   /// No description provided for @playerSowHint.
   ///
   /// In fr, this message translates to:

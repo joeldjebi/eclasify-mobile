@@ -1864,8 +1864,6 @@
   "playerMoreShort": "Plus",
   "playerMoreOptions": "Plus d’options",
   "playerSow": "Faire un don",
-  "playerSowShort": "Donner",
-  "@playerSowShort": {"description": "Bouton compact du lecteur vidéo et du direct, à côté de « Suivre » (place limitée)"},
   "playerSowHint": "Ce message m’a touché : faire un don",
   "playerUnlike": "Je n’aime plus",
   "playerLike": "J’aime",
