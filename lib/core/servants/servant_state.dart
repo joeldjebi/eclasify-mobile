@@ -205,11 +205,19 @@ final servantThemesProvider = FutureProvider.autoDispose<List<ThemeInfo>>((ref) 
   return ref.read(servantRepositoryProvider).themes();
 });
 
-/// Recharge tout « Mon espace » après un changement (publication, archivage, série…).
+/// Épisodes d'une de mes séries (tous les statuts), dans l'ordre des numéros.
+final servantSeriesEpisodesProvider = FutureProvider.autoDispose.family<List<ServantTeaching>, String>((ref, seriesId) {
+  ref.watch(appLanguageProvider);
+  ref.watch(meProvider.select((m) => m?.id));
+  return ref.read(servantRepositoryProvider).seriesEpisodes(seriesId);
+});
+
+/// Recharge tout « Mon espace » après un changement (publication, archivage, série…), pages de séries comprises.
 void refreshServantSpace(WidgetRef ref) {
   ref.invalidate(servantChannelProvider);
   ref.invalidate(servantMyTeachingsProvider);
   ref.invalidate(servantMySeriesProvider);
+  ref.invalidate(servantSeriesEpisodesProvider);
 }
 
 /// Messages en ligne d'un serviteur (page publique, fil Abonnements), par identifiant de profil.

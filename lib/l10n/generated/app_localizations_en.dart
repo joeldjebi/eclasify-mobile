@@ -6776,4 +6776,111 @@ class AppLocalizationsEn extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get shelfEpisodesTitle => 'Episodes';
+
+  @override
+  String shelfEpisodes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count episodes',
+      one: '1 episode',
+      zero: 'No episodes',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String shelfOnline(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count online',
+      one: '1 online',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get shelfEdit => 'Edit';
+
+  @override
+  String get shelfReorder => 'Order';
+
+  @override
+  String get shelfDelete => 'Delete';
+
+  @override
+  String get shelfReorderHint => 'Hold ≡ and drag the episodes, then save.';
+
+  @override
+  String get shelfSaveOrder => 'Save order';
+
+  @override
+  String get shelfOrderSaved => 'Order saved.';
+
+  @override
+  String shelfDraftsBanner(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count episodes are waiting as drafts.',
+      one: '1 episode is waiting as a draft.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String shelfPublishDrafts(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Publish all',
+      one: 'Publish',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get shelfEmptyTitle => 'No episodes yet';
+
+  @override
+  String get shelfEmptyBody =>
+      'Add your files: each one gets its own title and description.';
+
+  @override
+  String get shelfNotEmptyNote =>
+      'To delete this series, first remove its episodes.';
+
+  @override
+  String get shelfEditSeriesTitle => 'Edit series';
+
+  @override
+  String get shelfEditPodcastTitle => 'Edit podcast';
+
+  @override
+  String get shelfSaved => 'Changes saved.';
+
+  @override
+  String get shelfNotFound => 'This series no longer exists.';
+
+  @override
+  String get publishSectionTitle => 'Publish';
+
+  @override
+  String get publishTileMessage => 'Message';
+
+  @override
+  String get publishTileMessageSub => 'A single file';
+
+  @override
+  String get publishTileSeries => 'Series';
+
+  @override
+  String get publishTilePodcast => 'Podcast';
+
+  @override
+  String get publishTileManySub => 'Several episodes';
 }

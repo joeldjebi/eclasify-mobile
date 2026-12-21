@@ -8,12 +8,12 @@ import '../../core/api/friendly_errors.dart';
 import '../../core/i18n/i18n.dart';
 import '../../core/servants/servant_channel_models.dart';
 import '../../core/servants/servant_models.dart';
-import '../../core/servants/servant_repository.dart';
 import '../../core/servants/servant_state.dart';
 import '../../ui/page.dart';
 import '../../ui/tokens.dart';
 import '../../ui/widgets.dart';
 import '../prayer/prayer_widgets.dart' show PrayerListSkeleton;
+import 'servant_teaching_tools.dart';
 import 'servant_widgets.dart';
 
 /// Racine du 5ᵉ onglet « Mon espace » : ma carte (page publique, modifier le profil), mes chiffres,
@@ -98,92 +98,7 @@ class _SpaceBodyState extends ConsumerState<_SpaceBody> {
     }
   }
 
-  /// Exécute une action sur mes contenus, recharge l'espace, dit le résultat ou l'erreur.
-  Future<void> _run(Future<void> Function() action, {String? done}) async {
-    try {
-      await action();
-      if (!mounted) return;
-      refreshServantSpace(ref);
-      if (done != null) showBanner(context, done, kind: BannerKind.success);
-    } catch (e) {
-      if (mounted) showBanner(context, friendlyMessage(e));
-    }
-  }
-
-  Future<void> _teachingActions(ServantTeaching t, bool canWrite) async {
-    final l10n = context.l10n;
-    final repo = ref.read(servantRepositoryProvider);
-    final action = await showCupertinoModalPopup<String>(
-      context: context,
-      useRootNavigator: true,
-      builder: (sheet) => CupertinoActionSheet(
-        title: Text(t.title, maxLines: 2, overflow: TextOverflow.ellipsis),
-        message: Text(servantVisibilityLabel(l10n, t)),
-        actions: [
-          if (canWrite) CupertinoActionSheetAction(key: const ValueKey('act-edit'), onPressed: () => Navigator.pop(sheet, 'edit'), child: Text(l10n.servantActionEdit)),
-          if (canWrite && t.canPublish) CupertinoActionSheetAction(key: const ValueKey('act-publish'), onPressed: () => Navigator.pop(sheet, 'publish'), child: Text(t.isArchived ? l10n.servantActionRepublish : l10n.servantActionPublish)),
-          if (canWrite && t.canArchive) CupertinoActionSheetAction(key: const ValueKey('act-archive'), onPressed: () => Navigator.pop(sheet, 'archive'), child: Text(l10n.servantActionArchive)),
-          if (canWrite && t.canDelete) CupertinoActionSheetAction(key: const ValueKey('act-delete'), isDestructiveAction: true, onPressed: () => Navigator.pop(sheet, 'delete'), child: Text(l10n.servantActionDelete)),
-        ],
-        cancelButton: CupertinoActionSheetAction(onPressed: () => Navigator.pop(sheet), child: Text(l10n.commonCancel)),
-      ),
-    );
-    if (action == null || !mounted) return;
-    switch (action) {
-      case 'edit':
-        await context.push('/servant-publish?edit=${t.id}');
-        if (mounted) refreshServantSpace(ref);
-      case 'publish':
-        await _run(() => repo.publishTeaching(t.id), done: l10n.servantPublishedDone);
-      case 'archive':
-        await _run(() => repo.archiveTeaching(t.id), done: l10n.servantArchivedDone);
-      case 'delete':
-        final ok = await _confirm(l10n.servantDeleteDraftTitle, l10n.servantDeleteDraftBody(t.title), l10n.servantActionDelete);
-        if (ok && mounted) await _run(() => repo.deleteTeaching(t.id), done: l10n.servantDeletedDone);
-    }
-  }
-
-  Future<bool> _confirm(String title, String body, String okLabel) async {
-    final ok = await showCupertinoDialog<bool>(
-      context: context,
-      builder: (d) => CupertinoAlertDialog(
-        title: Text(title),
-        content: Text(body),
-        actions: [
-          CupertinoDialogAction(onPressed: () => Navigator.pop(d, false), child: Text(context.l10n.commonCancel)),
-          CupertinoDialogAction(key: const ValueKey('servant-confirm'), isDestructiveAction: true, onPressed: () => Navigator.pop(d, true), child: Text(okLabel)),
-        ],
-      ),
-    );
-    return ok == true;
-  }
-
-  /// Saisie d'un titre (création ou renommage d'une série) ; null si annulé.
-  Future<String?> _promptTitle(String title, String okLabel, {String initial = ''}) async {
-    final ctrl = TextEditingController(text: initial);
-    final l10n = context.l10n;
-    final r = await showCupertinoDialog<String>(
-      context: context,
-      builder: (d) => CupertinoAlertDialog(
-        title: Text(title),
-        content: Padding(
-          padding: const EdgeInsets.only(top: 12),
-          child: CupertinoTextField(key: const ValueKey('servant-series-title'), controller: ctrl, autofocus: true, maxLength: 150, placeholder: l10n.servantSeriesTitleHint, textCapitalization: TextCapitalization.sentences),
-        ),
-        actions: [
-          CupertinoDialogAction(onPressed: () => Navigator.pop(d), child: Text(l10n.commonCancel)),
-          CupertinoDialogAction(key: const ValueKey('servant-series-ok'), isDefaultAction: true, onPressed: () => Navigator.pop(d, ctrl.text.trim()), child: Text(okLabel)),
-        ],
-      ),
-    );
-    ctrl.dispose();
-    if (r == null) return null;
-    if (r.length < servantTitleMin) {
-      if (mounted) showBanner(context, l10n.servantErrSeriesTitle);
-      return null;
-    }
-    return r;
-  }
+  Future<void> _teachingActions(ServantTeaching t, bool canWrite) => showServantTeachingActions(context, ref, t, canWrite: canWrite);
 
   /// Nouvelle série ou nouveau podcast : le parcours en plusieurs épisodes.
   Future<void> _newSeries(String type) async {
@@ -197,60 +112,15 @@ class _SpaceBodyState extends ConsumerState<_SpaceBody> {
     if (mounted) refreshServantSpace(ref);
   }
 
-  /// « Publier » : un message seul, ou une série / un podcast en plusieurs épisodes.
-  Future<void> _choosePublish() async {
-    final l10n = context.l10n;
-    final choice = await showCupertinoModalPopup<String>(
-      context: context,
-      useRootNavigator: true,
-      builder: (sheet) => CupertinoActionSheet(
-        title: Text(l10n.sbatchChooseTitle),
-        actions: [
-          CupertinoActionSheetAction(key: const ValueKey('publish-choose-message'), onPressed: () => Navigator.pop(sheet, 'message'), child: Text(l10n.sbatchChooseMessage)),
-          CupertinoActionSheetAction(key: const ValueKey('publish-choose-series'), onPressed: () => Navigator.pop(sheet, 'SERIES'), child: Text(l10n.sbatchChooseSeries)),
-          CupertinoActionSheetAction(key: const ValueKey('publish-choose-podcast'), onPressed: () => Navigator.pop(sheet, 'PODCAST'), child: Text(l10n.sbatchChoosePodcast)),
-        ],
-        cancelButton: CupertinoActionSheetAction(onPressed: () => Navigator.pop(sheet), child: Text(l10n.commonCancel)),
-      ),
-    );
-    if (choice == null || !mounted) return;
-    if (choice == 'message') {
-      await context.push('/servant-publish');
-      if (mounted) refreshServantSpace(ref);
-    } else {
-      await _newSeries(choice);
-    }
+  /// Page de la série : ses épisodes, leurs actions, modifier ou supprimer la série.
+  Future<void> _openSeries(ServantSeries sr) async {
+    await context.push('/servant-shelf/${sr.id}');
+    if (mounted) refreshServantSpace(ref);
   }
 
-  Future<void> _seriesActions(ServantSeries sr) async {
-    final l10n = context.l10n;
-    final action = await showCupertinoModalPopup<String>(
-      context: context,
-      useRootNavigator: true,
-      builder: (sheet) => CupertinoActionSheet(
-        title: Text(sr.title, maxLines: 2, overflow: TextOverflow.ellipsis),
-        message: sr.isEmpty ? null : Text(l10n.servantSeriesNotEmpty),
-        actions: [
-          CupertinoActionSheetAction(
-              key: const ValueKey('act-add-episodes'), onPressed: () => Navigator.pop(sheet, 'add'), child: Text(sr.draftCount > 0 ? l10n.sbatchResume : l10n.sbatchAddTitle)),
-          CupertinoActionSheetAction(key: const ValueKey('act-rename'), onPressed: () => Navigator.pop(sheet, 'rename'), child: Text(l10n.servantActionRename)),
-          if (sr.isEmpty) CupertinoActionSheetAction(key: const ValueKey('act-delete-series'), isDestructiveAction: true, onPressed: () => Navigator.pop(sheet, 'delete'), child: Text(l10n.servantActionDelete)),
-        ],
-        cancelButton: CupertinoActionSheetAction(onPressed: () => Navigator.pop(sheet), child: Text(l10n.commonCancel)),
-      ),
-    );
-    if (action == null || !mounted) return;
-    final repo = ref.read(servantRepositoryProvider);
-    if (action == 'add') {
-      await _addEpisodes(sr);
-    } else if (action == 'rename') {
-      final title = await _promptTitle(l10n.servantActionRename, l10n.commonSave, initial: sr.title);
-      if (title == null || !mounted) return;
-      await _run(() => repo.updateSeries(sr.id, title: title), done: l10n.servantSeriesRenamed);
-    } else {
-      final ok = await _confirm(l10n.servantDeleteSeriesTitle, l10n.servantDeleteSeriesBody(sr.title), l10n.servantActionDelete);
-      if (ok && mounted) await _run(() => repo.deleteSeries(sr.id), done: l10n.servantSeriesDeleted);
-    }
+  Future<void> _publishMessage() async {
+    await context.push('/servant-publish');
+    if (mounted) refreshServantSpace(ref);
   }
 
   @override
@@ -327,13 +197,43 @@ class _SpaceBodyState extends ConsumerState<_SpaceBody> {
         _StatsRow(stats: stats),
         if (canWrite) ...[
           const SizedBox(height: 16),
-          PrimaryButton(
-            key: const ValueKey('servant-publish'),
-            label: l10n.sbatchPublishCta,
-            icon: CupertinoIcons.add_circled_solid,
-            height: 58,
-            onPressed: _choosePublish,
-          ),
+          // Publier en un geste : message seul, série ou podcast (plusieurs épisodes)
+          Column(key: const ValueKey('servant-publish'), crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            Text(l10n.publishSectionTitle, style: AppText.headline),
+            const SizedBox(height: 8),
+            Row(children: [
+              Expanded(
+                child: _PublishTile(
+                  key: const ValueKey('publish-choose-message'),
+                  icon: CupertinoIcons.mic_fill,
+                  label: l10n.publishTileMessage,
+                  sub: l10n.publishTileMessageSub,
+                  primary: true,
+                  onTap: _publishMessage,
+                ),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: _PublishTile(
+                  key: const ValueKey('publish-choose-series'),
+                  icon: CupertinoIcons.square_stack_fill,
+                  label: l10n.publishTileSeries,
+                  sub: l10n.publishTileManySub,
+                  onTap: () => _newSeries('SERIES'),
+                ),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: _PublishTile(
+                  key: const ValueKey('publish-choose-podcast'),
+                  icon: CupertinoIcons.dot_radiowaves_left_right,
+                  label: l10n.publishTilePodcast,
+                  sub: l10n.publishTileManySub,
+                  onTap: () => _newSeries('PODCAST'),
+                ),
+              ),
+            ]),
+          ]),
           // Séries en cours : épisodes restés en brouillon, à reprendre en un geste
           for (final sr in (seriesAll.value ?? const <ServantSeries>[]).where((s) => s.draftCount > 0).take(2)) ...[
             const SizedBox(height: 10),
@@ -365,7 +265,7 @@ class _SpaceBodyState extends ConsumerState<_SpaceBody> {
       data: (list) => list.isEmpty
           ? EmptyState(icon: CupertinoIcons.mic, title: l10n.servantNoMessagesTitle, message: canWrite ? l10n.servantNoMessagesBody : null)
           : InsetGroup(key: const ValueKey('servant-messages-list'), margin: EdgeInsets.zero, dividerIndent: 76, children: [
-              for (final t in list) _TeachingRow(key: ValueKey('servant-teaching-${t.id}'), teaching: t, onTap: () => _teachingActions(t, canWrite)),
+              for (final t in list) ServantTeachingRow(key: ValueKey('servant-teaching-${t.id}'), teaching: t, onTap: () => _teachingActions(t, canWrite)),
             ]),
     );
   }
@@ -389,7 +289,7 @@ class _SpaceBodyState extends ConsumerState<_SpaceBody> {
                   leading: Cover(seed: sr.id, imageUrl: sr.coverUrl, size: 40, radius: 6, label: null),
                   title: sr.title,
                   subtitle: [l10n.servantEpisodeCount(sr.teachingCount), if (sr.draftCount > 0) l10n.sbatchDrafts(sr.draftCount)].join(' · '),
-                  onTap: canWrite ? () => _seriesActions(sr) : null,
+                  onTap: () => _openSeries(sr),
                 ),
             ]),
           if (canWrite) ...[
@@ -407,83 +307,44 @@ class _SpaceBodyState extends ConsumerState<_SpaceBody> {
   }
 }
 
-/// Libellé lisible de l'état d'un message.
-String servantVisibilityLabel(AppLocalizations l10n, ServantTeaching t) => switch (t.visibility) {
-      ServantVisibility.visible => l10n.servantStateOnline,
-      ServantVisibility.processing => l10n.servantStateProcessing,
-      ServantVisibility.failed => l10n.servantStateFailed,
-      ServantVisibility.draft => l10n.servantStateDraft,
-      ServantVisibility.archived => l10n.servantStateArchived,
-      ServantVisibility.hiddenByAdmin => l10n.servantStateHidden,
-      ServantVisibility.suspended => l10n.servantStateSuspended,
-    };
-
-/// Ligne d'un de mes messages : pochette, titre, état lisible (et motif si masqué ou en échec).
-class _TeachingRow extends StatelessWidget {
-  const _TeachingRow({super.key, required this.teaching, required this.onTap});
-  final ServantTeaching teaching;
+/// Tuile de « Publier » : icône, libellé, précision (« Un seul fichier », « Plusieurs épisodes »).
+class _PublishTile extends StatelessWidget {
+  const _PublishTile({super.key, required this.icon, required this.label, required this.sub, required this.onTap, this.primary = false});
+  final IconData icon;
+  final String label;
+  final String sub;
   final VoidCallback onTap;
+
+  /// Le message seul, le geste le plus courant : en couleur pleine.
+  final bool primary;
 
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
-    final l10n = context.l10n;
-    final t = teaching;
-    final reason = t.visibility == ServantVisibility.hiddenByAdmin
-        ? t.adminHiddenReason
-        : (t.visibility == ServantVisibility.failed ? t.media?.error : null);
-    final color = switch (t.visibility) {
-      ServantVisibility.visible => AppColors.green,
-      ServantVisibility.processing => c.accentText,
-      ServantVisibility.failed || ServantVisibility.hiddenByAdmin || ServantVisibility.suspended => c.danger,
-      _ => c.secondaryLabel,
-    };
-    final meta = [
-      t.isVideo ? l10n.servantKindVideo : l10n.servantKindAudio,
-      if ((t.media?.durationSec ?? 0) > 0) formatDuration(t.media!.durationSec),
-      if (t.series != null) t.series!.title,
-    ].join(' · ');
-    return Pressable(
-      onTap: onTap,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-        child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Cover(seed: t.id, imageUrl: t.coverUrl, size: 52, radius: 8, label: null),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(t.title, maxLines: 2, overflow: TextOverflow.ellipsis, style: AppText.subheadlineEmphasized.copyWith(height: 1.25)),
-              const SizedBox(height: 2),
-              Text(meta, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.caption1.tint(c.tertiaryLabel)),
-              const SizedBox(height: 4),
-              // État en pastille colorée : en ligne (vert), en traitement (bleu), échec ou masqué (rouge)
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                decoration: ShapeDecoration(color: color.withValues(alpha: 0.12), shape: const StadiumBorder()),
-                child: Row(mainAxisSize: MainAxisSize.min, children: [
-                  if (t.visibility == ServantVisibility.processing)
-                    CupertinoActivityIndicator(radius: 5, color: color)
-                  else
-                    Container(width: 6, height: 6, decoration: BoxDecoration(color: color, shape: BoxShape.circle)),
-                  const SizedBox(width: 5),
-                  Flexible(child: Text(servantVisibilityLabel(l10n, t), key: ValueKey('servant-state-${t.id}'), maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.caption1.copyWith(fontWeight: FontWeight.w600, color: color))),
-                ]),
-              ),
-              if (reason != null) ...[
-                const SizedBox(height: 2),
-                Text(l10n.servantReason(reason), key: ValueKey('servant-state-reason-${t.id}'), style: AppText.footnote.tint(c.secondaryLabel).copyWith(height: 1.35)),
-              ],
-            ]),
-          ),
-          const SizedBox(width: 6),
-          Icon(CupertinoIcons.ellipsis, size: 20, color: c.tertiaryLabel),
-        ]),
+    final fg = primary ? c.onAccent : c.accentText;
+    return Semantics(
+      button: true,
+      label: '$label, $sub',
+      excludeSemantics: true,
+      child: Pressable(
+        onTap: onTap,
+        haptic: true,
+        child: Container(
+          constraints: const BoxConstraints(minHeight: 96),
+          padding: const EdgeInsets.fromLTRB(12, 12, 10, 12),
+          decoration: ShapeDecoration(color: primary ? c.accent : c.accentSoft, shape: AppRadius.shape(AppRadius.lg)),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+            Icon(icon, size: 24, color: fg),
+            const SizedBox(height: 10),
+            Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.subheadlineEmphasized.tint(fg)),
+            Text(sub, maxLines: 2, overflow: TextOverflow.ellipsis, style: AppText.caption1.tint(fg.withValues(alpha: 0.8))),
+          ]),
+        ),
       ),
     );
   }
 }
 
-/// Petit bouton de l'en-tête (page publique, modifier le profil).
 /// « « La foi » : 3 épisodes en brouillon — Reprendre ».
 class _ResumeCard extends StatelessWidget {
   const _ResumeCard({super.key, required this.series, required this.onTap});
@@ -511,6 +372,7 @@ class _ResumeCard extends StatelessWidget {
   }
 }
 
+/// Petit bouton de l'en-tête (page publique, modifier le profil).
 class _HeaderAction extends StatelessWidget {
   const _HeaderAction({super.key, required this.icon, required this.label, required this.onTap});
   final IconData icon;

@@ -934,12 +934,18 @@ class _ServantSeriesScreenState extends ConsumerState<ServantSeriesScreen> {
         Row(children: [
           Icon(e.kind == ServantMediaKind.video ? CupertinoIcons.videocam_fill : CupertinoIcons.music_note_2, size: 18, color: c.accentText),
           const SizedBox(width: 8),
-          Text(l10n.sbatchEpisodeN(n), style: AppText.subheadlineEmphasized),
-          if (meta.isNotEmpty) ...[
-            const SizedBox(width: 8),
-            Flexible(child: Text(meta, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.footnote.tint(c.secondaryLabel).tabular)),
-          ],
-          const Spacer(),
+          // Un seul bloc qui se raccourcit : jamais de débordement, même avec un grand texte
+          Expanded(
+            child: Text.rich(
+              TextSpan(children: [
+                TextSpan(text: l10n.sbatchEpisodeN(n), style: AppText.subheadlineEmphasized),
+                if (meta.isNotEmpty) TextSpan(text: '  $meta', style: AppText.footnote.tint(c.secondaryLabel).tabular),
+              ]),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
+          ),
+          const SizedBox(width: 6),
           if (!e.titleOk && !bad)
             Container(
               key: ValueKey('sbatch-todo-$i'),

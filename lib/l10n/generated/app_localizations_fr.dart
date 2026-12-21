@@ -6837,4 +6837,112 @@ class AppLocalizationsFr extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get shelfEpisodesTitle => 'Épisodes';
+
+  @override
+  String shelfEpisodes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count épisodes',
+      one: '1 épisode',
+      zero: 'Aucun épisode',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String shelfOnline(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count en ligne',
+      one: '1 en ligne',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get shelfEdit => 'Modifier';
+
+  @override
+  String get shelfReorder => 'Ordre';
+
+  @override
+  String get shelfDelete => 'Supprimer';
+
+  @override
+  String get shelfReorderHint =>
+      'Maintenez ≡ et glissez les épisodes, puis enregistrez.';
+
+  @override
+  String get shelfSaveOrder => 'Enregistrer l’ordre';
+
+  @override
+  String get shelfOrderSaved => 'Ordre enregistré.';
+
+  @override
+  String shelfDraftsBanner(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count épisodes attendent en brouillon.',
+      one: '1 épisode attend en brouillon.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String shelfPublishDrafts(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Tout publier',
+      one: 'Publier',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get shelfEmptyTitle => 'Aucun épisode pour le moment';
+
+  @override
+  String get shelfEmptyBody =>
+      'Ajoutez vos fichiers : chacun aura son titre et sa description.';
+
+  @override
+  String get shelfNotEmptyNote =>
+      'Pour supprimer cette série, retirez d’abord ses épisodes.';
+
+  @override
+  String get shelfEditSeriesTitle => 'Modifier la série';
+
+  @override
+  String get shelfEditPodcastTitle => 'Modifier le podcast';
+
+  @override
+  String get shelfSaved => 'Modifications enregistrées.';
+
+  @override
+  String get shelfNotFound => 'Cette série n’existe plus.';
+
+  @override
+  String get publishSectionTitle => 'Publier';
+
+  @override
+  String get publishTileMessage => 'Message';
+
+  @override
+  String get publishTileMessageSub => 'Un seul fichier';
+
+  @override
+  String get publishTileSeries => 'Série';
+
+  @override
+  String get publishTilePodcast => 'Podcast';
+
+  @override
+  String get publishTileManySub => 'Plusieurs épisodes';
 }

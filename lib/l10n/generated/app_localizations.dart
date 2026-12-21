@@ -11130,6 +11130,150 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'{count, plural, =1{1 brouillon} other{{count} brouillons}}'**
   String sbatchDrafts(int count);
+
+  /// No description provided for @shelfEpisodesTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Épisodes'**
+  String get shelfEpisodesTitle;
+
+  /// No description provided for @shelfEpisodes.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =0{Aucun épisode} =1{1 épisode} other{{count} épisodes}}'**
+  String shelfEpisodes(int count);
+
+  /// No description provided for @shelfOnline.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =1{1 en ligne} other{{count} en ligne}}'**
+  String shelfOnline(int count);
+
+  /// No description provided for @shelfEdit.
+  ///
+  /// In fr, this message translates to:
+  /// **'Modifier'**
+  String get shelfEdit;
+
+  /// No description provided for @shelfReorder.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ordre'**
+  String get shelfReorder;
+
+  /// No description provided for @shelfDelete.
+  ///
+  /// In fr, this message translates to:
+  /// **'Supprimer'**
+  String get shelfDelete;
+
+  /// No description provided for @shelfReorderHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Maintenez ≡ et glissez les épisodes, puis enregistrez.'**
+  String get shelfReorderHint;
+
+  /// No description provided for @shelfSaveOrder.
+  ///
+  /// In fr, this message translates to:
+  /// **'Enregistrer l’ordre'**
+  String get shelfSaveOrder;
+
+  /// No description provided for @shelfOrderSaved.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ordre enregistré.'**
+  String get shelfOrderSaved;
+
+  /// No description provided for @shelfDraftsBanner.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =1{1 épisode attend en brouillon.} other{{count} épisodes attendent en brouillon.}}'**
+  String shelfDraftsBanner(int count);
+
+  /// No description provided for @shelfPublishDrafts.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =1{Publier} other{Tout publier}}'**
+  String shelfPublishDrafts(int count);
+
+  /// No description provided for @shelfEmptyTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun épisode pour le moment'**
+  String get shelfEmptyTitle;
+
+  /// No description provided for @shelfEmptyBody.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajoutez vos fichiers : chacun aura son titre et sa description.'**
+  String get shelfEmptyBody;
+
+  /// No description provided for @shelfNotEmptyNote.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pour supprimer cette série, retirez d’abord ses épisodes.'**
+  String get shelfNotEmptyNote;
+
+  /// No description provided for @shelfEditSeriesTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Modifier la série'**
+  String get shelfEditSeriesTitle;
+
+  /// No description provided for @shelfEditPodcastTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Modifier le podcast'**
+  String get shelfEditPodcastTitle;
+
+  /// No description provided for @shelfSaved.
+  ///
+  /// In fr, this message translates to:
+  /// **'Modifications enregistrées.'**
+  String get shelfSaved;
+
+  /// No description provided for @shelfNotFound.
+  ///
+  /// In fr, this message translates to:
+  /// **'Cette série n’existe plus.'**
+  String get shelfNotFound;
+
+  /// No description provided for @publishSectionTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Publier'**
+  String get publishSectionTitle;
+
+  /// No description provided for @publishTileMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Message'**
+  String get publishTileMessage;
+
+  /// No description provided for @publishTileMessageSub.
+  ///
+  /// In fr, this message translates to:
+  /// **'Un seul fichier'**
+  String get publishTileMessageSub;
+
+  /// No description provided for @publishTileSeries.
+  ///
+  /// In fr, this message translates to:
+  /// **'Série'**
+  String get publishTileSeries;
+
+  /// No description provided for @publishTilePodcast.
+  ///
+  /// In fr, this message translates to:
+  /// **'Podcast'**
+  String get publishTilePodcast;
+
+  /// No description provided for @publishTileManySub.
+  ///
+  /// In fr, this message translates to:
+  /// **'Plusieurs épisodes'**
+  String get publishTileManySub;
 }
 
 class _AppLocalizationsDelegate
