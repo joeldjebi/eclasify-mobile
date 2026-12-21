@@ -129,11 +129,11 @@ class FirebasePushBackend implements PushBackend {
   Stream<String> get onTokenRefresh => _fcm.onTokenRefresh;
 
   static PushMessage _convert(RemoteMessage m) => PushMessage(
-        title: m.notification?.title,
-        body: m.notification?.body,
-        image: m.notification?.android?.imageUrl ?? m.notification?.apple?.imageUrl,
-        data: {for (final e in m.data.entries) e.key: '${e.value}'},
-      );
+    title: m.notification?.title,
+    body: m.notification?.body,
+    image: m.notification?.android?.imageUrl ?? m.notification?.apple?.imageUrl,
+    data: {for (final e in m.data.entries) e.key: '${e.value}'},
+  );
 
   @override
   Stream<PushMessage> get onMessage => FirebaseMessaging.onMessage.map(_convert);
@@ -176,29 +176,31 @@ class FirebasePushBackend implements PushBackend {
   Future<void> ensureChannel() async {
     final android = _local.resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>();
     if (android == null) return;
-    await android.createNotificationChannel(AndroidNotificationChannel(
-      announcementsChannelId,
-      AppLanguage.l10n.pushChannelName,
-      description: AppLanguage.l10n.pushChannelDescription,
-      importance: Importance.high,
-    ));
+    await android.createNotificationChannel(
+      AndroidNotificationChannel(
+        announcementsChannelId,
+        AppLanguage.l10n.pushChannelName,
+        description: AppLanguage.l10n.pushChannelDescription,
+        importance: Importance.high,
+      ),
+    );
   }
 
   @override
   Future<void> showLocal({required int id, required String title, required String body, required String payload}) => _local.show(
-        id: id,
-        title: title,
-        body: body,
-        payload: payload,
-        notificationDetails: NotificationDetails(
-          android: AndroidNotificationDetails(
-            announcementsChannelId,
-            AppLanguage.l10n.pushChannelName,
-            channelDescription: AppLanguage.l10n.pushChannelDescription,
-            importance: Importance.high,
-            priority: Priority.high,
-          ),
-          iOS: const DarwinNotificationDetails(presentAlert: true, presentBanner: true, presentList: true, presentSound: true),
-        ),
-      );
+    id: id,
+    title: title,
+    body: body,
+    payload: payload,
+    notificationDetails: NotificationDetails(
+      android: AndroidNotificationDetails(
+        announcementsChannelId,
+        AppLanguage.l10n.pushChannelName,
+        channelDescription: AppLanguage.l10n.pushChannelDescription,
+        importance: Importance.high,
+        priority: Priority.high,
+      ),
+      iOS: const DarwinNotificationDetails(presentAlert: true, presentBanner: true, presentList: true, presentSound: true),
+    ),
+  );
 }

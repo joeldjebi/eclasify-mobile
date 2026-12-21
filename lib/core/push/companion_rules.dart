@@ -96,6 +96,22 @@ String? resumeCandidate(List<(String, DateTime)> entries, DateTime fireAt, Set<S
 /// Besoin à rappeler ce jour-là : à tour de rôle parmi ceux choisis.
 String? needCandidate(List<String> needs, DateTime day) => needs.isEmpty ? null : needs[(dayNumber(day) ~/ 4) % needs.length];
 
+/// Message à proposer pour un besoin : tiré parmi [ids] (pas finis), jamais déjà proposé ; stable
+/// pour un même téléphone et un même jour ([key]).
+String? pickNeedTeaching(List<String> ids, Set<String> alreadySent, String key) {
+  final fresh = [
+    for (final id in ids)
+      if (!alreadySent.contains(id)) id,
+  ];
+  return fresh.isEmpty ? null : fresh[fnv32('need:$key') % fresh.length];
+}
+
+/// Pas de suggestion dans les 24 h qui suivent une notification de publication (message, direct).
+const publicationQuiet = Duration(hours: 24);
+
+bool afterPublication(DateTime fireAt, DateTime? lastPublication) =>
+    lastPublication != null && !fireAt.isBefore(lastPublication) && fireAt.difference(lastPublication) < publicationQuiet;
+
 /// Contenu d'une notification touchée : type et lien de l'app à ouvrir.
 const companionPayloadPrefix = 'companion:';
 

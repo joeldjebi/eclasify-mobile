@@ -12,6 +12,7 @@ import '../auth/auth_controller.dart';
 import '../i18n/i18n.dart';
 import '../lives/live_alerts.dart';
 import '../storage/local_store.dart';
+import 'companion_notifications.dart' show notePublicationPush;
 import 'push_backend.dart';
 
 // Notifications push (Firebase Cloud Messaging). Contrat avec l'API :
@@ -242,8 +243,14 @@ class PushController {
     } catch (_) {}
   }
 
+  /// Notification de publication (message, direct) : pas de suggestion de l'app dans les 24 h.
+  void _notePublication(PushMessage m) {
+    if (m.type == 'teaching' || m.type == 'live') notePublicationPush(ref.read(prefsProvider), DateTime.now());
+  }
+
   /// Message reçu au premier plan : notification locale (canal « Annonces »).
   Future<void> onForeground(PushMessage m) async {
+    _notePublication(m);
     if (!enabled || !m.hasContent) return;
     // Direct déjà annoncé par une notification locale (même direct) : pas de seconde notification
     if (m.type == 'live') {
@@ -267,7 +274,10 @@ class PushController {
   }
 
   /// Notification touchée : ouverture comptée, puis navigation vers la destination.
-  void open(PushMessage m) => _openRoute(m.route, m.campaignId);
+  void open(PushMessage m) {
+    _notePublication(m);
+    _openRoute(m.route, m.campaignId);
+  }
 
   /// Notification locale (premier plan) touchée.
   void openPayload(String payload) {

@@ -189,8 +189,8 @@
   "profileAutoDownloadSubtitle": "The latest messages from your churches",
   "profileNotifications": "Notifications",
   "profileNotificationsFooter": "A reminder 10 min before scheduled lives. On iPhone, the “live now” alert arrives when Eclesify is open or was just closed.",
-  "profileLiveAlerts": "Lives and new messages",
-  "profileLiveAlertsSubtitle": "Lives, news and announcements from your churches",
+  "profileLiveAlerts": "Eclesify notifications",
+  "profileLiveAlertsSubtitle": "Lives, news, announcements and suggestions",
   "profileMySeeds": "My donations",
   "profileReceipts": "Receipts",
   "profileHelp": "Help & contact",
@@ -2277,7 +2277,7 @@
   "companionSettingsAccount": "With your account",
   "companionSettingsAccountFooter": "Sent based on the churches and servants you follow and what you listen to.",
   "companionSettingsLoginFooter": "Sign in to get these suggestions too.",
-  "companionSettingsOffFooter": "Turn on “Lives and new messages” in your Profile to get suggestions.",
+  "companionSettingsOffFooter": "Turn on “Eclesify notifications” in your Profile to get suggestions.",
   "companionResume": "Resume listening",
   "companionResumeSubtitle": "A message you started and didn't finish",
   "companionNeeds": "For what you are going through",
@@ -2285,5 +2285,6 @@
   "companionPopular": "Popular with you",
   "companionPopularSubtitle": "The most listened message at your churches",
   "companionTestimony": "Testimonies",
-  "companionTestimonySubtitle": "When a message you listened to touches lives"
+  "companionTestimonySubtitle": "When a message you listened to touches lives",
+  "companionNeedsTeachingBody": "“{title}” · {author}"
 }

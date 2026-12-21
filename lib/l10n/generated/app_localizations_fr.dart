@@ -673,11 +673,11 @@ class AppLocalizationsFr extends AppLocalizations {
       'Rappel 10 min avant les directs prévus. Sur iPhone, l’annonce « en direct » arrive quand Eclesify est ouverte ou vient d’être quittée.';
 
   @override
-  String get profileLiveAlerts => 'Directs et nouveautés';
+  String get profileLiveAlerts => 'Notifications Eclesify';
 
   @override
   String get profileLiveAlertsSubtitle =>
-      'Directs, nouveautés et annonces de vos églises';
+      'Directs, nouveautés, annonces et suggestions';
 
   @override
   String get profileMySeeds => 'Mes dons';
@@ -7123,7 +7123,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get companionSettingsOffFooter =>
-      'Activez « Directs et nouveautés » dans le Profil pour recevoir les suggestions.';
+      'Activez « Notifications Eclesify » dans le Profil pour recevoir les suggestions.';
 
   @override
   String get companionResume => 'Reprendre l\'écoute';
@@ -7151,4 +7151,9 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get companionTestimonySubtitle =>
       'Quand un message écouté touche des vies';
+
+  @override
+  String companionNeedsTeachingBody(String title, String author) {
+    return '« $title » · $author';
+  }
 }

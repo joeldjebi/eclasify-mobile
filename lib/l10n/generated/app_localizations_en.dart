@@ -674,11 +674,11 @@ class AppLocalizationsEn extends AppLocalizations {
       'A reminder 10 min before scheduled lives. On iPhone, the “live now” alert arrives when Eclesify is open or was just closed.';
 
   @override
-  String get profileLiveAlerts => 'Lives and new messages';
+  String get profileLiveAlerts => 'Eclesify notifications';
 
   @override
   String get profileLiveAlertsSubtitle =>
-      'Lives, news and announcements from your churches';
+      'Lives, news, announcements and suggestions';
 
   @override
   String get profileMySeeds => 'My donations';
@@ -7061,7 +7061,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get companionSettingsOffFooter =>
-      'Turn on “Lives and new messages” in your Profile to get suggestions.';
+      'Turn on “Eclesify notifications” in your Profile to get suggestions.';
 
   @override
   String get companionResume => 'Resume listening';
@@ -7089,4 +7089,9 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get companionTestimonySubtitle =>
       'When a message you listened to touches lives';
+
+  @override
+  String companionNeedsTeachingBody(String title, String author) {
+    return '“$title” · $author';
+  }
 }

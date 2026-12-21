@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:eclesify/core/api/impact.dart';
+import 'package:eclesify/core/api/models.dart';
 import 'package:eclesify/core/auth/auth_controller.dart';
 import 'package:eclesify/core/i18n/i18n.dart';
 import 'package:eclesify/core/lives/live_alerts.dart';
@@ -9,6 +10,7 @@ import 'package:eclesify/core/push/companion_rules.dart';
 import 'package:eclesify/core/storage/local_store.dart';
 import 'package:eclesify/core/storage/my_needs.dart';
 import 'package:eclesify/core/storage/playback_history.dart';
+import 'package:eclesify/features/home/needs_section.dart' show needTeachingsProvider;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -33,6 +35,10 @@ Future<({ProviderContainer container, FakeNotifications notifications, DateTime 
   List<Map<String, dynamic>> history = const [],
   List<String> needs = const [],
   Map<String, Object> prefs = const {},
+  bool? granted = true,
+  List<Teaching>? themeTeachings,
+  DateTime? serverLastPublication,
+  bool uploadOk = true,
 }) async {
   SharedPreferences.setMockInitialValues({
     PlaybackHistoryNotifier.keyFor(null): jsonEncode(history),
@@ -41,6 +47,8 @@ Future<({ProviderContainer container, FakeNotifications notifications, DateTime 
   });
   final p = await SharedPreferences.getInstance();
   final notifications = FakeNotifications();
+  themeRequests.clear();
+  uploads.clear();
   var now = _monday;
   final container = ProviderContainer(
     overrides: [
@@ -49,12 +57,40 @@ Future<({ProviderContainer container, FakeNotifications notifications, DateTime 
       liveNotificationsBackendProvider.overrideWithValue(notifications),
       needsProvider.overrideWith((_) async => const [Need(slug: 'deuil', label: 'Je traverse un deuil', themeSlug: 'consolation')]),
       companionSchedulerProvider.overrideWith((ref) => CompanionScheduler(ref, now: () => now)),
+      companionPermissionProvider.overrideWithValue(() async => granted),
+      companionLastPublicationProvider.overrideWithValue(() async => serverLastPublication),
+      companionStatsUploadProvider.overrideWithValue((body) async {
+        uploads.add(body);
+        return uploadOk;
+      }),
+      needTeachingsProvider.overrideWith((ref, slug) async {
+        themeRequests.add(slug);
+        return Paginated(items: themeTeachings ?? const [], total: themeTeachings?.length ?? 0);
+      }),
     ],
   );
   addTearDown(container.dispose);
   await container.read(needsProvider.future);
   return (container: container, notifications: notifications, clock: () => now, setNow: (DateTime d) => now = d);
 }
+
+/// Thèmes dont les messages ont été demandés (le moteur ne doit jamais en demander lui-même).
+final themeRequests = <String>[];
+
+/// Compteurs envoyés à l'API.
+final uploads = <Map<String, dynamic>>[];
+
+Teaching _msg(String id) => Teaching(
+  id: id,
+  title: 'Message $id',
+  bibleReferences: const [],
+  preacher: Person(id: 'p-1', firstName: 'Grâce'),
+  branchId: 'b-1',
+  branchName: 'Cocody',
+  org: OrgSummary(id: 'org-1', name: 'Église de la Paix', slug: 'paix'),
+  durationSec: 1800,
+  mediaKind: 'AUDIO',
+);
 
 Map<String, dynamic> _scheduledState(ProviderContainer c) =>
     Map<String, dynamic>.from(jsonDecode(c.read(prefsProvider).getString(CompanionKeys.scheduled) ?? '{}') as Map);
@@ -145,7 +181,7 @@ void main() {
       }
     });
 
-    test('rien sans contenu, ni avec le réglage « Directs et nouveautés » coupé', () async {
+    test('rien sans contenu, ni avec le réglage « Notifications Eclesify » coupé', () async {
       final empty = await _setup();
       await empty.container.read(companionSchedulerProvider).sync();
       expect(empty.notifications.scheduled, isEmpty);
@@ -194,6 +230,114 @@ void main() {
       expect(s.container.read(myNeedsProvider).slugs, ['deuil']);
       await s.container.read(companionSchedulerProvider).sync();
       expect(s.notifications.shown, isEmpty);
+    });
+
+    test('rien n’est programmé si le téléphone refuse les notifications', () async {
+      final s = await _setup(needs: ['deuil'], granted: false);
+      await s.container.read(companionSchedulerProvider).sync();
+      expect(s.notifications.scheduled, isEmpty);
+      // Autorisation inconnue (le téléphone ne répond pas) : programmé quand même
+      final unknown = await _setup(needs: ['deuil'], granted: null);
+      await unknown.container.read(companionSchedulerProvider).sync();
+      expect(unknown.notifications.scheduled, isNotEmpty);
+    });
+
+    test('app ouverte : les suggestions à venir sont retirées, celles parties restent comptées', () async {
+      final s = await _setup(history: [_entry('m1', _monday.subtract(const Duration(days: 2)))], needs: ['deuil']);
+      final scheduler = s.container.read(companionSchedulerProvider);
+      await scheduler.sync();
+      expect(s.notifications.scheduled.length, 2);
+
+      // Le 22 au matin : celle du 21 est partie, celle du 25 est retirée
+      s.setNow(DateTime(2026, 12, 22, 8));
+      await scheduler.suspend();
+      expect(s.notifications.cancelled, contains(companionNotificationId('2026-12-25')));
+      expect(s.notifications.scheduled.containsKey(companionNotificationId('2026-12-25')), isFalse);
+      expect(_scheduledState(s.container).keys, ['2026-12-21']);
+
+      // Retour en arrière-plan : celle du 21 est comptée, le 25 et le 29 sont programmés
+      await scheduler.sync();
+      final sent = [for (final t in CompanionLocalType.values) scheduler.readStats()[t]?.sent ?? 0];
+      expect(sent.fold<int>(0, (a, b) => a + b), 1);
+      expect(_scheduledState(s.container).keys, ['2026-12-25', '2026-12-29']);
+    });
+
+    test('Pour ce que vous vivez : un vrai message déjà chargé par l’accueil, sans requête de plus', () async {
+      final s = await _setup(needs: ['deuil'], themeTeachings: [_msg('a'), _msg('b'), _msg('c')]);
+      // Sans les messages chargés par l'accueil : texte général, aucune requête lancée par le moteur
+      await s.container.read(companionSchedulerProvider).sync();
+      expect(themeRequests, isEmpty);
+      expect({for (final e in _scheduledState(s.container).values) (e as Map)['content']}, {'need:deuil'});
+
+      // L'accueil a chargé le thème du besoin : un message différent chaque jour
+      await s.container.read(needTeachingsProvider('consolation').future);
+      await s.container.read(companionSchedulerProvider).sync();
+      final contents = [for (final e in _scheduledState(s.container).values) (e as Map)['content'] as String];
+      expect(contents.length, 2);
+      expect(contents.toSet().length, 2);
+      expect(contents.every(['a', 'b', 'c'].contains), isTrue);
+      expect(themeRequests, ['consolation']);
+    });
+
+    test('le texte d’un message de besoin donne son titre et son église, jamais le besoin', () {
+      final body = AppLanguage.l10n.companionNeedsTeachingBody('La paix au milieu de l’épreuve', 'Église de la Paix');
+      expect(body, '« La paix au milieu de l’épreuve » · Église de la Paix');
+      expect(pickNeedTeaching(['a', 'b'], {'a', 'b'}, 'x'), isNull);
+      expect(pickNeedTeaching(['a', 'b'], {'a'}, 'x'), 'b');
+    });
+
+    test('pas de suggestion dans les 24 h qui suivent une notification de publication', () async {
+      expect(afterPublication(DateTime(2026, 12, 21, 18), DateTime(2026, 12, 21, 9)), isTrue);
+      expect(afterPublication(DateTime(2026, 12, 22, 10), DateTime(2026, 12, 21, 9)), isFalse);
+      expect(afterPublication(DateTime(2026, 12, 21, 8), DateTime(2026, 12, 21, 9)), isFalse); // avant
+      expect(afterPublication(DateTime(2026, 12, 21, 8), null), isFalse);
+
+      // Selon le serveur : publication reçue hier à 22 h → rien le 21, le 25 reste
+      final s = await _setup(needs: ['deuil'], serverLastPublication: DateTime(2026, 12, 20, 22));
+      await s.container.read(companionSchedulerProvider).sync();
+      expect(_scheduledState(s.container).keys, ['2026-12-25']);
+    });
+
+    test('push de publication reçu app ouverte ou touché : noté sur le téléphone', () async {
+      final s = await _setup(needs: ['deuil']);
+      notePublicationPush(s.container.read(prefsProvider), DateTime(2026, 12, 21, 5));
+      // Une date plus ancienne ne remplace pas la plus récente
+      notePublicationPush(s.container.read(prefsProvider), DateTime(2026, 12, 19));
+      await s.container.read(companionSchedulerProvider).sync();
+      expect(_scheduledState(s.container).keys, ['2026-12-25']);
+    });
+
+    test('mesure : compteurs anonymes par jour et par type, effacés une fois acceptés', () async {
+      final s = await _setup(history: [_entry('m1', _monday.subtract(const Duration(days: 2)))]);
+      final scheduler = s.container.read(companionSchedulerProvider);
+      await scheduler.sync();
+      expect(uploads, isEmpty); // rien d'envoyé tant que rien n'est parti
+
+      // Partie le 21 et touchée le soir : un envoi, une ouverture
+      s.setNow(DateTime(2026, 12, 21, 20, 30));
+      scheduler.open(companionPayload(CompanionLocalType.resume, '/t/m1').replaceFirst('/t/m1', ''));
+      await scheduler.sync();
+      expect(uploads, hasLength(1));
+      final items = uploads.single['items'] as List;
+      expect(uploads.single['platform'], anyOf('ios', 'android'));
+      expect(items, [
+        {'date': '2026-12-21', 'type': 'resume', 'sent': 1, 'opened': 1},
+      ]);
+      // Ni contenu ni besoin dans ce qui part
+      expect(jsonEncode(uploads.single), isNot(contains('m1')));
+      expect(scheduler.readPending(), isEmpty);
+    });
+
+    test('mesure : gardée pour plus tard si l’API ne répond pas', () async {
+      final s = await _setup(history: [_entry('m1', _monday.subtract(const Duration(days: 2)))], uploadOk: false);
+      final scheduler = s.container.read(companionSchedulerProvider);
+      await scheduler.sync();
+      s.setNow(DateTime(2026, 12, 21, 21));
+      await scheduler.sync();
+      expect(uploads, hasLength(1));
+      expect(scheduler.readPending(), {
+        '2026-12-21|resume': {'s': 1, 'o': 0},
+      });
     });
   });
 }

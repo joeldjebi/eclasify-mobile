@@ -51,28 +51,36 @@ Future<void> main() async {
   // Rappels des directs : fuseau de la Côte d'Ivoire par défaut
   initLiveTimeZones();
 
-  runApp(ProviderScope(
-    overrides: [
-      prefsProvider.overrideWithValue(prefs),
-      // Direct d'une église suivie qui commence pendant qu'on utilise l'app : bannière « Regarder »
-      liveInAppNoticeProvider.overrideWith((ref) => (LivePublic live) => showBanner(
-            null,
-            ref.read(l10nProvider).liveInAppNotice(live.org.name, live.title),
-            action: ref.read(l10nProvider).liveInAppNoticeWatch,
-            onAction: () => ref.read(routerProvider).push('/live/${live.id}'),
-            duration: const Duration(seconds: 6),
-          )),
-      // L'église a prié pendant qu'on utilise l'app : bannière neutre « Voir » (aucun contenu de prière)
-      prayerInAppNoticeProvider.overrideWith((ref) => (String title, String location) => showBanner(
-            null,
-            title,
-            action: ref.read(l10nProvider).prayerInAppNoticeView,
-            onAction: () => ref.read(routerProvider).push(location),
-            duration: const Duration(seconds: 6),
-          )),
-    ],
-    child: const EclesifyApp(),
-  ));
+  runApp(
+    ProviderScope(
+      overrides: [
+        prefsProvider.overrideWithValue(prefs),
+        // Direct d'une église suivie qui commence pendant qu'on utilise l'app : bannière « Regarder »
+        liveInAppNoticeProvider.overrideWith(
+          (ref) =>
+              (LivePublic live) => showBanner(
+                null,
+                ref.read(l10nProvider).liveInAppNotice(live.org.name, live.title),
+                action: ref.read(l10nProvider).liveInAppNoticeWatch,
+                onAction: () => ref.read(routerProvider).push('/live/${live.id}'),
+                duration: const Duration(seconds: 6),
+              ),
+        ),
+        // L'église a prié pendant qu'on utilise l'app : bannière neutre « Voir » (aucun contenu de prière)
+        prayerInAppNoticeProvider.overrideWith(
+          (ref) =>
+              (String title, String location) => showBanner(
+                null,
+                title,
+                action: ref.read(l10nProvider).prayerInAppNoticeView,
+                onAction: () => ref.read(routerProvider).push(location),
+                duration: const Duration(seconds: 6),
+              ),
+        ),
+      ],
+      child: const EclesifyApp(),
+    ),
+  );
 }
 
 class EclesifyApp extends ConsumerStatefulWidget {
@@ -110,12 +118,12 @@ class _EclesifyAppState extends ConsumerState<EclesifyApp> with WidgetsBindingOb
     void open(String location) => isPushPayload(location)
         ? ref.read(pushProvider).openPayload(location)
         : isCompanionPayload(location)
-            ? ref.read(companionSchedulerProvider).open(location)
-            : ref.read(routerProvider).push(location);
+        ? ref.read(companionSchedulerProvider).open(location)
+        : ref.read(routerProvider).push(location);
     try {
       await backend.init(open);
       // Système prêt : suggestions programmées (la première passe a pu arriver avant)
-      ref.read(companionSchedulerProvider).sync();
+      ref.read(companionSchedulerProvider).refresh();
       final launch = await backend.launchLocation();
       if (launch != null && mounted) WidgetsBinding.instance.addPostFrameCallback((_) => open(launch));
     } catch (_) {

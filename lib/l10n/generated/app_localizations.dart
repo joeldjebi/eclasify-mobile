@@ -1235,13 +1235,13 @@ abstract class AppLocalizations {
   /// No description provided for @profileLiveAlerts.
   ///
   /// In fr, this message translates to:
-  /// **'Directs et nouveautés'**
+  /// **'Notifications Eclesify'**
   String get profileLiveAlerts;
 
   /// No description provided for @profileLiveAlertsSubtitle.
   ///
   /// In fr, this message translates to:
-  /// **'Directs, nouveautés et annonces de vos églises'**
+  /// **'Directs, nouveautés, annonces et suggestions'**
   String get profileLiveAlertsSubtitle;
 
   /// No description provided for @profileMySeeds.
@@ -11578,7 +11578,7 @@ abstract class AppLocalizations {
   /// No description provided for @companionSettingsOffFooter.
   ///
   /// In fr, this message translates to:
-  /// **'Activez « Directs et nouveautés » dans le Profil pour recevoir les suggestions.'**
+  /// **'Activez « Notifications Eclesify » dans le Profil pour recevoir les suggestions.'**
   String get companionSettingsOffFooter;
 
   /// No description provided for @companionResume.
@@ -11628,6 +11628,12 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Quand un message écouté touche des vies'**
   String get companionTestimonySubtitle;
+
+  /// No description provided for @companionNeedsTeachingBody.
+  ///
+  /// In fr, this message translates to:
+  /// **'« {title} » · {author}'**
+  String companionNeedsTeachingBody(String title, String author);
 }
 
 class _AppLocalizationsDelegate

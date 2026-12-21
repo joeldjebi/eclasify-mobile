@@ -11,15 +11,10 @@ const pushReminderKey = 'eclesify.pushReminderAt';
 
 /// Faut-il montrer le rappel ? Seulement si les notifications ne sont pas autorisées
 /// ([granted] == false), et au plus tôt [pushReminderInterval] après le précédent ([lastMs]).
-bool shouldShowPushReminder({
-  required DateTime now,
-  required int? lastMs,
-  required bool? granted,
-}) {
+bool shouldShowPushReminder({required DateTime now, required int? lastMs, required bool? granted}) {
   if (granted != false) return false;
   if (lastMs == null) return true;
-  return now.difference(DateTime.fromMillisecondsSinceEpoch(lastMs)) >=
-      pushReminderInterval;
+  return now.difference(DateTime.fromMillisecondsSinceEpoch(lastMs)) >= pushReminderInterval;
 }
 
 /// Rappel de l'accueil : décidé une fois par lancement (dès que l'état de l'autorisation est connu),
@@ -48,11 +43,7 @@ class PushReminderNotifier extends Notifier<bool> {
     if (!(ref.read(settingsProvider)['notifications'] ?? true)) return;
     final prefs = ref.read(prefsProvider);
     final now = DateTime.now();
-    if (shouldShowPushReminder(
-      now: now,
-      lastMs: prefs.getInt(pushReminderKey),
-      granted: granted,
-    )) {
+    if (shouldShowPushReminder(now: now, lastMs: prefs.getInt(pushReminderKey), granted: granted)) {
       prefs.setInt(pushReminderKey, now.millisecondsSinceEpoch);
       state = true;
     }
@@ -68,6 +59,4 @@ class PushReminderNotifier extends Notifier<bool> {
   }
 }
 
-final pushReminderProvider = NotifierProvider<PushReminderNotifier, bool>(
-  PushReminderNotifier.new,
-);
+final pushReminderProvider = NotifierProvider<PushReminderNotifier, bool>(PushReminderNotifier.new);

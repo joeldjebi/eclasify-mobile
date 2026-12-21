@@ -321,8 +321,8 @@
   "profileAutoDownloadSubtitle": "Les derniers messages de vos églises",
   "profileNotifications": "Notifications",
   "profileNotificationsFooter": "Rappel 10 min avant les directs prévus. Sur iPhone, l’annonce « en direct » arrive quand Eclesify est ouverte ou vient d’être quittée.",
-  "profileLiveAlerts": "Directs et nouveautés",
-  "profileLiveAlertsSubtitle": "Directs, nouveautés et annonces de vos églises",
+  "profileLiveAlerts": "Notifications Eclesify",
+  "profileLiveAlertsSubtitle": "Directs, nouveautés, annonces et suggestions",
   "profileMySeeds": "Mes dons",
   "profileReceipts": "Reçus",
   "profileHelp": "Aide et contact",
@@ -3534,7 +3534,7 @@
   "companionSettingsAccount": "Avec votre compte",
   "companionSettingsAccountFooter": "Envoyées selon les églises et serviteurs que vous suivez et ce que vous écoutez.",
   "companionSettingsLoginFooter": "Connectez-vous pour recevoir aussi ces suggestions.",
-  "companionSettingsOffFooter": "Activez « Directs et nouveautés » dans le Profil pour recevoir les suggestions.",
+  "companionSettingsOffFooter": "Activez « Notifications Eclesify » dans le Profil pour recevoir les suggestions.",
   "companionResume": "Reprendre l'écoute",
   "companionResumeSubtitle": "Un message commencé et pas fini",
   "companionNeeds": "Pour ce que vous vivez",
@@ -3542,5 +3542,7 @@
   "companionPopular": "Populaire chez vous",
   "companionPopularSubtitle": "Le message le plus écouté de vos églises",
   "companionTestimony": "Témoignages",
-  "companionTestimonySubtitle": "Quand un message écouté touche des vies"
+  "companionTestimonySubtitle": "Quand un message écouté touche des vies",
+  "companionNeedsTeachingBody": "« {title} » · {author}",
+  "@companionNeedsTeachingBody": {"placeholders": {"title": {"type": "String"}, "author": {"type": "String"}}}
 }
