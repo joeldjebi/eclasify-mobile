@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
@@ -40,13 +41,17 @@ import '../impact/testify_prompt.dart';
 import '../../core/i18n/i18n.dart';
 import '../../ui/language_badge.dart';
 
+/// Hauteur gardée pour « À suivre » sous les informations : en-tête (titre, lecture auto) et un épisode.
+const _episodePanelMin = 160.0;
+
 /// Lecteur vidéo, dans l'esprit de YouTube : commandes posées sur l'image (une touche les affiche,
 /// elles s'effacent après 3 s), puis sous la vidéo le titre, le pasteur et son église, une rangée
 /// d'actions (J'aime, Partager, Audio seul, Télécharger, Description…) ; « Semer » est épinglé à
 /// côté de « Suivre » et la ligne « Commentaires » ouvre la feuille des commentaires.
 ///
 /// La page ne défile pas : seule la liste des épisodes de la série défile, sous les informations
-/// fixes. Sans série, tout tient à l'écran (la description s'ouvre dans une feuille). Glisser vers
+/// fixes ; celles-ci ne défilent que si elles dépassent leur zone (très grand texte, petit écran),
+/// sans jamais être réduites. Sans série, la description s'ouvre dans une feuille. Glisser vers
 /// le bas réduit le lecteur (la vidéo continue dans le mini-lecteur).
 class VideoScreen extends ConsumerWidget {
   const VideoScreen({super.key});
@@ -68,21 +73,20 @@ class VideoScreen extends ConsumerWidget {
     final landscape = MediaQuery.orientationOf(context) == Orientation.landscape;
 
     final info = _VideoInfo(teaching: t);
-    // Informations fixes : si la place manque (petit écran, très grand texte), elles se
-    // réduisent proportionnellement au lieu de faire défiler la page
-    Widget fitted(BoxConstraints box, double maxShare) => ConstrainedBox(
-      constraints: BoxConstraints(maxHeight: box.maxHeight * maxShare),
-      child: FittedBox(
-        fit: BoxFit.scaleDown,
-        alignment: Alignment.topCenter,
-        child: SizedBox(width: box.maxWidth, child: info),
-      ),
-    );
+    // Informations fixes, à leur taille réelle. Si la place manque (petit écran, très grand
+    // texte, carte « Ce message vous a parlé ? » apparue pendant la lecture), elles défilent
+    // dans leur zone : jamais réduites, ce qui déformait la page en cours de lecture.
+    // Avec une série, « À suivre » garde au moins son en-tête et un épisode.
     final below = LayoutBuilder(
       builder: (context, box) => Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          fitted(box, hasEpisodes ? 0.62 : 1.0),
+          ConstrainedBox(
+            constraints: BoxConstraints(
+              maxHeight: hasEpisodes ? math.max(box.maxHeight * 0.62, box.maxHeight - _episodePanelMin) : box.maxHeight,
+            ),
+            child: SingleChildScrollView(key: const PageStorageKey('video-info'), child: info),
+          ),
           if (hasEpisodes)
             Expanded(
               child: _EpisodePanel(current: t, episodes: episodes),

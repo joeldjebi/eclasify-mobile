@@ -180,14 +180,19 @@ void _onScreen(WidgetTester tester, Finder f, {String? reason}) {
 void _semerPinned(WidgetTester tester) {
   final seed = find.byKey(const ValueKey('seed-button'));
   expect(seed, findsOneWidget);
-  expect(find.ancestor(of: seed, matching: find.byType(Scrollable)), findsNothing);
+  // Hors de tout défilement horizontal (la zone d'informations peut défiler verticalement)
+  final horizontal = find.ancestor(of: seed, matching: find.byType(Scrollable)).evaluate().map((e) => (e.widget as Scrollable).axisDirection);
+  expect(horizontal.where((d) => d == AxisDirection.left || d == AxisDirection.right), isEmpty);
   expect(find.descendant(of: seed, matching: find.text('Faire un don')).evaluate().isNotEmpty || tester.getSize(seed).width < 60, isTrue);
   expect(tester.getSize(seed).height, greaterThanOrEqualTo(44));
 }
 
-/// Défilements verticaux présents dans la page.
-Iterable<ScrollableState> _verticalScrollables(WidgetTester tester) =>
-    tester.stateList<ScrollableState>(find.byType(Scrollable)).where((s) => s.widget.axisDirection == AxisDirection.down || s.widget.axisDirection == AxisDirection.up);
+/// Défilements verticaux de la page qui ont effectivement de quoi défiler (la zone d'informations
+/// du lecteur vidéo ne défile que si elle dépasse sa place).
+Iterable<ScrollableState> _verticalScrollables(WidgetTester tester) => tester
+    .stateList<ScrollableState>(find.byType(Scrollable))
+    .where((s) => s.widget.axisDirection == AxisDirection.down || s.widget.axisDirection == AxisDirection.up)
+    .where((s) => s.position.maxScrollExtent > 0 || find.ancestor(of: find.byWidget(s.widget), matching: find.byKey(const PageStorageKey('video-info'))).evaluate().isEmpty);
 
 void main() {
   setUpAll(() => initializeDateFormatting('fr_FR'));
@@ -343,11 +348,21 @@ void main() {
             }
             expect(find.bySemanticsLabel('Lecture'), findsOneWidget);
             expect(find.textContaining('12:05 / 1:08:20', findRichText: true), findsOneWidget);
-            // Le seul défilement vertical est la liste des épisodes
+            // Le seul défilement vertical est la liste des épisodes ; les informations défilent dans
+            // leur zone seulement quand elles ne tiennent pas (petit écran et très grand texte),
+            // sans jamais être réduites
+            final info = find.byKey(const PageStorageKey('video-info'));
+            bool inInfo(ScrollableState s) => find.ancestor(of: find.byWidget(s.widget), matching: info).evaluate().isNotEmpty;
             final vertical = _verticalScrollables(tester).toList();
-            expect(vertical, hasLength(1));
-            expect(find.ancestor(of: find.byWidget(vertical.single.widget), matching: find.byKey(const PageStorageKey('video-episodes'))).evaluate().isNotEmpty ||
-                vertical.single.widget.key == null, isTrue);
+            expect(vertical.where((s) => !inInfo(s)), hasLength(1));
+            if (vertical.any(inInfo)) expect(size.height < 700 && scale > 1, isTrue, reason: 'les informations débordent');
+            final title = tester.renderObject(find.descendant(of: info, matching: find.text(video.title)));
+            final upNext = tester.renderObject(find.text('À suivre'));
+            expect(title.getTransformTo(null).getMaxScaleOnAxis(), closeTo(upNext.getTransformTo(null).getMaxScaleOnAxis(), 0.001));
+            if (vertical.any(inInfo)) {
+              await tester.scrollUntilVisible(find.byKey(const ValueKey('comments-preview')), 60, scrollable: find.descendant(of: info, matching: find.byType(Scrollable)).first);
+              await tester.pumpAndSettle();
+            }
             for (final f in [
               find.text('À suivre'),
               find.text('Lecture auto'),
