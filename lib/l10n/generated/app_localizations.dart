@@ -9454,7 +9454,7 @@ abstract class AppLocalizations {
   /// No description provided for @audioLanguageNote.
   ///
   /// In fr, this message translates to:
-  /// **'Choix mémorisé pour tous les messages. Les versions doublées sont fournies par l’église.'**
+  /// **'Choix mémorisé pour tous les messages. Les versions doublées sont fournies par l’église ; un doublage automatique est lu par une voix de synthèse.'**
   String get audioLanguageNote;
 
   /// No description provided for @audioLanguageOriginal.
@@ -9486,6 +9486,24 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Version doublée disponible : {codes}'**
   String dubbedBadgeSemantics(String codes);
+
+  /// No description provided for @audioLanguageAutomatic.
+  ///
+  /// In fr, this message translates to:
+  /// **'{language} (doublage automatique)'**
+  String audioLanguageAutomatic(String language);
+
+  /// No description provided for @dubbedBadgeAutomatic.
+  ///
+  /// In fr, this message translates to:
+  /// **'Doublage automatique {codes}'**
+  String dubbedBadgeAutomatic(String codes);
+
+  /// No description provided for @dubbedBadgeAutomaticSemantics.
+  ///
+  /// In fr, this message translates to:
+  /// **'Doublage automatique disponible, voix de synthèse : {codes}'**
+  String dubbedBadgeAutomaticSemantics(String codes);
 
   /// No description provided for @shellTabSpace.
   ///

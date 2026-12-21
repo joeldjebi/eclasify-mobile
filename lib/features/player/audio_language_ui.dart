@@ -23,6 +23,7 @@ bool hasAudioChoice(WidgetRef ref, Teaching t) => audioTracksFor(ref, t).length 
 
 String audioTrackLabel(AppLocalizations l10n, AudioTrack a) {
   final name = audioLanguageName(a.language);
+  if (a.automatic) return l10n.audioLanguageAutomatic(name);
   return a.dubbed ? l10n.audioLanguageDubbed(name) : l10n.audioLanguageOriginal(name);
 }
 
@@ -82,7 +83,8 @@ Future<void> showAudioLanguageSheet(BuildContext context, WidgetRef ref, Teachin
   );
 }
 
-/// « Doublé EN » sur la fiche du message (rien sans version doublée).
+/// « Doublé EN » sur la fiche du message, « Doublage automatique EN » pour une voix de synthèse
+/// (rien sans version doublée).
 class DubbedBadge extends StatelessWidget {
   const DubbedBadge({super.key, required this.teaching});
   final Teaching teaching;
@@ -94,8 +96,10 @@ class DubbedBadge extends StatelessWidget {
     final c = context.colors;
     final l10n = context.l10n;
     final codes = dubbed.map((a) => a.language.toUpperCase()).toSet().join(' · ');
+    // Mention due au fidèle : la voix est une voix de synthèse
+    final automatic = dubbed.every((a) => a.automatic);
     return Semantics(
-      label: l10n.dubbedBadgeSemantics(codes),
+      label: automatic ? l10n.dubbedBadgeAutomaticSemantics(codes) : l10n.dubbedBadgeSemantics(codes),
       excludeSemantics: true,
       child: Container(
         key: const ValueKey('dubbed-badge'),
@@ -104,7 +108,10 @@ class DubbedBadge extends StatelessWidget {
         child: Row(mainAxisSize: MainAxisSize.min, children: [
           Icon(CupertinoIcons.waveform, size: 13, color: c.accentText),
           const SizedBox(width: 5),
-          Text(l10n.dubbedBadge(codes), maxLines: 1, style: AppText.caption1Emphasized.tint(c.accentText)),
+          Flexible(
+            child: Text(automatic ? l10n.dubbedBadgeAutomatic(codes) : l10n.dubbedBadge(codes),
+                maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.caption1Emphasized.tint(c.accentText)),
+          ),
         ]),
       ),
     );

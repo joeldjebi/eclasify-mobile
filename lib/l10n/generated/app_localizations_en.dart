@@ -5772,7 +5772,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get audioLanguageNote =>
-      'Your choice is remembered for all messages. Dubbed versions are provided by the church.';
+      'Your choice is remembered for all messages. Dubbed versions are provided by the church; automatic dubbing is read by a synthetic voice.';
 
   @override
   String audioLanguageOriginal(String language) {
@@ -5797,6 +5797,21 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String dubbedBadgeSemantics(String codes) {
     return 'Dubbed version available: $codes';
+  }
+
+  @override
+  String audioLanguageAutomatic(String language) {
+    return '$language (automatic dubbing)';
+  }
+
+  @override
+  String dubbedBadgeAutomatic(String codes) {
+    return 'Automatic dubbing $codes';
+  }
+
+  @override
+  String dubbedBadgeAutomaticSemantics(String codes) {
+    return 'Automatic dubbing available, synthetic voice: $codes';
   }
 
   @override

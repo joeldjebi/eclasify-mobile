@@ -99,6 +99,22 @@ void main() {
       expect(t.dubbedTracks.single.language, 'en');
       expect(t.ranked(3).audioTracks.length, 2); // les classements gardent les versions
     });
+
+    test('doublage automatique : « automatic » lu, gardé avec un téléchargement', () {
+      final t = Teaching.fromJson(_json({
+        'language': 'fr',
+        'hlsUrl': '$_base/video/master.m3u8',
+        'audioTracks': [
+          {'language': 'fr', 'original': true, 'dubbed': false, 'automatic': false, 'hlsUrl': '$_base/video/master.m3u8'},
+          {'language': 'en', 'original': false, 'dubbed': true, 'automatic': true, 'hlsUrl': '$_base/en/video/master.m3u8'},
+        ],
+      }));
+      expect(t.audioTracks.map((a) => a.automatic), [false, true]);
+      final kept = AudioTrack.fromJson(t.audioTracks[1].toJson());
+      expect(kept.automatic, isTrue);
+      // Une API plus ancienne n'envoie pas le champ : voix enregistrée
+      expect(AudioTrack.fromJson(const {'language': 'en', 'dubbed': true}).automatic, isFalse);
+    });
   });
 
   group('résolution', () {
@@ -200,6 +216,21 @@ void main() {
       expect(find.text('Audio language'), findsOneWidget);
       expect(find.text('English (original)'), findsOneWidget);
       expect(find.text('✓ Français (dubbed)'), findsOneWidget);
+    });
+
+    testWidgets('doublage automatique : mention dans le menu et sur le badge', (tester) async {
+      const enAuto = AudioTrack(language: 'en', original: false, dubbed: true, automatic: true, hlsUrl: 'x');
+      final t = _teaching(tracks: const [_fr, enAuto]);
+      final c = await _container();
+      await tester.pumpWidget(_app(c, Consumer(builder: (context, ref, _) {
+        return CupertinoButton(onPressed: () => showAudioLanguageSheet(context, ref, t), child: const Text('menu'));
+      })));
+      await tester.tap(find.text('menu'));
+      await tester.pumpAndSettle();
+      expect(find.text('English (doublage automatique)'), findsOneWidget);
+      expect(find.textContaining('voix de synthèse'), findsOneWidget);
+      await tester.pumpWidget(_app(c, DubbedBadge(teaching: t)));
+      expect(find.text('Doublage automatique EN'), findsOneWidget);
     });
 
     testWidgets('moins de deux versions : pas de menu', (tester) async {

@@ -321,10 +321,13 @@ class SubtitleTrack {
 /// Version audio d'un message : l'original, ou une piste doublée par l'église (autre langue).
 /// Chaque piste a son propre master HLS (le lecteur ne sait pas choisir une piste audio : on change de source).
 class AudioTrack {
-  const AudioTrack({required this.language, this.original = true, this.dubbed = false, this.hlsUrl, this.audioHlsUrl});
+  const AudioTrack({required this.language, this.original = true, this.dubbed = false, this.automatic = false, this.hlsUrl, this.audioHlsUrl});
   final String language;
   final bool original;
   final bool dubbed;
+
+  /// Doublage automatique : voix de synthèse lisant la traduction (mention « Doublage automatique »).
+  final bool automatic;
 
   /// Master HLS (vidéo + son de cette langue pour une vidéo ; audio pour un enseignement audio).
   final String? hlsUrl;
@@ -340,13 +343,14 @@ class AudioTrack {
       language: ((j['language'] as String?) ?? '').toLowerCase(),
       original: j['original'] != null ? j['original'] == true : !dubbed,
       dubbed: dubbed,
+      automatic: dubbed && j['automatic'] == true,
       hlsUrl: j['hlsUrl'] as String?,
       audioHlsUrl: j['audioHlsUrl'] as String?,
     );
   }
 
   /// Sans les liens (mémorisé avec un téléchargement pour proposer le menu hors ligne).
-  Map<String, dynamic> toJson() => {'language': language, 'original': original, 'dubbed': dubbed};
+  Map<String, dynamic> toJson() => {'language': language, 'original': original, 'dubbed': dubbed, 'automatic': automatic};
 }
 
 class Teaching {
