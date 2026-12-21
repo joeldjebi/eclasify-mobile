@@ -1590,6 +1590,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get seeAllPreachers => 'Pasteurs à découvrir';
 
   @override
+  String get seeAllChurches => 'Églises à découvrir';
+
+  @override
   String get seeAllFollowed => 'Nouveautés de vos abonnements';
 
   @override
@@ -1606,6 +1609,9 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get seeAllEmptyPreachers => 'Aucun pasteur pour le moment';
+
+  @override
+  String get seeAllEmptyChurches => 'Aucune église pour le moment';
 
   @override
   String get seeAllEmptyFollowed =>
@@ -1757,6 +1763,11 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get tileFeatured => 'À LA UNE';
+
+  @override
+  String tileRankSemantics(int rank) {
+    return 'N° $rank';
+  }
 
   @override
   String get rankingTrending => 'Tendances';

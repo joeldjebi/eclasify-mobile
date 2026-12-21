@@ -46,9 +46,9 @@ class CatalogRepository {
   }
 
   /// [seed] : ordre aléatoire stable d'une page à l'autre (sans graine : ordre alphabétique).
-  Future<Paginated<OrgSummary>> organizations({String? search, String? seed, int limit = 30}) async {
+  Future<Paginated<OrgSummary>> organizations({String? search, String? seed, int page = 1, int limit = 30}) async {
     final data = await api.get<Map<String, dynamic>>('/catalog/organizations',
-        query: {'search': search, 'seed': seed, 'limit': limit});
+        query: {'search': search, 'seed': seed, 'page': page, 'limit': limit});
     return Paginated(
       items: (data['items'] as List).map((o) => OrgSummary.fromJson(o as Map<String, dynamic>)).toList(),
       total: data['total'] as int,

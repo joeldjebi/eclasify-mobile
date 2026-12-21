@@ -2600,6 +2600,12 @@ abstract class AppLocalizations {
   /// **'Pasteurs à découvrir'**
   String get seeAllPreachers;
 
+  /// No description provided for @seeAllChurches.
+  ///
+  /// In fr, this message translates to:
+  /// **'Églises à découvrir'**
+  String get seeAllChurches;
+
   /// No description provided for @seeAllFollowed.
   ///
   /// In fr, this message translates to:
@@ -2635,6 +2641,12 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Aucun pasteur pour le moment'**
   String get seeAllEmptyPreachers;
+
+  /// No description provided for @seeAllEmptyChurches.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucune église pour le moment'**
+  String get seeAllEmptyChurches;
 
   /// No description provided for @seeAllEmptyFollowed.
   ///
@@ -2881,6 +2893,12 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'À LA UNE'**
   String get tileFeatured;
+
+  /// Rang d'un message dans un classement, lu par VoiceOver avant son titre
+  ///
+  /// In fr, this message translates to:
+  /// **'N° {rank}'**
+  String tileRankSemantics(int rank);
 
   /// No description provided for @rankingTrending.
   ///

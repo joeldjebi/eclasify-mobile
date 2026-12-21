@@ -52,7 +52,7 @@ class _OfflineEngagement extends EngagementRepository {
 
 /// Accueil dans un routeur minimal ; les pages « Voir tout » sont remplacées par un repère.
 Future<GoRouter> _pumpHome(WidgetTester tester,
-    {required int count, double scale = 1.0, Brightness brightness = Brightness.light, Widget screen = const HomeScreen()}) async {
+    {required int count, double scale = 1.0, Brightness brightness = Brightness.light, Widget screen = const HomeScreen(), List<OrgSummary> churches = const []}) async {
   tester.view.physicalSize = const Size(375, 812) * 3;
   tester.view.devicePixelRatio = 3;
   addTearDown(tester.view.reset);
@@ -61,7 +61,7 @@ Future<GoRouter> _pumpHome(WidgetTester tester,
   final items = [for (var i = 1; i <= count; i++) _t(i)];
   final container = ProviderContainer(overrides: [
     prefsProvider.overrideWithValue(prefs),
-    ...impactOverrides(),
+    ...impactOverrides(churches: churches),
     meProvider.overrideWithValue(null),
     homePoolProvider.overrideWith((ref) async => items),
     rankingProvider.overrideWith((ref, q) async => RankingResult(items.take(q.limit).toList())),
@@ -185,6 +185,31 @@ void main() {
     await tester.pumpAndSettle();
     expect(location(), '/home/all/short');
     expect(find.text('voir-tout short'), findsOneWidget);
+  });
+
+  testWidgets('« Découvrir une église » : titre-lien vers toutes les églises, comme les autres sections', (tester) async {
+    final router = await _pumpHome(tester, count: 3, churches: [_org]);
+    final link = find.byKey(const ValueKey('section-link-Découvrir une église'));
+    await _scrollTo(tester, link);
+    await tester.tap(link);
+    await tester.pumpAndSettle();
+    expect(router.routerDelegate.currentConfiguration.last.matchedLocation, '/home/all/churches');
+    expect(SeeAllKind.parse('churches'), SeeAllKind.churches);
+  });
+
+  testWidgets('Tendances : rang petit, posé sur la pochette (plus de grand chiffre à côté)', (tester) async {
+    await _pumpHome(tester, count: 5);
+    final trends = find.byKey(const ValueKey('section-link-Tendances'));
+    await _scrollTo(tester, trends);
+    for (final rank in [1, 2, 3]) {
+      final badge = find.byKey(ValueKey('rank-badge-$rank'), skipOffstage: false);
+      expect(badge, findsOneWidget);
+      // Dans la pochette, collé à son coin haut gauche
+      final thumb = find.ancestor(of: badge, matching: find.byType(TeachingThumb));
+      expect(thumb, findsOneWidget);
+      expect(tester.getTopLeft(badge), tester.getTopLeft(thumb));
+      expect(tester.getSize(badge).height, lessThan(30));
+    }
   });
 
   testWidgets('page « Voir tout » : premier lot, puis la suite au défilement, jusqu’à la fin', (tester) async {

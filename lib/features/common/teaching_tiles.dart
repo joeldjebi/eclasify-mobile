@@ -125,9 +125,12 @@ class LikeCount extends ConsumerWidget {
 
 /// Pochette d'une prédication : 16:9 pour la vidéo, carrée pour l'audio ; durée et progression.
 class TeachingThumb extends StatelessWidget {
-  const TeachingThumb({super.key, required this.teaching, required this.width, this.wide, this.radius = AppRadius.sm, this.badge = true});
+  const TeachingThumb({super.key, required this.teaching, required this.width, this.wide, this.radius = AppRadius.sm, this.badge = true, this.rank});
   final Teaching teaching;
   final double width;
+
+  /// Rang dans un classement : petite pastille fondue dans le coin haut gauche de la pochette.
+  final int? rank;
 
   /// Format 16:9 forcé (true) ou carré (false) ; par défaut selon le type de média.
   final bool? wide;
@@ -146,6 +149,7 @@ class TeachingThumb extends StatelessWidget {
       child: Stack(children: [
         cover,
         if (badge) Positioned(right: 5, bottom: 5, child: DurationBadge(seconds: t.durationSec, isVideo: t.isVideo)),
+        if (rank != null) Positioned(left: 0, top: 0, child: RankBadge(rank: rank!, radius: radius, compact: width < 120)),
         // Avancement d'écoute (fine barre bleue en bas de la pochette)
         Positioned(left: 0, right: 0, bottom: 0, child: TeachingProgressBar(teachingId: t.id, flat: true)),
       ]),
@@ -156,11 +160,14 @@ class TeachingThumb extends StatelessWidget {
 /// Petite carte d'étagère (≈ 140 px : deux cartes et demie visibles). Pochette carrée par
 /// défaut, 16:9 si [wide] (rangée 100 % vidéo) : le format est celui de la rangée, pas du média.
 class TeachingCard extends ConsumerWidget {
-  const TeachingCard({super.key, required this.teaching, this.width = 140, this.showPreacher = true, this.wide = false});
+  const TeachingCard({super.key, required this.teaching, this.width = 140, this.showPreacher = true, this.wide = false, this.rank});
   final Teaching teaching;
   final double width;
   final bool showPreacher;
   final bool wide;
+
+  /// Rang (tendances) affiché sur la pochette.
+  final int? rank;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -171,7 +178,7 @@ class TeachingCard extends ConsumerWidget {
       child: SizedBox(
         width: width,
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-          TeachingThumb(teaching: t, width: width, wide: wide),
+          TeachingThumb(teaching: t, width: width, wide: wide, rank: rank),
           const SizedBox(height: 7),
           ReservedLinesText(t.title, style: AppText.footnoteEmphasized.copyWith(fontSize: 14, height: 1.25)),
           const SizedBox(height: 4),
@@ -196,7 +203,7 @@ class TeachingCard extends ConsumerWidget {
     );
     return Semantics(
       button: true,
-      label: '${t.title}, ${t.preacher.fullName}, ${t.org.shortName}${t.isVideo ? context.l10n.uiVideoSuffix : ''}',
+      label: '${rank == null ? '' : '${context.l10n.tileRankSemantics(rank!)}, '}${t.title}, ${t.preacher.fullName}, ${t.org.shortName}${t.isVideo ? context.l10n.uiVideoSuffix : ''}',
       hint: context.l10n.tileLongPressHint,
       child: TeachingContextMenu(teaching: t, child: card),
     );
@@ -326,8 +333,12 @@ class TeachingRow extends ConsumerWidget {
     this.thumbWidth = 96,
     this.wide = true,
     this.padding = const EdgeInsets.symmetric(horizontal: 16, vertical: 7),
+    this.rank,
   });
   final Teaching teaching;
+
+  /// Rang (classements) affiché sur la pochette.
+  final int? rank;
 
   /// Élément avant la pochette (numéro d'épisode, rang).
   final Widget? leading;
@@ -348,7 +359,7 @@ class TeachingRow extends ConsumerWidget {
     final c = context.colors;
     return Semantics(
       button: true,
-      label: '${t.title}, ${t.preacher.fullName}, ${t.org.shortName}',
+      label: '${rank == null ? '' : '${context.l10n.tileRankSemantics(rank!)}, '}${t.title}, ${t.preacher.fullName}, ${t.org.shortName}',
       child: Pressable(
         scale: 0.985,
         onTap: () => playAndOpen(context, ref, t),
@@ -357,7 +368,7 @@ class TeachingRow extends ConsumerWidget {
           padding: padding,
           child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
             if (leading != null) ...[leading!, const SizedBox(width: 10)],
-            TeachingThumb(teaching: t, width: wide ? thumbWidth : thumbWidth * 0.66, wide: wide, radius: AppRadius.xs),
+            TeachingThumb(teaching: t, width: wide ? thumbWidth : thumbWidth * 0.66, wide: wide, radius: AppRadius.xs, rank: rank),
             const SizedBox(width: 12),
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -386,7 +397,7 @@ class TeachingRow extends ConsumerWidget {
   }
 }
 
-/// Ligne de classement : grand chiffre (1, 2, 3 en noir, ou blanc en sombre), puis la ligne compacte.
+/// Ligne de classement : la ligne compacte, rang posé sur la pochette.
 class RankRow extends StatelessWidget {
   const RankRow({super.key, required this.teaching, required this.rank, this.metric});
   final Teaching teaching;
@@ -396,28 +407,11 @@ class RankRow extends StatelessWidget {
   final String? metric;
 
   @override
-  Widget build(BuildContext context) {
-    final c = context.colors;
-    return TeachingRow(
-      teaching: teaching,
-      subtitle: metric,
-      leading: SizedBox(
-        width: 30,
-        child: MediaQuery.withClampedTextScaling(
-          maxScaleFactor: 1.2,
-          child: FittedBox(
-            fit: BoxFit.scaleDown,
-            alignment: Alignment.topCenter,
-            child: Text('$rank', style: AppText.rank.tint(rank <= 3 ? c.label : c.tertiaryLabel).tabular),
-          ),
-        ),
-      ),
-    );
-  }
+  Widget build(BuildContext context) => TeachingRow(teaching: teaching, subtitle: metric, rank: rank);
 }
 
-/// Grande carte de tendance (rang en très grand, comme les « Top » des stores).
-class RankCard extends ConsumerWidget {
+/// Carte de tendance : la carte d'étagère, rang posé sur la pochette.
+class RankCard extends StatelessWidget {
   const RankCard({super.key, required this.teaching, required this.rank, this.width = 140, this.wide = false});
   final Teaching teaching;
   final int rank;
@@ -425,21 +419,41 @@ class RankCard extends ConsumerWidget {
   final bool wide;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) => TeachingCard(teaching: teaching, width: width, wide: wide, rank: rank);
+}
+
+/// Rang fondu dans le coin haut gauche d'une pochette : même arrondi que la pochette dans le coin,
+/// petit chiffre gras. Podium (1 à 3) en bleu d'action, les suivants sur le voile sombre des badges.
+class RankBadge extends StatelessWidget {
+  const RankBadge({super.key, required this.rank, this.radius = AppRadius.sm, this.compact = false});
+  final int rank;
+  final double radius;
+
+  /// Petite pochette (lignes de classement) : chiffre plus petit.
+  final bool compact;
+
+  @override
+  Widget build(BuildContext context) {
     final c = context.colors;
-    return SizedBox(
-      width: width + 22,
-      child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        SizedBox(
-          width: 22,
-          child: MediaQuery.withClampedTextScaling(
-            maxScaleFactor: 1.0,
-            child: Text('$rank',
-                style: AppText.rank.copyWith(fontSize: 30, color: rank <= 3 ? c.label : c.tertiaryLabel).tabular),
+    final podium = rank <= 3;
+    return ExcludeSemantics(
+      child: MediaQuery.withClampedTextScaling(
+        maxScaleFactor: 1.15,
+        child: Container(
+          key: ValueKey('rank-badge-$rank'),
+          constraints: BoxConstraints(minWidth: compact ? 20 : 26),
+          padding: EdgeInsets.symmetric(horizontal: compact ? 5 : 7, vertical: compact ? 1.5 : 2.5),
+          decoration: BoxDecoration(
+            color: podium ? c.accent : AppColors.mediaScrim,
+            borderRadius: BorderRadius.only(topLeft: Radius.circular(radius), bottomRight: Radius.circular(radius + 2)),
+          ),
+          child: Text(
+            '$rank',
+            textAlign: TextAlign.center,
+            style: AppText.rank.copyWith(fontSize: compact ? 12 : 15, letterSpacing: -0.3, color: podium ? c.onAccent : AppColors.onMedia).tabular,
           ),
         ),
-        TeachingCard(teaching: teaching, width: width, wide: wide),
-      ]),
+      ),
     );
   }
 }

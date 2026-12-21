@@ -10,6 +10,7 @@ import '../../ui/haptics.dart';
 import '../../ui/page.dart';
 import '../../ui/tokens.dart';
 import '../../ui/widgets.dart';
+import '../explore/explore_screen.dart' show OrgListTile;
 import '../explore/search_screen.dart' show PreacherTile;
 import '../home/home_screen.dart' show followedFeedProvider;
 import '../library/library_screen.dart' show libraryTabProvider;
@@ -104,6 +105,7 @@ class SeeAllCard extends StatelessWidget {
 /// Sections ouvrant une page « Voir tout » générique (les autres mènent aux Classements ou à la
 /// Bibliothèque, voir [openSeeAll]).
 enum SeeAllKind {
+  churches,
   preachers,
   followed,
   series,
@@ -111,6 +113,7 @@ enum SeeAllKind {
 
   /// Titre de la page, dans la langue de l'app.
   String get title => switch (this) {
+        churches => AppLanguage.l10n.seeAllChurches,
         preachers => AppLanguage.l10n.seeAllPreachers,
         followed => AppLanguage.l10n.seeAllFollowed,
         series => AppLanguage.l10n.seeAllSeries,
@@ -311,6 +314,18 @@ class _SeeAllScreenState extends ConsumerState<SeeAllScreen> {
   @override
   Widget build(BuildContext context) {
     switch (widget.kind) {
+      case SeeAllKind.churches:
+        // Églises vérifiées, ordre aléatoire stable d'une page à l'autre
+        final seed = subSeed(ref.read(catalogSeedProvider), 'eglises');
+        return PagedListScreen<OrgSummary>(
+          title: widget.kind.title,
+          emptyTitle: context.l10n.seeAllEmptyChurches,
+          loader: (page) async {
+            final p = await ref.read(catalogProvider).organizations(seed: seed, page: page, limit: _pageSize);
+            return (items: p.items, hasMore: p.items.length == _pageSize && page * _pageSize < p.total);
+          },
+          itemBuilder: (_, o) => OrgListTile(org: o),
+        );
       case SeeAllKind.preachers:
         final seed = subSeed(ref.read(catalogSeedProvider), 'pasteurs');
         return PagedListScreen<Preacher>(

@@ -1595,6 +1595,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get seeAllPreachers => 'Pastors to discover';
 
   @override
+  String get seeAllChurches => 'Churches to discover';
+
+  @override
   String get seeAllFollowed => 'New from your subscriptions';
 
   @override
@@ -1611,6 +1614,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get seeAllEmptyPreachers => 'No pastors yet';
+
+  @override
+  String get seeAllEmptyChurches => 'No churches yet';
 
   @override
   String get seeAllEmptyFollowed =>
@@ -1762,6 +1768,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get tileFeatured => 'FEATURED';
+
+  @override
+  String tileRankSemantics(int rank) {
+    return 'No. $rank';
+  }
 
   @override
   String get rankingTrending => 'Trending';

@@ -526,6 +526,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             spacing: 8,
             children: [for (final o in churches) OrgCircle(org: o)],
           ),
+          onAction: () => openSeeAll(context, ref, const SeeAllList(SeeAllKind.churches)),
           subtitle: l10n.homeDiscoverChurchesSubtitle,
         ),
       if (!followsAnyone)

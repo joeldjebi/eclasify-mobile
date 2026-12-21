@@ -125,7 +125,7 @@ class _RankingsScreenState extends ConsumerState<RankingsScreen> {
         },
         slivers: [
           ...result.whenSlivers(
-            loading: () => [const SliverToBoxAdapter(child: TeachingListSkeleton(count: 8, ranked: true))],
+            loading: () => [const SliverToBoxAdapter(child: TeachingListSkeleton(count: 8))],
             error: (e, _) => [
               SliverToBoxAdapter(
                 child: ErrorView(error: e, onRetry: () => ref.invalidate(rankingProvider(query))),
