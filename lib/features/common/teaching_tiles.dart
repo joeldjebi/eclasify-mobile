@@ -160,11 +160,14 @@ class TeachingThumb extends StatelessWidget {
 /// Petite carte d'étagère (≈ 140 px : deux cartes et demie visibles). Pochette carrée par
 /// défaut, 16:9 si [wide] (rangée 100 % vidéo) : le format est celui de la rangée, pas du média.
 class TeachingCard extends ConsumerWidget {
-  const TeachingCard({super.key, required this.teaching, this.width = 140, this.showPreacher = true, this.wide = false, this.rank});
+  const TeachingCard({super.key, required this.teaching, this.width = 140, this.showPreacher = true, this.wide = false, this.rank, this.reason});
   final Teaching teaching;
   final double width;
   final bool showPreacher;
   final bool wide;
+
+  /// Pourquoi ce message est proposé (« Vous vivez : Deuil »), en petit au-dessus du titre.
+  final String? reason;
 
   /// Rang (tendances) affiché sur la pochette.
   final int? rank;
@@ -180,6 +183,10 @@ class TeachingCard extends ConsumerWidget {
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
           TeachingThumb(teaching: t, width: width, wide: wide, rank: rank),
           const SizedBox(height: 7),
+          if (reason != null) ...[
+            Text(reason!, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.caption1.copyWith(fontWeight: FontWeight.w600, color: context.colors.accentText)),
+            const SizedBox(height: 2),
+          ],
           ReservedLinesText(t.title, style: AppText.footnoteEmphasized.copyWith(fontSize: 14, height: 1.25)),
           const SizedBox(height: 4),
           if (showPreacher)
@@ -203,7 +210,7 @@ class TeachingCard extends ConsumerWidget {
     );
     return Semantics(
       button: true,
-      label: '${rank == null ? '' : '${context.l10n.tileRankSemantics(rank!)}, '}${t.title}, ${t.preacher.fullName}, ${t.org.shortName}${t.isVideo ? context.l10n.uiVideoSuffix : ''}',
+      label: '${rank == null ? '' : '${context.l10n.tileRankSemantics(rank!)}, '}${reason == null ? '' : '$reason, '}${t.title}, ${t.preacher.fullName}, ${t.org.shortName}${t.isVideo ? context.l10n.uiVideoSuffix : ''}',
       hint: context.l10n.tileLongPressHint,
       child: TeachingContextMenu(teaching: t, child: card),
     );

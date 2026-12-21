@@ -11298,6 +11298,198 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Aucun témoignage publié pour le moment.'**
   String get allTestimoniesEmpty;
+
+  /// No description provided for @welcomeFollowTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Qui voulez-vous suivre ?'**
+  String get welcomeFollowTitle;
+
+  /// No description provided for @welcomeTabChurches.
+  ///
+  /// In fr, this message translates to:
+  /// **'Églises'**
+  String get welcomeTabChurches;
+
+  /// No description provided for @welcomeTabServants.
+  ///
+  /// In fr, this message translates to:
+  /// **'Serviteurs'**
+  String get welcomeTabServants;
+
+  /// No description provided for @welcomeSearchServant.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rechercher un serviteur'**
+  String get welcomeSearchServant;
+
+  /// No description provided for @welcomeNoServants.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun serviteur pour le moment.'**
+  String get welcomeNoServants;
+
+  /// No description provided for @welcomeNoServantResult.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun serviteur trouvé.'**
+  String get welcomeNoServantResult;
+
+  /// No description provided for @welcomeAllServants.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tous les serviteurs'**
+  String get welcomeAllServants;
+
+  /// No description provided for @welcomeContinue.
+  ///
+  /// In fr, this message translates to:
+  /// **'Continuer'**
+  String get welcomeContinue;
+
+  /// No description provided for @welcomeFollowCountAndContinue.
+  ///
+  /// In fr, this message translates to:
+  /// **'Suivre {count} et continuer'**
+  String welcomeFollowCountAndContinue(int count);
+
+  /// No description provided for @welcomeNeedsTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Que vivez-vous en ce moment ?'**
+  String get welcomeNeedsTitle;
+
+  /// No description provided for @welcomeNeedsSubtitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Si vous le souhaitez, choisissez : votre accueil vous proposera des messages pour vous accompagner.'**
+  String get welcomeNeedsSubtitle;
+
+  /// No description provided for @welcomeNeedsPrivate.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce choix reste sur votre téléphone. Vous pourrez le changer depuis l’accueil.'**
+  String get welcomeNeedsPrivate;
+
+  /// No description provided for @welcomeStart.
+  ///
+  /// In fr, this message translates to:
+  /// **'Commencer'**
+  String get welcomeStart;
+
+  /// No description provided for @welcomeStepSemantics.
+  ///
+  /// In fr, this message translates to:
+  /// **'Étape {step} sur {total}'**
+  String welcomeStepSemantics(int step, int total);
+
+  /// No description provided for @homeFollowCardTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Suivez vos églises et serviteurs'**
+  String get homeFollowCardTitle;
+
+  /// No description provided for @homeFollowCardMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Leurs nouveaux messages arriveront ici, en premier.'**
+  String get homeFollowCardMessage;
+
+  /// No description provided for @homeFollowCardAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Choisir qui suivre'**
+  String get homeFollowCardAction;
+
+  /// No description provided for @homeNeedsCardTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Que vivez-vous en ce moment ?'**
+  String get homeNeedsCardTitle;
+
+  /// No description provided for @homeNeedsCardMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Un toucher suffit : votre accueil s’adapte. Ce choix reste sur votre téléphone.'**
+  String get homeNeedsCardMessage;
+
+  /// No description provided for @homeNeedsCardAll.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tout voir'**
+  String get homeNeedsCardAll;
+
+  /// No description provided for @homeNeedsReviewTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vivez-vous toujours ceci ?'**
+  String get homeNeedsReviewTitle;
+
+  /// No description provided for @homeNeedsReviewKeep.
+  ///
+  /// In fr, this message translates to:
+  /// **'Oui, toujours'**
+  String get homeNeedsReviewKeep;
+
+  /// No description provided for @homeNeedsReviewChange.
+  ///
+  /// In fr, this message translates to:
+  /// **'Modifier'**
+  String get homeNeedsReviewChange;
+
+  /// No description provided for @homeCardClose.
+  ///
+  /// In fr, this message translates to:
+  /// **'Fermer'**
+  String get homeCardClose;
+
+  /// No description provided for @homeNeedsEdit.
+  ///
+  /// In fr, this message translates to:
+  /// **'Modifier'**
+  String get homeNeedsEdit;
+
+  /// No description provided for @homeForYou.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pour vous'**
+  String get homeForYou;
+
+  /// No description provided for @homeForYouSubtitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Selon ce que vous vivez et ce que vous écoutez'**
+  String get homeForYouSubtitle;
+
+  /// No description provided for @homeForYouBecauseNeed.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous vivez : {need}'**
+  String homeForYouBecauseNeed(String need);
+
+  /// No description provided for @homeForYouBecauseListened.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous avez écouté {name}'**
+  String homeForYouBecauseListened(String name);
+
+  /// No description provided for @homeDiscoverForYou.
+  ///
+  /// In fr, this message translates to:
+  /// **'Églises et serviteurs pour vous'**
+  String get homeDiscoverForYou;
+
+  /// No description provided for @homeDiscoverForYouSubtitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Que vous ne suivez pas encore'**
+  String get homeDiscoverForYouSubtitle;
+
+  /// No description provided for @homeDiscoverServant.
+  ///
+  /// In fr, this message translates to:
+  /// **'Serviteur'**
+  String get homeDiscoverServant;
 }
 
 class _AppLocalizationsDelegate

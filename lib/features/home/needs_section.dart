@@ -1,5 +1,6 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../core/api/catalog.dart';
 import '../../core/api/impact.dart';
@@ -13,7 +14,9 @@ import '../../ui/skeleton.dart';
 import '../../ui/tokens.dart';
 import '../../ui/motion.dart';
 import '../../ui/widgets.dart';
+import '../../core/storage/my_needs.dart';
 import '../common/see_all.dart';
+import 'for_you.dart';
 import '../common/teaching_tiles.dart';
 import '../impact/impact_widgets.dart' show needIcon;
 
@@ -51,8 +54,13 @@ class HomeNeedsSection extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final async = ref.watch(needsProvider);
     if (async.isLoading && !async.hasValue) return const SliverToBoxAdapter(child: NeedsSectionSkeleton());
-    final needs = async.value ?? const <Need>[];
+    final mine = ref.watch(myNeedsProvider);
+    // Besoins du fidèle d'abord (dans l'ordre de son choix), puis les autres
+    final needs = myNeedsFirst(async.value ?? const <Need>[], mine.slugs);
     if (needs.isEmpty) return const SliverToBoxAdapter(child: SizedBox.shrink());
+    final myList = ref.watch(myNeedListProvider);
+    final showPrompt = myList.isEmpty && !ref.watch(dismissedHomeCardsProvider).contains(DismissedHomeCardsNotifier.needs);
+    final showReview = myList.isNotEmpty && mine.needsReview(MyNeedsNotifier.now());
     final chosen = ref.watch(selectedNeedProvider);
     final need = needs.firstWhere((n) => n.slug == chosen, orElse: () => needs.first);
 
@@ -63,8 +71,16 @@ class HomeNeedsSection extends ConsumerWidget {
         children: [
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16),
-            child: SectionTitle(context.l10n.needsTitle, compact: true),
+            child: SectionTitle(
+              context.l10n.needsTitle,
+              compact: true,
+              // Modifier ce que je vis (étape 2 du démarrage)
+              action: myList.isEmpty ? null : context.l10n.homeNeedsEdit,
+              onAction: myList.isEmpty ? null : () => context.push('/welcome?step=needs'),
+            ),
           ),
+          if (showPrompt) NeedsPromptCard(needs: needs),
+          if (showReview) NeedsReviewCard(mine: myList),
           Semantics(
             container: true,
             label: context.l10n.needsTabsSemantics,
@@ -110,7 +126,8 @@ class _NeedShelf extends ConsumerWidget {
       );
     }
     final data = page.value!;
-    final items = data.items;
+    // Déjà écoutés jusqu'au bout : après les autres
+    final items = listenedLast(data.items, ref.watch(playbackHistoryProvider));
     if (items.isEmpty) return _ShelfMessage(text: context.l10n.needsEmpty);
     final row = capShelf(items);
     final more = row.seeAll || data.total > kShelfMax;

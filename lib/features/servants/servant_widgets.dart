@@ -244,6 +244,11 @@ class ServantTabIcon extends ConsumerWidget {
 Future<void> toggleServantFollow(BuildContext context, WidgetRef ref, ServantRef s) async {
   final notifier = ref.read(followedServantsProvider.notifier);
   final following = notifier.isFollowing(s.id);
+  // Suivi au démarrage, sans compte, pas encore envoyé : on l'oublie simplement
+  if (following && notifier.pending.contains(s.id)) {
+    notifier.set(s, false);
+    return;
+  }
   if (!following && !await requireLogin(context, ref, reason: context.l10n.servantFollowReason(s.displayName))) return;
   try {
     final repo = ref.read(servantRepositoryProvider);

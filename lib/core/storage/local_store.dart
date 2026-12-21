@@ -238,17 +238,33 @@ class FollowedServantsNotifier extends Notifier<List<ServantRef>> {
 
   bool isFollowing(String id) => state.any((s) => s.id == id);
 
-  /// Remplace la liste par celle du compte (suivre un serviteur exige d'être connecté : le serveur fait foi).
+  /// Serviteurs suivis sans compte (écran de démarrage) : l'abonnement sera enregistré par l'API à
+  /// la connexion (voir [pending], [clearPending]).
+  static const _pendingKey = 'eclesify.pendingServantFollows';
+
+  /// Identifiants des serviteurs suivis sur le téléphone mais pas encore sur le compte.
+  List<String> get pending => ref.read(prefsProvider).getStringList(_pendingKey) ?? const [];
+
+  void clearPending() => ref.read(prefsProvider).remove(_pendingKey);
+
+  /// Remplace la liste par celle du compte (le serveur fait foi) ; les serviteurs encore en attente
+  /// d'envoi restent.
   void replaceAll(List<ServantRef> list) {
-    state = list;
+    final ids = {for (final s in list) s.id};
+    final waiting = pending.toSet();
+    state = [...list, ...state.where((s) => waiting.contains(s.id) && !ids.contains(s.id))];
     _save();
   }
 
   /// Retient (ou oublie) un serviteur ; remplace l'entrée existante pour garder nom et photo à jour.
-  void set(ServantRef s, bool follow) {
+  /// [local] : sans compte, l'abonnement est gardé sur le téléphone et envoyé à la connexion.
+  void set(ServantRef s, bool follow, {bool local = false}) {
     final others = state.where((x) => x.id != s.id).toList();
     state = follow ? [...others, s] : others;
     _save();
+    final waiting = pending.where((id) => id != s.id).toList();
+    if (follow && local) waiting.add(s.id);
+    ref.read(prefsProvider).setStringList(_pendingKey, waiting);
   }
 
   void _save() {

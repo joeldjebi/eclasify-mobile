@@ -4,8 +4,10 @@ import 'package:eclesify/core/i18n/i18n.dart';
 import 'package:eclesify/core/api/impact.dart';
 import 'package:eclesify/core/api/models.dart';
 import 'package:eclesify/core/storage/local_store.dart';
+import 'package:eclesify/core/storage/my_needs.dart';
 import 'package:eclesify/features/common/see_all.dart';
 import 'package:eclesify/features/common/teaching_tiles.dart';
+import 'package:eclesify/features/home/for_you.dart';
 import 'package:eclesify/features/home/needs_section.dart';
 import 'package:eclesify/ui/banner.dart' show rootNavigatorKey;
 import 'package:eclesify/ui/page.dart';
@@ -59,12 +61,14 @@ Future<GoRouter> _pumpHome(
   Map<String, Completer<Paginated<Teaching>>>? pending,
   List<Override> extra = const [],
   List<Need> Function(List<Need>)? needsOrder,
+  Map<String, Object> prefsValues = const {'eclesify.dismissedHomeCards': ['needs']},
 }) async {
   await initializeDateFormatting('fr_FR');
   tester.view.physicalSize = const Size(390, 844) * 3;
   tester.view.devicePixelRatio = 3;
   addTearDown(tester.view.reset);
-  SharedPreferences.setMockInitialValues({});
+  // Carte « Que vivez-vous ? » fermée : seuls les onglets portent les noms des besoins
+  SharedPreferences.setMockInitialValues(prefsValues);
   final prefs = await SharedPreferences.getInstance();
   final router = GoRouter(initialLocation: '/home', routes: [
     GoRoute(
@@ -77,6 +81,7 @@ Future<GoRouter> _pumpHome(
       ),
       routes: [GoRoute(path: 'theme/:slug', builder: (_, s) => Text('page thème ${s.pathParameters['slug']}'))],
     ),
+    GoRoute(path: '/welcome', builder: (_, s) => Text('démarrage ${s.uri.queryParameters['step']}')),
   ]);
   final container = ProviderContainer(overrides: [
     prefsProvider.overrideWithValue(prefs),
@@ -287,6 +292,8 @@ void main() {
       expect(offset(tester), scrolled);
     });
   });
+
+  _personalizationTests();
 }
 
 /// Racine d'onglet longue (comme Explorer, Tendances, Bibliothèque) : LargeTitlePage.
@@ -333,4 +340,59 @@ class _HomeLikeState extends ConsumerState<_HomeLike> {
       SliverList.list(children: [for (var i = 0; i < 80; i++) SizedBox(height: 60, child: Text('${widget.label} $i'))]),
     ]);
   }
+
+}
+
+/// Accueil personnalisé : besoins choisis, carte « Que vivez-vous ? », question des 30 jours, « Pour vous ».
+void _personalizationTests() {
+  testWidgets('besoins choisis : leurs onglets d’abord, le premier ouvert, « Modifier » vers l’étape des besoins', (tester) async {
+    final router = await _pumpHome(tester, prefsValues: {
+      'eclesify.myNeeds': '{"slugs":["famille","anxiete"],"chosenAt":"${DateTime.now().toIso8601String()}"}',
+    });
+    final tabs = tester.widgetList<NeedTab>(find.byType(NeedTab)).toList();
+    expect([for (final t in tabs) t.need.tabLabel], ['Famille', 'Anxiété', 'Deuil']);
+    expect(tabs.first.selected, isTrue);
+    // Pas de question des 30 jours, pas de carte « Que vivez-vous ? »
+    expect(find.byKey(const ValueKey('home-needs-review')), findsNothing);
+    expect(find.byKey(const ValueKey('home-needs-card')), findsNothing);
+    await tester.tap(find.text('Modifier'));
+    await tester.pumpAndSettle();
+    expect(router.state.uri.toString(), '/welcome?step=needs');
+  });
+
+  testWidgets('aucun besoin choisi : carte « Que vivez-vous ? », un toucher ajoute le besoin', (tester) async {
+    await _pumpHome(tester, prefsValues: const {});
+    final container = ProviderScope.containerOf(tester.element(find.byType(HomeNeedsSection)));
+    expect(find.byKey(const ValueKey('home-needs-card')), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('home-needs-card-anxiete')));
+    await tester.pump();
+    expect(container.read(myNeedsProvider).slugs, ['anxiete']);
+    expect(find.byKey(const ValueKey('home-needs-card')), findsNothing);
+    expect(tester.widget<NeedTab>(find.byType(NeedTab).first).need.slug, 'anxiete');
+  });
+
+  testWidgets('30 jours après le choix : « Vivez-vous toujours ceci ? », « Oui, toujours » la fait disparaître', (tester) async {
+    await _pumpHome(tester, prefsValues: {
+      'eclesify.myNeeds': '{"slugs":["deuil"],"chosenAt":"${DateTime.now().subtract(const Duration(days: 31)).toIso8601String()}"}',
+    });
+    expect(find.byKey(const ValueKey('home-needs-review')), findsOneWidget);
+    expect(find.text('Vivez-vous toujours ceci ?'), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('home-needs-review-keep')));
+    await tester.pump();
+    expect(find.byKey(const ValueKey('home-needs-review')), findsNothing);
+  });
+
+  testWidgets('« Pour vous » : messages du besoin choisi avec leur raison, sans ceux déjà écoutés', (tester) async {
+    await _pumpHome(tester, prefsValues: {
+      'eclesify.myNeeds': '{"slugs":["deuil"],"chosenAt":"${DateTime.now().toIso8601String()}"}',
+    }, extra: [
+      myNeedsTeachingsProvider.overrideWith((ref) async => [
+            for (var i = 1; i <= 3; i++) (teaching: _t('pv-$i'), need: _needs.first),
+          ]),
+    ]);
+    final container = ProviderScope.containerOf(tester.element(find.byType(HomeNeedsSection)));
+    final items = await container.read(forYouProvider.future);
+    expect(items.map((x) => x.teaching.id), ['pv-1', 'pv-2', 'pv-3']);
+    expect(items.first.reason, 'Vous vivez : Deuil');
+  });
 }

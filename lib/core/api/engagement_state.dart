@@ -125,7 +125,7 @@ final engagementSyncProvider = Provider<void>((ref) {
         ref.read(followsProvider.notifier).addAll(server.organizations);
         ref.read(followedPreachersProvider.notifier).addAll(server.preachers);
       }
-      await _syncFollowedServants(ref.read);
+      await syncFollowedServants(ref.read);
       await ref.read(likesProvider.notifier).pushLocal();
       final liked = await api.myLikes();
       if (liked != null) ref.read(likesProvider.notifier).mergeServer(liked);
@@ -137,9 +137,23 @@ final engagementSyncProvider = Provider<void>((ref) {
   }, fireImmediately: true);
 });
 
-/// Serviteurs suivis : la liste du compte remplace la copie du téléphone (un échec la laisse telle quelle).
-Future<void> _syncFollowedServants(T Function<T>(ProviderListenable<T>) read) async {
+/// Serviteurs suivis : ceux choisis sans compte sont envoyés, puis la liste du compte remplace la copie
+/// du téléphone (un échec la laisse telle quelle).
+Future<void> syncFollowedServants(T Function<T>(ProviderListenable<T>) read) async {
   try {
+    // Serviteurs suivis avant la connexion (écran de démarrage) : enregistrés sur le compte
+    final notifier = read(followedServantsProvider.notifier);
+    final waiting = notifier.pending;
+    if (waiting.isNotEmpty) {
+      for (final id in waiting) {
+        try {
+          await read(servantRepositoryProvider).follow(id);
+        } catch (e) {
+          debugPrint('Abonnement au serviteur $id : $e');
+        }
+      }
+      notifier.clearPending();
+    }
     final list = await read(servantRepositoryProvider).following();
     read(followedServantsProvider.notifier).replaceAll(list);
   } catch (e) {
@@ -158,7 +172,7 @@ Future<void> refreshLibrary(WidgetRef ref) async {
       ref.read(followsProvider.notifier).addAll(server.organizations);
       ref.read(followedPreachersProvider.notifier).addAll(server.preachers);
     }
-    await _syncFollowedServants(ref.read);
+    await syncFollowedServants(ref.read);
     final liked = await api.myLikes();
     if (liked != null) ref.read(likesProvider.notifier).mergeServer(liked);
   } catch (e) {

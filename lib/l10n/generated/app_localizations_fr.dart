@@ -6959,4 +6959,113 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get allTestimoniesEmpty => 'Aucun témoignage publié pour le moment.';
+
+  @override
+  String get welcomeFollowTitle => 'Qui voulez-vous suivre ?';
+
+  @override
+  String get welcomeTabChurches => 'Églises';
+
+  @override
+  String get welcomeTabServants => 'Serviteurs';
+
+  @override
+  String get welcomeSearchServant => 'Rechercher un serviteur';
+
+  @override
+  String get welcomeNoServants => 'Aucun serviteur pour le moment.';
+
+  @override
+  String get welcomeNoServantResult => 'Aucun serviteur trouvé.';
+
+  @override
+  String get welcomeAllServants => 'Tous les serviteurs';
+
+  @override
+  String get welcomeContinue => 'Continuer';
+
+  @override
+  String welcomeFollowCountAndContinue(int count) {
+    return 'Suivre $count et continuer';
+  }
+
+  @override
+  String get welcomeNeedsTitle => 'Que vivez-vous en ce moment ?';
+
+  @override
+  String get welcomeNeedsSubtitle =>
+      'Si vous le souhaitez, choisissez : votre accueil vous proposera des messages pour vous accompagner.';
+
+  @override
+  String get welcomeNeedsPrivate =>
+      'Ce choix reste sur votre téléphone. Vous pourrez le changer depuis l’accueil.';
+
+  @override
+  String get welcomeStart => 'Commencer';
+
+  @override
+  String welcomeStepSemantics(int step, int total) {
+    return 'Étape $step sur $total';
+  }
+
+  @override
+  String get homeFollowCardTitle => 'Suivez vos églises et serviteurs';
+
+  @override
+  String get homeFollowCardMessage =>
+      'Leurs nouveaux messages arriveront ici, en premier.';
+
+  @override
+  String get homeFollowCardAction => 'Choisir qui suivre';
+
+  @override
+  String get homeNeedsCardTitle => 'Que vivez-vous en ce moment ?';
+
+  @override
+  String get homeNeedsCardMessage =>
+      'Un toucher suffit : votre accueil s’adapte. Ce choix reste sur votre téléphone.';
+
+  @override
+  String get homeNeedsCardAll => 'Tout voir';
+
+  @override
+  String get homeNeedsReviewTitle => 'Vivez-vous toujours ceci ?';
+
+  @override
+  String get homeNeedsReviewKeep => 'Oui, toujours';
+
+  @override
+  String get homeNeedsReviewChange => 'Modifier';
+
+  @override
+  String get homeCardClose => 'Fermer';
+
+  @override
+  String get homeNeedsEdit => 'Modifier';
+
+  @override
+  String get homeForYou => 'Pour vous';
+
+  @override
+  String get homeForYouSubtitle =>
+      'Selon ce que vous vivez et ce que vous écoutez';
+
+  @override
+  String homeForYouBecauseNeed(String need) {
+    return 'Vous vivez : $need';
+  }
+
+  @override
+  String homeForYouBecauseListened(String name) {
+    return 'Vous avez écouté $name';
+  }
+
+  @override
+  String get homeDiscoverForYou => 'Églises et serviteurs pour vous';
+
+  @override
+  String get homeDiscoverForYouSubtitle => 'Que vous ne suivez pas encore';
+
+  @override
+  String get homeDiscoverServant => 'Serviteur';
 }

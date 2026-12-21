@@ -385,7 +385,12 @@ final routerProvider = Provider<GoRouter>((ref) {
         },
       ),
       GoRoute(path: '/recover', parentNavigatorKey: _rootKey, builder: (_, _) => const RecoverScreen()),
-      GoRoute(path: '/welcome', parentNavigatorKey: _rootKey, builder: (_, _) => const WelcomeScreen()),
+      GoRoute(
+        path: '/welcome',
+        parentNavigatorKey: _rootKey,
+        // ?step=needs : seulement « Que vivez-vous ? » (Modifier, carte de l'accueil)
+        builder: (_, s) => WelcomeScreen(startAtNeeds: s.uri.queryParameters['step'] == 'needs'),
+      ),
       GoRoute(path: '/profile-edit', parentNavigatorKey: _rootKey, builder: (_, _) => const EditProfileScreen()),
       GoRoute(path: '/phone-change', parentNavigatorKey: _rootKey, builder: (_, _) => const PhoneChangeScreen()),
       GoRoute(path: '/delete-account', parentNavigatorKey: _rootKey, builder: (_, _) => const DeleteAccountScreen()),

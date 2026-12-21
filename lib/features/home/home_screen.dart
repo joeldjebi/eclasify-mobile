@@ -11,6 +11,8 @@ import '../../core/api/models.dart';
 import '../../core/auth/auth_controller.dart';
 import '../../core/i18n/i18n.dart';
 import '../../core/storage/local_store.dart';
+import '../../core/storage/my_needs.dart';
+import '../../core/storage/playback_history.dart';
 import '../../router.dart';
 import '../../ui/adaptive_blur.dart';
 import '../../ui/brand.dart';
@@ -31,6 +33,7 @@ import '../../core/prayer/prayer_state.dart';
 import '../live/live_widgets.dart';
 import '../profile/avatar.dart';
 import '../push/push_reminder_card.dart';
+import 'for_you.dart';
 import 'needs_section.dart';
 import 'prayer_section.dart';
 import 'verse_of_the_day.dart';
@@ -174,6 +177,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     ref.invalidate(recentTeachingsProvider);
     ref.invalidate(needsProvider);
     ref.invalidate(needTeachingsProvider);
+    ref.invalidate(myNeedsTeachingsProvider);
+    ref.invalidate(forYouProvider);
     ref.invalidate(featuredTestimoniesProvider);
     ref.invalidate(prayerHighlightsProvider);
     ref.invalidate(discoverChurchesProvider);
@@ -195,7 +200,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     final me = ref.watch(meProvider);
     final filter = ref.watch(homeFilterProvider);
     // Puces de thème : seulement les thèmes qui ont des messages
-    final themes = nonEmptyThemes(ref.watch(themesProvider).value ?? const []);
+    // (thèmes des besoins du fidèle en premier)
+    final themes = myThemesFirst(nonEmptyThemes(ref.watch(themesProvider).value ?? const []), ref.watch(myNeedListProvider));
     final verse = verseOfTheDay().inLanguage(l10n.localeName);
     final hi = greeting(null, l10n);
     final hello = me?.firstName != null ? l10n.homeGreetingNamed(hi, me!.firstName!) : hi;
@@ -370,7 +376,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
 
   List<Widget> _feed(BuildContext context, WidgetRef ref, List<Teaching> Function(List<Teaching>) media) {
     final l10n = context.l10n;
-    final me = ref.watch(meProvider);
     final follows = ref.watch(followsProvider);
     final followsAnyone = follows.isNotEmpty || ref.watch(followedServantsProvider).isNotEmpty;
     final trending = ref.watch(rankingProvider(homeRanking(RankingType.trending)));
@@ -378,10 +383,18 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     final testimonies = (ref.watch(featuredTestimoniesProvider).value ?? const <TestimonyPublic>[])
         .where((t) => t.teaching == null || media([t.teaching!]).isNotEmpty)
         .toList();
-    // « Nouveautés de vos églises » si connecté et abonné, sinon « Nouveautés »
-    final followed = me != null && followsAnyone ? ref.watch(followedFeedProvider) : null;
+    // « Nouveautés de vos abonnements » dès qu'il suit une église ou un serviteur (même sans compte),
+    // sinon « Nouveautés »
+    final followed = followsAnyone ? ref.watch(followedFeedProvider) : null;
+    final history = ref.watch(playbackHistoryProvider);
+    final dismissed = ref.watch(dismissedHomeCardsProvider);
     final latest = followed == null ? ref.watch(recentTeachingsProvider) : null;
-    final churches = ref.watch(discoverChurchesProvider).value ?? const <OrgSummary>[];
+    // Découvrir : jamais une église déjà suivie
+    final followedIds = {for (final o in follows) o.id};
+    final churches = [for (final o in ref.watch(discoverChurchesProvider).value ?? const <OrgSummary>[]) if (!followedIds.contains(o.id)) o];
+    // « Églises et serviteurs pour vous » dès qu'au moins un publie sur les besoins du fidèle ;
+    // sinon « Découvrir une église » (sélection du jour)
+    final hasDiscoverForYou = (ref.watch(discoverForYouProvider).value ?? const []).any((d) => d.tag != null);
     // À la une : sélection de l'équipe Eclesify (Super Admin), sous les directs
     final featured = media(ref.watch(featuredTeachingsProvider).value ?? const <Teaching>[]);
 
@@ -401,14 +414,15 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
 
     final trendItems = media(trending.value?.items ?? const []);
     final all = media(pool.value ?? const []);
-    final short = all.where(isShortTeaching).toList();
+    final short = listenedLast(all.where(isShortTeaching).toList(), history);
     // Séries et podcasts : une carte par série (pochette de son premier épisode)
     final series = <String, (SeriesSummary, Teaching)>{};
     for (final t in pool.value ?? const <Teaching>[]) {
       final s = t.series;
       if (s != null) series.putIfAbsent(s.id, () => (s, t));
     }
-    final news = media((followed ?? latest)?.value ?? const []);
+    // Déjà écoutés jusqu'au bout : après les autres (pas dans le fil des abonnements, chronologique)
+    final news = followed != null ? media(followed.value ?? const []) : listenedLast(media(latest?.value ?? const []), history);
     // Pas deux fois le même message dans deux rangées voisines : les courts messages écartent ceux
     // de « Nouveautés » (s'il en reste assez pour une rangée)
     final newsIds = {for (final t in news.take(kShelfMax)) t.id};
@@ -426,6 +440,17 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         );
 
     return [
+      const SliverToBoxAdapter(child: ResumeShelf()),
+      // Abonnements d'abord ; sans abonnement, la carte « Suivez vos églises et serviteurs »
+      if (followed != null && news.isNotEmpty)
+        section(
+                l10n.homeNewsFollowed,
+                Column(children: [for (final t in news.take(4)) TeachingRow(teaching: t)]),
+                onAction: () => openSeeAll(context, ref, const SeeAllList(SeeAllKind.followed)),
+              ),
+      if (!followsAnyone && !dismissed.contains(DismissedHomeCardsNotifier.follow)) const SliverToBoxAdapter(child: FollowCatchUpCard()),
+      // Pour vous : besoins choisis et églises écoutées
+      SliverToBoxAdapter(child: ForYouShelf(filter: media)),
       if (featured.isNotEmpty)
         section(
           l10n.homeFeatured,
@@ -453,10 +478,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                   ),
                 ),
         ),
-      const SliverToBoxAdapter(child: ResumeShelf()),
       // Prière : demande de prière et témoignages de prières exaucées
       const SliverToBoxAdapter(child: HomePrayerSection()),
-      // Pour ce que vous vivez : un onglet par besoin, ses messages dessous (« Voir tout » au-delà de 10)
+      // Pour ce que vous vivez : un onglet par besoin (ceux du fidèle d'abord), ses messages dessous
       const HomeNeedsSection(key: ValueKey('home-needs-section')),
       // Ce message a touché des vies : témoignages publiés (rien tant qu'il n'y en a pas)
       if (testimonies.isNotEmpty)
@@ -483,14 +507,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           ),
           subtitle: l10n.homeTestimoniesSubtitle,
         ),
-      if (news.isNotEmpty)
-        followed != null
-            ? section(
-                l10n.homeNewsFollowed,
-                Column(children: [for (final t in news.take(4)) TeachingRow(teaching: t)]),
-                onAction: () => openSeeAll(context, ref, const SeeAllList(SeeAllKind.followed)),
-              )
-            : section(l10n.homeNews, _cards(news, () {})),
+      if (followed == null && news.isNotEmpty) section(l10n.homeNews, _cards(news, () {})),
       if (series.isNotEmpty)
         section(
           l10n.homeSeries,
@@ -517,8 +534,13 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           _cards(shortShown, () => openSeeAll(context, ref, const SeeAllList(SeeAllKind.short))),
           onAction: () => openSeeAll(context, ref, const SeeAllList(SeeAllKind.short)),
         ),
-      // Découvrir une église : sélection différente chaque jour, indépendante de la taille
-      if (churches.isNotEmpty)
+      // Églises et serviteurs pour vous (besoins du fidèle), à défaut la sélection du jour ; jamais ceux
+      // qu'il suit déjà
+      if (hasDiscoverForYou)
+        SliverToBoxAdapter(
+          child: DiscoverForYouShelf(onSeeAll: () => openSeeAll(context, ref, const SeeAllList(SeeAllKind.churches))),
+        )
+      else if (churches.isNotEmpty)
         section(
           l10n.homeDiscoverChurches,
           Shelf(
@@ -528,13 +550,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           ),
           onAction: () => openSeeAll(context, ref, const SeeAllList(SeeAllKind.churches)),
           subtitle: l10n.homeDiscoverChurchesSubtitle,
-        ),
-      if (!followsAnyone)
-        SliverSection(
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            child: _FollowPrompt(onTap: () => context.push('/welcome')),
-          ),
         ),
       // Tendances : une seule rangée, discrète, en bas (les classements vivent dans Explorer)
       if (trendItems.isNotEmpty)
@@ -712,44 +727,6 @@ class _PinnedChipsBar extends StatelessWidget {
         decoration: (fill) => BoxDecoration(color: fill, border: Border(bottom: BorderSide(color: c.separator, width: 0.5))),
         child: Padding(padding: const EdgeInsets.only(top: 2, bottom: 10), child: child),
       ),
-    );
-  }
-}
-
-/// Invitation à suivre des églises (aucune église suivie).
-class _FollowPrompt extends StatelessWidget {
-  const _FollowPrompt({required this.onTap});
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final c = context.colors;
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: ShapeDecoration(color: c.secondaryBackground, shape: AppRadius.shape(AppRadius.lg)),
-      child: Row(children: [
-        Container(
-          width: 44,
-          height: 44,
-          decoration: ShapeDecoration(color: c.accentSoft, shape: AppRadius.shape(AppRadius.md)),
-          child: Icon(CupertinoIcons.building_2_fill, color: c.accentText, size: 22),
-        ),
-        const SizedBox(width: 12),
-        Expanded(
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(context.l10n.homeFollowTitle, maxLines: 2, overflow: TextOverflow.ellipsis, style: AppText.headline),
-            Text(context.l10n.homeFollowMessage, style: AppText.footnote.tint(c.secondaryLabel)),
-          ]),
-        ),
-        CupertinoButton(
-          padding: const EdgeInsets.symmetric(horizontal: 14),
-          minimumSize: const Size(0, 36),
-          color: c.accent,
-          borderRadius: BorderRadius.circular(AppRadius.pill),
-          onPressed: onTap,
-          child: Text(context.l10n.homeFollowAction, style: AppText.subheadlineEmphasized.tint(c.onAccent)),
-        ),
-      ]),
     );
   }
 }

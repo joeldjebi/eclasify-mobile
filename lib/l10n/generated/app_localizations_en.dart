@@ -6897,4 +6897,113 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get allTestimoniesEmpty => 'No testimonies published yet.';
+
+  @override
+  String get welcomeFollowTitle => 'Who would you like to follow?';
+
+  @override
+  String get welcomeTabChurches => 'Churches';
+
+  @override
+  String get welcomeTabServants => 'Servants';
+
+  @override
+  String get welcomeSearchServant => 'Search for a servant';
+
+  @override
+  String get welcomeNoServants => 'No servants yet.';
+
+  @override
+  String get welcomeNoServantResult => 'No servants found.';
+
+  @override
+  String get welcomeAllServants => 'All servants';
+
+  @override
+  String get welcomeContinue => 'Continue';
+
+  @override
+  String welcomeFollowCountAndContinue(int count) {
+    return 'Follow $count and continue';
+  }
+
+  @override
+  String get welcomeNeedsTitle => 'What are you going through right now?';
+
+  @override
+  String get welcomeNeedsSubtitle =>
+      'If you like, choose: your Home screen will suggest messages to walk with you.';
+
+  @override
+  String get welcomeNeedsPrivate =>
+      'This choice stays on your phone. You can change it from the Home screen.';
+
+  @override
+  String get welcomeStart => 'Get started';
+
+  @override
+  String welcomeStepSemantics(int step, int total) {
+    return 'Step $step of $total';
+  }
+
+  @override
+  String get homeFollowCardTitle => 'Follow your churches and servants';
+
+  @override
+  String get homeFollowCardMessage =>
+      'Their new messages will show up here first.';
+
+  @override
+  String get homeFollowCardAction => 'Choose who to follow';
+
+  @override
+  String get homeNeedsCardTitle => 'What are you going through right now?';
+
+  @override
+  String get homeNeedsCardMessage =>
+      'One tap is enough: your Home screen adapts. This choice stays on your phone.';
+
+  @override
+  String get homeNeedsCardAll => 'See all';
+
+  @override
+  String get homeNeedsReviewTitle => 'Is this still what you’re going through?';
+
+  @override
+  String get homeNeedsReviewKeep => 'Yes, still';
+
+  @override
+  String get homeNeedsReviewChange => 'Change';
+
+  @override
+  String get homeCardClose => 'Close';
+
+  @override
+  String get homeNeedsEdit => 'Edit';
+
+  @override
+  String get homeForYou => 'For you';
+
+  @override
+  String get homeForYouSubtitle =>
+      'Based on what you’re going through and what you listen to';
+
+  @override
+  String homeForYouBecauseNeed(String need) {
+    return 'You’re going through: $need';
+  }
+
+  @override
+  String homeForYouBecauseListened(String name) {
+    return 'You listened to $name';
+  }
+
+  @override
+  String get homeDiscoverForYou => 'Churches and servants for you';
+
+  @override
+  String get homeDiscoverForYouSubtitle => 'That you don’t follow yet';
+
+  @override
+  String get homeDiscoverServant => 'Servant';
 }

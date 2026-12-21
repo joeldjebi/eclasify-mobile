@@ -319,12 +319,12 @@ void main() {
     expect(find.text('Tout'), findsOneWidget);
     expect(find.text('Audio'), findsOneWidget);
     expect(find.text('Vidéo'), findsOneWidget);
-    // Ordre : verset · Reprendre · Pour ce que vous vivez · témoignages · Nouveautés · Séries ·
-    // Découvrir une église · Tendances (une seule rangée, en bas)
+    // Ordre : verset · Reprendre · À la une · Pour ce que vous vivez · témoignages · Nouveautés ·
+    // Séries · Découvrir une église · Tendances (une seule rangée, en bas)
     double top(String text) => tester.getRect(find.text(text).first).top;
     final order = [
-      'À la une',
       'Reprendre la lecture',
+      'À la une',
       'Pour ce que vous vivez',
       'Ce message a touché des vies',
       'Nouveautés',
