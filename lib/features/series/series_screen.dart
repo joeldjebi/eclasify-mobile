@@ -202,20 +202,22 @@ class _SeriesHeader extends ConsumerWidget {
             iconSize: 22,
             onPressed: () => shareSeries(context, ref, s),
           ),
-          RoundIconButton(
-            icon: CupertinoIcons.arrow_down_circle,
-            label: l10n.seriesDownloadAll,
-            size: 40,
-            iconSize: 22,
-            onPressed: () async {
-              if (!await requireLogin(context, ref, reason: l10n.seriesDownloadLoginReason)) return;
-              if (context.mounted) showToast(context, l10n.seriesDownloading(s.teachings.length));
-              for (final t in s.teachings) {
-                await ref.read(downloadsProvider.notifier).download(t);
-              }
-              if (context.mounted) showToast(context, l10n.seriesAvailableOffline, kind: BannerKind.success);
-            },
-          ),
+          // Vidéos YouTube : pas de hors ligne
+          if (s.teachings.any((t) => !t.isYoutube))
+            RoundIconButton(
+              icon: CupertinoIcons.arrow_down_circle,
+              label: l10n.seriesDownloadAll,
+              size: 40,
+              iconSize: 22,
+              onPressed: () async {
+                if (!await requireLogin(context, ref, reason: l10n.seriesDownloadLoginReason)) return;
+                if (context.mounted) showToast(context, l10n.seriesDownloading(s.teachings.where((t) => !t.isYoutube).length));
+                for (final t in s.teachings.where((t) => !t.isYoutube)) {
+                  await ref.read(downloadsProvider.notifier).download(t);
+                }
+                if (context.mounted) showToast(context, l10n.seriesAvailableOffline, kind: BannerKind.success);
+              },
+            ),
         ]),
         if (s.description != null && s.description!.trim().isNotEmpty) ...[
           const SizedBox(height: 10),

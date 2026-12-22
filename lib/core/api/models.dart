@@ -379,6 +379,7 @@ class Teaching {
     this.downloadUrl,
     this.downloadSize,
     this.hlsQualities,
+    this.youtubeVideoId,
     this.themes = const [],
     this.likeCount,
     this.likedByMe = false,
@@ -462,6 +463,12 @@ class Teaching {
   /// Variantes HLS disponibles, avec leur poids (null : HLS pas prêt ou API plus ancienne).
   final List<HlsQuality>? hlsQualities;
 
+  /// Vidéo YouTube (null sinon) : lue avec le lecteur YouTube intégré. Pas de lien de lecture
+  /// Eclesify, de hors ligne, de doublage ni de sous-titres pour ce message.
+  final String? youtubeVideoId;
+
+  bool get isYoutube => youtubeVideoId != null;
+
   /// Le détail (liens de lecture) est chargé : l'API le donne, la liste jamais.
   bool get hasPlaybackLinks => streamUrl != null || videoUrl != null || hlsUrl != null;
 
@@ -530,6 +537,7 @@ class Teaching {
         downloadUrl: downloadUrl,
         downloadSize: downloadSize,
         hlsQualities: hlsQualities,
+        youtubeVideoId: youtubeVideoId,
         themes: themes,
         likeCount: likes ?? likeCount,
         likedByMe: likedByMe,
@@ -577,6 +585,7 @@ class Teaching {
       hlsQualities: j['hlsQualities'] is List
           ? [for (final q in j['hlsQualities'] as List) HlsQuality.fromJson(q as Map<String, dynamic>)]
           : null,
+      youtubeVideoId: j['youtube'] is Map ? (j['youtube'] as Map)['videoId'] as String? : null,
       themes: ((j['themes'] as List?) ?? const []).map((t) => ThemeInfo.fromJson(t as Map<String, dynamic>)).toList(),
       likeCount: count(j['likeCount'] ?? metrics?['likes']),
       likedByMe: (j['likedByMe'] as bool?) ?? false,

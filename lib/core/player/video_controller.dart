@@ -109,6 +109,15 @@ class VideoController extends Notifier<VideoSession> with WidgetsBindingObserver
       if (state.audioOnly && state.controller != null) await setAudioOnly(false);
       return;
     }
+    // Vidéo YouTube : le lecteur YouTube intégré de l'écran vidéo s'en charge (aucun fichier)
+    if (teaching.isYoutube) {
+      if (state.teaching?.id == teaching.id) return;
+      final closing = close();
+      state = VideoSession(teaching: teaching);
+      await closing;
+      await _audio.stop();
+      return;
+    }
     // Fermeture de la séance précédente, puis séance affichée tout de suite (affiche et
     // chargement) : le lecteur plein écran ne voit jamais une séance vide pendant l'ouverture
     unawaited(ref.read(networkKindProvider.notifier).refresh());
@@ -139,6 +148,22 @@ class VideoController extends Notifier<VideoSession> with WidgetsBindingObserver
       if (stale()) return;
       state = VideoSession(teaching: teaching, error: FriendlyMessages.playback);
     }
+  }
+
+  /// Vidéo YouTube : position où reprendre (zéro si jamais regardée ou terminée).
+  Duration youtubeStart(Teaching t) => _progress.startPosition(t);
+
+  /// Vidéo YouTube : position remontée par le lecteur (environ chaque seconde). Même suivi que
+  /// nos vidéos : historique, reprise, écoutes qualifiées, relance « Ce message vous a parlé ? ».
+  void youtubeProgress(Teaching t, Duration position, Duration duration, {required bool playing, bool ended = false}) {
+    if (state.teaching?.id != t.id) return;
+    _progress.tick(t, position, playing: playing, speed: 1, duration: duration);
+    _progress.save(t, ended ? duration : position, duration, force: ended || !playing, completed: ended ? true : null);
+  }
+
+  /// Le lecteur YouTube de l'écran a disparu (écran quitté) : la séance s'arrête avec lui.
+  void youtubeClosed(Teaching t) {
+    if (state.teaching?.id == t.id && state.controller == null) unawaited(close());
   }
 
   /// Vidéos dont le HLS a échoué en cours de lecture : on les relit en MP4 jusqu'à la fermeture de l'app.

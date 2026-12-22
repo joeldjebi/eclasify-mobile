@@ -3568,5 +3568,8 @@
   "@offlineDownloadsCount": {"placeholders": {"count": {"type": "int"}}},
   "offlineAutoRetry": "La page se recharge d’elle-même au retour du réseau.",
   "offlineBanner": "Hors connexion · pages enregistrées",
-  "onlineBanner": "Connexion rétablie"
+  "onlineBanner": "Connexion rétablie",
+  "youtubeUnavailable": "Cette vidéo YouTube ne peut pas être lue dans Eclesify.",
+  "youtubeOpen": "Ouvrir dans YouTube",
+  "@youtubeUnavailable": {"description": "Lecteur d'un message YouTube : vidéo illisible dans l'app (privée, supprimée, intégration interdite)"}
 }

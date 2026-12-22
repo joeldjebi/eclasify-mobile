@@ -7214,4 +7214,11 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get onlineBanner => 'Connexion rétablie';
+
+  @override
+  String get youtubeUnavailable =>
+      'Cette vidéo YouTube ne peut pas être lue dans Eclesify.';
+
+  @override
+  String get youtubeOpen => 'Ouvrir dans YouTube';
 }

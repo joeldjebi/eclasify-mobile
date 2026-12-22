@@ -11712,6 +11712,18 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Connexion rétablie'**
   String get onlineBanner;
+
+  /// Lecteur d'un message YouTube : vidéo illisible dans l'app (privée, supprimée, intégration interdite)
+  ///
+  /// In fr, this message translates to:
+  /// **'Cette vidéo YouTube ne peut pas être lue dans Eclesify.'**
+  String get youtubeUnavailable;
+
+  /// No description provided for @youtubeOpen.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ouvrir dans YouTube'**
+  String get youtubeOpen;
 }
 
 class _AppLocalizationsDelegate

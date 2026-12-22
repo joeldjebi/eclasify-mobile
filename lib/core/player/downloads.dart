@@ -210,6 +210,8 @@ class DownloadsNotifier extends Notifier<Map<String, Download>> {
   Future<void> download(Teaching teaching) async {
     final userId = _userId;
     if (userId == null || state.containsKey(teaching.id)) return;
+    // Vidéo YouTube : lue en ligne seulement (conditions de YouTube)
+    if (teaching.isYoutube) throw StateError('Pas de fichier à télécharger.');
     final full = teaching.hasPlaybackLinks ? teaching : await ref.read(catalogProvider).teaching(teaching.id);
     // Langue audio préférée : version doublée si elle existe (la route de téléchargement renvoie le fichier
     // de cette langue), sinon l'original

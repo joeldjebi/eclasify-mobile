@@ -7152,4 +7152,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get onlineBanner => 'Back online';
+
+  @override
+  String get youtubeUnavailable =>
+      'This YouTube video can\'t be played in Eclesify.';
+
+  @override
+  String get youtubeOpen => 'Open in YouTube';
 }

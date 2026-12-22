@@ -219,7 +219,8 @@ Future<void> showTeachingActions(BuildContext context, WidgetRef ref, Teaching t
           ('play', context.l10n.teachingPlay),
           ('like', liked ? context.l10n.teachingUnlike : context.l10n.teachingLike),
           ('share', context.l10n.commonShare),
-          ('download', context.l10n.teachingDownload),
+          // Vidéo YouTube : pas de hors ligne
+          if (!t.isYoutube) ('download', context.l10n.teachingDownload),
           ..._ownerEntries(context, t),
         ])
           CupertinoActionSheetAction(onPressed: () => Navigator.pop(sheet, key), child: Text(label)),

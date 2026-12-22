@@ -40,6 +40,7 @@ import '../impact/impact_widgets.dart';
 import '../impact/testify_prompt.dart';
 import '../../core/i18n/i18n.dart';
 import '../../ui/language_badge.dart';
+import 'youtube_player.dart';
 
 /// Hauteur gardée pour « À suivre » sous les informations : en-tête (titre, lecture auto) et un épisode.
 const _episodePanelMin = 160.0;
@@ -390,8 +391,21 @@ class _PlayerArea extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final session = ref.watch(videoProvider);
     final c = session.controller;
+    final youtube = session.teaching?.isYoutube ?? false;
     final Widget child;
-    if (session.error != null) {
+    if (youtube) {
+      // Vidéo YouTube : lecteur YouTube intégré (ses propres commandes) ; seul « réduire » par-dessus
+      child = Stack(
+        fit: StackFit.expand,
+        children: [
+          ref.watch(youtubePlayerBuilderProvider)(session.teaching!),
+          Align(
+            alignment: Alignment.topLeft,
+            child: _OverlayButton(icon: CupertinoIcons.chevron_down, label: context.l10n.playerCollapse, onTap: () => reducePlayer(context)),
+          ),
+        ],
+      );
+    } else if (session.error != null) {
       child = Stack(
         fit: StackFit.expand,
         children: [
@@ -1089,19 +1103,20 @@ class _ActionPills extends ConsumerWidget {
         semanticLabel: actionCountLabel(context.l10n.commonShare, shares, context.l10n.playerShareOne, context.l10n.playerShareMany),
         onPressed: () => shareTeaching(context, ref, t),
       ),
-      PlayerActionPill(
-        key: const ValueKey('pill-audio'),
-        icon: CupertinoIcons.headphones,
-        semanticLabel: audioOnly ? context.l10n.videoAudioOnlyOnBack : context.l10n.videoListenAudioOnly,
-        active: audioOnly,
-        onPressed: () {
-          if (!audioOnly && !t.hasAudioTrack) {
-            showToast(context, context.l10n.videoNoAudioTrack);
-            return;
-          }
-          ref.read(videoProvider.notifier).setAudioOnly(!audioOnly);
-        },
-      ),
+      if (!t.isYoutube)
+        PlayerActionPill(
+          key: const ValueKey('pill-audio'),
+          icon: CupertinoIcons.headphones,
+          semanticLabel: audioOnly ? context.l10n.videoAudioOnlyOnBack : context.l10n.videoListenAudioOnly,
+          active: audioOnly,
+          onPressed: () {
+            if (!audioOnly && !t.hasAudioTrack) {
+              showToast(context, context.l10n.videoNoAudioTrack);
+              return;
+            }
+            ref.read(videoProvider.notifier).setAudioOnly(!audioOnly);
+          },
+        ),
       if (downloadSourceFor(t) != null)
         PlayerActionPill(
           key: const ValueKey('pill-download'),

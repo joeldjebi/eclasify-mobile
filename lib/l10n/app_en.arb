@@ -2302,5 +2302,7 @@
   "offlineDownloadsCount": "{count, plural, =0{No downloaded messages yet} =1{1 downloaded message} other{{count} downloaded messages}}",
   "offlineAutoRetry": "This page reloads on its own when you’re back online.",
   "offlineBanner": "Offline · saved pages",
-  "onlineBanner": "Back online"
+  "onlineBanner": "Back online",
+  "youtubeUnavailable": "This YouTube video can't be played in Eclesify.",
+  "youtubeOpen": "Open in YouTube"
 }
