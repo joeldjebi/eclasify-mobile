@@ -41,6 +41,8 @@ class SeedScreen extends ConsumerStatefulWidget {
 class _SeedScreenState extends ConsumerState<SeedScreen> {
   int? _amount;
   final _custom = TextEditingController();
+  // Curseur affiché dans le montant tant qu'on ne l'a pas touché : on voit qu'il se modifie
+  final _amountFocus = FocusNode();
   final _message = TextEditingController();
   bool _busy = false;
   bool _wordOpen = false;
@@ -98,6 +100,7 @@ class _SeedScreenState extends ConsumerState<SeedScreen> {
   void dispose() {
     _quoteTimer?.cancel();
     _custom.dispose();
+    _amountFocus.dispose();
     _message.dispose();
     super.dispose();
   }
@@ -228,6 +231,7 @@ class _SeedScreenState extends ConsumerState<SeedScreen> {
                       child: CupertinoTextField(
                         key: const ValueKey('seed-amount'),
                         controller: _custom,
+                        focusNode: _amountFocus,
                         placeholder: '0',
                         keyboardType: TextInputType.number,
                         inputFormatters: [FilteringTextInputFormatter.digitsOnly, _GroupedDigits(_grouped)],
@@ -240,20 +244,33 @@ class _SeedScreenState extends ConsumerState<SeedScreen> {
                         decoration: null,
                       ),
                     ),
+                    // Pas encore touché : curseur qui clignote (un appui ouvre le clavier)
+                    ListenableBuilder(
+                      listenable: _amountFocus,
+                      builder: (context, _) => _amountFocus.hasFocus
+                          ? const SizedBox.shrink()
+                          : GestureDetector(
+                              behavior: HitTestBehavior.opaque,
+                              onTap: _amountFocus.requestFocus,
+                              child: _IdleCaret(color: colors.accent, height: _amountStyle.fontSize!),
+                            ),
+                    ),
                     const SizedBox(width: AppSpace.xs),
                     Text(c.currencySymbol, style: AppText.title2.tint(colors.secondaryLabel)),
                   ],
                 ),
               ),
-              SizedBox(
-                height: 22,
+              // Hauteur d'une ligne réservée (rien ne bouge quand le texte apparaît) ; une phrase
+              // plus longue (frais de l'opérateur, grand texte) passe sur deux lignes au lieu d'être coupée
+              ConstrainedBox(
+                constraints: const BoxConstraints(minHeight: 22),
                 child: hint == null
                     ? null
                     : Text(
                         hint,
                         key: outOfRange ? const ValueKey('seed-range-error') : const ValueKey('seed-quote'),
                         textAlign: TextAlign.center,
-                        maxLines: 1,
+                        maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                         style: AppText.footnote.tint(outOfRange ? colors.danger : colors.secondaryLabel).tabular,
                       ),
@@ -433,6 +450,64 @@ class _SeedScreenState extends ConsumerState<SeedScreen> {
 }
 
 /// Montant en grand, au centre de la feuille.
+/// Curseur dessiné après le montant quand le champ n'a pas le focus : clignote comme celui
+/// d'iOS pendant une dizaine de secondes puis reste affiché (fixe si les animations sont réduites).
+class _IdleCaret extends StatefulWidget {
+  const _IdleCaret({required this.color, required this.height});
+  final Color color;
+  final double height;
+
+  @override
+  State<_IdleCaret> createState() => _IdleCaretState();
+}
+
+class _IdleCaretState extends State<_IdleCaret> {
+  static const _blinks = 20;
+  bool _on = true;
+  int _ticks = 0;
+  Timer? _timer;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _timer?.cancel();
+    _timer = null;
+    if (AppMotion.reduced(context) || _ticks >= _blinks) {
+      _on = true;
+      return;
+    }
+    _timer = Timer.periodic(const Duration(milliseconds: 530), (t) {
+      if (!mounted) return t.cancel();
+      setState(() {
+        _ticks++;
+        _on = _ticks >= _blinks || !_on;
+      });
+      if (_ticks >= _blinks) t.cancel();
+    });
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => ExcludeSemantics(
+    child: Padding(
+      padding: const EdgeInsets.only(left: 2),
+      child: Opacity(
+        opacity: _on ? 1 : 0,
+        child: SizedBox(
+          width: 3,
+          height: widget.height * 0.9,
+          child: DecoratedBox(decoration: BoxDecoration(color: widget.color, borderRadius: BorderRadius.circular(2))),
+        ),
+      ),
+    ),
+  );
+}
+
 const _amountStyle = TextStyle(fontSize: 52, fontWeight: FontWeight.w700, letterSpacing: -1.2, height: 1.1);
 
 /// « 10000 » → « 10 000 » (« 10,000 » en anglais), espaces insécables.

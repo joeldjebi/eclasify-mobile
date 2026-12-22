@@ -189,10 +189,9 @@ class ResumeCard extends ConsumerWidget {
         child: Container(
           width: width,
           constraints: const BoxConstraints(minHeight: cover),
-          decoration: ShapeDecoration(
-            color: c.secondaryBackground,
-            shape: AppRadius.shape(10, side: BorderSide(color: c.separator)),
-          ),
+          decoration: ShapeDecoration(color: c.secondaryBackground, shape: AppRadius.shape(10)),
+          // Liseré dessiné par-dessus : la barre d'avancement (en bas) s'arrête dessous, sans déborder
+          foregroundDecoration: ShapeDecoration(shape: AppRadius.shape(10, side: BorderSide(color: c.separator))),
           child: ClipRSuperellipse(
             borderRadius: BorderRadius.circular(10),
             child: Stack(children: [
