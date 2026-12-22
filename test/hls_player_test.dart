@@ -269,7 +269,8 @@ void main() {
     test('HLS d’abord, repris à la position demandée dès le chargement', () async {
       await setup();
       await c.read(playerProvider.notifier).play(_t(), at: const Duration(minutes: 12, seconds: 5));
-      expect(audio.loads.map((l) => l.uri), ['https://api.exemple.test/api/v1/hls/jeton/audio/master.m3u8']);
+      // Audio : droit à la variante (pas de master à lire d'abord)
+      expect(audio.loads.map((l) => l.uri), ['https://api.exemple.test/api/v1/hls/jeton/audio/standard.m3u8']);
       expect(audio.loads.single.initialPosition, const Duration(minutes: 12, seconds: 5));
       expect(c.read(playerProvider).error, isNull);
     });
@@ -284,7 +285,7 @@ void main() {
       await setup();
       audio.failing.add('.m3u8');
       await c.read(playerProvider.notifier).play(_t(), at: const Duration(minutes: 3));
-      expect(audio.loads.map((l) => l.uri), ['https://api.exemple.test/api/v1/hls/jeton/audio/master.m3u8', 'https://exemple.test/a.m4a']);
+      expect(audio.loads.map((l) => l.uri), ['https://api.exemple.test/api/v1/hls/jeton/audio/standard.m3u8', 'https://exemple.test/a.m4a']);
       expect(audio.loads.map((l) => l.initialPosition), [const Duration(minutes: 3), const Duration(minutes: 3)]);
       final now = c.read(playerProvider);
       expect(now.error, isNull);
@@ -310,10 +311,10 @@ void main() {
       expect(audio.loads.first.uri, endsWith('/audio/standard.m3u8'));
     });
 
-    test('Auto : master en Wi-Fi, `light` sur données mobiles', () async {
+    test('Auto : `standard` en Wi-Fi, `light` sur données mobiles', () async {
       await setup();
       await c.read(playerProvider.notifier).play(_t());
-      expect(audio.loads.first.uri, endsWith('/audio/master.m3u8'));
+      expect(audio.loads.first.uri, endsWith('/audio/standard.m3u8'));
       c.dispose();
       await setup();
       _Net.kind = NetworkKind.mobile;
@@ -339,7 +340,7 @@ void main() {
         org: OrgSummary(id: 'o', name: 'O', slug: 'o'),
       );
       await c.read(playerProvider.notifier).play(bare);
-      expect(audio.loads.single.uri, endsWith('/audio/master.m3u8'));
+      expect(audio.loads.single.uri, endsWith('/audio/standard.m3u8'));
       expect(c.read(playerProvider).teaching?.hlsUrl, isNotNull);
     });
 
@@ -403,7 +404,7 @@ void main() {
       await controller.seekTo(const Duration(minutes: 33, seconds: 10));
       await v.setAudioOnly(true);
       expect(c.read(videoProvider).audioOnly, isTrue);
-      expect(audio.loads.single.uri, 'https://api.exemple.test/api/v1/hls/jeton/audio/master.m3u8'); // jamais le HLS vidéo
+      expect(audio.loads.single.uri, 'https://api.exemple.test/api/v1/hls/jeton/audio/standard.m3u8'); // jamais le HLS vidéo
       expect(audio.loads.single.initialPosition, const Duration(minutes: 33, seconds: 10));
       expect(c.read(playerProvider).teaching?.id, 'v-1');
       // L'audio avance, puis retour à la vidéo : la vidéo reprend là où l'audio est arrivé
@@ -475,25 +476,26 @@ void main() {
     test('audio : la langue préférée a une version doublée, elle est lue (sans repli sur le fichier d’origine)', () async {
       await setup(prefs: {'audio.language': 'en'});
       await c.read(playerProvider.notifier).play(_t(tracks: tracks()));
-      expect(audio.loads.map((l) => l.uri), ['$base/en/audio/master.m3u8']);
+      expect(audio.loads.map((l) => l.uri), ['$base/en/audio/standard.m3u8']);
       expect(c.read(playerProvider).audioLanguage, 'en');
       c.dispose();
       audio.failing.add('.m3u8');
       await setup(prefs: {'audio.language': 'en'});
       audio.failing.add('.m3u8');
       await c.read(playerProvider.notifier).play(_t(tracks: tracks()));
-      expect(audio.loads.map((l) => l.uri), ['$base/en/audio/master.m3u8']); // pas de m4a (langue de l'original)
+      // Variante, puis master en secours (un doublage n'a pas de m4a) ; jamais le m4a de l'original
+      expect(audio.loads.map((l) => l.uri), ['$base/en/audio/standard.m3u8', '$base/en/audio/master.m3u8']);
       expect(c.read(playerProvider).error, isNotNull);
     });
 
     test('audio : langue de l’app = langue de l’original, ou pas de doublage dans la langue : l’original', () async {
       await setup();
       await c.read(playerProvider.notifier).play(_t(tracks: tracks()));
-      expect(audio.loads.single.uri, '$base/audio/master.m3u8');
+      expect(audio.loads.single.uri, '$base/audio/standard.m3u8');
       c.dispose();
       await setup(prefs: {'audio.language': 'de'});
       await c.read(playerProvider.notifier).play(_t(tracks: tracks()));
-      expect(audio.loads.single.uri, '$base/audio/master.m3u8');
+      expect(audio.loads.single.uri, '$base/audio/standard.m3u8');
     });
 
     test('audio : changer de langue en lecture recharge la source à la même position, la lecture continue', () async {
@@ -506,7 +508,7 @@ void main() {
       expect(audio.players.last.playing, isTrue);
       c.read(audioLanguageChoiceProvider.notifier).set('en');
       await settle();
-      expect(audio.loads.map((l) => l.uri), ['$base/audio/master.m3u8', '$base/en/audio/master.m3u8']);
+      expect(audio.loads.map((l) => l.uri), ['$base/audio/standard.m3u8', '$base/en/audio/standard.m3u8']);
       expect(audio.loads.last.initialPosition!.inSeconds, inInclusiveRange(1207, 1209));
       final now = c.read(playerProvider);
       expect(now.teaching?.id, 't-1'); // même message : file « à suivre » et fiche intactes
@@ -516,7 +518,7 @@ void main() {
       // Retour à l'original
       c.read(audioLanguageChoiceProvider.notifier).set('fr');
       await settle();
-      expect(audio.loads.last.uri, '$base/audio/master.m3u8');
+      expect(audio.loads.last.uri, '$base/audio/standard.m3u8');
       // Un autre réglage sans effet (même version) ne recharge rien
       final n = audio.loads.length;
       c.read(audioLanguageChoiceProvider.notifier).set('fr');
@@ -571,11 +573,11 @@ void main() {
       final v = c.read(videoProvider.notifier);
       await v.open(_t(video: true, id: 'v-1', tracks: tracks(video: true)));
       await v.setAudioOnly(true);
-      expect(audio.loads.single.uri, '$base/audio/master.m3u8');
+      expect(audio.loads.single.uri, '$base/audio/standard.m3u8');
       await settle();
       c.read(audioLanguageChoiceProvider.notifier).set('en');
       await settle();
-      expect(audio.loads.last.uri, '$base/en/audio/master.m3u8');
+      expect(audio.loads.last.uri, '$base/en/audio/standard.m3u8');
       expect(c.read(videoProvider).audioOnly, isTrue);
       await v.setAudioOnly(false);
       expect(video.created.last.uri, '$base/en/video/master.m3u8');
@@ -626,7 +628,7 @@ void main() {
       expect(audio.loads.length, 1);
       c.read(audioLanguageChoiceProvider.notifier).set('en');
       await settle();
-      expect(audio.loads.last.uri, '$base/en/audio/master.m3u8');
+      expect(audio.loads.last.uri, '$base/en/audio/standard.m3u8');
     });
   });
 }

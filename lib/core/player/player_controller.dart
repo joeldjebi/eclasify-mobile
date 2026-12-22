@@ -71,10 +71,21 @@ class NowPlaying {
       );
 }
 
+/// Mise en mémoire du son (Android ; iOS garde ses réglages, déjà prudents) : la lecture part dès
+/// 1 s de son reçue (2,5 s par défaut), reprend après une coupure dès 3 s (5 s), et garde les 30
+/// dernières secondes pour revenir en arrière sans rien retélécharger.
+const audioLoadConfiguration = AudioLoadConfiguration(
+  androidLoadControl: AndroidLoadControl(
+    bufferForPlaybackDuration: Duration(seconds: 1),
+    bufferForPlaybackAfterRebufferDuration: Duration(seconds: 3),
+    backBufferDuration: Duration(seconds: 30),
+  ),
+);
+
 /// Lecteur unique de l'app : lecture en arrière-plan et sur l'écran verrouillé
 /// (just_audio_background), reprise de l'écoute là où elle s'était arrêtée, statistiques d'écoute.
 class PlayerController extends Notifier<NowPlaying> with WidgetsBindingObserver {
-  final AudioPlayer _player = AudioPlayer();
+  final AudioPlayer _player = AudioPlayer(audioLoadConfiguration: audioLoadConfiguration);
   final _subs = <StreamSubscription<dynamic>>[];
   DateTime? _listenStart;
   int _listenedSeconds = 0;

@@ -9,6 +9,8 @@ import '../../ui/tokens.dart';
 import '../../ui/widgets.dart';
 import 'teaching_actions.dart';
 import '../../core/i18n/i18n.dart';
+import '../../core/player/hls_playback.dart' show networkKindProvider;
+import '../../core/player/prefetch.dart';
 
 /// Relance un enseignement de l'historique (le lecteur reprend à la position mémorisée).
 void openHistoryEntry(BuildContext context, WidgetRef ref, HistoryEntry e) => playAndOpen(context, ref, e.toTeaching());
@@ -241,6 +243,13 @@ class ResumeShelf extends ConsumerWidget {
     final items = ref.watch(continueListeningProvider);
     if (items.isEmpty) return const SizedBox.shrink();
     final row = capShelf(items, max: max);
+    // Les premiers messages à reprendre sont préparés à l'avance : au toucher, le son part sans attendre l'API
+    final likely = [for (final e in row.shown.take(3)) e.id];
+    ref.watch(networkKindProvider); // préparation relancée quand le type de réseau est connu
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!context.mounted) return;
+      ref.read(nextEpisodePrefetcherProvider).warmLikely(likely).ignore();
+    });
     return Padding(
       padding: const EdgeInsets.only(bottom: 24),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [

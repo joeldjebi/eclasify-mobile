@@ -244,9 +244,11 @@ Future<List<PlaybackSource>> resolvePlaybackSources(
   if (masterUrl != null) {
     final master = Uri.parse(masterUrl);
     final cap = capFor(mode, network);
-    final wantsVariant = video
-        ? cap.maxVideoHeight != null
-        : cap.audio != AudioPick.adaptive;
+    // Audio : deux qualités seulement (48 et 64 kbit/s), l'adaptatif n'apporte rien ; on va droit à
+    // la variante (un échange réseau de moins au démarrage)
+    final audioPick = cap.audio == AudioPick.adaptive ? AudioPick.best : cap.audio;
+    final adaptiveAudio = !video && cap.audio == AudioPick.adaptive;
+    final wantsVariant = video ? cap.maxVideoHeight != null : true;
     if (!wantsVariant) {
       out.add(PlaybackSource(master, hls: true, label: 'hls-master'));
     } else {
@@ -255,7 +257,10 @@ Future<List<PlaybackSource>> resolvePlaybackSources(
         t.hlsQualities ?? const [],
         audio: !video,
       );
-      if (variants.isEmpty) {
+      // Audio adaptatif sans liste de qualités dans le détail : le master, sans requête de plus
+      if (variants.isEmpty && adaptiveAudio) {
+        out.add(PlaybackSource(master, hls: true, label: 'hls-master'));
+      } else if (variants.isEmpty) {
         try {
           variants = parseMasterPlaylist(
             await (fetchMaster ?? fetchMasterPlaylist)(master),
@@ -267,9 +272,12 @@ Future<List<PlaybackSource>> resolvePlaybackSources(
       }
       final v = video
           ? pickVideoVariant(variants, cap.maxVideoHeight!)
-          : pickAudioVariant(variants, cap.audio);
+          : pickAudioVariant(variants, audioPick);
       if (v != null) {
         out.add(PlaybackSource(v.uri, hls: true, label: 'hls-variant'));
+        // Secours : le m4a s'il existe (une autre playlist échouerait pour la même raison) ;
+        // sinon (doublage) le master
+        if (adaptiveAudio && fileUrl == null) out.add(PlaybackSource(master, hls: true, label: 'hls-master'));
       }
     }
   }

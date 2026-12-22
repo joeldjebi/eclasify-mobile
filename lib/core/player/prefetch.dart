@@ -5,6 +5,7 @@ import '../api/catalog.dart';
 import '../api/models.dart';
 import '../i18n/i18n.dart';
 import 'audio_language.dart';
+import 'downloads.dart';
 import 'hls_playback.dart';
 import 'playback_options.dart';
 
@@ -25,10 +26,58 @@ class NextEpisodePrefetcher {
   static const warmBytes = 128 * 1024;
 
   String? _startedFor;
-  final _details = <String, Teaching>{};
+  final _details = <String, (Teaching, DateTime)>{};
+
+  /// Durée de validité d'un détail préchargé (ses liens de lecture valent 6 h côté serveur).
+  static const detailTtl = Duration(minutes: 30);
+
+  /// Messages préparés récemment (pas deux fois en [detailTtl]).
+  final _warmedAt = <String, DateTime>{};
 
   /// Détail déjà chargé de l'épisode [id] (à usage unique), ou null.
-  Teaching? take(String id) => _details.remove(id);
+  Teaching? take(String id) {
+    final hit = _details.remove(id);
+    if (hit == null || DateTime.now().difference(hit.$2) > detailTtl) return null;
+    return hit.$1;
+  }
+
+  /// Prépare la lecture des messages que le fidèle va probablement lancer (rangée « Reprendre ») :
+  /// leur détail (liens de lecture) est chargé à l'avance, et le début du flux du premier est
+  /// « réchauffé » (playlist + premier segment : quelques dizaines de Ko). Au toucher, plus
+  /// d'attente de l'API. Jamais en mode Économie ; 1 message sur réseau mobile, 3 en Wi-Fi ;
+  /// rien pour un message téléchargé. Tout échec est silencieux.
+  Future<void> warmLikely(List<String> ids) async {
+    final options = _ref.read(playbackOptionsProvider);
+    if (options.dataMode == DataMode.saver) return;
+    final network = _ref.read(networkKindProvider);
+    // Réseau connu seulement (Wi-Fi ou mobile) : hors connexion ou pas encore lu, rien
+    if (network != NetworkKind.wifi && network != NetworkKind.mobile) return;
+    final limit = network == NetworkKind.mobile ? 1 : 3;
+    final downloads = _ref.read(downloadsProvider);
+    final now = DateTime.now();
+    final todo = [
+      for (final id in ids.take(limit))
+        if (!downloads.containsKey(id) && now.difference(_warmedAt[id] ?? DateTime(0)) > detailTtl) id,
+    ];
+    for (final (i, id) in todo.indexed) {
+      _warmedAt[id] = now;
+      try {
+        final full = await _ref.read(catalogProvider).teaching(id);
+        _details[id] = (full, DateTime.now());
+        if (i > 0 || ids.first != id) continue; // flux réchauffé pour le premier seulement
+        final sources = await resolvePlaybackSources(
+          full,
+          video: full.isVideo,
+          mode: options.dataMode,
+          network: network,
+          audioLanguage: _ref.read(audioLanguageChoiceProvider) ?? _ref.read(appLanguageProvider),
+        );
+        if (sources.isNotEmpty) await _warm(sources.first);
+      } catch (_) {
+        _warmedAt.remove(id); // nouvel essai à la prochaine occasion
+      }
+    }
+  }
 
   /// À appeler régulièrement pendant la lecture de [t] (position, durée).
   Future<void> maybe(Teaching t, Duration position, Duration duration) async {
@@ -51,7 +100,7 @@ class NextEpisodePrefetcher {
       final full = next.hasPlaybackLinks
           ? next
           : await _ref.read(catalogProvider).teaching(next.id);
-      _details[next.id] = full;
+      _details[next.id] = (full, DateTime.now());
       final network = _ref.read(networkKindProvider);
       final sources = await resolvePlaybackSources(
         full,
