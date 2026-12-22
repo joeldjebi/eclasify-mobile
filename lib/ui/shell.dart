@@ -17,6 +17,7 @@ import '../core/i18n/i18n.dart';
 import '../features/impact/testify_prompt.dart';
 import '../features/servants/servant_widgets.dart' show ServantTabIcon;
 import '../core/servants/servant_state.dart';
+import 'offline.dart';
 
 /// Arrête la lecture (audio ou vidéo) en gardant la position de reprise ; si elle jouait,
 /// bannière « Lecture arrêtée · Annuler » qui la rétablit au même endroit.
@@ -116,6 +117,13 @@ class AppShell extends ConsumerWidget {
                 .copyWith(bottom: bottomInset + tabBarHeight + (hasTrack ? miniPlayerHeight + 8 : 0)),
           ),
           child: shell,
+        ),
+        // État du réseau : « Hors connexion », puis « Connexion rétablie » au retour
+        Positioned(
+          left: 16,
+          right: 16,
+          bottom: bottomInset + tabBarHeight + 10 + (hasTrack ? miniPlayerHeight + 8 : 0),
+          child: const IgnorePointer(child: ConnectionBanner()),
         ),
         // Relance « Ce message vous a parlé ? » : bannière posée au-dessus du mini-lecteur
         if (hasTrack)

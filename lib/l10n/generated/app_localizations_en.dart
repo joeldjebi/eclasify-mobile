@@ -7109,4 +7109,36 @@ class AppLocalizationsEn extends AppLocalizations {
   String companionNeedsTeachingBody(String title, String author) {
     return '“$title” · $author';
   }
+
+  @override
+  String get offlineTitle => 'You’re offline';
+
+  @override
+  String get offlineMessage =>
+      'Pages you’ve already visited are still available, and your downloaded messages play without a connection.';
+
+  @override
+  String get offlineOpenDownloads => 'Go to my downloads';
+
+  @override
+  String offlineDownloadsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count downloaded messages',
+      one: '1 downloaded message',
+      zero: 'No downloaded messages yet',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get offlineAutoRetry =>
+      'This page reloads on its own when you’re back online.';
+
+  @override
+  String get offlineBanner => 'Offline · saved pages';
+
+  @override
+  String get onlineBanner => 'Back online';
 }

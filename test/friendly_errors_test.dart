@@ -91,8 +91,9 @@ void main() {
       theme: buildTheme(Brightness.light),
       home: Scaffold(body: ErrorView(error: const SocketException('Failed host lookup'), onRetry: () => retried++)),
     ));
-    expect(find.text('Pas de connexion'), findsOneWidget);
-    expect(find.text(FriendlyMessages.offline), findsOneWidget);
+    // Page hors connexion dédiée
+    expect(find.text('Vous êtes hors connexion'), findsOneWidget);
+    expect(find.textContaining('pages déjà visitées'), findsOneWidget);
     expect(find.textContaining('Socket'), findsNothing);
     await tester.tap(find.text('Réessayer'));
     expect(retried, 1);

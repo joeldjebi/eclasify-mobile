@@ -7171,4 +7171,36 @@ class AppLocalizationsFr extends AppLocalizations {
   String companionNeedsTeachingBody(String title, String author) {
     return '« $title » · $author';
   }
+
+  @override
+  String get offlineTitle => 'Vous êtes hors connexion';
+
+  @override
+  String get offlineMessage =>
+      'Les pages déjà visitées restent consultables, et vos messages téléchargés s’écoutent sans réseau.';
+
+  @override
+  String get offlineOpenDownloads => 'Accéder à mes téléchargements';
+
+  @override
+  String offlineDownloadsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count messages téléchargés',
+      one: '1 message téléchargé',
+      zero: 'Aucun message téléchargé pour l’instant',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get offlineAutoRetry =>
+      'La page se recharge d’elle-même au retour du réseau.';
+
+  @override
+  String get offlineBanner => 'Hors connexion · pages enregistrées';
+
+  @override
+  String get onlineBanner => 'Connexion rétablie';
 }

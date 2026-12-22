@@ -81,6 +81,8 @@ class AuthController extends AsyncNotifier<Me?> {
   }
 
   Future<bool> _openSession(Map<String, dynamic> res) async {
+    // Nouveau compte : les pages gardées de l'ancien partent
+    await _api.offlineCache.clear();
     await ref.read(tokenStoreProvider).save(res['accessToken'] as String, res['refreshToken'] as String);
     state = AsyncData(await _fetchMe());
     return res['deletionCancelled'] == true;
@@ -192,6 +194,7 @@ class AuthController extends AsyncNotifier<Me?> {
       } catch (_) {}
     }
     await ref.read(tokenStoreProvider).clear();
+    await _api.offlineCache.clear();
     _forgetOwner();
     state = const AsyncData(null);
   }

@@ -3550,5 +3550,13 @@
   "companionTestimony": "Témoignages",
   "companionTestimonySubtitle": "Quand un message écouté touche des vies",
   "companionNeedsTeachingBody": "« {title} » · {author}",
-  "@companionNeedsTeachingBody": {"placeholders": {"title": {"type": "String"}, "author": {"type": "String"}}}
+  "@companionNeedsTeachingBody": {"placeholders": {"title": {"type": "String"}, "author": {"type": "String"}}},
+  "offlineTitle": "Vous êtes hors connexion",
+  "offlineMessage": "Les pages déjà visitées restent consultables, et vos messages téléchargés s’écoutent sans réseau.",
+  "offlineOpenDownloads": "Accéder à mes téléchargements",
+  "offlineDownloadsCount": "{count, plural, =0{Aucun message téléchargé pour l’instant} =1{1 message téléchargé} other{{count} messages téléchargés}}",
+  "@offlineDownloadsCount": {"placeholders": {"count": {"type": "int"}}},
+  "offlineAutoRetry": "La page se recharge d’elle-même au retour du réseau.",
+  "offlineBanner": "Hors connexion · pages enregistrées",
+  "onlineBanner": "Connexion rétablie"
 }

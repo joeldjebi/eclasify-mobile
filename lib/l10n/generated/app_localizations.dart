@@ -11652,6 +11652,48 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'« {title} » · {author}'**
   String companionNeedsTeachingBody(String title, String author);
+
+  /// No description provided for @offlineTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous êtes hors connexion'**
+  String get offlineTitle;
+
+  /// No description provided for @offlineMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Les pages déjà visitées restent consultables, et vos messages téléchargés s’écoutent sans réseau.'**
+  String get offlineMessage;
+
+  /// No description provided for @offlineOpenDownloads.
+  ///
+  /// In fr, this message translates to:
+  /// **'Accéder à mes téléchargements'**
+  String get offlineOpenDownloads;
+
+  /// No description provided for @offlineDownloadsCount.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =0{Aucun message téléchargé pour l’instant} =1{1 message téléchargé} other{{count} messages téléchargés}}'**
+  String offlineDownloadsCount(int count);
+
+  /// No description provided for @offlineAutoRetry.
+  ///
+  /// In fr, this message translates to:
+  /// **'La page se recharge d’elle-même au retour du réseau.'**
+  String get offlineAutoRetry;
+
+  /// No description provided for @offlineBanner.
+  ///
+  /// In fr, this message translates to:
+  /// **'Hors connexion · pages enregistrées'**
+  String get offlineBanner;
+
+  /// No description provided for @onlineBanner.
+  ///
+  /// In fr, this message translates to:
+  /// **'Connexion rétablie'**
+  String get onlineBanner;
 }
 
 class _AppLocalizationsDelegate

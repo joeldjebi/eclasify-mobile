@@ -1,12 +1,16 @@
 import 'dart:async';
 
+import 'dart:convert';
+
 import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart' show ValueNotifier;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
 import '../config.dart';
 import '../i18n/i18n.dart';
 import 'friendly_errors.dart';
+import 'offline_cache.dart';
 
 /// Erreur lisible renvoyée par l'API.
 class ApiException implements Exception {
@@ -59,7 +63,9 @@ bool sessionRefused(int? status) => status == 400 || status == 401 || status == 
 class ApiClient {
   /// [languageOf] : langue des réponses (en-tête `Accept-Language` de chaque requête : données
   /// de référence et messages d'erreur traduits par l'API). Par défaut, la langue de l'app.
-  ApiClient(this.tokens, {String Function()? languageOf}) : language = languageOf ?? (() => AppLanguage.current) {
+  ApiClient(this.tokens, {String Function()? languageOf, OfflineCache? offlineCache})
+      : language = languageOf ?? (() => AppLanguage.current),
+        offlineCache = offlineCache ?? FileOfflineCache() {
     _dio = Dio(BaseOptions(
       baseUrl: apiBaseUrl,
       connectTimeout: const Duration(seconds: 10),
@@ -80,7 +86,33 @@ class ApiClient {
         if (token != null) options.headers['Authorization'] = 'Bearer $token';
         handler.next(options);
       },
+      onResponse: (response, handler) {
+        reachable.value = true;
+        final o = response.requestOptions;
+        if (o.method == 'GET' && response.statusCode == 200 && response.data != null && isCacheablePath(o.path)) {
+          // Page visitée : gardée pour l'afficher hors connexion
+          this.offlineCache.write(_cacheKey(o), jsonEncode(response.data)).ignore();
+        }
+        handler.next(response);
+      },
       onError: (error, handler) async {
+        if (_isNetworkError(error)) {
+          reachable.value = false;
+          final o = error.requestOptions;
+          if (o.method == 'GET' && isCacheablePath(o.path)) {
+            final saved = await this.offlineCache.read(_cacheKey(o));
+            if (saved != null) {
+              // Hors connexion : la dernière version vue de la page
+              return handler.resolve(Response<dynamic>(
+                requestOptions: o,
+                statusCode: 200,
+                data: jsonDecode(saved),
+                extra: {fromOfflineCache: true},
+              ));
+            }
+          }
+          return handler.next(error);
+        }
         final retried = error.requestOptions.extra['retried'] == true;
         if (error.response?.statusCode == 401 && !retried && await _refreshSession()) {
           final opts = error.requestOptions..extra['retried'] = true;
@@ -98,6 +130,26 @@ class ApiClient {
 
   final TokenStore tokens;
   final String Function() language;
+
+  /// Pages déjà visitées, réaffichées hors connexion.
+  final OfflineCache offlineCache;
+
+  /// Le serveur répond-il ? false après une requête restée sans réponse, true à la suivante qui passe.
+  final reachable = ValueNotifier<bool>(true);
+
+  /// Marque d'une réponse servie par la copie gardée sur le téléphone.
+  static const fromOfflineCache = 'offlineCache';
+
+  static String _cacheKey(RequestOptions o) =>
+      offlineCacheKey(o.path, o.queryParameters, '${o.headers['Accept-Language'] ?? ''}');
+
+  static bool _isNetworkError(DioException e) =>
+      e.response == null &&
+      (e.type == DioExceptionType.connectionError ||
+          e.type == DioExceptionType.connectionTimeout ||
+          e.type == DioExceptionType.receiveTimeout ||
+          e.type == DioExceptionType.sendTimeout ||
+          (e.type == DioExceptionType.unknown && e.error != null && isNetworkFailure(e.error!)));
   late final Dio _dio;
   late final Dio _refreshDio;
 
@@ -125,6 +177,7 @@ class ApiClient {
         // serveur indisponible : la session est gardée, le prochain appel réessaiera.
         if (sessionRefused(e.response?.statusCode)) {
           await tokens.clear();
+          await offlineCache.clear();
           onSessionExpired?.call();
         }
         return false;

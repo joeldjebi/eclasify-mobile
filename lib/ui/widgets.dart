@@ -1,6 +1,5 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
-import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
 import 'spinner.dart';
@@ -10,6 +9,7 @@ export 'banner.dart' show showToast, showBanner, hideBanner, BannerKind;
 import 'adaptive_blur.dart';
 import 'haptics.dart';
 import 'net_image.dart';
+import 'offline.dart';
 import 'motion.dart';
 import 'tokens.dart';
 
@@ -1077,6 +1077,8 @@ class ErrorView extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.colors;
     final kind = troubleKind(error);
+    // Pas de réseau : page dédiée (téléchargements, rechargement automatique au retour du réseau)
+    if (kind == TroubleKind.offline) return OfflineView(onRetry: onRetry);
     final message = friendlyMessage(error);
     final l10n = context.l10n;
     final (icon, title) = switch (kind) {
@@ -1086,7 +1088,6 @@ class ErrorView extends StatelessWidget {
       TroubleKind.rateLimited => (CupertinoIcons.hourglass, l10n.errorTitleWait),
       _ => (CupertinoIcons.sparkles, l10n.errorTitleWait),
     };
-    final router = GoRouter.maybeOf(context);
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(32),
@@ -1112,11 +1113,6 @@ class ErrorView extends StatelessWidget {
               child: Text(l10n.commonRetry, style: AppText.subheadlineEmphasized.tint(c.accentText)),
             ),
           ],
-          if (kind == TroubleKind.offline && router != null)
-            CupertinoButton(
-              onPressed: () => router.go('/library'),
-              child: Text(l10n.uiListenToDownloads, style: AppText.subheadline.tint(c.accentText)),
-            ),
         ]),
       ),
     );
