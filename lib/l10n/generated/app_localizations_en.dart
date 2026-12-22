@@ -2784,6 +2784,17 @@ class AppLocalizationsEn extends AppLocalizations {
   String get seedAmount => 'Amount';
 
   @override
+  String get seedSecureNote => 'Secure payment';
+
+  @override
+  String get seedAddWord => 'Add a word for the preacher';
+
+  @override
+  String seedFeeLine(String fee) {
+    return '+ $fee service fee';
+  }
+
+  @override
   String get seedOtherAmount => 'Other amount';
 
   @override

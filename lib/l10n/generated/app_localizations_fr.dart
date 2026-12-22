@@ -2809,6 +2809,17 @@ class AppLocalizationsFr extends AppLocalizations {
   String get seedAmount => 'Montant';
 
   @override
+  String get seedSecureNote => 'Paiement sécurisé';
+
+  @override
+  String get seedAddWord => 'Ajouter un mot pour le prédicateur';
+
+  @override
+  String seedFeeLine(String fee) {
+    return '+ $fee de frais de service';
+  }
+
+  @override
   String get seedOtherAmount => 'Autre montant';
 
   @override

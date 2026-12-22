@@ -4526,6 +4526,24 @@ abstract class AppLocalizations {
   /// **'Montant'**
   String get seedAmount;
 
+  /// No description provided for @seedSecureNote.
+  ///
+  /// In fr, this message translates to:
+  /// **'Paiement sécurisé'**
+  String get seedSecureNote;
+
+  /// No description provided for @seedAddWord.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajouter un mot pour le prédicateur'**
+  String get seedAddWord;
+
+  /// No description provided for @seedFeeLine.
+  ///
+  /// In fr, this message translates to:
+  /// **'+ {fee} de frais de service'**
+  String seedFeeLine(String fee);
+
   /// No description provided for @seedOtherAmount.
   ///
   /// In fr, this message translates to:

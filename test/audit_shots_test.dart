@@ -759,6 +759,7 @@ void main() {
     }
   }
 
+  shoot('semence', () => SeedScreen(teachingId: 't-1', target: _teachings.first), cfg: _Cfg(me: _awa), after: quotes, second: 'semence_bas');
   shoot('psp_semence', () => SeedScreen(teachingId: 't-1', target: _teachings.first), cfg: _Cfg(me: _awa, psp: true), after: quotes, second: 'psp_semence_bas');
   shoot('psp_produit', () => const ShopProductScreen(id: 'p1'), cfg: _Cfg(me: _awa, psp: true), after: quotes, second: 'psp_produit_bas');
   shoot(

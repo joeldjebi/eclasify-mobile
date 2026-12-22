@@ -6,6 +6,7 @@ import 'package:eclesify/core/i18n/i18n.dart';
 import 'package:eclesify/core/storage/local_store.dart';
 import 'package:eclesify/features/seed/seed_result_screen.dart';
 import 'package:eclesify/features/seed/seed_screen.dart';
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -70,10 +71,9 @@ void main() {
     await tester.pump(const Duration(milliseconds: 400));
     await tester.pump();
     expect(gateway.quotes, [10000]);
-    expect(find.text('Frais de service'), findsOneWidget);
-    expect(find.text('500 FCFA'), findsOneWidget);
-    expect(find.text('10 500 FCFA'), findsOneWidget);
-    expect(find.textContaining('couvrent le paiement mobile'), findsOneWidget);
+    // Une seule ligne sous le montant ; le total est sur le bouton
+    expect(find.byKey(const ValueKey('seed-quote')), findsOneWidget);
+    expect(find.text('+ 500 FCFA de frais de service'), findsOneWidget);
     expect(find.text('Donner 10 500 FCFA'), findsOneWidget);
   });
 
@@ -113,6 +113,43 @@ void main() {
     expect(find.textContaining('frais de l’opérateur'), findsNothing);
   });
 
+  testWidgets('montant saisi directement : groupé, borné, choix rapide', (tester) async {
+    final gateway = FakePaymentGateway();
+    await pumpSeed(tester, gateway);
+    final field = find.byKey(const ValueKey('seed-amount'));
+    await tester.enterText(field, '25000');
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+    await tester.pump();
+    expect(tester.widget<CupertinoTextField>(field).controller!.text.replaceAll(RegExp(r'\D'), ''), '25000');
+    expect(gateway.quotes.last, 25000);
+    // Hors limites : rappel en rouge, bouton désactivé
+    await tester.enterText(field, '5');
+    await tester.pump();
+    expect(find.byKey(const ValueKey('seed-range-error')), findsOneWidget);
+    // Choix rapide : remplace la saisie
+    await tester.tap(find.byKey(const ValueKey('seed-amount-1000')));
+    await tester.pump();
+    expect(find.byKey(const ValueKey('seed-range-error')), findsNothing);
+    expect(find.text('Donner 1 000 FCFA'), findsOneWidget);
+    await tester.pump(const Duration(seconds: 1));
+  });
+
+  testWidgets('pays de l’église qui reçoit le don, pas le premier de la liste', (tester) async {
+    final france = Country(
+      iso2: 'FR', name: 'France', phoneCode: '+33', phoneLength: 9, currencySymbol: '€',
+      suggestedAmounts: const [5, 10, 20, 50], minAmount: 1, maxAmount: 5000, paymentMethods: const [],
+    );
+    final ivorian = Teaching(
+      id: 't-2', title: 'x', description: '', bibleReferences: const [], preacher: Person(id: 'p', name: 'P'),
+      branchId: 'b', branchName: '', mediaKind: 'AUDIO',
+      org: OrgSummary(id: 'o', name: 'Église', slug: 'e', countryName: 'Côte d’Ivoire'),
+    );
+    expect(seedCountryFor([france, country], ivorian).iso2, 'CI');
+    // Pays inconnu de l'app : le premier de la liste
+    expect(seedCountryFor([france, country], teaching).iso2, 'FR');
+  });
+
   testWidgets('devis en échec : montant seul, paiement possible', (tester) async {
     final gateway = FakePaymentGateway(quoteError: ApiException('Réseau', 0));
     await pumpSeed(tester, gateway);
@@ -128,7 +165,7 @@ void main() {
     await pumpSeed(tester, FakePaymentGateway(), locale: 'en');
     await tester.pump(const Duration(milliseconds: 400));
     await tester.pump();
-    expect(find.text('Service fee'), findsOneWidget);
+    expect(find.text('+ 500 FCFA service fee'), findsOneWidget);
     expect(find.text('Give 10,500 FCFA'), findsOneWidget);
   });
 

@@ -256,7 +256,10 @@ void main() {
       await pumpSeed(tester, g, init: {'pay.last_channel': 'card'});
       await quoted(tester);
       await quoted(tester);
-      await tester.enterText(find.byType(CupertinoTextField).last, 'Merci Seigneur');
+      await tester.ensureVisible(find.byKey(const ValueKey('seed-add-word')));
+      await tester.tap(find.byKey(const ValueKey('seed-add-word')));
+      await tester.pump(const Duration(milliseconds: 400));
+      await tester.enterText(find.byKey(const ValueKey('seed-message')), 'Merci Seigneur');
       await tester.tap(find.text('Donner 10 800 FCFA'));
       await tester.pump();
       await tester.pump();
