@@ -157,7 +157,7 @@ class _DeleteAccountScreenState extends ConsumerState<DeleteAccountScreen> {
               textAlign: TextAlign.center, style: AppText.caption1.tint(context.colors.tertiaryLabel)),
         ]),
         children: [
-          if (_blocked != null) ...[_BlockedCard(message: _blocked!, organizations: _blockedOrgs), const SizedBox(height: 18)],
+          if (_blocked != null) ...[_BlockedCard(message: _blocked!, organizations: _blockedOrgs), const SizedBox(height: AppSpace.md)],
           Container(
             padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
             decoration: BoxDecoration(color: context.colors.secondaryBackground, borderRadius: BorderRadius.circular(AppRadius.card)),
@@ -185,7 +185,7 @@ class _DeleteAccountScreenState extends ConsumerState<DeleteAccountScreen> {
                   style: AppText.subheadline.tint(context.colors.secondaryLabel).copyWith(height: 1.5)),
             ]),
           ),
-          const SizedBox(height: 22),
+          const SizedBox(height: AppSpace.xl),
           Text(context.l10n.deleteWhyLeaving, style: AppText.footnoteEmphasized.tint(context.colors.secondaryLabel)),
           const SizedBox(height: 8),
           Container(
@@ -217,7 +217,7 @@ class _DeleteAccountScreenState extends ConsumerState<DeleteAccountScreen> {
                 ),
             ]),
           ),
-          const SizedBox(height: 18),
+          const SizedBox(height: AppSpace.md),
           Semantics(
             checked: _checked,
             child: GestureDetector(
@@ -266,7 +266,7 @@ class _DeleteAccountScreenState extends ConsumerState<DeleteAccountScreen> {
         ),
       ]),
       children: [
-        if (_blocked != null) ...[_BlockedCard(message: _blocked!, organizations: _blockedOrgs), const SizedBox(height: 18)],
+        if (_blocked != null) ...[_BlockedCard(message: _blocked!, organizations: _blockedOrgs), const SizedBox(height: AppSpace.md)],
         if (challenge.bySms) ...[
           CodeInput(
             key: ValueKey(sent),
@@ -306,7 +306,7 @@ class _DeleteAccountScreenState extends ConsumerState<DeleteAccountScreen> {
                 border: Border.all(color: context.colors.accentText, width: 2)),
           ),
         if (_error != null) ...[const SizedBox(height: 10), Text(_error!, style: AppText.footnote.tint(context.colors.accentText))],
-        const SizedBox(height: 18),
+        const SizedBox(height: AppSpace.md),
         _ChoiceInfo(
           icon: CupertinoIcons.clock,
           title: l10n.deleteInDays(days),

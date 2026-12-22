@@ -173,7 +173,7 @@ class _SeedPendingScreenState extends ConsumerState<SeedPendingScreen>
                 ),
               ),
             ),
-            const SizedBox(height: 28),
+            const SizedBox(height: AppSpace.xl),
             Text(
               _gaveUp
                   ? l10n.seedStillWaitingTitle

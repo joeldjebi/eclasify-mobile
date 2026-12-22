@@ -287,7 +287,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 ),
                 const SizedBox(width: 4),
                 // Indice : le verset s'ouvre en entier
-                Icon(CupertinoIcons.chevron_forward, size: 15, color: c.tertiaryLabel),
+                Icon(CupertinoIcons.chevron_forward, size: 16, color: c.tertiaryLabel),
               ]),
             ),
           ),

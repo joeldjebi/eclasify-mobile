@@ -85,7 +85,7 @@ class _SeedResultScreenState extends ConsumerState<SeedResultScreen> {
             Text(context.l10n.seedSuccessBlessing,
                 textAlign: TextAlign.center, style: AppText.subheadline.tint(context.colors.secondaryLabel).copyWith(height: 1.5)),
             const SizedBox(height: 4),
-            const SizedBox(height: 22),
+            const SizedBox(height: AppSpace.xl),
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
               decoration: BoxDecoration(color: context.colors.secondaryBackground, borderRadius: BorderRadius.circular(AppRadius.card)),

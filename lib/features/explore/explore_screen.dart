@@ -65,7 +65,7 @@ class ExploreScreen extends ConsumerWidget {
                   padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
                   decoration: ShapeDecoration(color: c.fill, shape: AppRadius.shape(10)),
                   child: Row(children: [
-                    Icon(CupertinoIcons.search, color: c.secondaryLabel, size: 19),
+                    Icon(CupertinoIcons.search, color: c.secondaryLabel, size: 20),
                     const SizedBox(width: 6),
                     Expanded(
                       child: Text(l10n.exploreSearchPlaceholder,
@@ -199,7 +199,7 @@ class ThemeTile extends StatelessWidget {
               width: 36,
               height: 36,
               decoration: ShapeDecoration(color: tint, shape: AppRadius.shape(9)),
-              child: Icon(themeIcon(theme.iconKey), color: AppColors.onMedia, size: 19),
+              child: Icon(themeIcon(theme.iconKey), color: AppColors.onMedia, size: 20),
             ),
             const SizedBox(width: 10),
             Expanded(

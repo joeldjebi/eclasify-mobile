@@ -77,7 +77,7 @@ class _PhoneChangeScreenState extends ConsumerState<PhoneChangeScreen> {
             ),
           ]),
         ),
-        const SizedBox(height: 22),
+        const SizedBox(height: AppSpace.xl),
         if (_sentTo == null) ...[
           Text(context.l10n.recoverNewNumberLabel, style: AppText.footnoteEmphasized.tint(context.colors.secondaryLabel)),
           const SizedBox(height: 10),

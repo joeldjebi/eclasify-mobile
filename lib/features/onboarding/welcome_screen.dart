@@ -20,6 +20,7 @@ import '../../ui/haptics.dart';
 import '../../ui/tokens.dart';
 import '../../ui/widgets.dart';
 import '../../ui/async_fade.dart';
+import '../../ui/back_button.dart';
 import '../home/needs_section.dart' show NeedTab;
 
 /// Serviteurs proposés au démarrage : l'annuaire des serviteurs validés, dans un ordre aléatoire
@@ -143,13 +144,7 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
     final l10n = context.l10n;
     final top = Row(children: [
       if (_step == 1)
-        CupertinoButton(
-          key: const ValueKey('welcome-back'),
-          padding: EdgeInsets.zero,
-          minimumSize: const Size(44, 44),
-          onPressed: _back,
-          child: Semantics(label: l10n.commonBack, child: Icon(CupertinoIcons.chevron_back, color: c.label)),
-        ),
+        AppBackButton(key: const ValueKey('welcome-back'), onPressed: _back),
       if (!widget.startAtNeeds) _StepDots(step: _step),
       const Spacer(),
       CupertinoButton(
@@ -330,7 +325,7 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
       ),
       const SizedBox(height: 12),
       Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Padding(padding: const EdgeInsets.only(top: 2), child: Icon(CupertinoIcons.lock, size: 15, color: c.secondaryLabel)),
+        Padding(padding: const EdgeInsets.only(top: 2), child: Icon(CupertinoIcons.lock, size: 16, color: c.secondaryLabel)),
         const SizedBox(width: 8),
         Expanded(child: Text(l10n.welcomeNeedsPrivate, style: AppText.footnote.tint(c.secondaryLabel))),
       ]),
@@ -469,7 +464,7 @@ class _ChoiceTile extends StatelessWidget {
                   width: 28,
                   height: 28,
                   decoration: BoxDecoration(color: c.accentText, shape: BoxShape.circle, border: Border.all(color: c.background, width: 3)),
-                  child: Icon(CupertinoIcons.checkmark, size: 13, color: c.onAccent),
+                  child: Icon(CupertinoIcons.checkmark, size: 14, color: c.onAccent),
                 ),
               ),
           ]),

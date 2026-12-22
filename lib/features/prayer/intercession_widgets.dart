@@ -385,10 +385,10 @@ class IntercessorSpaceLink extends StatelessWidget {
         minimumSize: const Size(44, 44),
         onPressed: () => context.push('/intercession'),
         child: Row(mainAxisSize: MainAxisSize.min, children: [
-          Icon(CupertinoIcons.hand_raised_fill, size: 15, color: c.accentText),
+          Icon(CupertinoIcons.hand_raised_fill, size: 16, color: c.accentText),
           const SizedBox(width: 6),
           Flexible(child: Text(context.l10n.interSpaceLink, maxLines: 2, overflow: TextOverflow.ellipsis, style: AppText.subheadlineEmphasized.tint(c.accentText))),
-          Icon(CupertinoIcons.chevron_forward, size: 13, color: c.accentText),
+          Icon(CupertinoIcons.chevron_forward, size: 14, color: c.accentText),
         ]),
       ),
     );
@@ -410,10 +410,10 @@ class IntercessorDirectoryLink extends StatelessWidget {
         minimumSize: const Size(44, 36),
         onPressed: () => context.push('/intercessors'),
         child: Row(mainAxisSize: MainAxisSize.min, children: [
-          Icon(CupertinoIcons.person_2, size: 15, color: c.accentText),
+          Icon(CupertinoIcons.person_2, size: 16, color: c.accentText),
           const SizedBox(width: 6),
           Flexible(child: Text(context.l10n.interDiscover, maxLines: 2, overflow: TextOverflow.ellipsis, style: AppText.subheadlineEmphasized.tint(c.accentText))),
-          Icon(CupertinoIcons.chevron_forward, size: 13, color: c.accentText),
+          Icon(CupertinoIcons.chevron_forward, size: 14, color: c.accentText),
         ]),
       ),
     );

@@ -228,7 +228,7 @@ class HomeLiveSections extends ConsumerWidget {
               ],
             ),
           ),
-          const SizedBox(height: 18),
+          const SizedBox(height: AppSpace.md),
         ],
         if (upcoming.isNotEmpty) ...[
           Padding(padding: const EdgeInsets.symmetric(horizontal: 16), child: SectionTitle(context.l10n.liveUpcoming, compact: true)),

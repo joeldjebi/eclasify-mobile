@@ -1,13 +1,13 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart' show Scaffold;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
 import '../../core/i18n/i18n.dart';
 import '../../ui/tokens.dart';
 import '../../ui/widgets.dart';
 import '../seed/seed_models.dart';
+import '../../ui/back_button.dart';
 
 class MySeedsScreen extends ConsumerStatefulWidget {
   const MySeedsScreen({super.key});
@@ -42,12 +42,7 @@ class _MySeedsScreenState extends ConsumerState<MySeedsScreen> {
       children: [
         Align(
           alignment: Alignment.centerLeft,
-          child: CupertinoButton(
-            padding: EdgeInsets.zero,
-            minimumSize: const Size(44, 44),
-            onPressed: () => context.pop(),
-            child: Icon(CupertinoIcons.chevron_back, color: context.colors.accentText, size: 26, semanticLabel: context.l10n.commonBack),
-          ),
+          child: const AppBackButton(),
         ),
         Text(context.l10n.mySeedsTitle, maxLines: 2, overflow: TextOverflow.ellipsis, style: AppText.largeTitle),
         const SizedBox(height: 16),

@@ -290,7 +290,7 @@ class _DirectoryCard extends StatelessWidget {
               Text(l10n.interPublicStats(item.stats.requestsCarried, item.stats.answered), maxLines: 2, overflow: TextOverflow.ellipsis, style: AppText.caption1.tint(c.accentText)),
             ]),
           ),
-          Icon(CupertinoIcons.chevron_forward, size: 15, color: c.tertiaryLabel),
+          Icon(CupertinoIcons.chevron_forward, size: 16, color: c.tertiaryLabel),
         ]),
       ),
     );

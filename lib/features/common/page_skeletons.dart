@@ -257,13 +257,13 @@ class PlayerSkeleton extends StatelessWidget {
         padding: const EdgeInsets.fromLTRB(32, 56, 32, 24),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           SkeletonBox(width: cover, height: cover, radius: AppRadius.lg),
-          const SizedBox(height: 28),
+          const SizedBox(height: AppSpace.xl),
           SkeletonText(style: AppText.title3, lines: 2, widthFactor: 0.9, lastLineFactor: 0.5),
           const SizedBox(height: 6),
           SkeletonText(style: AppText.subheadline, widthFactor: 0.55),
           const SizedBox(height: 24),
           const SkeletonBox(height: 4, radius: 2),
-          const SizedBox(height: 28),
+          const SizedBox(height: AppSpace.xl),
           const Row(mainAxisAlignment: MainAxisAlignment.spaceEvenly, children: [
             SkeletonBox.circle(size: 44),
             SkeletonBox.circle(size: 72),

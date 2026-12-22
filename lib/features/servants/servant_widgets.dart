@@ -115,7 +115,7 @@ class ServantCard extends StatelessWidget {
               ),
             ]),
           ),
-          Icon(CupertinoIcons.chevron_forward, size: 15, color: c.tertiaryLabel),
+          Icon(CupertinoIcons.chevron_forward, size: 16, color: c.tertiaryLabel),
         ]),
       ),
     );

@@ -9,6 +9,7 @@ import '../../core/i18n/i18n.dart';
 import '../../ui/net_image.dart';
 import '../../ui/tokens.dart';
 import '../../ui/widgets.dart';
+import '../../ui/back_button.dart';
 import 'shop_order_screen.dart' show shopStatusLabel;
 
 /// « Mes achats » : commandes de la boutique, les plus récentes d'abord (pages par curseur). Sans
@@ -95,19 +96,7 @@ class _MyOrdersScreenState extends ConsumerState<MyOrdersScreen> {
         children: [
           Align(
             alignment: Alignment.centerLeft,
-            child: CupertinoButton(
-              padding: EdgeInsets.zero,
-              minimumSize: const Size(44, 44),
-              onPressed: () => context.canPop()
-                  ? context.pop()
-                  : context.go('/home/profile'),
-              child: Icon(
-                CupertinoIcons.chevron_back,
-                color: c.accentText,
-                size: 26,
-                semanticLabel: l10n.commonBack,
-              ),
-            ),
+            child: const AppBackButton(fallback: '/home/profile'),
           ),
           Text(
             l10n.shopMyOrdersTitle,

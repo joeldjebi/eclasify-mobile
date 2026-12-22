@@ -1,9 +1,7 @@
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
-import 'package:go_router/go_router.dart';
 
 import 'tokens.dart';
-import '../core/i18n/i18n.dart';
+import 'back_button.dart';
 
 /// Page simple : chevron retour, grand titre, texte d'introduction, contenu.
 /// [onBack] : action du chevron (par défaut, retour à l'écran précédent), ex : étape précédente.
@@ -31,12 +29,7 @@ class BackScaffold extends StatelessWidget {
                   Row(children: [
                     Transform.translate(
                       offset: const Offset(-12, 0),
-                      child: CupertinoButton(
-                        padding: EdgeInsets.zero,
-                        minimumSize: const Size(44, 44),
-                        onPressed: onBack ?? () => context.pop(),
-                        child: Icon(CupertinoIcons.chevron_back, color: context.colors.accentText, size: 26, semanticLabel: context.l10n.commonBack),
-                      ),
+                      child: AppBackButton(onPressed: onBack),
                     ),
                     const Spacer(),
                     ?trailing,
@@ -47,7 +40,7 @@ class BackScaffold extends StatelessWidget {
                     const SizedBox(height: 8),
                     Text(lead!, style: AppText.subheadline.tint(context.colors.secondaryLabel).copyWith(height: 1.5)),
                   ],
-                  const SizedBox(height: 22),
+                  const SizedBox(height: AppSpace.xl),
                   ...children,
                 ],
               ),

@@ -252,7 +252,7 @@ class _OfferingScreenState extends ConsumerState<OfferingScreen> {
             trailing: CupertinoSwitch(key: const ValueKey('offer-anonymous'), value: _anonymous, activeTrackColor: c.accent, onChanged: (v) => setState(() => _anonymous = v)),
           ),
         ]),
-        const SizedBox(height: 18),
+        const SizedBox(height: AppSpace.md),
         if (_error != null)
           Padding(
             padding: const EdgeInsets.only(bottom: 10),

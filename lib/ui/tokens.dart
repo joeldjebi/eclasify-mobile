@@ -325,6 +325,33 @@ abstract final class AppShadow {
       ];
 }
 
+/// Échelle des espacements (pt) : marges, écarts entre blocs et sections. Toute nouvelle valeur
+/// passe par ici ; 16 = marge de page, 24 = écart entre deux sections.
+abstract final class AppSpace {
+  static const double xxs = 4;
+  static const double xs = 8;
+  static const double sm = 12;
+  static const double md = 16;
+  static const double lg = 20;
+  static const double xl = 24;
+  static const double xxl = 32;
+}
+
+/// Échelle des tailles d'icônes (pt). Les grandes icônes décoratives (états vides, reçus) gardent
+/// leur taille propre.
+abstract final class AppIconSize {
+  static const double xs = 12;
+  static const double sm = 14;
+  static const double md = 16;
+  static const double lg = 18;
+  static const double xl = 20;
+  static const double xxl = 22;
+  static const double large = 24;
+
+  /// Chevron retour et icônes de barre de navigation.
+  static const double nav = 26;
+}
+
 abstract final class AppRadius {
   static const xs = 6.0;
   static const sm = 8.0;

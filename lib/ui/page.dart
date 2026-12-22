@@ -260,7 +260,7 @@ class _FixedHeaderPageState extends State<FixedHeaderPage> {
               maxScaleFactor: 1.3,
               child: Semantics(
                 header: true,
-                child: Text(title, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.largeTitle.copyWith(fontSize: 30, color: c.label)),
+                child: Text(title, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.largeTitle.copyWith(color: c.label)),
               ),
             ),
           ),

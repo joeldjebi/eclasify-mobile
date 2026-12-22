@@ -178,7 +178,7 @@ class _SubjectRow extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: 8),
-              Icon(CupertinoIcons.chevron_forward, size: 15, color: c.tertiaryLabel),
+              Icon(CupertinoIcons.chevron_forward, size: 16, color: c.tertiaryLabel),
             ],
           ),
         ),

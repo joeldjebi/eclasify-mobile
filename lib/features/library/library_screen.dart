@@ -257,7 +257,7 @@ class _DownloadRow extends ConsumerWidget {
                 Text(d.title, maxLines: 2, overflow: TextOverflow.ellipsis, style: AppText.subheadlineEmphasized.copyWith(height: 1.25)),
                 Text('${d.preacher} · ${d.orgName}', maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.footnote.tint(c.secondaryLabel)),
                 Row(children: [
-                  Icon(CupertinoIcons.arrow_down_circle_fill, size: 13, color: c.accentText, semanticLabel: context.l10n.libraryAvailableOffline),
+                  Icon(CupertinoIcons.arrow_down_circle_fill, size: 14, color: c.accentText, semanticLabel: context.l10n.libraryAvailableOffline),
                   const SizedBox(width: 4),
                   Flexible(
                     child: Text('${formatBytes(d.sizeBytes)} · ${formatDuration(d.durationSec)}',

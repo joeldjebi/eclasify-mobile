@@ -244,7 +244,7 @@ class _SentView extends StatelessWidget {
             child: Icon(CupertinoIcons.heart_fill, size: 36, color: c.accentText),
           ),
         ),
-        const SizedBox(height: 18),
+        const SizedBox(height: AppSpace.md),
         Text(
             sent.church == null
                 ? l10n.prayerSentTextInter
@@ -540,7 +540,7 @@ class _FormState extends ConsumerState<_Form> {
               ),
             ]),
             ],
-            const SizedBox(height: 22),
+            const SizedBox(height: AppSpace.xl),
             InsetGroup(margin: EdgeInsets.zero, children: [
               toggle(
                 key: const ValueKey('switch-anonymous'),

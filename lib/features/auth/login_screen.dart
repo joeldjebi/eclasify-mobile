@@ -195,7 +195,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Icon(CupertinoIcons.pencil, size: 15, color: c.accentText),
+                Icon(CupertinoIcons.pencil, size: 16, color: c.accentText),
                 const SizedBox(width: 4),
                 Text(
                   context.l10n.loginEditNumber,

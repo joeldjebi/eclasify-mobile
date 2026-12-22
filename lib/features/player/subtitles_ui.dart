@@ -117,7 +117,7 @@ class SubtitlesBadge extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
         decoration: ShapeDecoration(color: c.accentSoft, shape: const StadiumBorder()),
         child: Row(mainAxisSize: MainAxisSize.min, children: [
-          Icon(CupertinoIcons.captions_bubble, size: 13, color: c.accentText),
+          Icon(CupertinoIcons.captions_bubble, size: 14, color: c.accentText),
           const SizedBox(width: 5),
           Text(l10n.subtitlesBadge(codes), maxLines: 1, style: AppText.caption1Emphasized.tint(c.accentText)),
         ]),

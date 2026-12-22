@@ -75,7 +75,7 @@ class HistoryStatus extends StatelessWidget {
     final s = style ?? AppText.caption1.tint(c.secondaryLabel).tabular;
     return Row(mainAxisSize: MainAxisSize.min, children: [
       if (entry.completed) ...[
-        Icon(CupertinoIcons.checkmark_circle_fill, size: 13, color: c.accentText),
+        Icon(CupertinoIcons.checkmark_circle_fill, size: 14, color: c.accentText),
         const SizedBox(width: 4),
       ],
       Flexible(child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: entry.completed ? s.tint(c.accentText) : s)),
@@ -201,7 +201,7 @@ class ResumeCard extends ConsumerWidget {
                     Positioned(
                       left: 5,
                       top: 5,
-                      child: Icon(CupertinoIcons.play_rectangle_fill, size: 13, color: AppColors.onMedia.withValues(alpha: 0.9)),
+                      child: Icon(CupertinoIcons.play_rectangle_fill, size: 14, color: AppColors.onMedia.withValues(alpha: 0.9)),
                     ),
                 ]),
                 Expanded(

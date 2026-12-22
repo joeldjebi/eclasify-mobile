@@ -55,7 +55,7 @@ class _ThemeScreenState extends ConsumerState<ThemeScreen> {
                       width: 32,
                       height: 32,
                       decoration: ShapeDecoration(color: themeTint(widget.slug), shape: AppRadius.shape(8)),
-                      child: Icon(themeIcon(theme?.iconKey), size: 17, color: AppColors.onMedia),
+                      child: Icon(themeIcon(theme?.iconKey), size: 18, color: AppColors.onMedia),
                     ),
                     const SizedBox(width: 10),
                     Expanded(

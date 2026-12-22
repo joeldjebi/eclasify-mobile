@@ -582,7 +582,7 @@ class _CommentsSheetState extends ConsumerState<CommentsSheet> {
               if (_loadingReplies.contains(item.id))
                 const AppSpinner(radius: 7)
               else
-                Icon(open ? CupertinoIcons.chevron_up : CupertinoIcons.chevron_down, size: 13, color: c.accentText),
+                Icon(open ? CupertinoIcons.chevron_up : CupertinoIcons.chevron_down, size: 14, color: c.accentText),
               const SizedBox(width: 6),
               Flexible(
                 child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.footnoteEmphasized.tint(c.accentText)),
@@ -791,7 +791,7 @@ class _CommentTileState extends State<CommentTile> {
                         padding: const EdgeInsets.only(bottom: 2),
                         child: Row(
                           children: [
-                            Icon(CupertinoIcons.pin_fill, size: 11, color: c.secondaryLabel),
+                            Icon(CupertinoIcons.pin_fill, size: 12, color: c.secondaryLabel),
                             const SizedBox(width: 4),
                             Text(context.l10n.commentsPinned, style: AppText.caption2Emphasized.tint(c.secondaryLabel)),
                           ],
@@ -1049,7 +1049,7 @@ class CommentsButton extends ConsumerWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(CupertinoIcons.chat_bubble, size: 25, color: c.label),
+            Icon(CupertinoIcons.chat_bubble, size: 24, color: c.label),
             if (total > 0)
               MediaQuery.withClampedTextScaling(
                 maxScaleFactor: 1.2,

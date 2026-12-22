@@ -259,7 +259,7 @@ class WallPostCard extends ConsumerWidget {
           Padding(
             padding: const EdgeInsets.only(right: 8),
             child: Row(children: [
-              Icon(CupertinoIcons.person_crop_circle_fill, size: 15, color: c.accentText),
+              Icon(CupertinoIcons.person_crop_circle_fill, size: 16, color: c.accentText),
               const SizedBox(width: 6),
               Expanded(
                 child: Text([l10n.prayerOwn, ?statusNote].join(' · '),

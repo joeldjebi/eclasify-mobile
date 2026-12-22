@@ -57,7 +57,7 @@ class HelpedButton extends ConsumerWidget {
         minimumSize: const Size(44, 44),
         onPressed: () => openHelped(context, ref, teaching),
         child: Column(mainAxisSize: MainAxisSize.min, children: [
-          Icon(helpedIcon, size: 25, color: helped ? c.accentText : c.label),
+          Icon(helpedIcon, size: 24, color: helped ? c.accentText : c.label),
           if (s.helpedCount > 0)
             MediaQuery.withClampedTextScaling(
               maxScaleFactor: 1.2,
@@ -588,7 +588,7 @@ class _HelpedSheetState extends ConsumerState<HelpedSheet> {
         ),
       if (_elig != null && (_locked || _attended) && !_elig!.eligible) _lockedBlock(context),
       if (showFormats) ...[
-        const SizedBox(height: 18),
+        const SizedBox(height: AppSpace.md),
         if (series && episode != null) ...[
           Text(l10n.testifySeriesMention(episode.title), key: const ValueKey('series-mention'), style: AppText.footnote.tint(c.secondaryLabel)),
           const SizedBox(height: 10),
@@ -1017,7 +1017,7 @@ class _ImpactSectionState extends ConsumerState<ImpactSection> {
           PrimaryButton(label: context.l10n.impactHelpedMe, icon: helpedIcon, height: 48, onPressed: () => openHelped(context, ref, t))
         else
           _MyImpactCard(teaching: t, mine: mine),
-        const SizedBox(height: 22),
+        const SizedBox(height: AppSpace.xl),
         if (_items.isNotEmpty) ...[
           Text(context.l10n.testimoniesTitle, style: AppText.headline.copyWith(fontWeight: FontWeight.w700)),
           const SizedBox(height: 10),

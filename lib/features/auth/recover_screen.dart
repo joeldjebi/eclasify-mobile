@@ -167,7 +167,7 @@ class _RecoverScreenState extends ConsumerState<RecoverScreen> {
           ),
           const SizedBox(height: 8),
           Text(l10n.recoverStep(_bar, 3), style: AppText.caption1.tint(context.colors.tertiaryLabel)),
-          const SizedBox(height: 18),
+          const SizedBox(height: AppSpace.md),
           ..._body(context),
           if (_error != null) ...[const SizedBox(height: 10), Text(_error!, style: AppText.footnote.tint(context.colors.accentText))],
           if (_busy && (_step == _Step.emailCode || _step == _Step.phoneCode))
@@ -198,7 +198,7 @@ class _RecoverScreenState extends ConsumerState<RecoverScreen> {
                   borderRadius: BorderRadius.circular(AppRadius.md),
                   border: Border.all(color: context.colors.accentText, width: 2)),
             ),
-            const SizedBox(height: 18),
+            const SizedBox(height: AppSpace.md),
             Container(
               width: double.infinity,
               padding: const EdgeInsets.all(14),

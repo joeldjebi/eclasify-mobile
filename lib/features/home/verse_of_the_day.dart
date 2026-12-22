@@ -289,7 +289,7 @@ class _VerseSheetState extends State<VerseSheet> {
                 ),
                 const SizedBox(height: 16),
                 Text('${verse.reference} · ${verse.versionName}', style: AppText.footnote.tint(c.secondaryLabel)),
-                const SizedBox(height: 28),
+                const SizedBox(height: AppSpace.xl),
                 // Image à partager : format et aperçu
                 Text(l10n.verseImageToShare, style: AppText.footnote.copyWith(fontWeight: FontWeight.w600).tint(c.secondaryLabel)),
                 const SizedBox(height: 10),

@@ -118,7 +118,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
                 const SizedBox(height: 6),
                 Text(context.l10n.editProfileRecoveryEmailHint,
                     style: AppText.caption1.tint(context.colors.tertiaryLabel).copyWith(height: 1.45)),
-                const SizedBox(height: 18),
+                const SizedBox(height: AppSpace.md),
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
                   decoration: BoxDecoration(color: context.colors.secondaryBackground, borderRadius: BorderRadius.circular(AppRadius.md)),

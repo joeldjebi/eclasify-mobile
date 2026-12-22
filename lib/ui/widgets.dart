@@ -975,7 +975,7 @@ class InsetRow extends StatelessWidget {
               width: 29,
               height: 29,
               decoration: ShapeDecoration(color: iconColor ?? c.accent, shape: AppRadius.shape(7)),
-              child: Icon(icon, size: 17, color: iconColor == null ? c.onAccent : AppColors.onMedia),
+              child: Icon(icon, size: 18, color: iconColor == null ? c.onAccent : AppColors.onMedia),
             ),
             const SizedBox(width: 12),
           ],
@@ -1002,7 +1002,7 @@ class InsetRow extends StatelessWidget {
           if (trailing != null) ...[const SizedBox(width: 8), trailing!],
           if (chevron && onTap != null && trailing == null) ...[
             const SizedBox(width: 6),
-            Icon(CupertinoIcons.chevron_forward, size: 17, color: c.tertiaryLabel),
+            Icon(CupertinoIcons.chevron_forward, size: 18, color: c.tertiaryLabel),
           ],
         ])),
       ),

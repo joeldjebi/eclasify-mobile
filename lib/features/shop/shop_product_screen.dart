@@ -18,6 +18,7 @@ import '../../ui/widgets.dart';
 import '../../ui/async_fade.dart';
 import '../common/sheets.dart';
 import '../payments/pay_widgets.dart';
+import '../../ui/back_button.dart';
 import '../seed/seed_models.dart' show seedPaymentLaunchMode;
 
 /// Fiche produit : photos, titre, prix, description, choix de la variante, de la branche de retrait
@@ -466,18 +467,7 @@ class _Frame extends StatelessWidget {
         ),
         child: Align(
           alignment: Alignment.centerLeft,
-          child: CupertinoButton(
-            padding: EdgeInsets.zero,
-            minimumSize: const Size(44, 44),
-            onPressed: () =>
-                context.canPop() ? context.pop() : context.go('/home'),
-            child: Icon(
-              CupertinoIcons.chevron_back,
-              color: context.colors.accentText,
-              size: 26,
-              semanticLabel: context.l10n.commonBack,
-            ),
-          ),
+          child: const AppBackButton(fallback: '/home'),
         ),
       ),
       Expanded(child: child),

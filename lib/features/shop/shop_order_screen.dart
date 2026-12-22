@@ -14,6 +14,7 @@ import '../../core/i18n/i18n.dart';
 import '../../ui/tokens.dart';
 import '../../ui/widgets.dart';
 import '../payments/pay_widgets.dart';
+import '../../ui/back_button.dart';
 import '../seed/seed_models.dart' show seedPaymentLaunchMode;
 
 /// Libellé lisible du statut d'une commande.
@@ -186,17 +187,7 @@ class _TopBar extends StatelessWidget {
     alignment: Alignment.centerLeft,
     child: Padding(
       padding: const EdgeInsets.only(left: 4),
-      child: CupertinoButton(
-        padding: EdgeInsets.zero,
-        minimumSize: const Size(44, 44),
-        onPressed: () => _leave(context),
-        child: Icon(
-          CupertinoIcons.chevron_back,
-          color: context.colors.accentText,
-          size: 26,
-          semanticLabel: context.l10n.commonBack,
-        ),
-      ),
+      child: AppBackButton(onPressed: () => _leave(context)),
     ),
   );
 }

@@ -153,7 +153,7 @@ class _RequestCard extends StatelessWidget {
               Expanded(
                 child: Text(prayedSummary(context, r), maxLines: 2, overflow: TextOverflow.ellipsis, style: AppText.footnoteEmphasized.tint(c.accentText)),
               ),
-              Icon(CupertinoIcons.chevron_forward, size: 15, color: c.tertiaryLabel),
+              Icon(CupertinoIcons.chevron_forward, size: 16, color: c.tertiaryLabel),
             ]),
             if (r.wallPost != null) ...[
               const SizedBox(height: 6),
@@ -351,7 +351,7 @@ class _PrayerDetailScreenState extends ConsumerState<PrayerDetailScreen> {
           Padding(
             padding: const EdgeInsets.only(bottom: 8),
             child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Icon(icon, size: 15, color: c.secondaryLabel),
+              Icon(icon, size: 16, color: c.secondaryLabel),
               const SizedBox(width: 10),
               Expanded(child: Text(text, style: AppText.footnote.tint(c.secondaryLabel))),
             ]),
@@ -359,7 +359,7 @@ class _PrayerDetailScreenState extends ConsumerState<PrayerDetailScreen> {
         Padding(
           padding: const EdgeInsets.only(bottom: 8),
           child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Icon(CupertinoIcons.hand_raised_fill, size: 15, color: c.accentText),
+            Icon(CupertinoIcons.hand_raised_fill, size: 16, color: c.accentText),
             const SizedBox(width: 10),
             Expanded(child: Text(prayedSummary(context, r), key: const ValueKey('prayer-detail-prayed'), style: AppText.footnoteEmphasized.tint(c.accentText))),
           ]),

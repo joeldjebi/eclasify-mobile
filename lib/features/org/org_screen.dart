@@ -246,7 +246,7 @@ class _OrgHeader extends ConsumerWidget {
                 child: Padding(
                   padding: const EdgeInsets.only(top: 6),
                   child: Row(children: [
-                    Icon(CupertinoIcons.location_solid, size: 15, color: c.accentText),
+                    Icon(CupertinoIcons.location_solid, size: 16, color: c.accentText),
                     const SizedBox(width: 6),
                     Flexible(
                       child: Text(
@@ -333,7 +333,7 @@ class _OrgAbout extends StatelessWidget {
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       // Demander la prière à cette église (l'en-tête fixe reste léger)
       Padding(
-        padding: const EdgeInsets.only(bottom: 18),
+        padding: const EdgeInsets.only(bottom: AppSpace.md),
         child: InsetGroup(children: [
           InsetRow(
             key: const ValueKey('org-ask-prayer'),

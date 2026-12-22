@@ -106,7 +106,7 @@ class DubbedBadge extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
         decoration: ShapeDecoration(color: c.accentSoft, shape: const StadiumBorder()),
         child: Row(mainAxisSize: MainAxisSize.min, children: [
-          Icon(CupertinoIcons.waveform, size: 13, color: c.accentText),
+          Icon(CupertinoIcons.waveform, size: 14, color: c.accentText),
           const SizedBox(width: 5),
           Flexible(
             child: Text(automatic ? l10n.dubbedBadgeAutomatic(codes) : l10n.dubbedBadge(codes),

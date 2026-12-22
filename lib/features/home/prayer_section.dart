@@ -311,7 +311,7 @@ class _TestifyCard extends StatelessWidget {
       width: 36,
       height: 36,
       decoration: BoxDecoration(color: c.accentSoft, shape: BoxShape.circle),
-      child: Icon(CupertinoIcons.checkmark_seal_fill, size: 19, color: c.accentText),
+      child: Icon(CupertinoIcons.checkmark_seal_fill, size: 20, color: c.accentText),
     );
     final texts = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -696,7 +696,7 @@ class AnsweredTestimonyCard extends StatelessWidget {
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Icon(CupertinoIcons.checkmark_alt, size: 13, color: fg),
+                  Icon(CupertinoIcons.checkmark_alt, size: 14, color: fg),
                   const SizedBox(width: 4),
                   Flexible(
                     child: Text(
@@ -775,7 +775,7 @@ class _WallLink extends StatelessWidget {
                   style: AppText.subheadlineEmphasized.copyWith(fontWeight: FontWeight.w600, color: c.accentText),
                 ),
               ),
-              Icon(CupertinoIcons.chevron_forward, size: 15, color: c.accentText),
+              Icon(CupertinoIcons.chevron_forward, size: 16, color: c.accentText),
             ],
           ),
         ),

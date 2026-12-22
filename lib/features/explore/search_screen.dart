@@ -310,10 +310,10 @@ class _LanguageFilter extends ConsumerWidget {
             minimumSize: const Size(0, 32),
             onPressed: () => _choose(context, ref, language),
             child: Row(mainAxisSize: MainAxisSize.min, children: [
-              Icon(CupertinoIcons.globe, size: 15, color: active ? c.accentText : c.secondaryLabel),
+              Icon(CupertinoIcons.globe, size: 16, color: active ? c.accentText : c.secondaryLabel),
               const SizedBox(width: 4),
               Text(value, style: AppText.footnote.tint(active ? c.accentText : c.secondaryLabel)),
-              Icon(CupertinoIcons.chevron_down, size: 11, color: active ? c.accentText : c.secondaryLabel),
+              Icon(CupertinoIcons.chevron_down, size: 12, color: active ? c.accentText : c.secondaryLabel),
             ]),
           ),
         ),

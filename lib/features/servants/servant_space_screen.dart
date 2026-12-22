@@ -242,7 +242,7 @@ class _SpaceBodyState extends ConsumerState<_SpaceBody> {
           const SizedBox(height: 10),
           _ResumeCard(key: ValueKey('servant-resume-${sr.id}'), series: sr, onTap: () => _addEpisodes(sr)),
         ],
-        const SizedBox(height: 18),
+        const SizedBox(height: AppSpace.md),
       ],
     ];
     return FixedHeaderPage(
