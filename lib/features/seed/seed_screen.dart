@@ -17,6 +17,7 @@ import '../../core/player/player_controller.dart';
 import '../../ui/tokens.dart';
 import '../../ui/motion.dart';
 import '../../ui/widgets.dart';
+import '../../ui/async_fade.dart';
 import '../common/sheets.dart';
 import '../payments/pay_widgets.dart';
 import 'seed_models.dart';
@@ -111,10 +112,10 @@ class _SeedScreenState extends ConsumerState<SeedScreen> {
     return Scaffold(
       backgroundColor: context.colors.secondaryBackground,
       body: SafeArea(
-        child: teaching.when(
+        child: teaching.whenFade(
           loading: () => const LoadingView(),
           error: (e, _) => ErrorView(error: e),
-          data: (t) => countries.when(
+          data: (t) => countries.whenFade(
             loading: () => const LoadingView(),
             error: (e, _) => ErrorView(error: e),
             data: (list) => _form(context, t, list.first),

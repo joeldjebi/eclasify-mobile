@@ -14,6 +14,7 @@ import '../common/teaching_tiles.dart' show TeachingRow;
 import '../../ui/page.dart';
 import '../../ui/tokens.dart';
 import '../../ui/widgets.dart';
+import '../../ui/async_fade.dart';
 import '../common/sheets.dart';
 import '../prayer/intercession_widgets.dart' show showReportSheet;
 import '../prayer/prayer_widgets.dart' show PrayerListSkeleton;
@@ -214,7 +215,7 @@ class _MessagesList extends ConsumerWidget {
     return Column(key: const ValueKey('servant-messages'), crossAxisAlignment: CrossAxisAlignment.start, children: [
       Text(l10n.servantMessagesHeader, style: AppText.title3.copyWith(fontWeight: FontWeight.w700)),
       const SizedBox(height: 6),
-      async.when(
+      async.whenFade(
         data: (items) => items.isEmpty
             ? Padding(padding: const EdgeInsets.symmetric(vertical: 8), child: Text(l10n.servantNoMessages, style: AppText.subheadline.tint(c.secondaryLabel)))
             : Column(children: [for (final t in items) TeachingRow(key: ValueKey('servant-message-${t.id}'), teaching: t, padding: const EdgeInsets.symmetric(vertical: 7))]),

@@ -14,6 +14,7 @@ import '../../ui/haptics.dart';
 import '../../ui/skeleton.dart';
 import '../../ui/tokens.dart';
 import '../../ui/widgets.dart';
+import '../../ui/async_fade.dart';
 import 'prayer_widgets.dart';
 
 /// À qui adresser la demande.
@@ -300,7 +301,7 @@ class _FormBody extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final churches = ref.watch(prayerChurchesProvider);
-    return churches.when(
+    return churches.whenFade(
       loading: () => const _FormSkeleton(),
       error: (e, _) => ErrorView(error: e, onRetry: () => ref.invalidate(prayerChurchesProvider)),
       data: (list) => _Form(state: state, churches: list),

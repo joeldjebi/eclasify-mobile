@@ -49,6 +49,11 @@ List<ThemeInfo> myThemesFirst(List<ThemeInfo> themes, List<Need> mine) {
 }
 
 /// Messages déjà écoutés jusqu'au bout placés après les autres (ordre gardé sinon).
+/// Résumé des messages écoutés jusqu'au bout (identifiants triés) : change seulement quand un
+/// message est terminé ou effacé, pas à chaque sauvegarde de la position de lecture.
+String completedSignature(List<HistoryEntry> history) =>
+    ([for (final e in history) if (e.completed) e.id]..sort()).join(',');
+
 List<Teaching> listenedLast(List<Teaching> list, List<HistoryEntry> history) {
   final done = {for (final e in history) if (e.completed) e.id};
   if (done.isEmpty) return list;

@@ -12,6 +12,7 @@ import '../../core/servants/servant_state.dart';
 import '../../ui/page.dart';
 import '../../ui/tokens.dart';
 import '../../ui/widgets.dart';
+import '../../ui/async_fade.dart';
 import '../prayer/prayer_widgets.dart' show PrayerListSkeleton;
 import 'servant_teaching_tools.dart';
 import 'servant_widgets.dart';
@@ -284,7 +285,7 @@ class _SpaceBodyState extends ConsumerState<_SpaceBody> {
 
   Widget _messages(AsyncValue<List<ServantTeaching>> async, bool canWrite) {
     final l10n = context.l10n;
-    return async.when(
+    return async.whenFade(
       loading: () => const PrayerListSkeleton(count: 2),
       error: (e, _) => ErrorView(error: e, onRetry: () => ref.invalidate(servantMyTeachingsProvider)),
       data: (list) => list.isEmpty
@@ -298,7 +299,7 @@ class _SpaceBodyState extends ConsumerState<_SpaceBody> {
   Widget _seriesList(AsyncValue<List<ServantSeries>> async, String type, bool canWrite) {
     final l10n = context.l10n;
     final podcast = type == 'PODCAST';
-    return async.when(
+    return async.whenFade(
       loading: () => const PrayerListSkeleton(count: 2),
       error: (e, _) => ErrorView(error: e, onRetry: () => ref.invalidate(servantMySeriesProvider)),
       data: (all) {

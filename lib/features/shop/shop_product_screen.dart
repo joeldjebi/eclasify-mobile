@@ -15,6 +15,7 @@ import '../../ui/motion.dart';
 import '../../ui/net_image.dart';
 import '../../ui/tokens.dart';
 import '../../ui/widgets.dart';
+import '../../ui/async_fade.dart';
 import '../common/sheets.dart';
 import '../payments/pay_widgets.dart';
 import '../seed/seed_models.dart' show seedPaymentLaunchMode;
@@ -111,7 +112,7 @@ class _ShopProductScreenState extends ConsumerState<ShopProductScreen> {
     final product = ref.watch(shopProductProvider(widget.id));
     return Scaffold(
       backgroundColor: context.colors.background,
-      body: product.when(
+      body: product.whenFade(
         loading: () => _Frame(child: const LoadingView()),
         error: (e, _) => _Frame(
           child: ErrorView(

@@ -52,11 +52,22 @@ final tokenStoreProvider = Provider((_) => TokenStore());
 final apiProvider = Provider<ApiClient>(
     (ref) => ApiClient(ref.read(tokenStoreProvider), languageOf: () => ref.read(appLanguageProvider)));
 
+/// Le serveur refuse le renouvellement : jeton expiré, révoqué ou invalide (400, 401, 403).
+/// Tout autre cas (pas de réponse, 5xx, 429) n'est pas une raison de déconnecter.
+bool sessionRefused(int? status) => status == 400 || status == 401 || status == 403;
+
 class ApiClient {
   /// [languageOf] : langue des réponses (en-tête `Accept-Language` de chaque requête : données
   /// de référence et messages d'erreur traduits par l'API). Par défaut, la langue de l'app.
   ApiClient(this.tokens, {String Function()? languageOf}) : language = languageOf ?? (() => AppLanguage.current) {
     _dio = Dio(BaseOptions(
+      baseUrl: apiBaseUrl,
+      connectTimeout: const Duration(seconds: 10),
+      receiveTimeout: const Duration(seconds: 20),
+      headers: {'Accept': 'application/json'},
+    ));
+    // Client à part pour le renouvellement (sans l'intercepteur : pas de boucle sur un 401)
+    _refreshDio = Dio(BaseOptions(
       baseUrl: apiBaseUrl,
       connectTimeout: const Duration(seconds: 10),
       receiveTimeout: const Duration(seconds: 20),
@@ -88,9 +99,13 @@ class ApiClient {
   final TokenStore tokens;
   final String Function() language;
   late final Dio _dio;
+  late final Dio _refreshDio;
 
   /// Client HTTP (tests : adaptateur simulé).
   Dio get dio => _dio;
+
+  /// Client du renouvellement de session (tests : adaptateur simulé).
+  Dio get refreshDio => _refreshDio;
   Future<bool>? _refreshing;
 
   /// Appelé quand la session ne peut plus être renouvelée.
@@ -101,13 +116,20 @@ class ApiClient {
       try {
         final refresh = await tokens.refresh;
         if (refresh == null) return false;
-        final res = await Dio(BaseOptions(baseUrl: apiBaseUrl, headers: {'Accept-Language': language()}))
-            .post<Map<String, dynamic>>('/auth/refresh', data: {'refreshToken': refresh});
+        final res = await _refreshDio.post<Map<String, dynamic>>('/auth/refresh',
+            data: {'refreshToken': refresh}, options: Options(headers: {'Accept-Language': language()}));
         await tokens.save(res.data!['accessToken'] as String, res.data!['refreshToken'] as String);
         return true;
+      } on DioException catch (e) {
+        // Déconnexion seulement si le serveur refuse vraiment la session. Réseau coupé, lent ou
+        // serveur indisponible : la session est gardée, le prochain appel réessaiera.
+        if (sessionRefused(e.response?.statusCode)) {
+          await tokens.clear();
+          onSessionExpired?.call();
+        }
+        return false;
       } catch (_) {
-        await tokens.clear();
-        onSessionExpired?.call();
+        // Réponse inattendue : rien n'est effacé
         return false;
       } finally {
         _refreshing = null;

@@ -101,6 +101,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   bool _chipsPinned = false;
   bool _chipsCheckScheduled = false;
 
+  /// Fil de l'accueil (gardé entre deux reconstructions de l'écran).
+  _HomeBody? _body;
+
   /// Hauteur de la barre compacte (sous la barre d'état).
   static const _compactBarHeight = 44.0;
 
@@ -206,13 +209,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     final hi = greeting(null, l10n);
     final hello = me?.firstName != null ? l10n.homeGreetingNamed(hi, me!.firstName!) : hi;
     final top = MediaQuery.paddingOf(context).top;
-
-    List<Teaching> media(List<Teaching> list) => switch (filter) {
-          'audio' => list.where((t) => !t.isVideo).toList(),
-          'video' => list.where((t) => t.isVideo).toList(),
-          _ => list,
-        };
-    final themeSlug = (filter == 'all' || filter == 'audio' || filter == 'video') ? null : filter;
 
     final header = Padding(
       padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
@@ -336,7 +332,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             // Rappel (tous les 3 jours) tant que les notifications ne sont pas autorisées
             const SliverToBoxAdapter(child: PushReminderSection()),
             SliverToBoxAdapter(child: chips),
-            if (themeSlug != null) ..._themeResults(context, ref, themeSlug) else ..._feed(context, ref, media),
+            // Même instance tant que le filtre ne change pas : le défilement ne redessine pas le fil
+            _body = _body?.filter == filter ? _body! : _HomeBody(key: const ValueKey('home-body'), filter: filter),
             SliverToBoxAdapter(child: SizedBox(height: MediaQuery.paddingOf(context).bottom + 20)),
           ],
         ),
@@ -353,6 +350,26 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           ]),
         ),
       ]),
+    );
+  }
+}
+
+/// Fil de l'accueil (ou résultats d'une puce de thème), à part de l'écran : il ne se redessine que
+/// si son contenu change, pas quand la barre du haut se replie au défilement.
+class _HomeBody extends ConsumerWidget {
+  const _HomeBody({super.key, required this.filter});
+  final String filter;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    List<Teaching> media(List<Teaching> list) => switch (filter) {
+          'audio' => list.where((t) => !t.isVideo).toList(),
+          'video' => list.where((t) => t.isVideo).toList(),
+          _ => list,
+        };
+    final themeSlug = (filter == 'all' || filter == 'audio' || filter == 'video') ? null : filter;
+    return SliverMainAxisGroup(
+      slivers: themeSlug != null ? _themeResults(context, ref, themeSlug) : _feed(context, ref, media),
     );
   }
 
@@ -386,7 +403,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     // « Nouveautés de vos abonnements » dès qu'il suit une église ou un serviteur (même sans compte),
     // sinon « Nouveautés »
     final followed = followsAnyone ? ref.watch(followedFeedProvider) : null;
-    final history = ref.watch(playbackHistoryProvider);
+    // Seuls les messages écoutés jusqu'au bout comptent ici : pas de nouveau dessin à chaque
+    // sauvegarde de la position (toutes les 5 s pendant l'écoute)
+    ref.watch(playbackHistoryProvider.select(completedSignature));
+    final history = ref.read(playbackHistoryProvider);
     final dismissed = ref.watch(dismissedHomeCardsProvider);
     final latest = followed == null ? ref.watch(recentTeachingsProvider) : null;
     // Découvrir : jamais une église déjà suivie

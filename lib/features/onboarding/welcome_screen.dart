@@ -19,6 +19,7 @@ import '../../core/storage/my_needs.dart';
 import '../../ui/haptics.dart';
 import '../../ui/tokens.dart';
 import '../../ui/widgets.dart';
+import '../../ui/async_fade.dart';
 import '../home/needs_section.dart' show NeedTab;
 
 /// Serviteurs proposés au démarrage : l'annuaire des serviteurs validés, dans un ordre aléatoire
@@ -228,7 +229,7 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
   Widget _churchGrid(BuildContext context) {
     final l10n = context.l10n;
     final orgs = ref.watch(organizationsProvider(null));
-    return orgs.when(
+    return orgs.whenFade(
       loading: () => const LoadingView(),
       error: (e, _) => ErrorView(error: e, onRetry: () => ref.invalidate(organizationsProvider)),
       data: (page) {
@@ -245,7 +246,7 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
   Widget _servantGrid(BuildContext context) {
     final l10n = context.l10n;
     final servants = ref.watch(welcomeServantsProvider);
-    return servants.when(
+    return servants.whenFade(
       loading: () => const LoadingView(),
       error: (e, _) => ErrorView(error: e, onRetry: () => ref.invalidate(welcomeServantsProvider)),
       data: (all) {
@@ -306,7 +307,7 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
             const SizedBox(height: 8),
             Text(l10n.welcomeNeedsSubtitle, style: AppText.subheadline.tint(c.secondaryLabel).copyWith(height: 1.5)),
             const SizedBox(height: 24),
-            needs.when(
+            needs.whenFade(
               loading: () => const Padding(padding: EdgeInsets.only(top: 24), child: LoadingView()),
               error: (_, _) => const SizedBox.shrink(),
               data: (list) => Wrap(
