@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../api/api_client.dart';
+import '../storage/captured_file.dart';
 import 'intercession_models.dart';
 import 'offering_models.dart';
 import 'prayer_models.dart';
@@ -107,11 +108,15 @@ class IntercessionRepository {
   Future<IntercessorKyc> kyc() async => IntercessorKyc.fromJson(await api.get<Map<String, dynamic>>('/me/intercessor/kyc'));
 
   /// Envoie l'identité et le selfie (JPEG, 5 Mo au plus) en multipart.
-  Future<IntercessorKyc> submitKyc({required String fullName, String? idType, required String idNumber, required String selfiePath}) async =>
-      IntercessorKyc.fromJson(await api.upload<Map<String, dynamic>>('/me/intercessor/kyc', selfiePath,
-          contentType: 'image/jpeg',
-          fileField: 'selfie',
-          fields: {'fullName': fullName.trim(), if ((idType ?? '').trim().isNotEmpty) 'idType': idType!.trim(), 'idNumber': idNumber.trim()}));
+  Future<IntercessorKyc> submitKyc({required String fullName, String? idType, required String idNumber, required String selfiePath}) async {
+    final res = await api.upload<Map<String, dynamic>>('/me/intercessor/kyc', selfiePath,
+        contentType: 'image/jpeg',
+        fileField: 'selfie',
+        fields: {'fullName': fullName.trim(), if ((idType ?? '').trim().isNotEmpty) 'idType': idType!.trim(), 'idNumber': idNumber.trim()});
+    // Envoyé : le selfie ne reste pas sur le téléphone
+    await discardCapturedFile(selfiePath);
+    return IntercessorKyc.fromJson(res);
+  }
 
   Future<WithdrawalQuote> withdrawalQuote(int amount) async =>
       WithdrawalQuote.fromJson(await api.get<Map<String, dynamic>>('/me/intercessor/withdrawals/quote', query: {'amount': amount}));

@@ -85,6 +85,13 @@ Uri facebookPlayerUri(LivePublic live) {
   });
 }
 
+/// Lien web (https ou http) : seul type de lien que le lecteur peut ouvrir hors de l'app
+/// (jamais `intent:`, `tel:`, une autre app…).
+bool isWebLink(String url) {
+  final u = Uri.tryParse(url);
+  return u != null && (u.scheme == 'https' || u.scheme == 'http') && u.host.isNotEmpty;
+}
+
 /// Pages du lecteur Facebook (www, m…) : elles restent dans le lecteur au lieu d'ouvrir Facebook.
 bool isFacebookPlayerUrl(String url) {
   final u = Uri.tryParse(url);
@@ -145,7 +152,7 @@ class _LiveWebEmbedState extends State<LiveWebEmbed> {
             if (!request.isMainFrame || url.startsWith(_origin) || url == 'about:blank' || isFacebookPlayerUrl(url)) {
               return NavigationDecision.navigate;
             }
-            launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication);
+            if (isWebLink(url)) launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication);
             return NavigationDecision.prevent;
           },
         ),

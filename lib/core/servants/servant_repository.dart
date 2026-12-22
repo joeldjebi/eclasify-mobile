@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../api/api_client.dart';
+import '../storage/captured_file.dart';
 import '../api/models.dart' show ServantRef, ThemeInfo;
 import 'servant_channel_models.dart';
 import 'servant_models.dart';
@@ -38,11 +39,15 @@ class ServantRepository {
   Future<ServantIdentity> kyc() async => ServantIdentity.fromJson(await api.get<Map<String, dynamic>>('/me/servant/kyc'));
 
   /// Envoie la pièce et le selfie (JPEG, PNG ou WebP, 5 Mo au plus) en multipart.
-  Future<ServantIdentity> submitKyc({required String fullName, String? idType, required String idNumber, required String selfiePath}) async =>
-      ServantIdentity.fromJson(await api.upload<Map<String, dynamic>>('/me/servant/kyc', selfiePath,
-          contentType: 'image/jpeg',
-          fileField: 'selfie',
-          fields: {'fullName': fullName.trim(), if ((idType ?? '').trim().isNotEmpty) 'idType': idType!.trim(), 'idNumber': idNumber.trim()}));
+  Future<ServantIdentity> submitKyc({required String fullName, String? idType, required String idNumber, required String selfiePath}) async {
+    final res = await api.upload<Map<String, dynamic>>('/me/servant/kyc', selfiePath,
+        contentType: 'image/jpeg',
+        fileField: 'selfie',
+        fields: {'fullName': fullName.trim(), if ((idType ?? '').trim().isNotEmpty) 'idType': idType!.trim(), 'idNumber': idNumber.trim()});
+    // Envoyé : le selfie ne reste pas sur le téléphone
+    await discardCapturedFile(selfiePath);
+    return ServantIdentity.fromJson(res);
+  }
 
   /// Types actifs, dans l'ordre ; [nonEmpty] : seulement ceux qui ont un serviteur validé.
   Future<List<ServantType>> types({bool nonEmpty = false}) async {

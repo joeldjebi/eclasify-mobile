@@ -246,6 +246,8 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/seed-pending',
         parentNavigatorKey: _rootKey,
+        // Ouvert seulement depuis l'app (données jointes) : un lien sans données mène à l'accueil
+        redirect: (_, s) => s.extra is SeedPendingArgs ? null : '/home',
         builder: (_, s) {
           final a = s.extra as SeedPendingArgs;
           return SeedPendingScreen(seedId: a.seed.id, seed: a.seed);
@@ -260,6 +262,7 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/seed-result',
         parentNavigatorKey: _rootKey,
+        redirect: (_, s) => s.extra is SeedInfo ? null : '/home',
         builder: (_, s) => SeedResultScreen(seed: s.extra as SeedInfo),
       ),
       // Boutique : fiche produit (aussi pour le partage) et commande (attente du paiement, puis résultat avec
