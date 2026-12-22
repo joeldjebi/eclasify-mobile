@@ -142,8 +142,11 @@ String phoneDigits(String input) => input.replaceAll(RegExp(r'\D'), '');
 /// Groupe les chiffres par paires pour l'affichage (« 0712345678 » donne « 07 12 34 56 78 »).
 /// Longueur impaire : le premier groupe a trois chiffres (« 771234567 » donne « 771 23 45 67 »).
 /// [length] : nombre de chiffres du pays (aussi la limite de saisie) ; null : pas de groupes.
+/// Pays à préfixe national (longueur impaire, ex. France 9) : un « 0 » initial compte en plus
+/// (« 0612345678 » donne « 06 12 34 56 78 »), le serveur le retire.
 String formatPhoneDigits(String digits, int? length) {
   if (length == null) return digits;
+  length = phoneInputLength(digits, length);
   final d = digits.length > length ? digits.substring(0, length) : digits;
   final first = length.isOdd ? 3 : 2;
   final b = StringBuffer();
@@ -154,9 +157,19 @@ String formatPhoneDigits(String digits, int? length) {
   return b.toString();
 }
 
-/// Exemple de numéro de [length] chiffres pour le champ vide (« 07 00 00 00 00 »).
-String phonePlaceholder(int length) =>
-    formatPhoneDigits('07${'0' * (length - 2).clamp(0, 30)}', length);
+/// Chiffres acceptés à la saisie : [length], plus le « 0 » du préfixe national quand le pays
+/// a une longueur impaire (France : 9 chiffres utiles, saisis « 06 12 34 56 78 »).
+int phoneInputLength(String digits, int length) =>
+    length.isOdd && digits.startsWith('0') ? length + 1 : length;
+
+/// Exemple de numéro de [length] chiffres pour le champ vide (« 07 00 00 00 00 ») ;
+/// France : « 06 12 34 56 78 ».
+String phonePlaceholder(int length, {String? country}) => country == 'FR'
+    ? formatPhoneDigits('0612345678', length)
+    : formatPhoneDigits(
+        length.isOdd ? '7${'0' * (length - 1).clamp(0, 30)}' : '07${'0' * (length - 2).clamp(0, 30)}',
+        length,
+      );
 
 /// Met le numéro en forme pendant la saisie : chiffres seuls, limités à [length], groupés par
 /// paires ; le curseur reste après le même chiffre, et effacer une espace efface le chiffre
@@ -183,8 +196,9 @@ class PhoneNumberFormatter extends TextInputFormatter {
     }
     var digitsBefore = phoneDigits(text.substring(0, cursor)).length;
     var digits = phoneDigits(text);
-    if (length != null && digits.length > length!) {
-      digits = digits.substring(0, length!);
+    final max = length == null ? null : phoneInputLength(digits, length!);
+    if (max != null && digits.length > max) {
+      digits = digits.substring(0, max);
     }
     if (digitsBefore > digits.length) digitsBefore = digits.length;
     final out = formatPhoneDigits(digits, length);
@@ -337,7 +351,7 @@ class _PhoneFieldState extends ConsumerState<PhoneField> {
               inputFormatters: [PhoneNumberFormatter(current?.phoneLength)],
               placeholder: current == null
                   ? context.l10n.uiPhoneNumber
-                  : phonePlaceholder(current.phoneLength),
+                  : phonePlaceholder(current.phoneLength, country: current.iso2),
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
               style: AppText.bodyEmphasized.tabular,
               placeholderStyle: AppText.body.tint(c.tertiaryLabel),

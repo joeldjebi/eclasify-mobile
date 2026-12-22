@@ -19,7 +19,12 @@ void main() {
     expect(formatPhoneDigits('771234567', 9), '771 23 45 67');
     expect(formatPhoneDigits('07123456789999', 10), '07 12 34 56 78');
     expect(phonePlaceholder(10), '07 00 00 00 00');
-    expect(phonePlaceholder(9), '070 00 00 00');
+    expect(phonePlaceholder(9), '700 00 00 00');
+    expect(phonePlaceholder(9, country: 'FR'), '06 12 34 56 78');
+    // France (9 chiffres utiles) : le « 0 » du préfixe national est accepté en plus
+    expect(formatPhoneDigits('0612345678', 9), '06 12 34 56 78');
+    expect(formatPhoneDigits('061234567899', 9), '06 12 34 56 78');
+    expect(formatPhoneDigits('612345678', 9), '612 34 56 78');
     expect(phoneDigits('07 12-34 (56)78'), '0712345678');
   });
 
