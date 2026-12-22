@@ -1,5 +1,6 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../common/film_widgets.dart' show AgeBadge;
 
 import '../../core/api/catalog.dart';
 import '../../core/api/models.dart';
@@ -111,7 +112,11 @@ class _SeriesHeader extends ConsumerWidget {
     final followed = ref.watch(followedSeriesProvider).any((e) => e.id == s.series.id);
     final totalSec = s.teachings.fold<int>(0, (a, t) => a + (t.durationSec ?? 0));
     final first = resume ?? s.teachings.firstOrNull;
-    final kind = s.series.isPodcast ? l10n.seriesKindPodcast : l10n.seriesKindSeries;
+    final kind = s.series.isDrama
+        ? l10n.filmGenre('DRAMA')
+        : s.series.isPodcast
+            ? l10n.seriesKindPodcast
+            : l10n.seriesKindSeries;
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 2, 16, 8),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
@@ -142,6 +147,11 @@ class _SeriesHeader extends ConsumerWidget {
                 ),
                 // Langue de la série, si elle diffère de celle de l'interface
                 ContentLanguageBadge(language: s.series.language, leadingGap: 6, trailingGap: 0),
+                // Drama : âge conseillé (rien pour un drama tout public)
+                if (s.series.isDrama && s.series.ageRating != null && s.series.ageRating != 'ALL') ...[
+                  const SizedBox(width: 6),
+                  AgeBadge(rating: s.series.ageRating, onImage: false),
+                ],
               ]),
               const SizedBox(height: 2),
               Text(s.series.title,

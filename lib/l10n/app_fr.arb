@@ -3571,5 +3571,20 @@
   "onlineBanner": "Connexion rétablie",
   "youtubeUnavailable": "Cette vidéo YouTube ne peut pas être lue dans Eclesify.",
   "youtubeOpen": "Ouvrir dans YouTube",
-  "@youtubeUnavailable": {"description": "Lecteur d'un message YouTube : vidéo illisible dans l'app (privée, supprimée, intégration interdite)"}
+  "@youtubeUnavailable": {"description": "Lecteur d'un message YouTube : vidéo illisible dans l'app (privée, supprimée, intégration interdite)"},
+  "homeFilterFilms": "Films",
+  "homeFilterDocumentaries": "Documentaires",
+  "homeFilterDramas": "Dramas",
+  "homeFilms": "Films et séries",
+  "homeFilmsSubtitle": "Films, documentaires et dramas des ministères",
+  "homeGenreEmptyTitle": "Rien pour l’instant",
+  "homeGenreEmptyMessage": "Les ministères n’ont encore rien publié ici. Revenez bientôt.",
+  "filmGenre": "{genre, select, FILM{Film} DOCUMENTARY{Documentaire} DRAMA{Drama} other{Vidéo}}",
+  "@filmGenre": {"placeholders": {"genre": {"type": "String"}}},
+  "filmAgeBadge": "{rating, select, AGE_12{12+} AGE_16{16+} other{Tous publics}}",
+  "@filmAgeBadge": {"placeholders": {"rating": {"type": "String"}}},
+  "filmAgeLong": "{rating, select, AGE_12{Déconseillé aux moins de 12 ans} AGE_16{Déconseillé aux moins de 16 ans} other{Tout public}}",
+  "@filmAgeLong": {"placeholders": {"rating": {"type": "String"}}},
+  "filmEpisodes": "{count, plural, =1{1 épisode} other{{count} épisodes}}",
+  "@filmEpisodes": {"placeholders": {"count": {"type": "int"}}}
 }

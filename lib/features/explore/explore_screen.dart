@@ -14,6 +14,7 @@ import '../../ui/async_fade.dart';
 import '../../ui/tokens.dart';
 import '../../ui/widgets.dart';
 import '../common/sheets.dart';
+import '../common/film_widgets.dart';
 import '../common/see_all.dart';
 import '../live/live_widgets.dart';
 import '../home/home_screen.dart' show preacherShelf, RankingShelf;
@@ -34,6 +35,7 @@ class ExploreScreen extends ConsumerWidget {
     final themes = ref.watch(themesProvider);
     final orgs = ref.watch(organizationsProvider(null));
     final preachers = ref.watch(preachersProvider);
+    final films = ref.watch(filmItemsProvider);
     final width = MediaQuery.sizeOf(context).width;
     final tile = (width - 32 - 10) / 2;
     // Filtre de sécurité : l'API ne renvoie déjà que les thèmes non vides
@@ -137,6 +139,17 @@ class ExploreScreen extends ConsumerWidget {
             ),
           ),
         ),
+        // Films, documentaires et dramas des ministères (masqué tant qu'il n'y en a pas)
+        if (films.isNotEmpty)
+          SliverSection(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                child: SectionTitle(l10n.homeFilms, compact: true, subtitle: l10n.homeFilmsSubtitle),
+              ),
+              const FilmsShelf(key: ValueKey('explore-films')),
+            ]),
+          ),
         if (preachers.isLoading && !preachers.hasValue)
           const SliverToBoxAdapter(child: PreacherShelfSkeleton())
         else if ((preachers.value ?? const []).isNotEmpty)

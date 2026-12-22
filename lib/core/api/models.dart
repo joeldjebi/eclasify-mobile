@@ -159,10 +159,29 @@ class BranchSummary {
 
 class SeriesSummary {
   SeriesSummary(
-      {required this.id, required this.title, required this.type, this.coverUrl, this.coverWideUrl, this.coverSource, this.language});
+      {required this.id,
+      required this.title,
+      required this.type,
+      this.coverUrl,
+      this.coverWideUrl,
+      this.coverSource,
+      this.language,
+      this.posterUrl,
+      this.ageRating,
+      this.episodeCount,
+      this.orgName});
   final String id;
   final String title;
-  final String type; // SERIES | PODCAST
+  final String type; // SERIES | PODCAST | DRAMA
+
+  /// Drama : affiche verticale (2:3, lien signé ; null : pochette recadrée) et âge conseillé
+  /// (ALL, AGE_12, AGE_16).
+  final String? posterUrl;
+  final String? ageRating;
+
+  /// Épisodes visibles et ministère (liste des dramas : `GET /catalog/series`).
+  final int? episodeCount;
+  final String? orgName;
 
   /// Langue de la série (« fr », « en ») ; null si l'API ne la donne pas.
   final String? language;
@@ -173,16 +192,24 @@ class SeriesSummary {
   final CoverSource? coverSource;
 
   bool get isPodcast => type == 'PODCAST';
+  bool get isDrama => type == 'DRAMA';
 
-  factory SeriesSummary.fromJson(Map<String, dynamic> j) => SeriesSummary(
-        id: j['id'] as String,
-        title: j['title'] as String,
-        type: (j['type'] as String?) ?? 'SERIES',
-        coverUrl: j['coverUrl'] as String?,
-        coverWideUrl: j['coverWideUrl'] as String?,
-        coverSource: CoverSource.parse(j['coverSource']),
-        language: j['language'] as String?,
-      );
+  factory SeriesSummary.fromJson(Map<String, dynamic> j) {
+    final org = (j['branch'] as Map?)?['organization'] as Map?;
+    return SeriesSummary(
+      id: j['id'] as String,
+      title: j['title'] as String,
+      type: (j['type'] as String?) ?? 'SERIES',
+      coverUrl: j['coverUrl'] as String?,
+      coverWideUrl: j['coverWideUrl'] as String?,
+      coverSource: CoverSource.parse(j['coverSource']),
+      language: j['language'] as String?,
+      posterUrl: j['posterUrl'] as String?,
+      ageRating: j['ageRating'] as String?,
+      episodeCount: (j['episodeCount'] as num?)?.toInt(),
+      orgName: org == null ? null : (org['acronym'] as String?) ?? org['name'] as String?,
+    );
+  }
 }
 
 class OrgDetail {
@@ -380,6 +407,9 @@ class Teaching {
     this.downloadSize,
     this.hlsQualities,
     this.youtubeVideoId,
+    this.genre = 'MESSAGE',
+    this.ageRating,
+    this.posterUrl,
     this.themes = const [],
     this.likeCount,
     this.likedByMe = false,
@@ -469,6 +499,18 @@ class Teaching {
 
   bool get isYoutube => youtubeVideoId != null;
 
+  /// MESSAGE, FILM, DOCUMENTARY ou DRAMA (épisode d'un drama) ; MESSAGE si l'API ne le donne pas.
+  final String genre;
+
+  /// Âge conseillé d'un film, d'un documentaire ou d'un drama : ALL, AGE_12, AGE_16 (null sinon).
+  final String? ageRating;
+
+  /// Affiche verticale (2:3) d'un film ; null : la pochette, recadrée.
+  final String? posterUrl;
+
+  /// Film, documentaire ou épisode de drama (vidéos des ministères).
+  bool get isFilm => genre != 'MESSAGE';
+
   /// Le détail (liens de lecture) est chargé : l'API le donne, la liste jamais.
   bool get hasPlaybackLinks => streamUrl != null || videoUrl != null || hlsUrl != null;
 
@@ -538,6 +580,9 @@ class Teaching {
         downloadSize: downloadSize,
         hlsQualities: hlsQualities,
         youtubeVideoId: youtubeVideoId,
+        genre: genre,
+        ageRating: ageRating,
+        posterUrl: posterUrl,
         themes: themes,
         likeCount: likes ?? likeCount,
         likedByMe: likedByMe,
@@ -586,6 +631,9 @@ class Teaching {
           ? [for (final q in j['hlsQualities'] as List) HlsQuality.fromJson(q as Map<String, dynamic>)]
           : null,
       youtubeVideoId: j['youtube'] is Map ? (j['youtube'] as Map)['videoId'] as String? : null,
+      genre: (j['genre'] as String?) ?? 'MESSAGE',
+      ageRating: j['ageRating'] as String?,
+      posterUrl: j['posterUrl'] as String?,
       themes: ((j['themes'] as List?) ?? const []).map((t) => ThemeInfo.fromJson(t as Map<String, dynamic>)).toList(),
       likeCount: count(j['likeCount'] ?? metrics?['likes']),
       likedByMe: (j['likedByMe'] as bool?) ?? false,

@@ -7159,4 +7159,69 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get youtubeOpen => 'Open in YouTube';
+
+  @override
+  String get homeFilterFilms => 'Films';
+
+  @override
+  String get homeFilterDocumentaries => 'Documentaries';
+
+  @override
+  String get homeFilterDramas => 'Dramas';
+
+  @override
+  String get homeFilms => 'Films & series';
+
+  @override
+  String get homeFilmsSubtitle =>
+      'Films, documentaries and dramas from ministries';
+
+  @override
+  String get homeGenreEmptyTitle => 'Nothing yet';
+
+  @override
+  String get homeGenreEmptyMessage =>
+      'Ministries have not published anything here yet. Check back soon.';
+
+  @override
+  String filmGenre(String genre) {
+    String _temp0 = intl.Intl.selectLogic(genre, {
+      'FILM': 'Film',
+      'DOCUMENTARY': 'Documentary',
+      'DRAMA': 'Drama',
+      'other': 'Video',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String filmAgeBadge(String rating) {
+    String _temp0 = intl.Intl.selectLogic(rating, {
+      'AGE_12': '12+',
+      'AGE_16': '16+',
+      'other': 'All ages',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String filmAgeLong(String rating) {
+    String _temp0 = intl.Intl.selectLogic(rating, {
+      'AGE_12': 'Not recommended under 12',
+      'AGE_16': 'Not recommended under 16',
+      'other': 'All ages',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String filmEpisodes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count episodes',
+      one: '1 episode',
+    );
+    return '$_temp0';
+  }
 }

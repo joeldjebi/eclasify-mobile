@@ -11724,6 +11724,72 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Ouvrir dans YouTube'**
   String get youtubeOpen;
+
+  /// No description provided for @homeFilterFilms.
+  ///
+  /// In fr, this message translates to:
+  /// **'Films'**
+  String get homeFilterFilms;
+
+  /// No description provided for @homeFilterDocumentaries.
+  ///
+  /// In fr, this message translates to:
+  /// **'Documentaires'**
+  String get homeFilterDocumentaries;
+
+  /// No description provided for @homeFilterDramas.
+  ///
+  /// In fr, this message translates to:
+  /// **'Dramas'**
+  String get homeFilterDramas;
+
+  /// No description provided for @homeFilms.
+  ///
+  /// In fr, this message translates to:
+  /// **'Films et séries'**
+  String get homeFilms;
+
+  /// No description provided for @homeFilmsSubtitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Films, documentaires et dramas des ministères'**
+  String get homeFilmsSubtitle;
+
+  /// No description provided for @homeGenreEmptyTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rien pour l’instant'**
+  String get homeGenreEmptyTitle;
+
+  /// No description provided for @homeGenreEmptyMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Les ministères n’ont encore rien publié ici. Revenez bientôt.'**
+  String get homeGenreEmptyMessage;
+
+  /// No description provided for @filmGenre.
+  ///
+  /// In fr, this message translates to:
+  /// **'{genre, select, FILM{Film} DOCUMENTARY{Documentaire} DRAMA{Drama} other{Vidéo}}'**
+  String filmGenre(String genre);
+
+  /// No description provided for @filmAgeBadge.
+  ///
+  /// In fr, this message translates to:
+  /// **'{rating, select, AGE_12{12+} AGE_16{16+} other{Tous publics}}'**
+  String filmAgeBadge(String rating);
+
+  /// No description provided for @filmAgeLong.
+  ///
+  /// In fr, this message translates to:
+  /// **'{rating, select, AGE_12{Déconseillé aux moins de 12 ans} AGE_16{Déconseillé aux moins de 16 ans} other{Tout public}}'**
+  String filmAgeLong(String rating);
+
+  /// No description provided for @filmEpisodes.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =1{1 épisode} other{{count} épisodes}}'**
+  String filmEpisodes(int count);
 }
 
 class _AppLocalizationsDelegate

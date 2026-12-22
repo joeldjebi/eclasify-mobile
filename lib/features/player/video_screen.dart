@@ -5,6 +5,7 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../common/film_widgets.dart' show AgeBadge;
 import 'package:go_router/go_router.dart';
 import 'package:video_player/video_player.dart';
 
@@ -168,6 +169,19 @@ class _VideoInfo extends ConsumerWidget {
                 overflow: TextOverflow.ellipsis,
                 style: AppText.headline.copyWith(fontSize: 18, fontWeight: FontWeight.w700),
               ),
+              // Film, documentaire, drama : genre et âge conseillé
+              if (t.isFilm) ...[
+                const SizedBox(height: 4),
+                Row(key: const ValueKey('video-film-meta'), children: [
+                  Text(context.l10n.filmGenre(t.genre).toUpperCase(),
+                      style: AppText.caption1.copyWith(fontWeight: FontWeight.w700, letterSpacing: 0.6, color: c.accentText)),
+                  const SizedBox(width: 6),
+                  if (t.ageRating == null || t.ageRating == 'ALL')
+                    Text(context.l10n.filmAgeLong('ALL'), style: AppText.caption1.tint(c.secondaryLabel))
+                  else
+                    AgeBadge(rating: t.ageRating, onImage: false),
+                ]),
+              ],
               // Langue du message, si elle diffère de celle de l'interface
               if (ContentLanguageBadge.shows(t.language, context.l10n.localeName)) ...[
                 const SizedBox(height: 4),

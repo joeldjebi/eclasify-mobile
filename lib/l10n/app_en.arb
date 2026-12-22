@@ -2304,5 +2304,16 @@
   "offlineBanner": "Offline · saved pages",
   "onlineBanner": "Back online",
   "youtubeUnavailable": "This YouTube video can't be played in Eclesify.",
-  "youtubeOpen": "Open in YouTube"
+  "youtubeOpen": "Open in YouTube",
+  "homeFilterFilms": "Films",
+  "homeFilterDocumentaries": "Documentaries",
+  "homeFilterDramas": "Dramas",
+  "homeFilms": "Films & series",
+  "homeFilmsSubtitle": "Films, documentaries and dramas from ministries",
+  "homeGenreEmptyTitle": "Nothing yet",
+  "homeGenreEmptyMessage": "Ministries have not published anything here yet. Check back soon.",
+  "filmGenre": "{genre, select, FILM{Film} DOCUMENTARY{Documentary} DRAMA{Drama} other{Video}}",
+  "filmAgeBadge": "{rating, select, AGE_12{12+} AGE_16{16+} other{All ages}}",
+  "filmAgeLong": "{rating, select, AGE_12{Not recommended under 12} AGE_16{Not recommended under 16} other{All ages}}",
+  "filmEpisodes": "{count, plural, =1{1 episode} other{{count} episodes}}"
 }

@@ -24,6 +24,7 @@ import '../../ui/async_fade.dart';
 import '../../ui/tokens.dart';
 import '../../ui/widgets.dart';
 import '../common/history_widgets.dart';
+import '../common/film_widgets.dart';
 import '../common/see_all.dart';
 import '../common/teaching_tiles.dart';
 import '../explore/theme_icons.dart';
@@ -66,7 +67,10 @@ final followedFeedProvider = FutureProvider<List<Teaching>>((ref) async {
 /// Un message de plus que la rangée n'en montre : s'il existe, la carte « Voir tout » apparaît.
 RankingQuery homeRanking(RankingType type) => (type: type, days: 7, theme: null, limit: kShelfMax + 1);
 
-/// Filtre de l'accueil : Tout, Audio, Vidéo ou un thème (slug).
+/// Puces de genre (films, documentaires, dramas des ministères) : clé de filtre.
+const kGenreFilters = {'films', 'documentaries', 'dramas'};
+
+/// Filtre de l'accueil : Tout, Audio, Vidéo, Films, Documentaires, Dramas ou un thème (slug).
 class HomeFilterNotifier extends Notifier<String> {
   @override
   String build() => 'all';
@@ -296,9 +300,20 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       ]),
     );
 
+    // Puces Films, Documentaires, Dramas : seulement s'il y a quelque chose à montrer
+    bool has<T>(AsyncValue<List<T>> v) => !v.hasError && (v.value?.isNotEmpty ?? false);
+    final genres = [
+      if (has(ref.watch(genreTeachingsProvider('FILM')))) ('films', l10n.homeFilterFilms),
+      if (has(ref.watch(genreTeachingsProvider('DOCUMENTARY')))) ('documentaries', l10n.homeFilterDocumentaries),
+      if (has(ref.watch(dramasProvider))) ('dramas', l10n.homeFilterDramas),
+    ];
     List<Widget> chipItems() => [
-        for (final (key, label) in [('all', l10n.homeFilterAll), ('audio', l10n.homeFilterAudio), ('video', l10n.homeFilterVideo)])
-          FilterPill(label: label, selected: filter == key, onTap: () => ref.read(homeFilterProvider.notifier).set(key)),
+        for (final (key, label) in [('all', l10n.homeFilterAll), ('audio', l10n.homeFilterAudio), ('video', l10n.homeFilterVideo), ...genres])
+          FilterPill(
+            label: label,
+            selected: filter == key,
+            onTap: () => ref.read(homeFilterProvider.notifier).set(filter == key && kGenreFilters.contains(key) ? 'all' : key),
+          ),
         for (final t in themes.take(10))
           FilterPill(
             label: t.name,
@@ -367,10 +382,36 @@ class _HomeBody extends ConsumerWidget {
           'video' => list.where((t) => t.isVideo).toList(),
           _ => list,
         };
+    if (kGenreFilters.contains(filter)) return SliverMainAxisGroup(slivers: _genreResults(context, ref, filter));
     final themeSlug = (filter == 'all' || filter == 'audio' || filter == 'video') ? null : filter;
     return SliverMainAxisGroup(
       slivers: themeSlug != null ? _themeResults(context, ref, themeSlug) : _feed(context, ref, media),
     );
+  }
+
+  /// Puce Films, Documentaires ou Dramas : toutes les affiches en grille.
+  List<Widget> _genreResults(BuildContext context, WidgetRef ref, String key) {
+    final AsyncValue<List<FilmItem>> list = switch (key) {
+      'dramas' => ref.watch(dramasProvider).whenData((l) => [for (final d in l) (teaching: null, drama: d)]),
+      _ => ref
+          .watch(genreTeachingsProvider(key == 'films' ? 'FILM' : 'DOCUMENTARY'))
+          .whenData((l) => [for (final t in l) (teaching: t, drama: null)]),
+    };
+    return [
+      list.whenSliver(
+        loading: () => const SliverToBoxAdapter(child: TeachingListSkeleton()),
+        error: (e, _) => SliverToBoxAdapter(
+            child: ErrorView(error: e, onRetry: () {
+          ref.invalidate(genreTeachingsProvider);
+          ref.invalidate(dramasProvider);
+        })),
+        data: (items) => items.isEmpty
+            ? SliverToBoxAdapter(
+                child: EmptyState(
+                    icon: CupertinoIcons.film, title: context.l10n.homeGenreEmptyTitle, message: context.l10n.homeGenreEmptyMessage))
+            : SliverToBoxAdapter(child: PosterGrid(key: ValueKey('home-genre-$key'), items: items)),
+      ),
+    ];
   }
 
   /// Puce de thème sélectionnée : les messages du thème en liste compacte.
@@ -417,6 +458,8 @@ class _HomeBody extends ConsumerWidget {
     final hasDiscoverForYou = (ref.watch(discoverForYouProvider).value ?? const []).any((d) => d.tag != null);
     // À la une : sélection de l'équipe Eclesify (Super Admin), sous les directs
     final featured = media(ref.watch(featuredTeachingsProvider).value ?? const <Teaching>[]);
+    // Films et séries : des vidéos, cachés avec la puce Audio
+    final filmItems = filter == 'audio' ? const <FilmItem>[] : ref.watch(filmItemsProvider);
 
     final loading = trending.isLoading && pool.isLoading;
     // Chargement initial : squelette du fil (mêmes cartes, mêmes titres de section)
@@ -439,7 +482,8 @@ class _HomeBody extends ConsumerWidget {
     final series = <String, (SeriesSummary, Teaching)>{};
     for (final t in pool.value ?? const <Teaching>[]) {
       final s = t.series;
-      if (s != null) series.putIfAbsent(s.id, () => (s, t));
+      // Les dramas ont leur propre rangée (Films et séries)
+      if (s != null && !s.isDrama) series.putIfAbsent(s.id, () => (s, t));
     }
     // Déjà écoutés jusqu'au bout : après les autres
     // Abonnements : un message de chacun avant un deuxième de qui que ce soit, ordre tiré au hasard
@@ -504,6 +548,8 @@ class _HomeBody extends ConsumerWidget {
                   ),
                 ),
         ),
+      // Films, documentaires et dramas des ministères (rien tant qu'il n'y en a pas)
+      if (filmItems.isNotEmpty) section(l10n.homeFilms, const FilmsShelf(), subtitle: l10n.homeFilmsSubtitle),
       // Prière : demande de prière et témoignages de prières exaucées
       const SliverToBoxAdapter(child: HomePrayerSection()),
       // Pour ce que vous vivez : un onglet par besoin (ceux du fidèle d'abord), ses messages dessous

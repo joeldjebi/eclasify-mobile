@@ -7221,4 +7221,69 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get youtubeOpen => 'Ouvrir dans YouTube';
+
+  @override
+  String get homeFilterFilms => 'Films';
+
+  @override
+  String get homeFilterDocumentaries => 'Documentaires';
+
+  @override
+  String get homeFilterDramas => 'Dramas';
+
+  @override
+  String get homeFilms => 'Films et séries';
+
+  @override
+  String get homeFilmsSubtitle =>
+      'Films, documentaires et dramas des ministères';
+
+  @override
+  String get homeGenreEmptyTitle => 'Rien pour l’instant';
+
+  @override
+  String get homeGenreEmptyMessage =>
+      'Les ministères n’ont encore rien publié ici. Revenez bientôt.';
+
+  @override
+  String filmGenre(String genre) {
+    String _temp0 = intl.Intl.selectLogic(genre, {
+      'FILM': 'Film',
+      'DOCUMENTARY': 'Documentaire',
+      'DRAMA': 'Drama',
+      'other': 'Vidéo',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String filmAgeBadge(String rating) {
+    String _temp0 = intl.Intl.selectLogic(rating, {
+      'AGE_12': '12+',
+      'AGE_16': '16+',
+      'other': 'Tous publics',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String filmAgeLong(String rating) {
+    String _temp0 = intl.Intl.selectLogic(rating, {
+      'AGE_12': 'Déconseillé aux moins de 12 ans',
+      'AGE_16': 'Déconseillé aux moins de 16 ans',
+      'other': 'Tout public',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String filmEpisodes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count épisodes',
+      one: '1 épisode',
+    );
+    return '$_temp0';
+  }
 }

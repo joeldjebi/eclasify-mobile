@@ -71,6 +71,7 @@ class CatalogRepository {
       String? search,
       String? seed,
       String? language,
+      String? genre,
       int page = 1,
       int limit = 20}) async {
     final data = await api.get<Map<String, dynamic>>('/catalog/teachings', query: {
@@ -83,6 +84,7 @@ class CatalogRepository {
       'search': search,
       'seed': seed,
       'language': language,
+      'genre': genre,
       'limit': limit,
     });
     return Paginated(
@@ -97,6 +99,12 @@ class CatalogRepository {
   /// Détail avec lien d'écoute (streamUrl).
   Future<Teaching> teaching(String id) async =>
       Teaching.fromJson(await api.get<Map<String, dynamic>>('/catalog/teachings/$id'));
+
+  /// Séries visibles d'un type (ex : DRAMA), avec au moins un épisode visible : `GET /catalog/series`.
+  Future<List<SeriesSummary>> seriesList({required String type, String? seed, int limit = 20}) async {
+    final data = await api.get<Map<String, dynamic>>('/catalog/series', query: {'type': type, 'seed': seed, 'limit': limit});
+    return [for (final s in data['items'] as List) SeriesSummary.fromJson(s as Map<String, dynamic>)];
+  }
 
   Future<SeriesDetail> series(String id) async =>
       SeriesDetail.fromJson(await api.get<Map<String, dynamic>>('/catalog/series/$id'));
@@ -282,6 +290,20 @@ final featuredTeachingsProvider = FutureProvider<List<Teaching>>((ref) async {
 final recentTeachingsProvider = FutureProvider((ref) async {
   ref.watch(appLanguageProvider); // données traduites par l'API : rechargées au changement de langue
   return _refreshHistory(ref, (await ref.read(catalogProvider).teachings(limit: 10)).items);
+});
+
+/// Films ou documentaires (genre FILM, DOCUMENTARY) : ordre aléatoire de la visite. Une API plus
+/// ancienne refuse le filtre : la rangée et la puce restent cachées.
+final genreTeachingsProvider = FutureProvider.family<List<Teaching>, String>((ref, genre) async {
+  ref.watch(appLanguageProvider); // données traduites par l'API : rechargées au changement de langue
+  final seed = subSeed(ref.watch(catalogSeedProvider), 'genre-$genre');
+  return _refreshHistory(ref, (await ref.read(catalogProvider).teachings(genre: genre, limit: 30, seed: seed)).items);
+});
+
+/// Dramas (séries vidéo de fiction des ministères) : ordre aléatoire de la visite.
+final dramasProvider = FutureProvider<List<SeriesSummary>>((ref) async {
+  ref.watch(appLanguageProvider); // données traduites par l'API : rechargées au changement de langue
+  return ref.read(catalogProvider).seriesList(type: 'DRAMA', seed: subSeed(ref.watch(catalogSeedProvider), 'dramas'), limit: 30);
 });
 
 final orgTeachingsProvider = FutureProvider.family<List<Teaching>, String>((ref, orgId) async {
