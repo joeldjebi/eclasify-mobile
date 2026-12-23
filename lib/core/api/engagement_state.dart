@@ -235,7 +235,13 @@ final preacherProvider = FutureProvider.family<PreacherDetail, String>((ref, id)
 /// Réservoir des messages récents de l'accueil (étagères « Courts messages », « Séries »…).
 final homePoolProvider = FutureProvider<List<Teaching>>((ref) async {
   ref.watch(appLanguageProvider); // données traduites par l'API : rechargées au changement de langue
-  final list = (await ref.read(catalogProvider).teachings(limit: 60, seed: ref.watch(catalogSeedProvider))).items;
+  final list = (await ref.read(catalogProvider).teachings(
+          limit: 60, seed: ref.watch(catalogSeedProvider), onFresh: () {
+        try {
+          ref.invalidateSelf();
+        } catch (_) {}
+      }))
+      .items;
   ref.read(playbackHistoryProvider.notifier).refreshFrom(list);
   return list;
 });

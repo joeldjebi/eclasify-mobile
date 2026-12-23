@@ -23,10 +23,15 @@ class CatalogRepository {
   CatalogRepository(this.api);
   final ApiClient api;
 
+  /// Avec [onFresh] : lecture « copie d'abord » ([ApiClient.getCacheFirst]) ; sinon appel direct.
+  Future<T> _get<T>(String path, {Map<String, dynamic>? query, void Function()? onFresh}) => onFresh == null
+      ? api.get<T>(path, query: query)
+      : api.getCacheFirst<T>(path, query: query, onFresh: onFresh);
+
   /// Messages mis en avant par l'équipe Eclesify (Super Admin) : `GET /catalog/featured`
   /// → `{ hero, heroes: [Teaching], collections }`. On prend `heroes` (repli : `hero`).
-  Future<List<Teaching>> featured() async {
-    final j = await api.get<Map<String, dynamic>>('/catalog/featured');
+  Future<List<Teaching>> featured({void Function()? onFresh}) async {
+    final j = await _get<Map<String, dynamic>>('/catalog/featured', onFresh: onFresh);
     final raw = j['heroes'] is List ? j['heroes'] as List : (j['hero'] is Map ? [j['hero']] : const []);
     final out = <Teaching>[];
     for (final t in raw) {
@@ -46,9 +51,10 @@ class CatalogRepository {
   }
 
   /// [seed] : ordre aléatoire stable d'une page à l'autre (sans graine : ordre alphabétique).
-  Future<Paginated<OrgSummary>> organizations({String? search, String? seed, int page = 1, int limit = 30}) async {
-    final data = await api.get<Map<String, dynamic>>('/catalog/organizations',
-        query: {'search': search, 'seed': seed, 'page': page, 'limit': limit});
+  Future<Paginated<OrgSummary>> organizations(
+      {String? search, String? seed, int page = 1, int limit = 30, void Function()? onFresh}) async {
+    final data = await _get<Map<String, dynamic>>('/catalog/organizations',
+        query: {'search': search, 'seed': seed, 'page': page, 'limit': limit}, onFresh: onFresh);
     return Paginated(
       items: (data['items'] as List).map((o) => OrgSummary.fromJson(o as Map<String, dynamic>)).toList(),
       total: data['total'] as int,
@@ -56,8 +62,8 @@ class CatalogRepository {
   }
 
   /// [seed] : séries du ministère en ordre aléatoire stable.
-  Future<OrgDetail> organization(String slug, {String? seed}) async =>
-      OrgDetail.fromJson(await api.get<Map<String, dynamic>>('/catalog/organizations/$slug', query: {'seed': seed}));
+  Future<OrgDetail> organization(String slug, {String? seed, void Function()? onFresh}) async => OrgDetail.fromJson(
+      await _get<Map<String, dynamic>>('/catalog/organizations/$slug', query: {'seed': seed}, onFresh: onFresh));
 
   /// [seed] : ordre aléatoire stable (sans graine : les plus récents d'abord).
   /// [language] (« fr », « en ») : messages de cette langue seulement (null : toutes les langues).
@@ -73,8 +79,9 @@ class CatalogRepository {
       String? language,
       String? genre,
       int page = 1,
-      int limit = 20}) async {
-    final data = await api.get<Map<String, dynamic>>('/catalog/teachings', query: {
+      int limit = 20,
+      void Function()? onFresh}) async {
+    final data = await _get<Map<String, dynamic>>('/catalog/teachings', onFresh: onFresh, query: {
       if (page > 1) 'page': page,
       'organizationId': organizationId,
       'seriesId': seriesId,
@@ -101,13 +108,15 @@ class CatalogRepository {
       Teaching.fromJson(await api.get<Map<String, dynamic>>('/catalog/teachings/$id'));
 
   /// Séries visibles d'un type (ex : DRAMA), avec au moins un épisode visible : `GET /catalog/series`.
-  Future<List<SeriesSummary>> seriesList({required String type, String? seed, int limit = 20}) async {
-    final data = await api.get<Map<String, dynamic>>('/catalog/series', query: {'type': type, 'seed': seed, 'limit': limit});
+  Future<List<SeriesSummary>> seriesList(
+      {required String type, String? seed, int limit = 20, void Function()? onFresh}) async {
+    final data = await _get<Map<String, dynamic>>('/catalog/series',
+        query: {'type': type, 'seed': seed, 'limit': limit}, onFresh: onFresh);
     return [for (final s in data['items'] as List) SeriesSummary.fromJson(s as Map<String, dynamic>)];
   }
 
-  Future<SeriesDetail> series(String id) async =>
-      SeriesDetail.fromJson(await api.get<Map<String, dynamic>>('/catalog/series/$id'));
+  Future<SeriesDetail> series(String id, {void Function()? onFresh}) async =>
+      SeriesDetail.fromJson(await _get<Map<String, dynamic>>('/catalog/series/$id', onFresh: onFresh));
 
   /// Signale un téléchargement hors ligne réussi : le serveur le compte une fois par personne
   /// (compte, sinon appareil) et renvoie le nouveau total (null : API plus ancienne, hors ligne).
@@ -260,17 +269,29 @@ final organizationsProvider = FutureProvider.family<Paginated<OrgSummary>, Strin
   ref.watch(appLanguageProvider); // données traduites par l'API : rechargées au changement de langue
   final browsing = search == null || search.isEmpty;
   final seed = browsing ? ref.watch(catalogSeedProvider) : null;
-  final page = await ref.read(catalogProvider).organizations(search: search, seed: seed);
+  final page = await ref
+      .read(catalogProvider)
+      .organizations(search: search, seed: seed, onFresh: browsing ? _reloadWhenFresh(ref) : null);
   ref.read(followsProvider.notifier).refreshFrom(page.items);
   return page;
 });
 
 final organizationProvider = FutureProvider.family<OrgDetail, String>((ref, slug) async {
   ref.watch(appLanguageProvider); // données traduites par l'API : rechargées au changement de langue
-  final detail = await ref.read(catalogProvider).organization(slug, seed: ref.watch(catalogSeedProvider));
+  final detail = await ref
+      .read(catalogProvider)
+      .organization(slug, seed: ref.watch(catalogSeedProvider), onFresh: _reloadWhenFresh(ref));
   ref.read(followsProvider.notifier).refreshFrom([detail.org]);
   return detail;
 });
+
+/// Recharge le fournisseur quand la version du serveur arrive après la copie du téléphone
+/// ([ApiClient.getCacheFirst]). Fournisseur déjà libéré : rien à faire.
+void Function() _reloadWhenFresh(Ref ref) => () {
+      try {
+        ref.invalidateSelf();
+      } catch (_) {}
+    };
 
 /// Rafraîchit les pochettes (liens signés qui expirent) des enseignements de l'historique d'écoute.
 List<Teaching> _refreshHistory(Ref ref, List<Teaching> fresh) {
@@ -284,12 +305,12 @@ final featuredTeachingsProvider = FutureProvider<List<Teaching>>((ref) async {
   ref.watch(appLanguageProvider); // données traduites par l'API : rechargées au changement de langue
   final seed = ref.watch(catalogSeedProvider);
   // Ordre choisi par le Super Admin conservé ; seul le premier montré tourne à chaque visite
-  return _refreshHistory(ref, rotateBySeed(await ref.read(catalogProvider).featured(), seed));
+  return _refreshHistory(ref, rotateBySeed(await ref.read(catalogProvider).featured(onFresh: _reloadWhenFresh(ref)), seed));
 });
 
 final recentTeachingsProvider = FutureProvider((ref) async {
   ref.watch(appLanguageProvider); // données traduites par l'API : rechargées au changement de langue
-  return _refreshHistory(ref, (await ref.read(catalogProvider).teachings(limit: 10)).items);
+  return _refreshHistory(ref, (await ref.read(catalogProvider).teachings(limit: 10, onFresh: _reloadWhenFresh(ref))).items);
 });
 
 /// Films ou documentaires (genre FILM, DOCUMENTARY) : ordre aléatoire de la visite. Une API plus
@@ -297,18 +318,19 @@ final recentTeachingsProvider = FutureProvider((ref) async {
 final genreTeachingsProvider = FutureProvider.family<List<Teaching>, String>((ref, genre) async {
   ref.watch(appLanguageProvider); // données traduites par l'API : rechargées au changement de langue
   final seed = subSeed(ref.watch(catalogSeedProvider), 'genre-$genre');
-  return _refreshHistory(ref, (await ref.read(catalogProvider).teachings(genre: genre, limit: 30, seed: seed)).items);
+  return _refreshHistory(ref, (await ref.read(catalogProvider).teachings(genre: genre, limit: 30, seed: seed, onFresh: _reloadWhenFresh(ref))).items);
 });
 
 /// Dramas (séries vidéo de fiction des ministères) : ordre aléatoire de la visite.
 final dramasProvider = FutureProvider<List<SeriesSummary>>((ref) async {
   ref.watch(appLanguageProvider); // données traduites par l'API : rechargées au changement de langue
-  return ref.read(catalogProvider).seriesList(type: 'DRAMA', seed: subSeed(ref.watch(catalogSeedProvider), 'dramas'), limit: 30);
+  return ref.read(catalogProvider).seriesList(
+      type: 'DRAMA', seed: subSeed(ref.watch(catalogSeedProvider), 'dramas'), limit: 30, onFresh: _reloadWhenFresh(ref));
 });
 
 final orgTeachingsProvider = FutureProvider.family<List<Teaching>, String>((ref, orgId) async {
   ref.watch(appLanguageProvider); // données traduites par l'API : rechargées au changement de langue
-  return _refreshHistory(ref, (await ref.read(catalogProvider).teachings(organizationId: orgId, limit: 30)).items);
+  return _refreshHistory(ref, (await ref.read(catalogProvider).teachings(organizationId: orgId, limit: 30, onFresh: _reloadWhenFresh(ref))).items);
 });
 
 /// Messages de la page d'une église (onglet Messages) : ordre aléatoire de la visite, pour que
@@ -317,12 +339,12 @@ final orgTeachingsProvider = FutureProvider.family<List<Teaching>, String>((ref,
 final orgMessagesProvider = FutureProvider.family<List<Teaching>, String>((ref, orgId) async {
   ref.watch(appLanguageProvider); // données traduites par l'API : rechargées au changement de langue
   final seed = subSeed(ref.watch(catalogSeedProvider), 'org');
-  return _refreshHistory(ref, (await ref.read(catalogProvider).teachings(organizationId: orgId, limit: 30, seed: seed)).items);
+  return _refreshHistory(ref, (await ref.read(catalogProvider).teachings(organizationId: orgId, limit: 30, seed: seed, onFresh: _reloadWhenFresh(ref))).items);
 });
 
 final seriesProvider = FutureProvider.family<SeriesDetail, String>((ref, id) async {
   ref.watch(appLanguageProvider); // données traduites par l'API : rechargées au changement de langue
-  final series = await ref.read(catalogProvider).series(id);
+  final series = await ref.read(catalogProvider).series(id, onFresh: _reloadWhenFresh(ref));
   _refreshHistory(ref, series.teachings);
   return series;
 });

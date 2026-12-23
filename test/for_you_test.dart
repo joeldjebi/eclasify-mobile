@@ -34,7 +34,7 @@ class _Catalog implements CatalogRepository {
 
   @override
   Future<Paginated<Teaching>> teachings(
-      {String? organizationId, String? seriesId, String? preacherId, String? servantId, String? theme, String? search, String? seed, String? language, String? genre, int page = 1, int limit = 20}) async {
+      {String? organizationId, String? seriesId, String? preacherId, String? servantId, String? theme, String? search, String? seed, String? language, String? genre, int page = 1, int limit = 20, void Function()? onFresh}) async {
     final list = theme != null ? byTheme[theme] ?? const <Teaching>[] : byOrg[organizationId] ?? const <Teaching>[];
     return Paginated(items: list, total: list.length);
   }

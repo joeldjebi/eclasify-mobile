@@ -177,7 +177,7 @@ class ApiClient {
         // serveur indisponible : la session est gardée, le prochain appel réessaiera.
         if (sessionRefused(e.response?.statusCode)) {
           await tokens.clear();
-          await offlineCache.clear();
+          await clearCaches();
           onSessionExpired?.call();
         }
         return false;
@@ -208,6 +208,50 @@ class ApiClient {
             path,
             queryParameters: query == null ? null : (Map.of(query)..removeWhere((_, v) => v == null)),
           ));
+
+  /// Réponses fraîches des lectures « copie d'abord » ([getCacheFirst]), par requête complète.
+  final _fresh = <String, (DateTime, dynamic)>{};
+
+  /// Durée pendant laquelle une réponse fraîche est resservie sans nouvel appel.
+  static const freshFor = Duration(minutes: 1);
+
+  /// Lecture « copie d'abord » des listes de découverte : la dernière version gardée sur le
+  /// téléphone est rendue tout de suite (écran rempli sans attendre le réseau), et la version du
+  /// serveur est demandée en même temps ; si elle diffère, [onFresh] est appelé (le fournisseur se
+  /// recharge et reçoit alors la réponse fraîche, gardée en mémoire [freshFor]).
+  /// La copie ignore la graine d'ordre aléatoire (`seed`) : à l'ouverture de l'app, la liste de la
+  /// visite précédente s'affiche, puis le nouvel ordre la remplace.
+  /// Jamais pour une réponse contenant des liens de lecture (ils expirent) ni des données sensibles.
+  Future<T> getCacheFirst<T>(String path, {Map<String, dynamic>? query, required void Function() onFresh}) async {
+    final q = query == null ? <String, dynamic>{} : (Map.of(query)..removeWhere((_, v) => v == null));
+    final lang = language();
+    final key = offlineCacheKey(path, q, lang);
+    final hit = _fresh[key];
+    if (hit != null && DateTime.now().difference(hit.$1) < freshFor) return hit.$2 as T;
+    final copyKey = 'copie ${offlineCacheKey(path, Map.of(q)..remove('seed'), lang)}';
+
+    Future<T> network() async {
+      final data = await get<T>(path, query: q);
+      _fresh.remove(key);
+      _fresh[key] = (DateTime.now(), data);
+      if (_fresh.length > 100) _fresh.remove(_fresh.keys.first);
+      offlineCache.write(copyKey, jsonEncode(data)).ignore();
+      return data;
+    }
+
+    final saved = await offlineCache.read(copyKey);
+    if (saved == null) return network();
+    unawaited(network().then((data) {
+      if (jsonEncode(data) != saved) onFresh();
+    }, onError: (_) {}));
+    return jsonDecode(saved) as T;
+  }
+
+  /// Vide les copies des pages (changement de compte, déconnexion).
+  Future<void> clearCaches() {
+    _fresh.clear();
+    return offlineCache.clear();
+  }
 
   Future<T> post<T>(String path, [Object? body]) => _call<T>(() => _dio.post<dynamic>(path, data: body));
 
