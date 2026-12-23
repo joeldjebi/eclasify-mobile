@@ -40,6 +40,21 @@ class NetImage extends StatelessWidget {
   /// Plafond de décodage (pixels) : même un grand écran n'a pas besoin de plus.
   static const maxDecodePx = 1200;
 
+  /// Largeurs que le cache d'images de l'API sait produire (en WebP), en pixels.
+  static const serverWidths = [160, 320, 480, 720, 1080];
+
+  /// Lien de l'image à la largeur utile pour [px] pixels d'affichage : la plus petite largeur
+  /// proposée par le serveur qui couvre l'affichage (image 3 à 6 fois plus légère qu'à sa taille
+  /// d'origine). Seulement pour les images servies par le cache de l'API (`/api/v1/img/`) ;
+  /// au-delà de la plus grande largeur, l'image d'origine.
+  static String sizedUrl(String url, int? px) {
+    if (px == null || !url.contains('/api/v1/img/') || !url.contains('?')) return url;
+    for (final w in serverWidths) {
+      if (w >= px) return '$url&w=$w';
+    }
+    return url;
+  }
+
   /// Taille de décodage pour [logical] points d'affichage à la densité [dpr] ; null si inconnue.
   static int? decodeSize(double? logical, double dpr) {
     if (logical == null || !logical.isFinite || logical <= 0) return null;
@@ -58,9 +73,14 @@ class NetImage extends StatelessWidget {
     final cw = decodeSize(w, dpr);
     final ch = cw == null ? decodeSize(h, dpr) : null;
     final fade = AppMotion.fade(context);
+    // Largeur demandée au serveur : le plus grand côté affiché (une pochette carrée remplit
+    // sa case quel que soit son côté imposé). La clé de cache distingue les tailles.
+    final px = [decodeSize(w, dpr), decodeSize(h, dpr)].whereType<int>().fold<int?>(null, (a, b) => a == null || b > a ? b : a);
+    final src = sizedUrl(url, px);
+    final key = imageCacheKey(url);
     return CachedNetworkImage(
-      imageUrl: url,
-      cacheKey: imageCacheKey(url),
+      imageUrl: src,
+      cacheKey: src == url || key == null ? key : '$key#${src.substring(src.lastIndexOf('&w=') + 3)}',
       width: width,
       height: height,
       fit: fit,
